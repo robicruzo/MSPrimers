@@ -1,0 +1,1650 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en"><head>
+<meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.6.42">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+<title>4.4 The Uniform Distribution – Probability, Step by Step</title>
+<style>
+code{white-space: pre-wrap;}
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: min(4vw, 1.5em);}
+div.column{flex: auto; overflow-x: auto;}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+/* CSS for syntax highlighting */
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { display: inline-block; text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+  { counter-reset: source-line 0; }
+pre.numberSource code > span
+  { position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+  { content: counter(source-line);
+    position: relative; left: -1em; text-align: right; vertical-align: baseline;
+    border: none; display: inline-block;
+    -webkit-touch-callout: none; -webkit-user-select: none;
+    -khtml-user-select: none; -moz-user-select: none;
+    -ms-user-select: none; user-select: none;
+    padding: 0 4px; width: 4em;
+  }
+pre.numberSource { margin-left: 3em;  padding-left: 4px; }
+div.sourceCode
+  {   }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+</style>
+
+<script src="site_libs/quarto-nav/quarto-nav.js"></script>
+<script src="site_libs/quarto-nav/headroom.min.js"></script>
+<script src="site_libs/clipboard/clipboard.min.js"></script>
+<script src="site_libs/quarto-search/autocomplete.umd.js"></script>
+<script src="site_libs/quarto-search/fuse.min.js"></script>
+<script src="site_libs/quarto-search/quarto-search.js"></script>
+<meta name="quarto:offset" content="./">
+<link href="./04-quiz-week10.html" rel="next">
+<link href="./04-03-expectation.html" rel="prev">
+<script src="site_libs/quarto-html/quarto.js"></script>
+<script src="site_libs/quarto-html/popper.min.js"></script>
+<script src="site_libs/quarto-html/tippy.umd.min.js"></script>
+<script src="site_libs/quarto-html/anchor.min.js"></script>
+<link href="site_libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="site_libs/quarto-html/quarto-syntax-highlighting-38819cdb9cf6e2fcc9343c406aab1b58.css" rel="stylesheet" class="quarto-color-scheme" id="quarto-text-highlighting-styles">
+<link href="site_libs/quarto-html/quarto-syntax-highlighting-dark-373037fe2ef8dbcbedfb555a61f1fb86.css" rel="stylesheet" class="quarto-color-scheme quarto-color-alternate" id="quarto-text-highlighting-styles">
+<script src="site_libs/bootstrap/bootstrap.min.js"></script>
+<link href="site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="site_libs/bootstrap/bootstrap-b8bf24dda26c4a7c94b5df459d5a4a16.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
+<link href="site_libs/bootstrap/bootstrap-dark-01e5da97ad2eced8584ad17c0c7f0af3.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
+<script src="site_libs/quarto-contrib/glightbox/glightbox.min.js"></script>
+<link href="site_libs/quarto-contrib/glightbox/glightbox.min.css" rel="stylesheet">
+<link href="site_libs/quarto-contrib/glightbox/lightbox.css" rel="stylesheet"><script id="quarto-search-options" type="application/json">{
+  "location": "sidebar",
+  "copy-button": false,
+  "collapse-after": 3,
+  "panel-placement": "start",
+  "type": "textbox",
+  "limit": 50,
+  "keyboard-shortcut": [
+    "f",
+    "/",
+    "s"
+  ],
+  "language": {
+    "search-no-results-text": "No results",
+    "search-matching-documents-text": "matching documents",
+    "search-copy-link-title": "Copy link to search",
+    "search-hide-matches-text": "Hide additional matches",
+    "search-more-match-text": "more match in this document",
+    "search-more-matches-text": "more matches in this document",
+    "search-clear-button-title": "Clear",
+    "search-text-placeholder": "",
+    "search-detached-cancel-button-title": "Cancel",
+    "search-submit-button-title": "Submit",
+    "search-label": "Search"
+  }
+}</script><style>html{ scroll-behavior: smooth; }</style>
+<script src="https://cdnjs.cloudflare.com/polyfill/v3/polyfill.min.js?features=es6"></script><script src="mathjax/tex-svg-full.js" type="text/javascript"></script><script type="text/javascript">
+const typesetMath = (el) => {
+  if (window.MathJax) {
+    // MathJax Typeset
+    window.MathJax.typeset([el]);
+  } else if (window.katex) {
+    // KaTeX Render
+    var mathElements = el.getElementsByClassName("math");
+    var macros = [];
+    for (var i = 0; i < mathElements.length; i++) {
+      var texText = mathElements[i].firstChild;
+      if (mathElements[i].tagName == "SPAN") {
+        window.katex.render(texText.data, mathElements[i], {
+          displayMode: mathElements[i].classList.contains('display'),
+          throwOnError: false,
+          macros: macros,
+          fleqn: false
+        });
+      }
+    }
+  }
+}
+window.Quarto = {
+  typesetMath
+};
+</script><link rel="stylesheet" href="styles.css">
+</head>
+<body class="nav-sidebar docked">
+
+<div id="quarto-search-results"></div>
+  <header id="quarto-header" class="headroom fixed-top"><nav class="quarto-secondary-nav"><div class="container-fluid d-flex">
+      <button type="button" class="quarto-btn-toggle btn" data-bs-toggle="collapse" role="button" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Toggle sidebar navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+        <i class="bi bi-layout-text-sidebar-reverse"></i>
+      </button>
+        <nav class="quarto-page-breadcrumbs" aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="./04-02-continuous.html">Chapter 4 · Continuous Random Variables</a></li><li class="breadcrumb-item"><a href="./04-04-uniform.html"><span class="chapter-title">4.4 The Uniform Distribution</span></a></li></ol></nav>
+        <a class="flex-grow-1" role="navigation" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Toggle sidebar navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">      
+        </a>
+      <button type="button" class="btn quarto-search-button" aria-label="Search" onclick="window.quartoOpenSearch();">
+        <i class="bi bi-search"></i>
+      </button>
+    </div>
+  </nav></header><!-- content --><div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article">
+<!-- sidebar -->
+  <nav id="quarto-sidebar" class="sidebar collapse collapse-horizontal quarto-sidebar-collapse-item sidebar-navigation docked overflow-auto"><div class="pt-lg-2 mt-2 text-left sidebar-header">
+    <div class="sidebar-title mb-0 py-0">
+      <a href="./">Probability, Step by Step</a> 
+        <div class="sidebar-tools-main">
+  <a href="" class="quarto-color-scheme-toggle quarto-navigation-tool  px-1" onclick="window.quartoToggleColorScheme(); return false;" title="Toggle dark mode"><i class="bi"></i></a>
+  <a href="" class="quarto-reader-toggle quarto-navigation-tool px-1" onclick="window.quartoToggleReader(); return false;" title="Toggle reader mode">
+  <div class="quarto-reader-toggle-btn">
+  <i class="bi"></i>
+  </div>
+</a>
+</div>
+    </div>
+      </div>
+        <div class="mt-2 flex-shrink-0 align-items-center">
+        <div class="sidebar-search">
+        <div id="quarto-search" class="" title="Search"></div>
+        </div>
+        </div>
+    <div class="sidebar-menu-container"> 
+    <ul class="list-unstyled mt-1">
+<li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./index.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Welcome</span></a>
+  </div>
+</li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-1" role="navigation" aria-expanded="true">
+ <span class="menu-text">Chapter 2 · Probability</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-1" role="navigation" aria-expanded="true" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-1" class="collapse list-unstyled sidebar-section depth1 show">
+<li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./02-01-intro.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">2.1–2.2 What Is Probability?</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./02-03-sets.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">2.3 Set Notation</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./02-04-model.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">2.4 A Probabilistic Model for an Experiment: The Discrete Case</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./02-05-sample-point.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">2.5 The Sample-Point Method</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./02-06-counting.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">2.6 Tools for Counting Sample Points</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./02-09-event-composition.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">2.9 The Event-Composition Method</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./02-07-conditional.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">2.7–2.8 Conditional Probability, Independence &amp; the Multiplicative Law</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./02-10-bayes.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">2.10 The Law of Total Probability &amp; Bayes' Rule</span></a>
+  </div>
+</li>
+      </ul>
+</li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-2" role="navigation" aria-expanded="true">
+ <span class="menu-text">Chapter 3 · Discrete Random Variables</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-2" role="navigation" aria-expanded="true" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-2" class="collapse list-unstyled sidebar-section depth1 show">
+<li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./03-01-random-variables.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">2.11 &amp; 3.1–3.2 Random Variables and Their Distributions</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./03-03-expectation.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">3.3 Expected Value &amp; Variance</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./03-04-binomial.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">3.4 Bernoulli &amp; Binomial Distributions</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./03-05-geometric.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">3.5 The Geometric Distribution</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./03-06-negative-binomial.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">3.6 The Negative Binomial Distribution</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./03-07-hypergeometric.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">3.7 The Hypergeometric Distribution</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./03-08-poisson.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">3.8 The Poisson Distribution</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./03-09-mgf.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">3.9 Moments &amp; Moment-Generating Functions</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./03-10-pgf.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">3.10 Probability-Generating Functions (Optional)</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./03-11-tchebysheff.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">3.11 Tchebysheff’s Theorem</span></a>
+  </div>
+</li>
+      </ul>
+</li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-3" role="navigation" aria-expanded="true">
+ <span class="menu-text">Chapter 4 · Continuous Random Variables</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-3" role="navigation" aria-expanded="true" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-3" class="collapse list-unstyled sidebar-section depth1 show">
+<li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./04-02-continuous.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">4.2 Continuous Random Variables</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./04-03-expectation.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">4.3 &amp; 4.9 Expected Values for Continuous Random Variables</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./04-04-uniform.html" class="sidebar-item-text sidebar-link active"><span class="chapter-title">4.4 The Uniform Distribution</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./04-quiz-week10.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">Week 10 Quiz Primer: §4.2–4.4</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./04-05-normal.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">4.5 The Normal Distribution</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./04-quiz-week12.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">Quiz Primer: §4.5–4.7 and §5.2 (Joint Probability Functions)</span></a>
+  </div>
+</li>
+      </ul>
+</li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-4" role="navigation" aria-expanded="true">
+ <span class="menu-text">Chapter 5 · Multivariate Probability Distributions</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-4" role="navigation" aria-expanded="true" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-4" class="collapse list-unstyled sidebar-section depth1 show">
+<li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./05-02-bivariate.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">5.2 Bivariate Probability Distributions</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./05-03-marginal-conditional.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">5.3 Marginal and Conditional Distributions</span></a>
+  </div>
+</li>
+      </ul>
+</li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-5" role="navigation" aria-expanded="true">
+ <span class="menu-text">Exam Review</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-5" role="navigation" aria-expanded="true" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-5" class="collapse list-unstyled sidebar-section depth1 show">
+<li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./05-final-primer.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">Final Exam Primer: The Whole Course, From Scratch</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./05-final-qbank.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">Final Exam Practice Problems Bank</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./05-final-speedrun.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">Final Speedrun: Sections 10–22 in One Pass</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./05-exam2-primer.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">Exam 2 Primer: Every Concept, From Scratch</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./05-exam2-practice.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">Exam 2 Practice: Chapters 3 and 4</span></a>
+  </div>
+</li>
+      </ul>
+</li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-6" role="navigation" aria-expanded="true">
+ <span class="menu-text">Appendices</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-6" role="navigation" aria-expanded="true" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-6" class="collapse list-unstyled sidebar-section depth1 show">
+<li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./a-formula-sheet.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">Formula Sheet</span></a>
+  </div>
+</li>
+      </ul>
+</li>
+    </ul>
+</div>
+</nav><div id="quarto-sidebar-glass" class="quarto-sidebar-collapse-item" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item"></div>
+<!-- margin-sidebar -->
+    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
+        <nav id="TOC" role="doc-toc" class="toc-active"><h2 id="toc-title">On this page</h2>
+   
+  <ul>
+<li><a href="#before-we-start-a-primer-on-named-distributions-4.44.7" id="toc-before-we-start-a-primer-on-named-distributions-4.44.7" class="nav-link active" data-scroll-target="#before-we-start-a-primer-on-named-distributions-4.44.7">Before we start: a primer on named distributions (§4.4–4.7)</a></li>
+  <li><a href="#the-uniform-distribution" id="toc-the-uniform-distribution" class="nav-link" data-scroll-target="#the-uniform-distribution">The uniform distribution</a></li>
+  <li><a href="#mean-variance-and-mgf" id="toc-mean-variance-and-mgf" class="nav-link" data-scroll-target="#mean-variance-and-mgf">Mean, variance and MGF</a></li>
+  <li><a href="#the-uniform-and-the-poisson-process" id="toc-the-uniform-and-the-poisson-process" class="nav-link" data-scroll-target="#the-uniform-and-the-poisson-process">The uniform and the Poisson process</a></li>
+  <li><a href="#practice-problems" id="toc-practice-problems" class="nav-link" data-scroll-target="#practice-problems">Practice problems</a></li>
+  <li><a href="#further-practice" id="toc-further-practice" class="nav-link" data-scroll-target="#further-practice">Further practice</a></li>
+  <li>
+<a href="#hw-4-2-to-4-4" id="toc-hw-4-2-to-4-4" class="nav-link" data-scroll-target="#hw-4-2-to-4-4">Homework solutions: §4.2–4.4</a>
+  <ul class="collapse">
+<li><a href="#hw-4-2" id="toc-hw-4-2" class="nav-link" data-scroll-target="#hw-4-2">§4.2 Quantiles</a></li>
+  <li><a href="#hw-4-3" id="toc-hw-4-3" class="nav-link" data-scroll-target="#hw-4-3">§4.3 Expected values</a></li>
+  <li><a href="#hw-4-4" id="toc-hw-4-4" class="nav-link" data-scroll-target="#hw-4-4">§4.4 The uniform distribution</a></li>
+  </ul>
+</li>
+  </ul></nav>
+    </div>
+<!-- main -->
+<main class="content" id="quarto-document-content"><header id="title-block-header" class="quarto-title-block default"><nav class="quarto-page-breadcrumbs quarto-title-breadcrumbs d-none d-lg-block" aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="./04-02-continuous.html">Chapter 4 · Continuous Random Variables</a></li><li class="breadcrumb-item"><a href="./04-04-uniform.html"><span class="chapter-title">4.4 The Uniform Distribution</span></a></li></ol></nav><div class="quarto-title">
+<h1 class="title"><span class="chapter-title">4.4 The Uniform Distribution</span></h1>
+</div>
+
+
+
+<div class="quarto-title-meta">
+
+    
+  
+    
+  </div>
+  
+
+
+</header><section id="before-we-start-a-primer-on-named-distributions-4.44.7" class="level2"><h2 class="anchored" data-anchor-id="before-we-start-a-primer-on-named-distributions-4.44.7">Before we start: a primer on named distributions (§4.4–4.7)</h2>
+<p>As in Chapter 3, a handful of <strong>named</strong> continuous distributions describe a huge range of real phenomena. Learn each once and you never have to re-derive its mean, variance or probabilities. For each one, know:</p>
+<ul>
+<li>its <strong>density</strong> <span class="math inline">\(f(y)\)</span>, including the <strong>support</strong> (the values <span class="math inline">\(y\)</span> can take), the <strong>parameters</strong>, the <strong>kernel</strong> and the <strong>normalizing constant</strong>;</li>
+<li>its <strong>mean</strong> <span class="math inline">\(E(Y)\)</span> and <strong>variance</strong> <span class="math inline">\(V(Y)\)</span>;</li>
+<li>its <strong>moment-generating function</strong> <span class="math inline">\(m(t)\)</span>.</li>
+</ul>
+<div class="defn">
+<p><span class="box-title">Definition · Kernel, normalizing constant, parameters</span></p>
+<p>Any PMF or PDF splits into two factors:</p>
+<ol>
+<li>
+<strong>The normalizing constant</strong>: every factor that does <strong>not</strong> contain <span class="math inline">\(y\)</span>. Its job is to make the PDF integrate (or the PMF sum) to 1. Every “find <span class="math inline">\(k\)</span> so that <span class="math inline">\(f\)</span> is a valid density” exercise you’ve done was a hunt for a normalizing constant.</li>
+<li>
+<strong>The kernel</strong>: every factor that <strong>does</strong> contain <span class="math inline">\(y\)</span>. The kernel determines the <em>shape</em>, so it’s what you look at to <strong>recognize</strong> a distribution. (It’s also the key to “integrating like a statistician” and to Bayesian calculations, where we often only care about proportionality.)</li>
+</ol>
+<p><strong>Parameters</strong> are the constants that pin down which member of the family you have; they can appear in both the constant and the kernel.</p>
+</div>
+<p>For example: <span class="math display">\[\underbrace{p(y) = \frac{\lambda^ye^{-\lambda}}{y!}}_{\text{Poisson}} = \underbrace{e^{-\lambda}}_{\text{constant}}\cdot\underbrace{\frac{\lambda^y}{y!}}_{\text{kernel}},\qquad\underbrace{f(y) = \frac{1}{\sigma\sqrt{2\pi}}e^{-(y-\mu)^2/(2\sigma^2)}}_{\text{normal}} = \underbrace{\frac{1}{\sigma\sqrt{2\pi}}}_{\text{constant}}\cdot\underbrace{e^{-(y-\mu)^2/(2\sigma^2)}}_{\text{kernel}}.\]</span></p>
+<p>The payoff: if you meet a density proportional to <span class="math inline">\(e^{-(y-3)^2/8}\)</span>, you know immediately it’s normal with <span class="math inline">\(\mu = 3\)</span> and <span class="math inline">\(\sigma^2 = 4\)</span>, and the constant must be <span class="math inline">\(1/(2\sqrt{2\pi})\)</span>, with no integration needed.</p>
+</section><section id="the-uniform-distribution" class="level2"><h2 class="anchored" data-anchor-id="the-uniform-distribution">The uniform distribution</h2>
+<div class="example">
+<p><span class="box-title">Example 1 · Class notes: waiting for the elevator</span></p>
+<p>After you push the button, the elevator takes between 0 and 40 seconds to arrive, and all wait times are equally likely. Let <span class="math inline">\(Y\)</span> be the wait time. Define an appropriate PDF for <span class="math inline">\(Y\)</span>.</p>
+<p><span class="solution-label">Solution</span></p>
+<p>“Equally likely” means the density is <strong>flat</strong>: <span class="math inline">\(f(y) = k\)</span> on <span class="math inline">\([0, 40]\)</span>. Draw the picture: it’s a rectangle of width 40 and height <span class="math inline">\(k\)</span>. Its area must be 1, so <span class="math inline">\(40k = 1\)</span> and <span class="math display">\[f(y) = \begin{cases}\dfrac{1}{40}, &amp; 0\le y\le40,\\[4pt] 0, &amp; \text{elsewhere.}\end{cases}\]</span></p>
+</div>
+<div class="defn">
+<p><span class="box-title">Definition 4.6 · Continuous uniform distribution</span></p>
+<p>If <span class="math inline">\(\theta_1 &lt; \theta_2\)</span>, a random variable <span class="math inline">\(Y\)</span> has a <strong>continuous uniform</strong> distribution on <span class="math inline">\((\theta_1, \theta_2)\)</span> if <span class="math display">\[f(y) = \begin{cases}\dfrac{1}{\theta_2 - \theta_1}, &amp; \theta_1\le y\le\theta_2,\\[4pt] 0, &amp; \text{elsewhere.}\end{cases}\]</span> Notation: <span class="math inline">\(Y\sim\text{Unif}(\theta_1, \theta_2)\)</span> or <span class="math inline">\(Y\sim U(\theta_1, \theta_2)\)</span>.</p>
+<ul>
+<li>
+<strong>Parameters:</strong> <span class="math inline">\(\theta_1\)</span> and <span class="math inline">\(\theta_2\)</span>, the endpoints.</li>
+<li>
+<strong>Normalizing constant:</strong> <span class="math inline">\(1/(\theta_2 - \theta_1)\)</span>. The kernel is just 1 (on the support): nothing about the shape depends on <span class="math inline">\(y\)</span>.</li>
+</ul>
+</div>
+<div class="cell">
+<div class="cell-output-display">
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure"><p><a href="04-04-uniform_files/figure-html/f-unif-1.png" class="lightbox" data-gallery="quarto-lightbox-gallery-1" title="Three uniform densities. Each is a rectangle of area 1: the wider the interval, the lower the height."><img src="04-04-uniform_files/figure-html/f-unif-1.png" class="img-fluid figure-img" style="width:100.0%" alt="Three uniform densities. Each is a rectangle of area 1: the wider the interval, the lower the height."></a></p>
+<figcaption>Three uniform densities. Each is a rectangle of area 1: the wider the interval, the lower the height.</figcaption></figure>
+</div>
+</div>
+</div>
+<p><strong>Probabilities are lengths.</strong> For any <span class="math inline">\(\theta_1\le a &lt; b\le\theta_2\)</span>, <span class="math display">\[P(a\le Y\le b) = \int_a^b\frac{1}{\theta_2 - \theta_1}\,dy = \frac{b - a}{\theta_2 - \theta_1}:\]</span> the fraction of the interval that <span class="math inline">\([a, b]\)</span> covers. Two subintervals of the same length always have the same probability.</p>
+<p>The CDF follows the same way: <span class="math display">\[F(y) = \begin{cases}0, &amp; y &lt; \theta_1,\\ \dfrac{y - \theta_1}{\theta_2 - \theta_1}, &amp; \theta_1\le y\le\theta_2,\\ 1, &amp; y &gt; \theta_2,\end{cases}\]</span> a straight ramp from 0 to 1. (<a href="./04-02-continuous.html#worked-examples">Example 2 on the previous page</a> was <span class="math inline">\(\text{Unif}(0, 1)\)</span>.)</p>
+</section><section id="mean-variance-and-mgf" class="level2"><h2 class="anchored" data-anchor-id="mean-variance-and-mgf">Mean, variance and MGF</h2>
+<div class="thm">
+<p><span class="box-title">Theorem 4.6 · Mean and variance of the uniform</span></p>
+<p>If <span class="math inline">\(Y\sim\text{Unif}(\theta_1, \theta_2)\)</span>, then <span class="math display">\[\mu = E(Y) = \frac{\theta_1 + \theta_2}{2},\qquad\sigma^2 = V(Y) = \frac{(\theta_2 - \theta_1)^2}{12}.\]</span></p>
+</div>
+<p><strong>Proof of <span class="math inline">\(E(Y)\)</span>.</strong> <span class="math display">\[E(Y) = \int_{\theta_1}^{\theta_2}y\cdot\frac{1}{\theta_2 - \theta_1}\,dy = \frac{1}{\theta_2 - \theta_1}\left[\frac{y^2}{2}\right]_{\theta_1}^{\theta_2} = \frac{\theta_2^2 - \theta_1^2}{2(\theta_2 - \theta_1)} = \frac{(\theta_2 - \theta_1)(\theta_2 + \theta_1)}{2(\theta_2 - \theta_1)} = \frac{\theta_1 + \theta_2}{2}.\]</span> The mean is the midpoint, as symmetry demands.</p>
+<p><strong>Proof of <span class="math inline">\(V(Y)\)</span></strong> (WMS 4.41). Similarly, <span class="math inline">\(E(Y^2) = \dfrac{\theta_2^3 - \theta_1^3}{3(\theta_2 - \theta_1)} = \dfrac{\theta_2^2 + \theta_1\theta_2 + \theta_1^2}{3}\)</span>, so <span class="math display">\[V(Y) = \frac{\theta_2^2 + \theta_1\theta_2 + \theta_1^2}{3} - \frac{(\theta_1 + \theta_2)^2}{4} = \frac{4\theta_2^2 + 4\theta_1\theta_2 + 4\theta_1^2 - 3\theta_1^2 - 6\theta_1\theta_2 - 3\theta_2^2}{12} = \frac{(\theta_2 - \theta_1)^2}{12}.\]</span> The variance depends only on the <strong>length</strong> of the interval, not where it sits.</p>
+<div class="thm">
+<p><span class="box-title">Theorem · MGF of the uniform</span></p>
+<p>If <span class="math inline">\(Y\sim\text{Unif}(\theta_1, \theta_2)\)</span>, then <span class="math display">\[m(t) = \frac{e^{t\theta_2} - e^{t\theta_1}}{t(\theta_2 - \theta_1)},\quad t\ne0,\qquad m(0) = 1.\]</span></p>
+</div>
+<p><strong>Proof</strong> (WMS 4.141). <span class="math display">\[m(t) = \int_{\theta_1}^{\theta_2}\frac{e^{ty}}{\theta_2 - \theta_1}\,dy = \frac{1}{\theta_2 - \theta_1}\left[\frac{e^{ty}}{t}\right]_{\theta_1}^{\theta_2} = \frac{e^{t\theta_2} - e^{t\theta_1}}{t(\theta_2 - \theta_1)}.\]</span> At <span class="math inline">\(t = 0\)</span> the formula is <span class="math inline">\(0/0\)</span>; by L’Hôpital (or directly, <span class="math inline">\(E(e^0) = 1\)</span>) we get <span class="math inline">\(m(0) = 1\)</span>. Differentiating this MGF is messy, so for the uniform the direct integrals above are the easier route to the moments.</p>
+<div class="example">
+<p><span class="box-title">Example 2 · Class notes: the elevator, continued</span></p>
+<p>With <span class="math inline">\(Y\sim\text{Unif}(0, 40)\)</span>: (a) what’s the probability we wait between 10 and 20 seconds? (b) Less than 10 seconds? (c) Find the mean and variance of the wait time.</p>
+<p><span class="solution-label">Solution</span></p>
+<p><strong>(a)</strong> <span class="math inline">\(P(10\le Y\le20) = \dfrac{20 - 10}{40} = 0.25\)</span>.</p>
+<p><strong>(b)</strong> <span class="math inline">\(P(Y &lt; 10) = \dfrac{10 - 0}{40} = 0.25\)</span>: the same, since both intervals have length 10.</p>
+<p><strong>(c)</strong> <span class="math inline">\(E(Y) = \dfrac{0 + 40}{2} = 20\)</span> seconds; <span class="math inline">\(V(Y) = \dfrac{40^2}{12} = 133.3\)</span> seconds², so <span class="math inline">\(\sigma = 11.5\)</span> seconds.</p>
+</div>
+<div class="cell">
+<div class="sourceCode" id="cb1"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/stats/Uniform.html">punif</a></span><span class="op">(</span><span class="fl">20</span>, <span class="fl">0</span>, <span class="fl">40</span><span class="op">)</span> <span class="op">-</span> <span class="fu"><a href="https://rdrr.io/r/stats/Uniform.html">punif</a></span><span class="op">(</span><span class="fl">10</span>, <span class="fl">0</span>, <span class="fl">40</span><span class="op">)</span>    <span class="co"># (a)</span></span>
+<span><span class="co">#&gt; [1] 0.25</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/stats/Uniform.html">punif</a></span><span class="op">(</span><span class="fl">10</span>, <span class="fl">0</span>, <span class="fl">40</span><span class="op">)</span>                       <span class="co"># (b)</span></span>
+<span><span class="co">#&gt; [1] 0.25</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span>mean <span class="op">=</span> <span class="fl">20</span>, var <span class="op">=</span> <span class="fl">40</span><span class="op">^</span><span class="fl">2</span><span class="op">/</span><span class="fl">12</span>, sd <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/MathFun.html">sqrt</a></span><span class="op">(</span><span class="fl">40</span><span class="op">^</span><span class="fl">2</span><span class="op">/</span><span class="fl">12</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="co">#&gt;      mean       var        sd </span></span>
+<span><span class="co">#&gt;  20.00000 133.33333  11.54701</span></span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+</div>
+<p>R’s uniform functions take the endpoints: <code>dunif(y, min, max)</code>, <code>punif(q, min, max)</code>, <code>qunif(p, min, max)</code>, <code>runif(n, min, max)</code>.</p>
+</section><section id="the-uniform-and-the-poisson-process" class="level2"><h2 class="anchored" data-anchor-id="the-uniform-and-the-poisson-process">The uniform and the Poisson process</h2>
+<p>The uniform shows up naturally alongside the <a href="./03-08-poisson.html">Poisson</a>. If the number of events (calls to a switchboard, customers at a counter) in <span class="math inline">\((0, t)\)</span> is Poisson, and we know <strong>exactly one</strong> event occurred in that interval, then the time at which it occurred is <strong>uniformly distributed on <span class="math inline">\((0, t)\)</span></strong>. Given the count, the Poisson process has no preference for when events happen.</p>
+<div class="example">
+<p><span class="box-title">Example 3 · WMS Example 4.7: one customer in 30 minutes</span></p>
+<p>Customer arrivals follow a Poisson process. During a given 30-minute period, exactly one customer arrived. What’s the probability they arrived during the last 5 minutes?</p>
+<p><span class="solution-label">Solution</span></p>
+<p>Given one arrival, the arrival time <span class="math inline">\(Y\sim\text{Unif}(0, 30)\)</span>, so <span class="math display">\[P(25\le Y\le30) = \frac{30 - 25}{30} = \frac16.\]</span> Any other 5-minute window has the same probability, 1/6.</p>
+</div>
+</section><section id="practice-problems" class="level2"><h2 class="anchored" data-anchor-id="practice-problems">Practice problems</h2>
+<p><strong>WMS 4.39 &amp; 4.40.</strong> A parachutist lands at a random point on a line between markers <span class="math inline">\(A\)</span> and <span class="math inline">\(B\)</span>. (a) Find the probability that she is closer to <span class="math inline">\(A\)</span> than to <span class="math inline">\(B\)</span>. (b) Find the probability that her distance to <span class="math inline">\(A\)</span> is more than three times her distance to <span class="math inline">\(B\)</span>. (c) Three parachutists land independently this way. What is the probability that exactly one lands past the midpoint?</p>
+<div class="callout callout-style-default callout-tip callout-titled">
+<div class="callout-header d-flex align-content-center" data-bs-toggle="collapse" data-bs-target=".callout-1-contents" aria-controls="callout-1" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+Solution
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-1" class="callout-1-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<p>Put <span class="math inline">\(A\)</span> at 0 and <span class="math inline">\(B\)</span> at 1 (any length works, since only fractions matter), so <span class="math inline">\(Y\sim\text{Unif}(0, 1)\)</span>.</p>
+<p><strong>(a)</strong> Closer to <span class="math inline">\(A\)</span> means <span class="math inline">\(Y &lt; 1/2\)</span>: probability <span class="math inline">\(0.5\)</span>.</p>
+<p><strong>(b)</strong> <span class="math inline">\(Y &gt; 3(1 - Y)\iff4Y &gt; 3\iff Y &gt; 3/4\)</span>: probability <span class="math inline">\(0.25\)</span>.</p>
+<p><strong>(c)</strong> Each lands past the midpoint with probability <span class="math inline">\(1/2\)</span>, independently, so the number who do is <span class="math inline">\(\text{Bin}(3, 1/2)\)</span>: <span class="math inline">\(P(\text{exactly }1) = \binom31(0.5)^3 = 0.375\)</span>.</p>
+</div>
+</div>
+</div>
+<p><strong>WMS 4.43.</strong> A random circle has radius uniformly distributed on <span class="math inline">\((0, 1)\)</span>. Find the mean and variance of its area <span class="math inline">\(A = \pi R^2\)</span>.</p>
+<div class="callout callout-style-default callout-tip callout-titled">
+<div class="callout-header d-flex align-content-center" data-bs-toggle="collapse" data-bs-target=".callout-2-contents" aria-controls="callout-2" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+Solution
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-2" class="callout-2-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<p><span class="math inline">\(E(R^k) = \int_0^1r^k\,dr = \frac{1}{k+1}\)</span>. So <span class="math display">\[E(A) = \pi E(R^2) = \frac\pi3 = 1.047,\qquad E(A^2) = \pi^2E(R^4) = \frac{\pi^2}{5},\]</span> <span class="math display">\[V(A) = \frac{\pi^2}{5} - \frac{\pi^2}{9} = \frac{4\pi^2}{45} = 0.877.\]</span> Note that <span class="math inline">\(E(A) = \pi/3\ne\pi[E(R)]^2 = \pi/4\)</span>: in general <span class="math inline">\(E[g(Y)]\ne g(E[Y])\)</span>.</p>
+</div>
+</div>
+</div>
+<p><strong>WMS 4.45–4.46.</strong> Low bids on intrastate shipping contracts are uniform between 20 and 25 (thousands of dollars). Find the probability that the next low bid is (a) below $22,000; (b) above $24,000. (c) Find the expected low bid.</p>
+<div class="callout callout-style-default callout-tip callout-titled">
+<div class="callout-header d-flex align-content-center" data-bs-toggle="collapse" data-bs-target=".callout-3-contents" aria-controls="callout-3" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+Solution
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-3" class="callout-3-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<p><strong>(a)</strong> <span class="math inline">\((22 - 20)/5 = 0.4\)</span>. <strong>(b)</strong> <span class="math inline">\((25 - 24)/5 = 0.2\)</span>. <strong>(c)</strong> <span class="math inline">\(E(Y) = (20 + 25)/2 = 22.5\)</span>, i.e.&nbsp;$22,500.</p>
+</div>
+</div>
+</div>
+<p><strong>WMS 4.47.</strong> The delivery time <span class="math inline">\(Y\)</span> of a replacement board is uniform on 1 to 5 days. The cost of a failure is <span class="math inline">\(C = c_0 + c_1Y^2\)</span>. (a) Find <span class="math inline">\(P(Y &gt; 2)\)</span>. (b) Find <span class="math inline">\(E(C)\)</span> in terms of <span class="math inline">\(c_0\)</span> and <span class="math inline">\(c_1\)</span>.</p>
+<div class="callout callout-style-default callout-tip callout-titled">
+<div class="callout-header d-flex align-content-center" data-bs-toggle="collapse" data-bs-target=".callout-4-contents" aria-controls="callout-4" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+Solution
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-4" class="callout-4-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<p><strong>(a)</strong> <span class="math inline">\((5 - 2)/4 = 0.75\)</span>.</p>
+<p><strong>(b)</strong> <span class="math inline">\(E(Y^2) = \dfrac14\int_1^5y^2\,dy = \dfrac{125 - 1}{12} = \dfrac{31}{3}\)</span>, so <span class="math inline">\(E(C) = c_0 + \dfrac{31}{3}c_1\)</span>. (Or use <span class="math inline">\(E(Y^2) = V(Y) + \mu^2 = \frac{16}{12} + 9 = \frac{31}{3}\)</span>.)</p>
+</div>
+</div>
+</div>
+<p><strong>WMS 4.48.</strong> Starting at midnight, a computer center is up for one hour, then down for two, on a repeating cycle. Someone calls at a random time between midnight and 5:00 A.M. What’s the probability the center is up?</p>
+<div class="callout callout-style-default callout-tip callout-titled">
+<div class="callout-header d-flex align-content-center" data-bs-toggle="collapse" data-bs-target=".callout-5-contents" aria-controls="callout-5" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+Solution
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-5" class="callout-5-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<p>The center is up during <span class="math inline">\([0, 1)\)</span> and <span class="math inline">\([3, 4)\)</span>, a total of 2 of the 5 hours. With <span class="math inline">\(Y\sim\text{Unif}(0, 5)\)</span>: <span class="math inline">\(P(\text{up}) = 2/5 = 0.4\)</span>.</p>
+</div>
+</div>
+</div>
+<p><strong>WMS 4.51–4.52.</strong> The cycle time for concrete trucks is uniform on 50 to 70 minutes. (a) Find <span class="math inline">\(P(Y &gt; 65\mid Y &gt; 55)\)</span>. (b) Find the mean and variance.</p>
+<div class="callout callout-style-default callout-tip callout-titled">
+<div class="callout-header d-flex align-content-center" data-bs-toggle="collapse" data-bs-target=".callout-6-contents" aria-controls="callout-6" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+Solution
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-6" class="callout-6-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<p><strong>(a)</strong> <span class="math inline">\(\dfrac{P(Y &gt; 65)}{P(Y &gt; 55)} = \dfrac{5/20}{15/20} = \dfrac13\)</span>. Conditioning a uniform on a subinterval gives another uniform, here on <span class="math inline">\((55, 70)\)</span>.</p>
+<p><strong>(b)</strong> <span class="math inline">\(\mu = 60\)</span> minutes, <span class="math inline">\(\sigma^2 = 20^2/12 = 33.3\)</span>.</p>
+</div>
+</div>
+</div>
+<p><strong>WMS 4.53.</strong> Defective boards from a soldering machine follow a Poisson process. During one eight-hour day, exactly one defective board was found. Find the probability it was produced (a) in the first hour; (b) in the last hour. (c) Given that none was produced in the first four hours, find the probability it was made in the fifth hour.</p>
+<div class="callout callout-style-default callout-tip callout-titled">
+<div class="callout-header d-flex align-content-center" data-bs-toggle="collapse" data-bs-target=".callout-7-contents" aria-controls="callout-7" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+Solution
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-7" class="callout-7-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<p>Given one event, its time <span class="math inline">\(Y\sim\text{Unif}(0, 8)\)</span>.</p>
+<p><strong>(a)</strong> <span class="math inline">\(1/8\)</span>. <strong>(b)</strong> <span class="math inline">\(1/8\)</span>. <strong>(c)</strong> <span class="math inline">\(P(4 &lt; Y &lt; 5\mid Y &gt; 4) = \dfrac{1/8}{4/8} = \dfrac14\)</span>.</p>
+</div>
+</div>
+</div>
+</section><section id="further-practice" class="level2"><h2 class="anchored" data-anchor-id="further-practice">Further practice</h2>
+<div class="further">
+<ol>
+<li>
+<strong>WMS 4.38.</strong> For <span class="math inline">\(Y\sim\text{Unif}(0, 1)\)</span>, find <span class="math inline">\(F(y)\)</span>, and show that <span class="math inline">\(P(a\le Y\le a + b)\)</span> depends only on <span class="math inline">\(b\)</span>.</li>
+<li>
+<strong>WMS 4.42.</strong> Find the median of <span class="math inline">\(\text{Unif}(\theta_1, \theta_2)\)</span>.</li>
+<li>
+<strong>WMS 4.44.</strong> River depth change <span class="math inline">\(Y\)</span> has <span class="math inline">\(f(y) = k\)</span> on <span class="math inline">\([-2, 2]\)</span>. Find <span class="math inline">\(k\)</span> and <span class="math inline">\(F(y)\)</span>.</li>
+<li>
+<strong>WMS 4.49.</strong> A call arrives at random within one minute; the switchboard was fully busy for the first 15 seconds. What’s the probability the call arrived when it wasn’t busy?</li>
+<li>
+<strong>WMS 4.54–4.55.</strong> Arrival-time measurement errors are uniform on <span class="math inline">\((-0.05, 0.05)\)</span> µs. Find P(accurate to within 0.01 µs), the mean and the variance. Repeat for errors uniform on <span class="math inline">\((-0.02, 0.05)\)</span>.</li>
+<li>
+<strong>WMS 4.56.</strong> In Example 3, find P(the customer arrives in the last 5 minutes | no one arrives in the first 10 minutes).</li>
+<li>
+<strong>WMS 4.57.</strong> Particle diameters are uniform on <span class="math inline">\((0.01, 0.05)\)</span> cm. Find the mean and variance of the particle volume <span class="math inline">\(\frac43\pi r^3\)</span>.</li>
+<li>
+<strong>WMS 4.142.</strong> For <span class="math inline">\(Y\sim\text{Unif}(0, 1)\)</span> and <span class="math inline">\(a &gt; 0\)</span>, use MGFs to identify the distributions of <span class="math inline">\(aY\)</span>, <span class="math inline">\(-aY\)</span>, and <span class="math inline">\(aY + b\)</span>.</li>
+</ol>
+<div class="callout callout-style-default callout-note callout-titled">
+<div class="callout-header d-flex align-content-center" data-bs-toggle="collapse" data-bs-target=".callout-8-contents" aria-controls="callout-8" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+Answers
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-8" class="callout-8-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<ol>
+<li>
+<span class="math inline">\(F(y) = y\)</span> on <span class="math inline">\([0, 1]\)</span>; <span class="math inline">\(P(a\le Y\le a + b) = b\)</span>, whatever <span class="math inline">\(a\)</span> is.</li>
+<li>Solve <span class="math inline">\((\phi - \theta_1)/(\theta_2 - \theta_1) = 1/2\)</span>: <span class="math inline">\(\phi_{.5} = (\theta_1 + \theta_2)/2\)</span>, equal to the mean.</li>
+<li>
+<span class="math inline">\(k = 1/4\)</span>; <span class="math inline">\(F(y) = 0\)</span> for <span class="math inline">\(y &lt; -2\)</span>, <span class="math inline">\((y + 2)/4\)</span> on <span class="math inline">\([-2, 2]\)</span>, <span class="math inline">\(1\)</span> for <span class="math inline">\(y &gt; 2\)</span>.</li>
+<li>
+<span class="math inline">\(45/60 = 0.75\)</span>.</li>
+<li>
+<span class="math inline">\(0.02/0.1 = 0.2\)</span>; mean 0, variance <span class="math inline">\(0.1^2/12 = 0.000833\)</span>. Then: <span class="math inline">\(0.02/0.07 = 0.286\)</span>; mean <span class="math inline">\(0.015\)</span>, variance <span class="math inline">\(0.07^2/12 = 0.000408\)</span>.</li>
+<li>Given <span class="math inline">\(Y &gt; 10\)</span>, <span class="math inline">\(Y\sim\text{Unif}(10, 30)\)</span>: <span class="math inline">\(5/20 = 0.25\)</span>.</li>
+<li>Radius <span class="math inline">\(r = d/2\sim\text{Unif}(0.005, 0.025)\)</span>. <span class="math inline">\(E(V) = 2.04\times10^{-5}\)</span> cm³, <span class="math inline">\(V(V) = 3.48\times10^{-10}\)</span>.</li>
+<li>
+<span class="math inline">\(m_{aY}(t) = m_Y(at) = \frac{e^{at} - 1}{at}\)</span>: <span class="math inline">\(\text{Unif}(0, a)\)</span>. <span class="math inline">\(-aY\)</span>: <span class="math inline">\(\text{Unif}(-a, 0)\)</span>. <span class="math inline">\(aY + b\)</span>: <span class="math inline">\(e^{bt}\frac{e^{at} - 1}{at} = \frac{e^{(a+b)t} - e^{bt}}{at}\)</span>: <span class="math inline">\(\text{Unif}(b, a + b)\)</span>. Uniqueness of MGFs does the identifying.</li>
+</ol>
+</div>
+</div>
+</div>
+</div>
+</section><section id="hw-4-2-to-4-4" class="level2"><h2 class="anchored" data-anchor-id="hw-4-2-to-4-4">Homework solutions: §4.2–4.4</h2>
+<p>Every assigned problem from §4.2–4.4, both <strong>turn-in</strong> and <strong>practice</strong>, worked step by step. (Some also appear in shorter form in the practice sections of the earlier pages; the versions here show every step.)</p>
+<table class="caption-top table">
+<thead><tr class="header">
+<th style="text-align: left;">Section</th>
+<th style="text-align: left;">Turn in</th>
+<th style="text-align: left;">Practice</th>
+</tr></thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;"><a href="#hw-4-2">§4.2 Quantiles</a></td>
+<td style="text-align: left;">4.10a, 4.12b</td>
+<td style="text-align: left;">none</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><a href="#hw-4-3">§4.3 Expected values</a></td>
+<td style="text-align: left;">4.22, 4.30, 4.32</td>
+<td style="text-align: left;">4.21, 4.25, 4.31</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><a href="#hw-4-4">§4.4 Uniform</a></td>
+<td style="text-align: left;">4.48, 4.50</td>
+<td style="text-align: left;">4.39, 4.41, 4.43, 4.51, 4.53</td>
+</tr>
+</tbody>
+</table>
+<div class="callout callout-style-default callout-note callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+Hint from the course page
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>For 4.30(c) and 4.31(b): <strong>Tchebysheff’s theorem still holds for continuous random variables.</strong> For any <span class="math inline">\(k &gt; 0\)</span>, <span class="math inline">\(P(|Y - \mu| &lt; k\sigma)\ge1 - 1/k^2\)</span>. “At least 75%” means <span class="math inline">\(k = 2\)</span>.</p>
+</div>
+</div>
+<section id="hw-4-2" class="level3"><h3 class="anchored" data-anchor-id="hw-4-2">§4.2 Quantiles</h3>
+<section id="turn-in" class="level4"><h4 class="anchored" data-anchor-id="turn-in">Turn in</h4>
+<p><strong>WMS 4.10(a).</strong> Refer to the density of Exercise 4.8, <span class="math inline">\(f(y) = ky(1 - y)\)</span> for <span class="math inline">\(0\le y\le1\)</span>. Find the .95-quantile <span class="math inline">\(\phi_{.95}\)</span>, such that <span class="math inline">\(P(Y\le\phi_{.95}) = .95\)</span>.</p>
+<div class="callout callout-style-default callout-tip callout-titled">
+<div class="callout-header d-flex align-content-center" data-bs-toggle="collapse" data-bs-target=".callout-10-contents" aria-controls="callout-10" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+Solution
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-10" class="callout-10-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<p><span class="step">Step 1. Find <span class="math inline">\(k\)</span> (from 4.8).</span> <span class="math inline">\(\displaystyle\int_0^1ky(1 - y)\,dy = k\left[\frac{y^2}{2} - \frac{y^3}{3}\right]_0^1 = \frac k6 = 1\)</span>, so <span class="math inline">\(k = 6\)</span>.</p>
+<p><span class="step">Step 2. Find <span class="math inline">\(F\)</span>.</span> For <span class="math inline">\(0\le y\le1\)</span>: <span class="math inline">\(\displaystyle F(y) = \int_0^y6t(1 - t)\,dt = 3y^2 - 2y^3\)</span> (with <span class="math inline">\(F = 0\)</span> for <span class="math inline">\(y &lt; 0\)</span> and <span class="math inline">\(F = 1\)</span> for <span class="math inline">\(y &gt; 1\)</span>).</p>
+<p><span class="step">Step 3. Set <span class="math inline">\(F(\phi) = .95\)</span>.</span> <span class="math display">\[3\phi^2 - 2\phi^3 = .95\iff g(\phi) = 2\phi^3 - 3\phi^2 + .95 = 0.\]</span> This cubic doesn’t factor nicely, so solve it numerically <strong>inside the support <span class="math inline">\([0, 1]\)</span></strong>.</p>
+<p><span class="step">Step 4. Bracket the root.</span> <span class="math inline">\(g(0.86) = +0.0033\)</span> and <span class="math inline">\(g(0.87) = -0.0037\)</span>. The sign change puts the root between 0.86 and 0.87.</p>
+<p><span class="step">Step 5. Refine (one Newton step).</span> <span class="math inline">\(g'(\phi) = 6\phi^2 - 6\phi\)</span>, so <span class="math inline">\(g'(0.86) = -0.7224\)</span>, and <span class="math display">\[\phi\approx0.86 - \frac{0.0033}{-0.7224} = 0.8646.\]</span></p>
+<p><span class="math display">\[\boxed{\phi_{.95}\approx0.865}\]</span></p>
+<p><strong>Why only one answer?</strong> The cubic has three real roots (<span class="math inline">\(-0.49\)</span>, <span class="math inline">\(0.865\)</span>, <span class="math inline">\(1.03\)</span>), but only one is in <span class="math inline">\([0, 1]\)</span>, the only place where <span class="math inline">\(F(y) = 3y^2 - 2y^3\)</span>. And <span class="math inline">\(F\)</span> is strictly increasing there (<span class="math inline">\(f &gt; 0\)</span>), so it crosses .95 exactly once. A calculator solver or <code>uniroot(function(y) 3*y^2 - 2*y^3 - 0.95, c(0, 1))</code> gives the same value.</p>
+<p>(Part (b), <span class="math inline">\(P(Y &lt; y_0) = .95\)</span>, gives the <strong>same</strong> <span class="math inline">\(y_0\)</span>, because <span class="math inline">\(P(Y = y_0) = 0\)</span> for a continuous <span class="math inline">\(Y\)</span>.)</p>
+</div>
+</div>
+</div>
+<p><strong>WMS 4.12(b).</strong> A transistor’s lifetime <span class="math inline">\(Y\)</span> (hundreds of hours) has <span class="math inline">\(F(y) = 1 - e^{-y^2}\)</span> for <span class="math inline">\(y\ge0\)</span> (<span class="math inline">\(0\)</span> otherwise). Find the 30th percentile, <span class="math inline">\(\phi_{.30}\)</span>.</p>
+<div class="callout callout-style-default callout-tip callout-titled">
+<div class="callout-header d-flex align-content-center" data-bs-toggle="collapse" data-bs-target=".callout-11-contents" aria-controls="callout-11" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+Solution
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-11" class="callout-11-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<p>Set <span class="math inline">\(F(\phi) = .30\)</span> and solve for <span class="math inline">\(\phi\)</span>: <span class="math display">\[1 - e^{-\phi^2} = .30\iff e^{-\phi^2} = .70\iff\phi^2 = -\ln(.70) = 0.3567\iff\phi_{.30} = \sqrt{0.3567} = 0.597.\]</span> Take the positive root, since lifetimes are nonnegative. So 30% of transistors fail within about <strong>59.7 hours</strong>.</p>
+<p><em>Check:</em> <span class="math inline">\(F(0.597) = 1 - e^{-0.3567} = 1 - 0.700 = 0.300\)</span> ✓.</p>
+</div>
+</div>
+</div>
+</section></section><section id="hw-4-3" class="level3"><h3 class="anchored" data-anchor-id="hw-4-3">§4.3 Expected values</h3>
+<section id="turn-in-1" class="level4"><h4 class="anchored" data-anchor-id="turn-in-1">Turn in</h4>
+<p><strong>WMS 4.22.</strong> If <span class="math inline">\(f(y) = 0.2\)</span> for <span class="math inline">\(-1 &lt; y\le0\)</span>, <span class="math inline">\(0.2 + 1.2y\)</span> for <span class="math inline">\(0 &lt; y\le1\)</span>, and <span class="math inline">\(0\)</span> elsewhere (Exercise 4.18), find the mean and variance of <span class="math inline">\(Y\)</span>.</p>
+<div class="callout callout-style-default callout-tip callout-titled">
+<div class="callout-header d-flex align-content-center" data-bs-toggle="collapse" data-bs-target=".callout-12-contents" aria-controls="callout-12" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+Solution
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-12" class="callout-12-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<p>A piecewise density means piecewise integrals: split every integral at <span class="math inline">\(y = 0\)</span>.</p>
+<p><span class="step">Step 1. <span class="math inline">\(E(Y)\)</span>.</span> <span class="math display">\[E(Y) = \int_{-1}^0y(0.2)\,dy + \int_0^1y(0.2 + 1.2y)\,dy = 0.2\left[\frac{y^2}{2}\right]_{-1}^0 + \left[0.1y^2 + 0.4y^3\right]_0^1 = -0.1 + 0.5 = 0.4.\]</span></p>
+<p><span class="step">Step 2. <span class="math inline">\(E(Y^2)\)</span>.</span> <span class="math display">\[E(Y^2) = \int_{-1}^0 0.2y^2\,dy + \int_0^1(0.2y^2 + 1.2y^3)\,dy = \frac{0.2}{3} + \left(\frac{0.2}{3} + 0.3\right) = 0.0667 + 0.3667 = 0.4333.\]</span></p>
+<p><span class="step">Step 3. Variance.</span> <span class="math display">\[V(Y) = 0.4333 - 0.4^2 = 0.2733,\qquad\sigma = 0.523.\]</span></p>
+<p><em>Check that <span class="math inline">\(f\)</span> is valid:</em> <span class="math inline">\(0.2(1) + [0.2 + 0.6] = 1\)</span> ✓ (that’s where 4.18’s <span class="math inline">\(c = 1.2\)</span> came from).</p>
+</div>
+</div>
+</div>
+<p><strong>WMS 4.30.</strong> The proportion of time <span class="math inline">\(Y\)</span> that an industrial robot operates during a 40-hour week has <span class="math inline">\(f(y) = 2y\)</span> for <span class="math inline">\(0\le y\le1\)</span>. (a) Find <span class="math inline">\(E(Y)\)</span> and <span class="math inline">\(V(Y)\)</span>. (b) Weekly profit is <span class="math inline">\(X = 200Y - 60\)</span>. Find <span class="math inline">\(E(X)\)</span> and <span class="math inline">\(V(X)\)</span>. (c) Find an interval in which the profit should lie for at least 75% of the weeks.</p>
+<div class="callout callout-style-default callout-tip callout-titled">
+<div class="callout-header d-flex align-content-center" data-bs-toggle="collapse" data-bs-target=".callout-13-contents" aria-controls="callout-13" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+Solution
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-13" class="callout-13-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<p><strong>(a)</strong> <span class="math display">\[E(Y) = \int_0^1y(2y)\,dy = \frac23,\qquad E(Y^2) = \int_0^12y^3\,dy = \frac12,\qquad V(Y) = \frac12 - \frac49 = \frac{1}{18} = 0.0556.\]</span></p>
+<p><strong>(b)</strong> <span class="math inline">\(X\)</span> is linear in <span class="math inline">\(Y\)</span>, so use <span class="math inline">\(E(aY + b) = aE(Y) + b\)</span> and <span class="math inline">\(V(aY + b) = a^2V(Y)\)</span>: <span class="math display">\[E(X) = 200\cdot\frac23 - 60 = \$73.33,\qquad V(X) = 200^2\cdot\frac{1}{18} = 2222.2,\qquad\sigma_X = \$47.14.\]</span></p>
+<p><strong>(c)</strong> We know nothing about the <em>shape</em> of <span class="math inline">\(X\)</span>’s distribution beyond its mean and SD, which is exactly when <strong>Tchebysheff</strong> applies. “At least 75%” means <span class="math inline">\(1 - 1/k^2 = .75\)</span>, so <span class="math inline">\(k = 2\)</span>: <span class="math display">\[P(|X - 73.33| &lt; 2(47.14))\ge.75\quad\Rightarrow\quad(73.33 - 94.28,\ 73.33 + 94.28) = (-\$20.95,\ \$167.61).\]</span> Profit lies in this interval for at least 75% of weeks. (Since <span class="math inline">\(Y\le1\)</span>, profit can never exceed <span class="math inline">\(\$140\)</span>, so <span class="math inline">\((-\$20.95, \$140]\)</span> says the same thing more tightly.)</p>
+</div>
+</div>
+</div>
+<p><strong>WMS 4.32.</strong> Weekly CPU time (hours) has <span class="math inline">\(f(y) = \frac{3}{64}y^2(4 - y)\)</span> for <span class="math inline">\(0\le y\le4\)</span>. (a) Find the expected value and variance of weekly CPU time. (b) CPU time costs the firm $200 per hour. Find the expected value and variance of the weekly cost. (c) Would you expect the weekly cost to exceed $600 very often? Why?</p>
+<div class="callout callout-style-default callout-tip callout-titled">
+<div class="callout-header d-flex align-content-center" data-bs-toggle="collapse" data-bs-target=".callout-14-contents" aria-controls="callout-14" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+Solution
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-14" class="callout-14-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<p><strong>(a)</strong> Multiply out first: <span class="math inline">\(y\cdot y^2(4 - y) = 4y^3 - y^4\)</span>. <span class="math display">\[E(Y) = \frac{3}{64}\int_0^4(4y^3 - y^4)\,dy = \frac{3}{64}\left[y^4 - \frac{y^5}{5}\right]_0^4 = \frac{3}{64}\left(256 - 204.8\right) = 2.4\text{ hours}.\]</span> <span class="math display">\[E(Y^2) = \frac{3}{64}\int_0^4(4y^4 - y^5)\,dy = \frac{3}{64}\left[\frac{4y^5}{5} - \frac{y^6}{6}\right]_0^4 = \frac{3}{64}(819.2 - 682.67) = 6.4.\]</span> <span class="math display">\[V(Y) = 6.4 - 2.4^2 = 0.64,\qquad\sigma_Y = 0.8\text{ hours}.\]</span></p>
+<p><strong>(b)</strong> The weekly cost is <span class="math inline">\(C = 200Y\)</span>: <span class="math display">\[E(C) = 200(2.4) = \$480,\qquad V(C) = 200^2(0.64) = 25{,}600,\qquad\sigma_C = \$160.\]</span></p>
+<p><strong>(c)</strong> $600 corresponds to <span class="math inline">\(Y = 3\)</span> hours, which is <span class="math inline">\((600 - 480)/160 = 0.75\)</span> standard deviations above the mean. That’s not far out at all, so we <strong>would</strong> expect it fairly often. (Tchebysheff only says something for <span class="math inline">\(k &gt; 1\)</span>, so it can’t rule this out.) In fact we can compute it exactly: <span class="math display">\[P(C &gt; 600) = P(Y &gt; 3) = \frac{3}{64}\int_3^4(4y^2 - y^3)\,dy = \frac{3}{64}\left[\frac{4y^3}{3} - \frac{y^4}{4}\right]_3^4 = \frac{3}{64}(5.583) = 0.262.\]</span> About one week in four.</p>
+</div>
+</div>
+</div>
+</section><section id="practice" class="level4"><h4 class="anchored" data-anchor-id="practice">Practice</h4>
+<p><strong>WMS 4.21.</strong> If <span class="math inline">\(f(y) = \frac32y^2 + y\)</span> for <span class="math inline">\(0\le y\le1\)</span> (Exercise 4.17), find the mean and variance of <span class="math inline">\(Y\)</span>.</p>
+<div class="callout callout-style-default callout-tip callout-titled">
+<div class="callout-header d-flex align-content-center" data-bs-toggle="collapse" data-bs-target=".callout-15-contents" aria-controls="callout-15" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+Solution
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-15" class="callout-15-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<p><span class="math display">\[E(Y) = \int_0^1\left(\tfrac32y^3 + y^2\right)dy = \frac38 + \frac13 = \frac{17}{24} = 0.7083,\]</span> <span class="math display">\[E(Y^2) = \int_0^1\left(\tfrac32y^4 + y^3\right)dy = \frac{3}{10} + \frac14 = \frac{11}{20} = 0.55,\]</span> <span class="math display">\[V(Y) = \frac{11}{20} - \left(\frac{17}{24}\right)^2 = 0.55 - 0.5017 = 0.0483,\qquad\sigma = 0.220.\]</span></p>
+</div>
+</div>
+</div>
+<p><strong>WMS 4.25.</strong> If <span class="math inline">\(Y\)</span> has distribution function <span class="math inline">\(F(y) = 0\)</span> for <span class="math inline">\(y\le0\)</span>, <span class="math inline">\(y/8\)</span> for <span class="math inline">\(0 &lt; y &lt; 2\)</span>, <span class="math inline">\(y^2/16\)</span> for <span class="math inline">\(2\le y &lt; 4\)</span>, and <span class="math inline">\(1\)</span> for <span class="math inline">\(y\ge4\)</span> (Exercise 4.19), find the mean and variance.</p>
+<div class="callout callout-style-default callout-tip callout-titled">
+<div class="callout-header d-flex align-content-center" data-bs-toggle="collapse" data-bs-target=".callout-16-contents" aria-controls="callout-16" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+Solution
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-16" class="callout-16-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<p><span class="step">Step 1. Differentiate to get <span class="math inline">\(f\)</span>.</span> <span class="math inline">\(f(y) = 1/8\)</span> on <span class="math inline">\((0, 2)\)</span> and <span class="math inline">\(y/8\)</span> on <span class="math inline">\((2, 4)\)</span>, and <span class="math inline">\(0\)</span> elsewhere. (Check: <span class="math inline">\(2/8 + (16 - 4)/16 = 0.25 + 0.75 = 1\)</span> ✓.)</p>
+<p><span class="step">Step 2. <span class="math inline">\(E(Y)\)</span>.</span> <span class="math display">\[E(Y) = \int_0^2\frac y8\,dy + \int_2^4\frac{y^2}{8}\,dy = \frac{4}{16} + \frac{64 - 8}{24} = 0.25 + 2.333 = \frac{31}{12} = 2.583.\]</span></p>
+<p><span class="step">Step 3. <span class="math inline">\(E(Y^2)\)</span>.</span> <span class="math display">\[E(Y^2) = \int_0^2\frac{y^2}{8}\,dy + \int_2^4\frac{y^3}{8}\,dy = \frac{8}{24} + \frac{256 - 16}{32} = 0.333 + 7.5 = \frac{47}{6} = 7.833.\]</span></p>
+<p><span class="step">Step 4. Variance.</span> <span class="math inline">\(V(Y) = \dfrac{47}{6} - \left(\dfrac{31}{12}\right)^2 = \dfrac{1128 - 961}{144} = \dfrac{167}{144} = 1.160\)</span>.</p>
+</div>
+</div>
+</div>
+<p><strong>WMS 4.31.</strong> The pH of water samples from a lake has <span class="math inline">\(f(y) = \frac38(7 - y)^2\)</span> for <span class="math inline">\(5\le y\le7\)</span>. (a) Find <span class="math inline">\(E(Y)\)</span> and <span class="math inline">\(V(Y)\)</span>. (b) Find an interval shorter than <span class="math inline">\((5, 7)\)</span> in which at least three-fourths of the pH measurements must lie. (c) Would you expect to see a pH below 5.5 very often? Why?</p>
+<div class="callout callout-style-default callout-tip callout-titled">
+<div class="callout-header d-flex align-content-center" data-bs-toggle="collapse" data-bs-target=".callout-17-contents" aria-controls="callout-17" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+Solution
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-17" class="callout-17-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<p><strong>(a)</strong> Substitute <span class="math inline">\(u = 7 - y\)</span> (so <span class="math inline">\(u\)</span> runs from 2 down to 0): <span class="math display">\[E(Y) = \int_5^7y\cdot\frac38(7 - y)^2\,dy = \int_0^2(7 - u)\frac38u^2\,du = 7(1) - \frac38\cdot\frac{16}{4} = 7 - 1.5 = 5.5.\]</span> (Here <span class="math inline">\(\int_0^2\frac38u^2du = 1\)</span>, and <span class="math inline">\(\frac38u^2\)</span> on <span class="math inline">\([0, 2]\)</span> is WMS Example 4.6’s density, with mean 1.5 and variance 0.15.) Since <span class="math inline">\(Y = 7 - U\)</span>, <span class="math inline">\(V(Y) = V(U) = 0.15\)</span> and <span class="math inline">\(\sigma = 0.387\)</span>. Direct integration gives the same.</p>
+<p><strong>(b)</strong> Tchebysheff with <span class="math inline">\(k = 2\)</span> (at least <span class="math inline">\(1 - 1/4 = 75\%\)</span>): <span class="math display">\[5.5\pm2(0.387) = (4.73,\ 6.27).\]</span> pH can’t go below 5, so at least 75% of measurements lie in <span class="math inline">\((5,\ 6.27)\)</span>, which is shorter than <span class="math inline">\((5, 7)\)</span> ✓.</p>
+<p><strong>(c)</strong> Compute it: <span class="math display">\[P(Y &lt; 5.5) = \int_5^{5.5}\frac38(7 - y)^2\,dy = \left[-\frac{(7 - y)^3}{8}\right]_5^{5.5} = \frac{8 - 3.375}{8} = 0.578.\]</span> <strong>Yes, often:</strong> more than half the time. The density is <em>highest</em> at 5 and decreases toward 7, so low pH values are the common ones. (Don’t let “below the mean” fool you into “rare.”)</p>
+</div>
+</div>
+</div>
+</section></section><section id="hw-4-4" class="level3"><h3 class="anchored" data-anchor-id="hw-4-4">§4.4 The uniform distribution</h3>
+<section id="turn-in-2" class="level4"><h4 class="anchored" data-anchor-id="turn-in-2">Turn in</h4>
+<p><strong>WMS 4.48.</strong> Beginning at midnight, a computer center is up for one hour and then down for two hours, on a regular cycle. A person unaware of the schedule calls at a random time between midnight and 5:00 A.M. What is the probability the center is up?</p>
+<div class="callout callout-style-default callout-tip callout-titled">
+<div class="callout-header d-flex align-content-center" data-bs-toggle="collapse" data-bs-target=".callout-18-contents" aria-controls="callout-18" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+Solution
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-18" class="callout-18-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<p>Let <span class="math inline">\(Y\)</span> = the time of the call, in hours after midnight. “At a random time” means <span class="math inline">\(Y\sim\text{Unif}(0, 5)\)</span>, with <span class="math inline">\(f(y) = 1/5\)</span>.</p>
+<p>Map the schedule onto <span class="math inline">\([0, 5]\)</span>: <strong>up</strong> <span class="math inline">\([0, 1)\)</span>, down <span class="math inline">\([1, 3)\)</span>, <strong>up</strong> <span class="math inline">\([3, 4)\)</span>, down <span class="math inline">\([4, 5]\)</span>.</p>
+<p>The probability is the total length of the “up” intervals over the total length: <span class="math display">\[P(\text{up}) = P(0\le Y &lt; 1) + P(3\le Y &lt; 4) = \frac15 + \frac15 = \frac25 = 0.4.\]</span></p>
+</div>
+</div>
+</div>
+<p><strong>WMS 4.50.</strong> A point randomly located in <span class="math inline">\((a, b)\)</span> is uniform on <span class="math inline">\((a, b)\)</span>. An efficiency expert picks a random location along a 500-foot assembly line. What is the probability that it is (a) within 25 feet of the end of the line? (b) within 25 feet of the beginning? (c) closer to the beginning than to the end?</p>
+<div class="callout callout-style-default callout-tip callout-titled">
+<div class="callout-header d-flex align-content-center" data-bs-toggle="collapse" data-bs-target=".callout-19-contents" aria-controls="callout-19" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+Solution
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-19" class="callout-19-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<p>Let <span class="math inline">\(Y\)</span> = the distance (feet) from the beginning of the line, so <span class="math inline">\(Y\sim\text{Unif}(0, 500)\)</span> and <span class="math inline">\(P(a\le Y\le b) = (b - a)/500\)</span>.</p>
+<p><strong>(a)</strong> Within 25 feet of the end: <span class="math inline">\(P(475\le Y\le500) = 25/500 = 0.05\)</span>.</p>
+<p><strong>(b)</strong> Within 25 feet of the beginning: <span class="math inline">\(P(0\le Y\le25) = 25/500 = 0.05\)</span>. Equal-length intervals have equal probability, wherever they sit.</p>
+<p><strong>(c)</strong> Closer to the beginning means <span class="math inline">\(Y &lt; 500 - Y\)</span>, i.e.&nbsp;<span class="math inline">\(Y &lt; 250\)</span>: <span class="math inline">\(P(Y &lt; 250) = 250/500 = 0.5\)</span>.</p>
+</div>
+</div>
+</div>
+</section><section id="practice-1" class="level4"><h4 class="anchored" data-anchor-id="practice-1">Practice</h4>
+<p><strong>WMS 4.39.</strong> A parachutist lands at a random point on a line between markers <span class="math inline">\(A\)</span> and <span class="math inline">\(B\)</span>. Find the probability that she is closer to <span class="math inline">\(A\)</span> than to <span class="math inline">\(B\)</span>, and the probability that her distance to <span class="math inline">\(A\)</span> is more than three times her distance to <span class="math inline">\(B\)</span>.</p>
+<div class="callout callout-style-default callout-tip callout-titled">
+<div class="callout-header d-flex align-content-center" data-bs-toggle="collapse" data-bs-target=".callout-20-contents" aria-controls="callout-20" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+Solution
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-20" class="callout-20-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<p>Measure from <span class="math inline">\(A\)</span> and let the line have length <span class="math inline">\(L\)</span>: <span class="math inline">\(Y\sim\text{Unif}(0, L)\)</span>. The distance to <span class="math inline">\(A\)</span> is <span class="math inline">\(Y\)</span>; the distance to <span class="math inline">\(B\)</span> is <span class="math inline">\(L - Y\)</span>.</p>
+<ul>
+<li>Closer to <span class="math inline">\(A\)</span>: <span class="math inline">\(Y &lt; L - Y\iff Y &lt; L/2\)</span>, so <span class="math inline">\(P = \dfrac{L/2}{L} = 0.5\)</span>.</li>
+<li>Distance to <span class="math inline">\(A\)</span> more than three times the distance to <span class="math inline">\(B\)</span>: <span class="math inline">\(Y &gt; 3(L - Y)\iff Y &gt; \tfrac34L\)</span>, so <span class="math inline">\(P = \dfrac{L/4}{L} = 0.25\)</span>.</li>
+</ul>
+<p>The answers don’t depend on <span class="math inline">\(L\)</span>: for a uniform, only <em>fractions</em> of the interval matter.</p>
+</div>
+</div>
+</div>
+<p><strong>WMS 4.41.</strong> <span class="math inline">\(Y\sim\text{Unif}(\theta_1, \theta_2)\)</span>. Derive <span class="math inline">\(V(Y)\)</span>.</p>
+<div class="callout callout-style-default callout-tip callout-titled">
+<div class="callout-header d-flex align-content-center" data-bs-toggle="collapse" data-bs-target=".callout-21-contents" aria-controls="callout-21" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+Solution
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-21" class="callout-21-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<p>We know <span class="math inline">\(E(Y) = (\theta_1 + \theta_2)/2\)</span>. For the second moment, use <span class="math inline">\(b^3 - a^3 = (b - a)(b^2 + ab + a^2)\)</span>: <span class="math display">\[E(Y^2) = \int_{\theta_1}^{\theta_2}\frac{y^2}{\theta_2 - \theta_1}\,dy = \frac{\theta_2^3 - \theta_1^3}{3(\theta_2 - \theta_1)} = \frac{\theta_2^2 + \theta_1\theta_2 + \theta_1^2}{3}.\]</span> Then over a common denominator of 12: <span class="math display">\[V(Y) = \frac{4(\theta_2^2 + \theta_1\theta_2 + \theta_1^2) - 3(\theta_1^2 + 2\theta_1\theta_2 + \theta_2^2)}{12} = \frac{\theta_2^2 - 2\theta_1\theta_2 + \theta_1^2}{12} = \frac{(\theta_2 - \theta_1)^2}{12}.\]</span></p>
+</div>
+</div>
+</div>
+<p><strong>WMS 4.43.</strong> A random circle has radius <span class="math inline">\(R\sim\text{Unif}(0, 1)\)</span>. Find the mean and variance of the area <span class="math inline">\(A = \pi R^2\)</span>.</p>
+<div class="callout callout-style-default callout-tip callout-titled">
+<div class="callout-header d-flex align-content-center" data-bs-toggle="collapse" data-bs-target=".callout-22-contents" aria-controls="callout-22" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+Solution
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-22" class="callout-22-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<p>Use <span class="math inline">\(E[g(R)] = \int g(r)f(r)\,dr\)</span> with <span class="math inline">\(f(r) = 1\)</span> on <span class="math inline">\((0, 1)\)</span>, so <span class="math inline">\(E(R^k) = \int_0^1r^k\,dr = \frac{1}{k+1}\)</span>: <span class="math display">\[E(A) = \pi E(R^2) = \frac\pi3 = 1.047,\qquad E(A^2) = \pi^2E(R^4) = \frac{\pi^2}{5},\]</span> <span class="math display">\[V(A) = \frac{\pi^2}{5} - \frac{\pi^2}{9} = \frac{4\pi^2}{45} = 0.877.\]</span> <strong>Trap:</strong> <span class="math inline">\(E(A)\ne\pi[E(R)]^2 = \pi/4\)</span>. The expectation of a nonlinear function is not the function of the expectation.</p>
+</div>
+</div>
+</div>
+<p><strong>WMS 4.51.</strong> Concrete trucks’ cycle time is uniform on 50 to 70 minutes. What’s the probability the cycle time exceeds 65 minutes, given that it exceeds 55 minutes?</p>
+<div class="callout callout-style-default callout-tip callout-titled">
+<div class="callout-header d-flex align-content-center" data-bs-toggle="collapse" data-bs-target=".callout-23-contents" aria-controls="callout-23" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+Solution
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-23" class="callout-23-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<p><span class="math inline">\(\{Y &gt; 65\}\subset\{Y &gt; 55\}\)</span>, so the intersection is just <span class="math inline">\(\{Y &gt; 65\}\)</span>: <span class="math display">\[P(Y &gt; 65\mid Y &gt; 55) = \frac{P(Y &gt; 65)}{P(Y &gt; 55)} = \frac{(70 - 65)/20}{(70 - 55)/20} = \frac{5}{15} = \frac13.\]</span> Given <span class="math inline">\(Y &gt; 55\)</span>, <span class="math inline">\(Y\)</span> is uniform on <span class="math inline">\((55, 70)\)</span>, and 65–70 is a third of that.</p>
+</div>
+</div>
+</div>
+<p><strong>WMS 4.53.</strong> Defective circuit boards follow a Poisson process. During one eight-hour day, exactly one defective board was found. (a) What’s the probability it was produced during the first hour? (b) During the last hour? (c) Given that none was produced during the first four hours, what’s the probability it was produced during the fifth hour?</p>
+<div class="callout callout-style-default callout-tip callout-titled">
+<div class="callout-header d-flex align-content-center" data-bs-toggle="collapse" data-bs-target=".callout-24-contents" aria-controls="callout-24" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+Solution
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-24" class="callout-24-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<p>For a Poisson process, given exactly one event in <span class="math inline">\((0, 8)\)</span>, its time <span class="math inline">\(Y\)</span> is <strong>uniform on <span class="math inline">\((0, 8)\)</span></strong>.</p>
+<p><strong>(a)</strong> <span class="math inline">\(P(0 &lt; Y &lt; 1) = 1/8\)</span>. <strong>(b)</strong> <span class="math inline">\(P(7 &lt; Y &lt; 8) = 1/8\)</span>.</p>
+<p><strong>(c)</strong> <span class="math inline">\(P(4 &lt; Y &lt; 5\mid Y &gt; 4) = \dfrac{1/8}{4/8} = \dfrac14\)</span>.</p>
+</div>
+</div>
+</div>
+
+
+</section></section></section></main><!-- /main --><script id="quarto-html-after-body" type="application/javascript">
+window.document.addEventListener("DOMContentLoaded", function (event) {
+  const toggleBodyColorMode = (bsSheetEl) => {
+    const mode = bsSheetEl.getAttribute("data-mode");
+    const bodyEl = window.document.querySelector("body");
+    if (mode === "dark") {
+      bodyEl.classList.add("quarto-dark");
+      bodyEl.classList.remove("quarto-light");
+    } else {
+      bodyEl.classList.add("quarto-light");
+      bodyEl.classList.remove("quarto-dark");
+    }
+  }
+  const toggleBodyColorPrimary = () => {
+    const bsSheetEl = window.document.querySelector("link#quarto-bootstrap");
+    if (bsSheetEl) {
+      toggleBodyColorMode(bsSheetEl);
+    }
+  }
+  toggleBodyColorPrimary();  
+  const disableStylesheet = (stylesheets) => {
+    for (let i=0; i < stylesheets.length; i++) {
+      const stylesheet = stylesheets[i];
+      stylesheet.rel = 'prefetch';
+    }
+  }
+  const enableStylesheet = (stylesheets) => {
+    for (let i=0; i < stylesheets.length; i++) {
+      const stylesheet = stylesheets[i];
+      stylesheet.rel = 'stylesheet';
+    }
+  }
+  const manageTransitions = (selector, allowTransitions) => {
+    const els = window.document.querySelectorAll(selector);
+    for (let i=0; i < els.length; i++) {
+      const el = els[i];
+      if (allowTransitions) {
+        el.classList.remove('notransition');
+      } else {
+        el.classList.add('notransition');
+      }
+    }
+  }
+  const toggleGiscusIfUsed = (isAlternate, darkModeDefault) => {
+    const baseTheme = document.querySelector('#giscus-base-theme')?.value ?? 'light';
+    const alternateTheme = document.querySelector('#giscus-alt-theme')?.value ?? 'dark';
+    let newTheme = '';
+    if(darkModeDefault) {
+      newTheme = isAlternate ? baseTheme : alternateTheme;
+    } else {
+      newTheme = isAlternate ? alternateTheme : baseTheme;
+    }
+    const changeGiscusTheme = () => {
+      // From: https://github.com/giscus/giscus/issues/336
+      const sendMessage = (message) => {
+        const iframe = document.querySelector('iframe.giscus-frame');
+        if (!iframe) return;
+        iframe.contentWindow.postMessage({ giscus: message }, 'https://giscus.app');
+      }
+      sendMessage({
+        setConfig: {
+          theme: newTheme
+        }
+      });
+    }
+    const isGiscussLoaded = window.document.querySelector('iframe.giscus-frame') !== null;
+    if (isGiscussLoaded) {
+      changeGiscusTheme();
+    }
+  }
+  const toggleColorMode = (alternate) => {
+    // Switch the stylesheets
+    const alternateStylesheets = window.document.querySelectorAll('link.quarto-color-scheme.quarto-color-alternate');
+    manageTransitions('#quarto-margin-sidebar .nav-link', false);
+    if (alternate) {
+      enableStylesheet(alternateStylesheets);
+      for (const sheetNode of alternateStylesheets) {
+        if (sheetNode.id === "quarto-bootstrap") {
+          toggleBodyColorMode(sheetNode);
+        }
+      }
+    } else {
+      disableStylesheet(alternateStylesheets);
+      toggleBodyColorPrimary();
+    }
+    manageTransitions('#quarto-margin-sidebar .nav-link', true);
+    // Switch the toggles
+    const toggles = window.document.querySelectorAll('.quarto-color-scheme-toggle');
+    for (let i=0; i < toggles.length; i++) {
+      const toggle = toggles[i];
+      if (toggle) {
+        if (alternate) {
+          toggle.classList.add("alternate");     
+        } else {
+          toggle.classList.remove("alternate");
+        }
+      }
+    }
+    // Hack to workaround the fact that safari doesn't
+    // properly recolor the scrollbar when toggling (#1455)
+    if (navigator.userAgent.indexOf('Safari') > 0 && navigator.userAgent.indexOf('Chrome') == -1) {
+      manageTransitions("body", false);
+      window.scrollTo(0, 1);
+      setTimeout(() => {
+        window.scrollTo(0, 0);
+        manageTransitions("body", true);
+      }, 40);  
+    }
+  }
+  const isFileUrl = () => { 
+    return window.location.protocol === 'file:';
+  }
+  const hasAlternateSentinel = () => {  
+    let styleSentinel = getColorSchemeSentinel();
+    if (styleSentinel !== null) {
+      return styleSentinel === "alternate";
+    } else {
+      return false;
+    }
+  }
+  const setStyleSentinel = (alternate) => {
+    const value = alternate ? "alternate" : "default";
+    if (!isFileUrl()) {
+      window.localStorage.setItem("quarto-color-scheme", value);
+    } else {
+      localAlternateSentinel = value;
+    }
+  }
+  const getColorSchemeSentinel = () => {
+    if (!isFileUrl()) {
+      const storageValue = window.localStorage.getItem("quarto-color-scheme");
+      return storageValue != null ? storageValue : localAlternateSentinel;
+    } else {
+      return localAlternateSentinel;
+    }
+  }
+  const darkModeDefault = true;
+  let localAlternateSentinel = darkModeDefault ? 'alternate' : 'default';
+  // Dark / light mode switch
+  window.quartoToggleColorScheme = () => {
+    // Read the current dark / light value 
+    let toAlternate = !hasAlternateSentinel();
+    toggleColorMode(toAlternate);
+    setStyleSentinel(toAlternate);
+    toggleGiscusIfUsed(toAlternate, darkModeDefault);
+  };
+  // Ensure there is a toggle, if there isn't float one in the top right
+  if (window.document.querySelector('.quarto-color-scheme-toggle') === null) {
+    const a = window.document.createElement('a');
+    a.classList.add('top-right');
+    a.classList.add('quarto-color-scheme-toggle');
+    a.href = "";
+    a.onclick = function() { try { window.quartoToggleColorScheme(); } catch {} return false; };
+    const i = window.document.createElement("i");
+    i.classList.add('bi');
+    a.appendChild(i);
+    window.document.body.appendChild(a);
+  }
+  // Switch to dark mode if need be
+  if (hasAlternateSentinel()) {
+    toggleColorMode(true);
+  } else {
+    toggleColorMode(false);
+  }
+  const icon = "";
+  const anchorJS = new window.AnchorJS();
+  anchorJS.options = {
+    placement: 'right',
+    icon: icon
+  };
+  anchorJS.add('.anchored');
+  const isCodeAnnotation = (el) => {
+    for (const clz of el.classList) {
+      if (clz.startsWith('code-annotation-')) {                     
+        return true;
+      }
+    }
+    return false;
+  }
+  const onCopySuccess = function(e) {
+    // button target
+    const button = e.trigger;
+    // don't keep focus
+    button.blur();
+    // flash "checked"
+    button.classList.add('code-copy-button-checked');
+    var currentTitle = button.getAttribute("title");
+    button.setAttribute("title", "Copied!");
+    let tooltip;
+    if (window.bootstrap) {
+      button.setAttribute("data-bs-toggle", "tooltip");
+      button.setAttribute("data-bs-placement", "left");
+      button.setAttribute("data-bs-title", "Copied!");
+      tooltip = new bootstrap.Tooltip(button, 
+        { trigger: "manual", 
+          customClass: "code-copy-button-tooltip",
+          offset: [0, -8]});
+      tooltip.show();    
+    }
+    setTimeout(function() {
+      if (tooltip) {
+        tooltip.hide();
+        button.removeAttribute("data-bs-title");
+        button.removeAttribute("data-bs-toggle");
+        button.removeAttribute("data-bs-placement");
+      }
+      button.setAttribute("title", currentTitle);
+      button.classList.remove('code-copy-button-checked');
+    }, 1000);
+    // clear code selection
+    e.clearSelection();
+  }
+  const getTextToCopy = function(trigger) {
+      const codeEl = trigger.previousElementSibling.cloneNode(true);
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
+        }
+      }
+      return codeEl.innerText;
+  }
+  const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+    text: getTextToCopy
+  });
+  clipboard.on('success', onCopySuccess);
+  if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+    const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+      text: getTextToCopy,
+      container: window.document.getElementById('quarto-embedded-source-code-modal')
+    });
+    clipboardModal.on('success', onCopySuccess);
+  }
+    var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+    var mailtoRegex = new RegExp(/^mailto:/);
+      var filterRegex = new RegExp('/' + window.location.host + '/');
+    var isInternal = (href) => {
+        return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+    }
+    // Inspect non-navigation links and adorn them if external
+ 	var links = window.document.querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+    for (var i=0; i<links.length; i++) {
+      const link = links[i];
+      if (!isInternal(link.href)) {
+        // undo the damage that might have been done by quarto-nav.js in the case of
+        // links that we want to consider external
+        if (link.dataset.originalHref !== undefined) {
+          link.href = link.dataset.originalHref;
+        }
+          // target, if specified
+          link.setAttribute("target", "_blank");
+          if (link.getAttribute("rel") === null) {
+            link.setAttribute("rel", "noopener");
+          }
+      }
+    }
+  function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+    const config = {
+      allowHTML: true,
+      maxWidth: 500,
+      delay: 100,
+      arrow: false,
+      appendTo: function(el) {
+          return el.parentElement;
+      },
+      interactive: true,
+      interactiveBorder: 10,
+      theme: 'quarto',
+      placement: 'bottom-start',
+    };
+    if (contentFn) {
+      config.content = contentFn;
+    }
+    if (onTriggerFn) {
+      config.onTrigger = onTriggerFn;
+    }
+    if (onUntriggerFn) {
+      config.onUntrigger = onUntriggerFn;
+    }
+    window.tippy(el, config); 
+  }
+  const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+  for (var i=0; i<noterefs.length; i++) {
+    const ref = noterefs[i];
+    tippyHover(ref, function() {
+      // use id or data attribute instead here
+      let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+      try { href = new URL(href).hash; } catch {}
+      const id = href.replace(/^#\/?/, "");
+      const note = window.document.getElementById(id);
+      if (note) {
+        return note.innerHTML;
+      } else {
+        return "";
+      }
+    });
+  }
+  const xrefs = window.document.querySelectorAll('a.quarto-xref');
+  const processXRef = (id, note) => {
+    // Strip column container classes
+    const stripColumnClz = (el) => {
+      el.classList.remove("page-full", "page-columns");
+      if (el.children) {
+        for (const child of el.children) {
+          stripColumnClz(child);
+        }
+      }
+    }
+    stripColumnClz(note)
+    if (id === null || id.startsWith('sec-')) {
+      // Special case sections, only their first couple elements
+      const container = document.createElement("div");
+      if (note.children && note.children.length > 2) {
+        container.appendChild(note.children[0].cloneNode(true));
+        for (let i = 1; i < note.children.length; i++) {
+          const child = note.children[i];
+          if (child.tagName === "P" && child.innerText === "") {
+            continue;
+          } else {
+            container.appendChild(child.cloneNode(true));
+            break;
+          }
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(container);
+        }
+        return container.innerHTML
+      } else {
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        return note.innerHTML;
+      }
+    } else {
+      // Remove any anchor links if they are present
+      const anchorLink = note.querySelector('a.anchorjs-link');
+      if (anchorLink) {
+        anchorLink.remove();
+      }
+      if (window.Quarto?.typesetMath) {
+        window.Quarto.typesetMath(note);
+      }
+      if (note.classList.contains("callout")) {
+        return note.outerHTML;
+      } else {
+        return note.innerHTML;
+      }
+    }
+  }
+  for (var i=0; i<xrefs.length; i++) {
+    const xref = xrefs[i];
+    tippyHover(xref, undefined, function(instance) {
+      instance.disable();
+      let url = xref.getAttribute('href');
+      let hash = undefined; 
+      if (url.startsWith('#')) {
+        hash = url;
+      } else {
+        try { hash = new URL(url).hash; } catch {}
+      }
+      if (hash) {
+        const id = hash.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note !== null) {
+          try {
+            const html = processXRef(id, note.cloneNode(true));
+            instance.setContent(html);
+          } finally {
+            instance.enable();
+            instance.show();
+          }
+        } else {
+          // See if we can fetch this
+          fetch(url.split('#')[0])
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.getElementById(id);
+            if (note !== null) {
+              const html = processXRef(id, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      } else {
+        // See if we can fetch a full url (with no hash to target)
+        // This is a special case and we should probably do some content thinning / targeting
+        fetch(url)
+        .then(res => res.text())
+        .then(html => {
+          const parser = new DOMParser();
+          const htmlDoc = parser.parseFromString(html, "text/html");
+          const note = htmlDoc.querySelector('main.content');
+          if (note !== null) {
+            // This should only happen for chapter cross references
+            // (since there is no id in the URL)
+            // remove the first header
+            if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+              note.children[0].remove();
+            }
+            const html = processXRef(null, note);
+            instance.setContent(html);
+          } 
+        }).finally(() => {
+          instance.enable();
+          instance.show();
+        });
+      }
+    }, function(instance) {
+    });
+  }
+      let selectedAnnoteEl;
+      const selectorForAnnotation = ( cell, annotation) => {
+        let cellAttr = 'data-code-cell="' + cell + '"';
+        let lineAttr = 'data-code-annotation="' +  annotation + '"';
+        const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+        return selector;
+      }
+      const selectCodeLines = (annoteEl) => {
+        const doc = window.document;
+        const targetCell = annoteEl.getAttribute("data-target-cell");
+        const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+        const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+        const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+        const lineIds = lines.map((line) => {
+          return targetCell + "-" + line;
+        })
+        let top = null;
+        let height = null;
+        let parent = null;
+        if (lineIds.length > 0) {
+            //compute the position of the single el (top and bottom and make a div)
+            const el = window.document.getElementById(lineIds[0]);
+            top = el.offsetTop;
+            height = el.offsetHeight;
+            parent = el.parentElement.parentElement;
+          if (lineIds.length > 1) {
+            const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+            const bottom = lastEl.offsetTop + lastEl.offsetHeight;
+            height = bottom - top;
+          }
+          if (top !== null && height !== null && parent !== null) {
+            // cook up a div (if necessary) and position it 
+            let div = window.document.getElementById("code-annotation-line-highlight");
+            if (div === null) {
+              div = window.document.createElement("div");
+              div.setAttribute("id", "code-annotation-line-highlight");
+              div.style.position = 'absolute';
+              parent.appendChild(div);
+            }
+            div.style.top = top - 2 + "px";
+            div.style.height = height + 4 + "px";
+            div.style.left = 0;
+            let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+            if (gutterDiv === null) {
+              gutterDiv = window.document.createElement("div");
+              gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+              gutterDiv.style.position = 'absolute';
+              const codeCell = window.document.getElementById(targetCell);
+              const gutter = codeCell.querySelector('.code-annotation-gutter');
+              gutter.appendChild(gutterDiv);
+            }
+            gutterDiv.style.top = top - 2 + "px";
+            gutterDiv.style.height = height + 4 + "px";
+          }
+          selectedAnnoteEl = annoteEl;
+        }
+      };
+      const unselectCodeLines = () => {
+        const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+        elementsIds.forEach((elId) => {
+          const div = window.document.getElementById(elId);
+          if (div) {
+            div.remove();
+          }
+        });
+        selectedAnnoteEl = undefined;
+      };
+        // Handle positioning of the toggle
+    window.addEventListener(
+      "resize",
+      throttle(() => {
+        elRect = undefined;
+        if (selectedAnnoteEl) {
+          selectCodeLines(selectedAnnoteEl);
+        }
+      }, 10)
+    );
+    function throttle(fn, ms) {
+    let throttle = false;
+    let timer;
+      return (...args) => {
+        if(!throttle) { // first call gets through
+            fn.apply(this, args);
+            throttle = true;
+        } else { // all the others get throttled
+            if(timer) clearTimeout(timer); // cancel #2
+            timer = setTimeout(() => {
+              fn.apply(this, args);
+              timer = throttle = false;
+            }, ms);
+        }
+      };
+    }
+      // Attach click handler to the DT
+      const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+      for (const annoteDlNode of annoteDls) {
+        annoteDlNode.addEventListener('click', (event) => {
+          const clickedEl = event.target;
+          if (clickedEl !== selectedAnnoteEl) {
+            unselectCodeLines();
+            const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+            if (activeEl) {
+              activeEl.classList.remove('code-annotation-active');
+            }
+            selectCodeLines(clickedEl);
+            clickedEl.classList.add('code-annotation-active');
+          } else {
+            // Unselect the line
+            unselectCodeLines();
+            clickedEl.classList.remove('code-annotation-active');
+          }
+        });
+      }
+  const findCites = (el) => {
+    const parentEl = el.parentElement;
+    if (parentEl) {
+      const cites = parentEl.dataset.cites;
+      if (cites) {
+        return {
+          el,
+          cites: cites.split(' ')
+        };
+      } else {
+        return findCites(el.parentElement)
+      }
+    } else {
+      return undefined;
+    }
+  };
+  var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+  for (var i=0; i<bibliorefs.length; i++) {
+    const ref = bibliorefs[i];
+    const citeInfo = findCites(ref);
+    if (citeInfo) {
+      tippyHover(citeInfo.el, function() {
+        var popup = window.document.createElement('div');
+        citeInfo.cites.forEach(function(cite) {
+          var citeDiv = window.document.createElement('div');
+          citeDiv.classList.add('hanging-indent');
+          citeDiv.classList.add('csl-entry');
+          var biblioDiv = window.document.getElementById('ref-' + cite);
+          if (biblioDiv) {
+            citeDiv.innerHTML = biblioDiv.innerHTML;
+          }
+          popup.appendChild(citeDiv);
+        });
+        return popup.innerHTML;
+      });
+    }
+  }
+});
+</script><nav class="page-navigation"><div class="nav-page nav-page-previous">
+      <a href="./04-03-expectation.html" class="pagination-link" aria-label="4.3 &amp; 4.9 Expected Values for Continuous Random Variables">
+        <i class="bi bi-arrow-left-short"></i> <span class="nav-page-text"><span class="chapter-title">4.3 &amp; 4.9 Expected Values for Continuous Random Variables</span></span>
+      </a>          
+  </div>
+  <div class="nav-page nav-page-next">
+      <a href="./04-quiz-week10.html" class="pagination-link" aria-label="Week 10 Quiz Primer: §4.2–4.4">
+        <span class="nav-page-text"><span class="chapter-title">Week 10 Quiz Primer: §4.2–4.4</span></span> <i class="bi bi-arrow-right-short"></i>
+      </a>
+  </div>
+</nav>
+</div> <!-- /content -->
+<script>var lightboxQuarto = GLightbox({"closeEffect":"zoom","descPosition":"bottom","loop":false,"openEffect":"zoom","selector":".lightbox"});
+(function() {
+  let previousOnload = window.onload;
+  window.onload = () => {
+    if (previousOnload) {
+      previousOnload();
+    }
+    lightboxQuarto.on('slide_before_load', (data) => {
+      const { slideIndex, slideNode, slideConfig, player, trigger } = data;
+      const href = trigger.getAttribute('href');
+      if (href !== null) {
+        const imgEl = window.document.querySelector(`a[href="${href}"] img`);
+        if (imgEl !== null) {
+          const srcAttr = imgEl.getAttribute("src");
+          if (srcAttr && srcAttr.startsWith("data:")) {
+            slideConfig.href = srcAttr;
+          }
+        }
+      } 
+    });
+  
+    lightboxQuarto.on('slide_after_load', (data) => {
+      const { slideIndex, slideNode, slideConfig, player, trigger } = data;
+      if (window.Quarto?.typesetMath) {
+        window.Quarto.typesetMath(slideNode);
+      }
+    });
+  
+  };
+  
+})();
+          </script>
+
+
+<script src="site_libs/quarto-html/zenscroll-min.js"></script>
+</body></html>

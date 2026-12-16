@@ -1,0 +1,1870 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en"><head>
+<meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.6.42">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+<title>Exam 2 Practice: Chapters 3 and 4 – Probability, Step by Step</title>
+<style>
+code{white-space: pre-wrap;}
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: min(4vw, 1.5em);}
+div.column{flex: auto; overflow-x: auto;}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+</style>
+
+<script src="site_libs/quarto-nav/quarto-nav.js"></script>
+<script src="site_libs/quarto-nav/headroom.min.js"></script>
+<script src="site_libs/clipboard/clipboard.min.js"></script>
+<script src="site_libs/quarto-search/autocomplete.umd.js"></script>
+<script src="site_libs/quarto-search/fuse.min.js"></script>
+<script src="site_libs/quarto-search/quarto-search.js"></script>
+<meta name="quarto:offset" content="./">
+<link href="./a-formula-sheet.html" rel="next">
+<link href="./05-exam2-primer.html" rel="prev">
+<script src="site_libs/quarto-html/quarto.js"></script>
+<script src="site_libs/quarto-html/popper.min.js"></script>
+<script src="site_libs/quarto-html/tippy.umd.min.js"></script>
+<script src="site_libs/quarto-html/anchor.min.js"></script>
+<link href="site_libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="site_libs/quarto-html/quarto-syntax-highlighting-38819cdb9cf6e2fcc9343c406aab1b58.css" rel="stylesheet" class="quarto-color-scheme" id="quarto-text-highlighting-styles">
+<link href="site_libs/quarto-html/quarto-syntax-highlighting-dark-373037fe2ef8dbcbedfb555a61f1fb86.css" rel="stylesheet" class="quarto-color-scheme quarto-color-alternate" id="quarto-text-highlighting-styles">
+<script src="site_libs/bootstrap/bootstrap.min.js"></script>
+<link href="site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="site_libs/bootstrap/bootstrap-b8bf24dda26c4a7c94b5df459d5a4a16.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
+<link href="site_libs/bootstrap/bootstrap-dark-01e5da97ad2eced8584ad17c0c7f0af3.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
+<script src="site_libs/quarto-contrib/glightbox/glightbox.min.js"></script>
+<link href="site_libs/quarto-contrib/glightbox/glightbox.min.css" rel="stylesheet">
+<link href="site_libs/quarto-contrib/glightbox/lightbox.css" rel="stylesheet"><script id="quarto-search-options" type="application/json">{
+  "location": "sidebar",
+  "copy-button": false,
+  "collapse-after": 3,
+  "panel-placement": "start",
+  "type": "textbox",
+  "limit": 50,
+  "keyboard-shortcut": [
+    "f",
+    "/",
+    "s"
+  ],
+  "language": {
+    "search-no-results-text": "No results",
+    "search-matching-documents-text": "matching documents",
+    "search-copy-link-title": "Copy link to search",
+    "search-hide-matches-text": "Hide additional matches",
+    "search-more-match-text": "more match in this document",
+    "search-more-matches-text": "more matches in this document",
+    "search-clear-button-title": "Clear",
+    "search-text-placeholder": "",
+    "search-detached-cancel-button-title": "Cancel",
+    "search-submit-button-title": "Submit",
+    "search-label": "Search"
+  }
+}</script><style>html{ scroll-behavior: smooth; }</style>
+<script src="https://cdnjs.cloudflare.com/polyfill/v3/polyfill.min.js?features=es6"></script><script src="mathjax/tex-svg-full.js" type="text/javascript"></script><script type="text/javascript">
+const typesetMath = (el) => {
+  if (window.MathJax) {
+    // MathJax Typeset
+    window.MathJax.typeset([el]);
+  } else if (window.katex) {
+    // KaTeX Render
+    var mathElements = el.getElementsByClassName("math");
+    var macros = [];
+    for (var i = 0; i < mathElements.length; i++) {
+      var texText = mathElements[i].firstChild;
+      if (mathElements[i].tagName == "SPAN") {
+        window.katex.render(texText.data, mathElements[i], {
+          displayMode: mathElements[i].classList.contains('display'),
+          throwOnError: false,
+          macros: macros,
+          fleqn: false
+        });
+      }
+    }
+  }
+}
+window.Quarto = {
+  typesetMath
+};
+</script><link rel="stylesheet" href="styles.css">
+</head>
+<body class="nav-sidebar docked slimcontent">
+
+<div id="quarto-search-results"></div>
+  <header id="quarto-header" class="headroom fixed-top"><nav class="quarto-secondary-nav"><div class="container-fluid d-flex">
+      <button type="button" class="quarto-btn-toggle btn" data-bs-toggle="collapse" role="button" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Toggle sidebar navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+        <i class="bi bi-layout-text-sidebar-reverse"></i>
+      </button>
+        <nav class="quarto-page-breadcrumbs" aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="./05-final-primer.html">Exam Review</a></li><li class="breadcrumb-item"><a href="./05-exam2-practice.html"><span class="chapter-title">Exam 2 Practice: Chapters 3 and 4</span></a></li></ol></nav>
+        <a class="flex-grow-1" role="navigation" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Toggle sidebar navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">      
+        </a>
+      <button type="button" class="btn quarto-search-button" aria-label="Search" onclick="window.quartoOpenSearch();">
+        <i class="bi bi-search"></i>
+      </button>
+    </div>
+  </nav></header><!-- content --><div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article">
+<!-- sidebar -->
+  <nav id="quarto-sidebar" class="sidebar collapse collapse-horizontal quarto-sidebar-collapse-item sidebar-navigation docked overflow-auto"><div class="pt-lg-2 mt-2 text-left sidebar-header">
+    <div class="sidebar-title mb-0 py-0">
+      <a href="./">Probability, Step by Step</a> 
+        <div class="sidebar-tools-main">
+  <a href="" class="quarto-color-scheme-toggle quarto-navigation-tool  px-1" onclick="window.quartoToggleColorScheme(); return false;" title="Toggle dark mode"><i class="bi"></i></a>
+  <a href="" class="quarto-reader-toggle quarto-navigation-tool px-1" onclick="window.quartoToggleReader(); return false;" title="Toggle reader mode">
+  <div class="quarto-reader-toggle-btn">
+  <i class="bi"></i>
+  </div>
+</a>
+</div>
+    </div>
+      </div>
+        <div class="mt-2 flex-shrink-0 align-items-center">
+        <div class="sidebar-search">
+        <div id="quarto-search" class="" title="Search"></div>
+        </div>
+        </div>
+    <div class="sidebar-menu-container"> 
+    <ul class="list-unstyled mt-1">
+<li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./index.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Welcome</span></a>
+  </div>
+</li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-1" role="navigation" aria-expanded="true">
+ <span class="menu-text">Chapter 2 · Probability</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-1" role="navigation" aria-expanded="true" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-1" class="collapse list-unstyled sidebar-section depth1 show">
+<li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./02-01-intro.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">2.1–2.2 What Is Probability?</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./02-03-sets.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">2.3 Set Notation</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./02-04-model.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">2.4 A Probabilistic Model for an Experiment: The Discrete Case</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./02-05-sample-point.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">2.5 The Sample-Point Method</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./02-06-counting.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">2.6 Tools for Counting Sample Points</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./02-09-event-composition.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">2.9 The Event-Composition Method</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./02-07-conditional.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">2.7–2.8 Conditional Probability, Independence &amp; the Multiplicative Law</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./02-10-bayes.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">2.10 The Law of Total Probability &amp; Bayes' Rule</span></a>
+  </div>
+</li>
+      </ul>
+</li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-2" role="navigation" aria-expanded="true">
+ <span class="menu-text">Chapter 3 · Discrete Random Variables</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-2" role="navigation" aria-expanded="true" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-2" class="collapse list-unstyled sidebar-section depth1 show">
+<li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./03-01-random-variables.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">2.11 &amp; 3.1–3.2 Random Variables and Their Distributions</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./03-03-expectation.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">3.3 Expected Value &amp; Variance</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./03-04-binomial.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">3.4 Bernoulli &amp; Binomial Distributions</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./03-05-geometric.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">3.5 The Geometric Distribution</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./03-06-negative-binomial.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">3.6 The Negative Binomial Distribution</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./03-07-hypergeometric.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">3.7 The Hypergeometric Distribution</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./03-08-poisson.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">3.8 The Poisson Distribution</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./03-09-mgf.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">3.9 Moments &amp; Moment-Generating Functions</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./03-10-pgf.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">3.10 Probability-Generating Functions (Optional)</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./03-11-tchebysheff.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">3.11 Tchebysheff’s Theorem</span></a>
+  </div>
+</li>
+      </ul>
+</li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-3" role="navigation" aria-expanded="true">
+ <span class="menu-text">Chapter 4 · Continuous Random Variables</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-3" role="navigation" aria-expanded="true" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-3" class="collapse list-unstyled sidebar-section depth1 show">
+<li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./04-02-continuous.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">4.2 Continuous Random Variables</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./04-03-expectation.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">4.3 &amp; 4.9 Expected Values for Continuous Random Variables</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./04-04-uniform.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">4.4 The Uniform Distribution</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./04-quiz-week10.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">Week 10 Quiz Primer: §4.2–4.4</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./04-05-normal.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">4.5 The Normal Distribution</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./04-quiz-week12.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">Quiz Primer: §4.5–4.7 and §5.2 (Joint Probability Functions)</span></a>
+  </div>
+</li>
+      </ul>
+</li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-4" role="navigation" aria-expanded="true">
+ <span class="menu-text">Chapter 5 · Multivariate Probability Distributions</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-4" role="navigation" aria-expanded="true" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-4" class="collapse list-unstyled sidebar-section depth1 show">
+<li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./05-02-bivariate.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">5.2 Bivariate Probability Distributions</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./05-03-marginal-conditional.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">5.3 Marginal and Conditional Distributions</span></a>
+  </div>
+</li>
+      </ul>
+</li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-5" role="navigation" aria-expanded="true">
+ <span class="menu-text">Exam Review</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-5" role="navigation" aria-expanded="true" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-5" class="collapse list-unstyled sidebar-section depth1 show">
+<li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./05-final-primer.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">Final Exam Primer: The Whole Course, From Scratch</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./05-final-qbank.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">Final Exam Practice Problems Bank</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./05-final-speedrun.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">Final Speedrun: Sections 10–22 in One Pass</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./05-exam2-primer.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">Exam 2 Primer: Every Concept, From Scratch</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./05-exam2-practice.html" class="sidebar-item-text sidebar-link active"><span class="chapter-title">Exam 2 Practice: Chapters 3 and 4</span></a>
+  </div>
+</li>
+      </ul>
+</li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-6" role="navigation" aria-expanded="true">
+ <span class="menu-text">Appendices</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-6" role="navigation" aria-expanded="true" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-6" class="collapse list-unstyled sidebar-section depth1 show">
+<li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./a-formula-sheet.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">Formula Sheet</span></a>
+  </div>
+</li>
+      </ul>
+</li>
+    </ul>
+</div>
+</nav><div id="quarto-sidebar-glass" class="quarto-sidebar-collapse-item" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item"></div>
+<!-- margin-sidebar -->
+    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
+        <nav id="TOC" role="doc-toc" class="toc-active"><h2 id="toc-title">On this page</h2>
+   
+  <ul>
+<li><a href="#where-each-problem-comes-from" id="toc-where-each-problem-comes-from" class="nav-link active" data-scroll-target="#where-each-problem-comes-from">Where each problem comes from</a></li>
+  <li>
+<a href="#part-i-discrete-random-variables-chapter-3" id="toc-part-i-discrete-random-variables-chapter-3" class="nav-link" data-scroll-target="#part-i-discrete-random-variables-chapter-3">Part I · Discrete random variables (Chapter 3)</a>
+  <ul class="collapse">
+<li><a href="#p1" id="toc-p1" class="nav-link" data-scroll-target="#p1">Problem 1 · §3.4–3.8: Name that distribution</a></li>
+  <li><a href="#p2" id="toc-p2" class="nav-link" data-scroll-target="#p2">Problem 2 · §3.4, 3.5, 3.8, 3.9: Recognize by inspection</a></li>
+  <li><a href="#p3" id="toc-p3" class="nav-link" data-scroll-target="#p3">Problem 3 · §3.9: PMF from an MGF</a></li>
+  <li><a href="#p4" id="toc-p4" class="nav-link" data-scroll-target="#p4">Problem 4 · §3.3: Linear functions</a></li>
+  <li><a href="#p5" id="toc-p5" class="nav-link" data-scroll-target="#p5">Problem 5 · §3.4: Metal-metal bonds</a></li>
+  <li><a href="#p6" id="toc-p6" class="nav-link" data-scroll-target="#p6">Problem 6 · §3.8: Textile imperfections</a></li>
+  <li><a href="#p7" id="toc-p7" class="nav-link" data-scroll-target="#p7">Problem 7 · §3.5: Fruit flies</a></li>
+  <li><a href="#p8" id="toc-p8" class="nav-link" data-scroll-target="#p8">Problem 8 · §3.7: Light bulbs</a></li>
+  <li><a href="#p9" id="toc-p9" class="nav-link" data-scroll-target="#p9">Problem 9 · §3.5, 3.6: Supreme Court approval</a></li>
+  <li><a href="#p10" id="toc-p10" class="nav-link" data-scroll-target="#p10">Problem 10 · §3.9: MGF of <span class="math inline">\(p(y) = y/6\)</span></a></li>
+  <li><a href="#p11" id="toc-p11" class="nav-link" data-scroll-target="#p11">Problem 11 · §3.11, 4.10: Cereal boxes (WMS 4.147)</a></li>
+  </ul>
+</li>
+  <li>
+<a href="#part-ii-continuous-random-variables-chapter-4" id="toc-part-ii-continuous-random-variables-chapter-4" class="nav-link" data-scroll-target="#part-ii-continuous-random-variables-chapter-4">Part II · Continuous random variables (Chapter 4)</a>
+  <ul class="collapse">
+<li><a href="#p12" id="toc-p12" class="nav-link" data-scroll-target="#p12">Problem 12 · §4.2: A piecewise density</a></li>
+  <li><a href="#p13" id="toc-p13" class="nav-link" data-scroll-target="#p13">Problem 13 · §4.2: Budgeting repairs</a></li>
+  <li><a href="#p14" id="toc-p14" class="nav-link" data-scroll-target="#p14">Problem 14 · §4.2, 4.3: <span class="math inline">\(f(y) = 4y^c\)</span></a></li>
+  <li><a href="#p15" id="toc-p15" class="nav-link" data-scroll-target="#p15">Problem 15 · §4.4: Circuit-board delivery (WMS 4.47)</a></li>
+  <li><a href="#p16" id="toc-p16" class="nav-link" data-scroll-target="#p16">Problem 16 · §4.3, 4.9: <span class="math inline">\(f(y) = 2e^{2y}\)</span> for <span class="math inline">\(y &lt; 0\)</span></a></li>
+  </ul>
+</li>
+  <li><a href="#extra-practice-from-wms" id="toc-extra-practice-from-wms" class="nav-link" data-scroll-target="#extra-practice-from-wms">Extra practice from WMS</a></li>
+  </ul></nav>
+    </div>
+<!-- main -->
+<main class="content page-columns page-full" id="quarto-document-content"><header id="title-block-header" class="quarto-title-block default"><nav class="quarto-page-breadcrumbs quarto-title-breadcrumbs d-none d-lg-block" aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="./05-final-primer.html">Exam Review</a></li><li class="breadcrumb-item"><a href="./05-exam2-practice.html"><span class="chapter-title">Exam 2 Practice: Chapters 3 and 4</span></a></li></ol></nav><div class="quarto-title">
+<h1 class="title"><span class="chapter-title">Exam 2 Practice: Chapters 3 and 4</span></h1>
+</div>
+
+
+
+<div class="quarto-title-meta">
+
+    
+  
+    
+  </div>
+  
+
+
+</header><p>This page works through the official <strong>STAT 8400 Exam 2 Practice</strong> set (16 problems). Every problem is labeled with the textbook section it comes from (Wackerly, Mendenhall &amp; Scheaffer, <em>Mathematical Statistics with Applications</em>, 7th edition, abbreviated WMS from here on) and solved step by step. Side calculations sit in the <strong>margin notes</strong>, so the main line of each argument stays readable. The page ends with <strong>extra practice</strong> problems from WMS that drill the same skills.</p>
+<p>Abbreviations used on this page, each spelled out where it first appears in the solutions: random variable, probability mass function (PMF), probability density function (PDF), cumulative distribution function (CDF), moment-generating function (MGF), standard deviation (SD).</p>
+<section id="where-each-problem-comes-from" class="level2"><h2 class="anchored" data-anchor-id="where-each-problem-comes-from">Where each problem comes from</h2>
+<table class="caption-top table">
+<thead><tr class="header">
+<th style="text-align: left;">Problem</th>
+<th style="text-align: left;">Topic</th>
+<th style="text-align: left;">WMS section(s)</th>
+</tr></thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;"><a href="#p1">1</a></td>
+<td style="text-align: left;">Identifying a named discrete distribution</td>
+<td style="text-align: left;">§3.4–3.8 (and the discrete uniform)</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><a href="#p2">2</a></td>
+<td style="text-align: left;">Recognizing distributions by inspection</td>
+<td style="text-align: left;">§3.4, 3.5, 3.8, 3.9</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><a href="#p3">3</a></td>
+<td style="text-align: left;">Probability mass function from an MGF</td>
+<td style="text-align: left;">§3.9</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><a href="#p4">4</a></td>
+<td style="text-align: left;">Expectation and variance of linear functions</td>
+<td style="text-align: left;">§3.3</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><a href="#p5">5</a></td>
+<td style="text-align: left;">Binomial</td>
+<td style="text-align: left;">§3.4</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><a href="#p6">6</a></td>
+<td style="text-align: left;">Poisson (rescaling the rate)</td>
+<td style="text-align: left;">§3.8</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><a href="#p7">7</a></td>
+<td style="text-align: left;">Geometric</td>
+<td style="text-align: left;">§3.5</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><a href="#p8">8</a></td>
+<td style="text-align: left;">Hypergeometric</td>
+<td style="text-align: left;">§3.7</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><a href="#p9">9</a></td>
+<td style="text-align: left;">Geometric and negative binomial</td>
+<td style="text-align: left;">§3.5, 3.6</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><a href="#p10">10</a></td>
+<td style="text-align: left;">MGF of a small discrete distribution</td>
+<td style="text-align: left;">§3.9</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><a href="#p11">11</a></td>
+<td style="text-align: left;">Tchebysheff’s theorem (WMS 4.147)</td>
+<td style="text-align: left;">§3.11, 4.10</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><a href="#p12">12</a></td>
+<td style="text-align: left;">Piecewise density, CDF, sketch</td>
+<td style="text-align: left;">§4.2</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><a href="#p13">13</a></td>
+<td style="text-align: left;">Quantile (budgeting)</td>
+<td style="text-align: left;">§4.2</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><a href="#p14">14</a></td>
+<td style="text-align: left;">Constant, CDF, moments, median, <span class="math inline">\(E[g(Y)]\)</span>
+</td>
+<td style="text-align: left;">§4.2, 4.3</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><a href="#p15">15</a></td>
+<td style="text-align: left;">Uniform distribution (WMS 4.47)</td>
+<td style="text-align: left;">§4.4</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><a href="#p16">16</a></td>
+<td style="text-align: left;">
+<span class="math inline">\(E[g(Y)]\)</span> and MGF of a continuous variable</td>
+<td style="text-align: left;">§4.3, 4.9</td>
+</tr>
+</tbody>
+</table></section><section id="part-i-discrete-random-variables-chapter-3" class="level2 page-columns page-full"><h2 class="anchored" data-anchor-id="part-i-discrete-random-variables-chapter-3">Part I · Discrete random variables (Chapter 3)</h2>
+<section id="p1" class="level3 page-columns page-full"><h3 class="anchored" data-anchor-id="p1">Problem 1 · §3.4–3.8: Name that distribution</h3>
+<p>For each scenario, identify the common distribution that best fits the random variable <span class="math inline">\(Y\)</span> and give its parameters. (Choices: discrete uniform, Bernoulli, binomial, geometric, negative binomial, hypergeometric, Poisson.)</p>
+<div class="callout callout-style-default callout-tip callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+How to decide
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>Ask four questions in order:</p>
+<ol>
+<li>Is the population <strong>finite and sampled without replacement</strong>? Then it’s <strong>hypergeometric</strong>.</li>
+<li>Is it a count of events over <strong>time or space</strong> at a known rate? <strong>Poisson</strong>.</li>
+<li>Is it a <strong>fixed number</strong> <span class="math inline">\(n\)</span> of independent trials, counting successes? <strong>Binomial</strong> (<strong>Bernoulli</strong> if <span class="math inline">\(n = 1\)</span>).</li>
+<li>Is it the number of the <strong>trial</strong> on which success number <span class="math inline">\(r\)</span> occurs? <strong>Geometric</strong> if <span class="math inline">\(r = 1\)</span>, <strong>negative binomial</strong> if <span class="math inline">\(r &gt; 1\)</span>.</li>
+</ol>
+<p>All outcomes equally likely, with no trials involved? <strong>Discrete uniform</strong>.</p>
+</div>
+</div>
+<p><strong>a.</strong> 100 smartphones, 10 defective; inspect 12 without replacement. <span class="math inline">\(Y\)</span> = number of defectives found.</p>
+<div class="callout callout-style-default callout-tip callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+Solution · §3.7
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p><strong>Hypergeometric</strong>: sampling <strong>without replacement</strong> from a finite lot of <span class="math inline">\(N = 100\)</span> that contains <span class="math inline">\(r = 10\)</span> “successes” (defectives), with sample size <span class="math inline">\(n = 12\)</span>. <span class="math display">\[p(y) = \frac{\binom{10}{y}\binom{90}{12 - y}}{\binom{100}{12}},\qquad y = 0, 1, \dots, 10.\]</span></p>
+</div>
+</div>
+<p><strong>b.</strong> An event month is chosen at random. <span class="math inline">\(Y\)</span> = the month (1–12).</p>
+<div class="callout callout-style-default callout-tip callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+Solution · discrete uniform (Chapter 3)
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p><strong>Discrete uniform</strong> on <span class="math inline">\(\{1, 2, \dots, 12\}\)</span>: each month is equally likely, so <span class="math inline">\(p(y) = \frac{1}{12}\)</span> for <span class="math inline">\(y = 1, \dots, 12\)</span>.</p>
+</div>
+</div>
+<p><strong>c.</strong> Calls arrive at 6 per hour. <span class="math inline">\(Y\)</span> = number of calls in an 8-hour shift.</p>
+<div class="callout callout-style-default callout-tip callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+Solution · §3.8
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p><strong>Poisson</strong>, counting events in an interval of time. The rate must match the interval:<a href="#fn1" class="footnote-ref" id="fnref1" role="doc-noteref"><sup>1</sup></a> <span class="math display">\[\lambda = 6 \times 8 = 48,\qquad p(y) = \frac{48^y e^{-48}}{y!},\quad y = 0, 1, 2, \dots\]</span></p>
+</div>
+</div>
+<div class="no-row-height column-margin column-container"><div id="fn1"><p><sup>1</sup>&nbsp;<span class="math inline">\(\lambda\)</span> scales with the length of the interval: 6 calls/hour × 8 hours = 48 calls per shift.</p></div></div><p><strong>d.</strong> A treatment works 65% of the time. <span class="math inline">\(Y\)</span> = whether it works on one patient.</p>
+<div class="callout callout-style-default callout-tip callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+Solution · §3.4
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p><strong>Bernoulli</strong> with <span class="math inline">\(p = 0.65\)</span> (a binomial with <span class="math inline">\(n = 1\)</span>): <span class="math inline">\(Y = 1\)</span> if it works (probability 0.65) and <span class="math inline">\(Y = 0\)</span> if not (probability 0.35).</p>
+</div>
+</div>
+<p><strong>e.</strong> Each bulb is defective with probability 0.02; she tests 50 bulbs from a <strong>large</strong> pool. <span class="math inline">\(Y\)</span> = number of defectives.</p>
+<div class="callout callout-style-default callout-tip callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+Solution · §3.4
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p><strong>Binomial</strong> with <span class="math inline">\(n = 50\)</span> and <span class="math inline">\(p = 0.02\)</span>. The pool is “large”, so draws are effectively independent with a constant <span class="math inline">\(p\)</span>, which makes this binomial rather than hypergeometric.<a href="#fn2" class="footnote-ref" id="fnref2" role="doc-noteref"><sup>2</sup></a></p>
+</div>
+</div>
+<div class="no-row-height column-margin column-container"><div id="fn2"><p><sup>2</sup>&nbsp;Since <span class="math inline">\(n\)</span> is large and <span class="math inline">\(p\)</span> small, <span class="math inline">\(Y\)</span> is also approximately Poisson with <span class="math inline">\(\lambda = np = 50(0.02) = 1\)</span> (WMS §3.8).</p></div></div><p><strong>f.</strong> Each email recipient buys with probability 0.15, independently. <span class="math inline">\(Y\)</span> = the number of the email on which the first purchase occurs.</p>
+<div class="callout callout-style-default callout-tip callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+Solution · §3.5
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p><strong>Geometric</strong> with <span class="math inline">\(p = 0.15\)</span>: <span class="math inline">\(Y\)</span> is the trial number of the <strong>first</strong> success. <span class="math inline">\(p(y) = (0.85)^{y-1}(0.15)\)</span> for <span class="math inline">\(y = 1, 2, \dots\)</span></p>
+</div>
+</div>
+<p><strong>g.</strong> Free-throw success probability 0.8, independent. <span class="math inline">\(Y\)</span> = shots needed to make 5.</p>
+<div class="callout callout-style-default callout-tip callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+Solution · §3.6
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p><strong>Negative binomial</strong> with <span class="math inline">\(r = 5\)</span> and <span class="math inline">\(p = 0.8\)</span>: <span class="math inline">\(Y\)</span> is the trial number of the <strong>5th</strong> success. <span class="math display">\[p(y) = \binom{y - 1}{4}(0.8)^5(0.2)^{y - 5},\qquad y = 5, 6, 7, \dots\]</span></p>
+</div>
+</div>
+</section><section id="p2" class="level3 page-columns page-full"><h3 class="anchored" data-anchor-id="p2">Problem 2 · §3.4, 3.5, 3.8, 3.9: Recognize by inspection</h3>
+<p><strong>a.</strong> <span class="math inline">\(Y\)</span> is binomial with mean 6 and variance 3.6. Find <span class="math inline">\(n\)</span> and <span class="math inline">\(p\)</span>.</p>
+<div class="callout callout-style-default callout-tip callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+Solution · §3.4
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>For a binomial, <span class="math inline">\(E(Y) = np\)</span> and <span class="math inline">\(V(Y) = np(1-p)\)</span>. Divide the variance by the mean:<a href="#fn3" class="footnote-ref" id="fnref3" role="doc-noteref"><sup>3</sup></a> <span class="math display">\[1 - p = \frac{3.6}{6} = 0.6\ \Rightarrow\ p = 0.4,\qquad n = \frac{6}{0.4} = 15.\]</span></p>
+</div>
+</div>
+<div class="no-row-height column-margin column-container"><div id="fn3"><p><sup>3</sup>&nbsp;<span class="math inline">\(\dfrac{np(1-p)}{np} = 1 - p = \dfrac{3.6}{6} = 0.6\)</span>.</p></div></div><p><strong>b.</strong> <span class="math inline">\(p(y) = \dfrac{c^y e^{-7}}{y!}\)</span> for <span class="math inline">\(y = 0, 1, 2, \dots\)</span> Find <span class="math inline">\(c\)</span> so this is a valid probability mass function (PMF).</p>
+<div class="callout callout-style-default callout-tip callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+Solution · §3.8
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>Compare with the Poisson PMF, <span class="math inline">\(\dfrac{\lambda^ye^{-\lambda}}{y!}\)</span>. The <strong>same</strong> <span class="math inline">\(\lambda\)</span> appears in <span class="math inline">\(\lambda^y\)</span> and in <span class="math inline">\(e^{-\lambda}\)</span>, so <span class="math inline">\(c = 7\)</span>.</p>
+<p><em>Check by algebra:</em> <span class="math inline">\(\sum_{y=0}^\infty\frac{c^y e^{-7}}{y!} = e^{-7}e^{c}\)</span>,<a href="#fn4" class="footnote-ref" id="fnref4" role="doc-noteref"><sup>4</sup></a> which equals 1 only when <span class="math inline">\(c = 7\)</span>.</p>
+</div>
+</div>
+<div class="no-row-height column-margin column-container"><div id="fn4"><p><sup>4</sup>&nbsp;This uses the Taylor series <span class="math inline">\(\sum_{y=0}^{\infty} \frac{c^y}{y!} = e^{c}\)</span>.</p></div></div><p><strong>c.</strong> <span class="math inline">\(m(t) = \dfrac{e^t}{\frac52 - \frac32e^t}\)</span>. Find <span class="math inline">\(p(y)\)</span>.</p>
+<div class="callout callout-style-default callout-tip callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+Solution · §3.9 (with §3.5)
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>Rewrite the moment-generating function (MGF) to match a known form. Multiply the top and bottom by <span class="math inline">\(\frac25\)</span>:<a href="#fn5" class="footnote-ref" id="fnref5" role="doc-noteref"><sup>5</sup></a> <span class="math display">\[m(t) = \frac{\frac25e^t}{1 - \frac35e^t}.\]</span> That’s the geometric MGF, <span class="math inline">\(\dfrac{pe^t}{1 - qe^t}\)</span>, with <span class="math inline">\(p = \frac25\)</span> and <span class="math inline">\(q = \frac35\)</span>. By the uniqueness of MGFs, <span class="math inline">\(Y\)</span> is geometric: <span class="math display">\[p(y) = \left(\tfrac35\right)^{y-1}\left(\tfrac25\right),\qquad y = 1, 2, 3, \dots\]</span></p>
+</div>
+</div>
+<div class="no-row-height column-margin column-container"><div id="fn5"><p><sup>5</sup>&nbsp;<span class="math inline">\(\dfrac{e^t}{\frac52 - \frac32e^t}\cdot\dfrac{2/5}{2/5} = \dfrac{\frac25e^t}{1 - \frac35e^t}\)</span>.</p></div></div><p><strong>d.</strong> <span class="math inline">\(p(y) = \binom5y0.3^y0.7^{5-y}\)</span> for <span class="math inline">\(y = 0, \dots, 5\)</span>. Find <span class="math inline">\(m(t)\)</span>.</p>
+<div class="callout callout-style-default callout-tip callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+Solution · §3.4, 3.9
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>This is binomial with <span class="math inline">\(n = 5\)</span> and <span class="math inline">\(p = 0.3\)</span>, and the binomial MGF is <span class="math inline">\((q + pe^t)^n\)</span>:<a href="#fn6" class="footnote-ref" id="fnref6" role="doc-noteref"><sup>6</sup></a> <span class="math display">\[m(t) = (0.7 + 0.3e^t)^5.\]</span></p>
+</div>
+</div>
+<div class="no-row-height column-margin column-container"><div id="fn6"><p><sup>6</sup>&nbsp;Derivation: <span class="math inline">\(m(t) = \sum_y\binom5y(0.3e^t)^y(0.7)^{5-y} = (0.7 + 0.3e^t)^5\)</span> by the binomial theorem.</p></div></div></section><section id="p3" class="level3 page-columns page-full"><h3 class="anchored" data-anchor-id="p3">Problem 3 · §3.9: PMF from an MGF</h3>
+<p><span class="math inline">\(m(t) = \frac{1}{15}e^t + \frac{2}{15}e^{2t} + \frac15e^{3t} + \frac{4}{15}e^{4t} + \frac13e^{5t}\)</span>. Find the PMF of <span class="math inline">\(Y\)</span>.</p>
+<div class="callout callout-style-default callout-tip callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+Solution
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>For a discrete <span class="math inline">\(Y\)</span>, <span class="math inline">\(m(t) = \sum_y e^{ty}p(y)\)</span>. So each term <span class="math inline">\(p(y)e^{ty}\)</span> shows a value <span class="math inline">\(y\)</span> (in the exponent) and its probability (the coefficient). Reading them off:</p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 13%">
+<col style="width: 17%">
+<col style="width: 17%">
+<col style="width: 17%">
+<col style="width: 17%">
+<col style="width: 17%">
+</colgroup>
+<thead><tr class="header">
+<th style="text-align: left;"><span class="math inline">\(y\)</span></th>
+<th style="text-align: center;">1</th>
+<th style="text-align: center;">2</th>
+<th style="text-align: center;">3</th>
+<th style="text-align: center;">4</th>
+<th style="text-align: center;">5</th>
+</tr></thead>
+<tbody><tr class="odd">
+<td style="text-align: left;"><span class="math inline">\(p(y)\)</span></td>
+<td style="text-align: center;"><span class="math inline">\(\frac{1}{15}\)</span></td>
+<td style="text-align: center;"><span class="math inline">\(\frac{2}{15}\)</span></td>
+<td style="text-align: center;"><span class="math inline">\(\frac{3}{15}\)</span></td>
+<td style="text-align: center;"><span class="math inline">\(\frac{4}{15}\)</span></td>
+<td style="text-align: center;"><span class="math inline">\(\frac{5}{15}\)</span></td>
+</tr></tbody>
+</table>
+<p>So <span class="math inline">\(p(y) = \dfrac{y}{15}\)</span> for <span class="math inline">\(y = 1, \dots, 5\)</span>.<a href="#fn7" class="footnote-ref" id="fnref7" role="doc-noteref"><sup>7</sup></a></p>
+</div>
+</div>
+<div class="no-row-height column-margin column-container"><div id="fn7"><p><sup>7</sup>&nbsp;Writing <span class="math inline">\(\frac15 = \frac{3}{15}\)</span> and <span class="math inline">\(\frac13 = \frac{5}{15}\)</span> reveals the pattern. Check: <span class="math inline">\(\frac{1 + 2 + 3 + 4 + 5}{15} = 1\)</span> ✓, equivalently <span class="math inline">\(m(0) = 1\)</span>.</p></div></div></section><section id="p4" class="level3"><h3 class="anchored" data-anchor-id="p4">Problem 4 · §3.3: Linear functions</h3>
+<p><span class="math inline">\(E(Y) = 5\)</span> and <span class="math inline">\(V(Y) = 36\)</span>. Find (a) <span class="math inline">\(V(3Y + 7)\)</span>, (b) <span class="math inline">\(V(2 - Y)\)</span>, (c) <span class="math inline">\(E(Y^2)\)</span>, (d) <span class="math inline">\(E(5Y + 2Y^2)\)</span>.</p>
+<div class="callout callout-style-default callout-tip callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+Solution
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>Rules: <span class="math inline">\(V(aY + b) = a^2V(Y)\)</span> (the constant shifts, it doesn’t spread), and <span class="math inline">\(V(Y) = E(Y^2) - [E(Y)]^2\)</span>.</p>
+<p><strong>a.</strong> <span class="math inline">\(V(3Y + 7) = 3^2(36) = 324\)</span>.</p>
+<p><strong>b.</strong> <span class="math inline">\(V(2 - Y) = (-1)^2(36) = 36\)</span>. The sign disappears when squared.</p>
+<p><strong>c.</strong> <span class="math inline">\(E(Y^2) = V(Y) + [E(Y)]^2 = 36 + 25 = 61\)</span>.</p>
+<p><strong>d.</strong> By linearity, <span class="math inline">\(E(5Y + 2Y^2) = 5E(Y) + 2E(Y^2) = 25 + 122 = 147\)</span>.</p>
+</div>
+</div>
+</section><section id="p5" class="level3 page-columns page-full"><h3 class="anchored" data-anchor-id="p5">Problem 5 · §3.4: Metal-metal bonds</h3>
+<p>Each reaction forms the bond with probability <span class="math inline">\(p = 0.2\)</span>; <span class="math inline">\(Y\)</span> = successes in <span class="math inline">\(n = 25\)</span> experiments. (a) Distribution and PMF? (b) <span class="math inline">\(P(Y = 1)\)</span>. (c) <span class="math inline">\(P(Y\ge1)\)</span>. (d) Mean and standard deviation.</p>
+<div class="callout callout-style-default callout-tip callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+Solution
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p><strong>a.</strong> <strong>Binomial</strong> with <span class="math inline">\(n = 25\)</span> and <span class="math inline">\(p = 0.2\)</span> (a fixed number of independent trials with the same success probability, counting successes): <span class="math display">\[p(y) = \binom{25}{y}(0.2)^y(0.8)^{25-y},\qquad y = 0, 1, \dots, 25.\]</span></p>
+<p><strong>b.</strong> <span class="math inline">\(P(Y = 1) = 25(0.2)(0.8)^{24} = 0.0236\)</span>.<a href="#fn8" class="footnote-ref" id="fnref8" role="doc-noteref"><sup>8</sup></a></p>
+<p><strong>c.</strong> Complement rule: <span class="math inline">\(P(Y\ge1) = 1 - P(Y = 0) = 1 - (0.8)^{25} = 1 - 0.0038 = 0.9962\)</span>.</p>
+<p><strong>d.</strong> <span class="math inline">\(\mu = np = 5\)</span>; <span class="math inline">\(\sigma^2 = np(1-p) = 4\)</span>, so the standard deviation (SD) is <span class="math inline">\(\sigma = 2\)</span>.</p>
+</div>
+</div>
+<div class="no-row-height column-margin column-container"><div id="fn8"><p><sup>8</sup>&nbsp;<span class="math inline">\((0.8)^{24} = 0.004722\)</span>, and <span class="math inline">\(25 \times 0.2 = 5\)</span>, so <span class="math inline">\(5 \times 0.004722 = 0.0236\)</span>.</p></div></div></section><section id="p6" class="level3 page-columns page-full"><h3 class="anchored" data-anchor-id="p6">Problem 6 · §3.8: Textile imperfections</h3>
+<p>Imperfections are Poisson with mean 4 per square yard. Find <span class="math inline">\(P(\text{at least 3})\)</span> in a 3-square-yard sample.</p>
+<div class="callout callout-style-default callout-tip callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+Solution
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p><strong>Rescale the rate first</strong>: <span class="math inline">\(\lambda = 4 \times 3 = 12\)</span> imperfections per 3 square yards. Then use the complement: <span class="math display">\[P(Y\ge3) = 1 - [p(0) + p(1) + p(2)] = 1 - e^{-12}\left(1 + 12 + \frac{12^2}{2}\right) = 1 - 85e^{-12} = 0.9995.\]</span> The margin note has the individual terms.<a href="#fn9" class="footnote-ref" id="fnref9" role="doc-noteref"><sup>9</sup></a></p>
+</div>
+</div>
+<div class="no-row-height column-margin column-container"><div id="fn9"><p><sup>9</sup>&nbsp;<span class="math inline">\(e^{-12} = 6.144\times10^{-6}\)</span>; <span class="math inline">\(p(0) = 6.1\times10^{-6}\)</span>, <span class="math inline">\(p(1) = 7.4\times10^{-5}\)</span>, <span class="math inline">\(p(2) = 4.4\times10^{-4}\)</span>. Their sum is <span class="math inline">\(85e^{-12} = 0.00052\)</span>.</p></div></div></section><section id="p7" class="level3 page-columns page-full"><h3 class="anchored" data-anchor-id="p7">Problem 7 · §3.5: Fruit flies</h3>
+<p><span class="math inline">\(P(\text{white}) = \frac14\)</span>, independent. Find the probability that <strong>at least four</strong> flies must be checked to see the first white-eyed fly.</p>
+<div class="callout callout-style-default callout-tip callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+Solution
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p><span class="math inline">\(Y\)</span> = trial of the first white-eyed fly, which is <strong>geometric</strong> with <span class="math inline">\(p = \frac14\)</span>. “At least four checks” means the <strong>first three are all red</strong>: <span class="math display">\[P(Y\ge4) = P(Y &gt; 3) = q^3 = \left(\tfrac34\right)^3 = \tfrac{27}{64} = 0.4219.\]</span> In general, for a geometric variable, <span class="math inline">\(P(Y &gt; k) = q^k\)</span>.<a href="#fn10" class="footnote-ref" id="fnref10" role="doc-noteref"><sup>10</sup></a></p>
+</div>
+</div>
+<div class="no-row-height column-margin column-container"><div id="fn10"><p><sup>10</sup>&nbsp;Equivalently, <span class="math inline">\(1 - [p(1) + p(2) + p(3)] = 1 - \left[\frac14 + \frac{3}{16} + \frac{9}{64}\right] = 1 - \frac{37}{64} = \frac{27}{64}\)</span>.</p></div></div></section><section id="p8" class="level3 page-columns page-full"><h3 class="anchored" data-anchor-id="p8">Problem 8 · §3.7: Light bulbs</h3>
+<p>12 bulbs, 5 defective; select 4 without replacement. (a) PMF of <span class="math inline">\(Y\)</span> = number of defectives. (b) <span class="math inline">\(P(Y = 2)\)</span>. (c) <span class="math inline">\(P(Y\ge1)\)</span>.</p>
+<div class="callout callout-style-default callout-tip callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+Solution
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p><strong>a.</strong> <strong>Hypergeometric</strong> with <span class="math inline">\(N = 12\)</span>, <span class="math inline">\(r = 5\)</span> and <span class="math inline">\(n = 4\)</span>: <span class="math display">\[p(y) = \frac{\binom5y\binom{7}{4-y}}{\binom{12}{4}},\qquad y = 0, 1, 2, 3, 4.\]</span> (The denominator is <span class="math inline">\(\binom{12}{4} = 495\)</span>.)</p>
+<p><strong>b.</strong> <span class="math inline">\(P(Y = 2) = \dfrac{\binom52\binom72}{495} = \dfrac{10\cdot21}{495} = \dfrac{210}{495} = 0.4242\)</span>.</p>
+<p><strong>c.</strong> <span class="math inline">\(P(Y\ge1) = 1 - P(Y = 0) = 1 - \dfrac{\binom74}{495} = 1 - \dfrac{35}{495} = 0.9293\)</span>.<a href="#fn11" class="footnote-ref" id="fnref11" role="doc-noteref"><sup>11</sup></a></p>
+</div>
+</div>
+<div class="no-row-height column-margin column-container"><div id="fn11"><p><sup>11</sup>&nbsp;The full PMF: <span class="math inline">\(p(0) = 0.0707\)</span>, <span class="math inline">\(p(1) = 0.3535\)</span>, <span class="math inline">\(p(2) = 0.4242\)</span>, <span class="math inline">\(p(3) = 0.1414\)</span>, <span class="math inline">\(p(4) = 0.0101\)</span>.</p></div></div></section><section id="p9" class="level3 page-columns page-full"><h3 class="anchored" data-anchor-id="p9">Problem 9 · §3.5, 3.6: Supreme Court approval</h3>
+<p>39% of adults approve. (a) Distribution of <span class="math inline">\(Y\)</span>, the number of calls until the first approval. (b) Its mean. (c) <span class="math inline">\(P(Y &gt; 4)\)</span>. (d) Distribution of <span class="math inline">\(Z\)</span>, the number of calls until the 50th approval. (e) Its mean.</p>
+<div class="callout callout-style-default callout-tip callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+Solution
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p><strong>a.</strong> <strong>Geometric</strong>, <span class="math inline">\(p = 0.39\)</span>: <span class="math inline">\(p(y) = (0.61)^{y-1}(0.39)\)</span> for <span class="math inline">\(y = 1, 2, \dots\)</span> (§3.5).</p>
+<p><strong>b.</strong> <span class="math inline">\(E(Y) = \dfrac1p = \dfrac{1}{0.39} = 2.56\)</span> calls.</p>
+<p><strong>c.</strong> <span class="math inline">\(P(Y &gt; 4) = q^4 = (0.61)^4 = 0.1385\)</span>: the first four calls are all non-approvals.</p>
+<p><strong>d.</strong> <strong>Negative binomial</strong>, <span class="math inline">\(r = 50\)</span>, <span class="math inline">\(p = 0.39\)</span> (§3.6): <span class="math display">\[p(z) = \binom{z - 1}{49}(0.39)^{50}(0.61)^{z - 50},\qquad z = 50, 51, \dots\]</span></p>
+<p><strong>e.</strong> <span class="math inline">\(E(Z) = \dfrac rp = \dfrac{50}{0.39} = 128.2\)</span> calls.<a href="#fn12" class="footnote-ref" id="fnref12" role="doc-noteref"><sup>12</sup></a></p>
+</div>
+</div>
+<div class="no-row-height column-margin column-container"><div id="fn12"><p><sup>12</sup>&nbsp;Its SD is <span class="math inline">\(\sqrt{rq}/p = \sqrt{50(0.61)}/0.39 = 14.2\)</span> calls, if a follow-up asks.</p></div></div></section><section id="p10" class="level3 page-columns page-full"><h3 class="anchored" data-anchor-id="p10">Problem 10 · §3.9: MGF of <span class="math inline">\(p(y) = y/6\)</span>
+</h3>
+<p><span class="math inline">\(p(y) = \frac y6\)</span> for <span class="math inline">\(y = 1, 2, 3\)</span>. (a) Find the MGF. (b) Use it to find the mean and variance.</p>
+<div class="callout callout-style-default callout-tip callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+Solution
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p><strong>a.</strong> <span class="math inline">\(m(t) = \sum_y e^{ty}p(y) = \frac16e^t + \frac26e^{2t} + \frac36e^{3t}\)</span>.</p>
+<p><strong>b.</strong> Differentiate, then set <span class="math inline">\(t = 0\)</span>: <span class="math display">\[m'(t) = \tfrac16e^t + \tfrac46e^{2t} + \tfrac96e^{3t}\ \Rightarrow\ E(Y) = m'(0) = \tfrac{14}{6} = \tfrac73,\]</span> <span class="math display">\[m''(t) = \tfrac16e^t + \tfrac86e^{2t} + \tfrac{27}{6}e^{3t}\ \Rightarrow\ E(Y^2) = m''(0) = \tfrac{36}{6} = 6,\]</span> <span class="math display">\[V(Y) = 6 - \left(\tfrac73\right)^2 = \tfrac{54 - 49}{9} = \tfrac59.\]</span> Check directly: <span class="math inline">\(E(Y) = \frac{1 + 4 + 9}{6} = \frac73\)</span> ✓.<a href="#fn13" class="footnote-ref" id="fnref13" role="doc-noteref"><sup>13</sup></a></p>
+</div>
+</div>
+<div class="no-row-height column-margin column-container"><div id="fn13"><p><sup>13</sup>&nbsp;Each derivative brings down another factor of <span class="math inline">\(y\)</span> from <span class="math inline">\(e^{ty}\)</span>, so <span class="math inline">\(m^{(k)}(0) = \sum y^k p(y) = E(Y^k)\)</span>.</p></div></div></section><section id="p11" class="level3 page-columns page-full"><h3 class="anchored" data-anchor-id="p11">Problem 11 · §3.11, 4.10: Cereal boxes (WMS 4.147)</h3>
+<p>The manufacturer wants <span class="math inline">\(Y\)</span> within 1 ounce of <span class="math inline">\(\mu\)</span> at least 75% of the time. What is the largest SD that can be tolerated?</p>
+<div class="callout callout-style-default callout-tip callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+Solution
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>Nothing is known about the shape of the distribution, so use <strong>Tchebysheff’s theorem</strong>: <span class="math inline">\(P(|Y - \mu| &lt; k\sigma)\ge1 - \frac{1}{k^2}\)</span>.</p>
+<ul>
+<li>Set <span class="math inline">\(1 - \frac{1}{k^2} = 0.75\)</span>, so <span class="math inline">\(k = 2\)</span>.<a href="#fn14" class="footnote-ref" id="fnref14" role="doc-noteref"><sup>14</sup></a>
+</li>
+<li>The guarantee covers <span class="math inline">\(\mu\pm2\sigma\)</span>. For that to sit inside <span class="math inline">\(\mu\pm1\)</span> ounce, we need <span class="math inline">\(2\sigma\le1\)</span>.</li>
+</ul>
+<p>So <span class="math inline">\(\sigma\le0.5\)</span> ounce. The largest tolerable SD is <strong>0.5 ounce</strong>.</p>
+</div>
+</div>
+<div class="no-row-height column-margin column-container"><div id="fn14"><p><sup>14</sup>&nbsp;<span class="math inline">\(\frac{1}{k^2} = 0.25 \Rightarrow k^2 = 4 \Rightarrow k = 2\)</span>.</p></div></div></section></section><section id="part-ii-continuous-random-variables-chapter-4" class="level2 page-columns page-full"><h2 class="anchored" data-anchor-id="part-ii-continuous-random-variables-chapter-4">Part II · Continuous random variables (Chapter 4)</h2>
+<section id="p12" class="level3 page-columns page-full"><h3 class="anchored" data-anchor-id="p12">Problem 12 · §4.2: A piecewise density</h3>
+<p><span class="math display">\[f(y) = \begin{cases}\dfrac y2, &amp; 0 &lt; y\le c\\[3pt] \dfrac12, &amp; c &lt; y\le2\\[3pt] \dfrac{3 - y}{2}, &amp; 2 &lt; y &lt; 3\\[3pt] 0, &amp; \text{elsewhere}\end{cases}\]</span> (a) Find <span class="math inline">\(c\)</span>. (b) Find the cumulative distribution function (CDF). (c) Sketch <span class="math inline">\(f\)</span> and <span class="math inline">\(F\)</span>. (d) Find <span class="math inline">\(P(0.5 &lt; Y &lt; 1.5)\)</span>.</p>
+<div class="callout callout-style-default callout-tip callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+Solution
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p><strong>a.</strong> A probability density function (PDF) must have total area 1. Add up the three pieces:<a href="#fn15" class="footnote-ref" id="fnref15" role="doc-noteref"><sup>15</sup></a> <span class="math display">\[\frac{c^2}{4} + \frac{2 - c}{2} + \frac14 = 1\iff c^2 - 2c + 1 = 0\iff(c - 1)^2 = 0\iff c = 1.\]</span> (Also <span class="math inline">\(c = 1\)</span> makes <span class="math inline">\(f\)</span> continuous: <span class="math inline">\(\frac y2\)</span> reaches <span class="math inline">\(\frac12\)</span> exactly at <span class="math inline">\(y = 1\)</span>.)</p>
+<p><strong>b.</strong> Integrate piece by piece, carrying the area so far into the next piece:</p>
+<ul>
+<li>
+<span class="math inline">\(y\le0\)</span>: <span class="math inline">\(F(y) = 0\)</span>
+</li>
+<li>
+<span class="math inline">\(0 &lt; y\le1\)</span>: <span class="math inline">\(F(y) = \int_0^y\frac t2dt = \dfrac{y^2}{4}\)</span>
+</li>
+<li>
+<span class="math inline">\(1 &lt; y\le2\)</span>: <span class="math inline">\(F(y) = \frac14 + \frac12(y - 1) = \dfrac{2y - 1}{4}\)</span>
+</li>
+<li>
+<span class="math inline">\(2 &lt; y &lt; 3\)</span>: <span class="math inline">\(F(y) = \frac34 + \int_2^y\frac{3 - t}{2}dt = 1 - \dfrac{(3 - y)^2}{4}\)</span><a href="#fn16" class="footnote-ref" id="fnref16" role="doc-noteref"><sup>16</sup></a>
+</li>
+<li>
+<span class="math inline">\(y\ge3\)</span>: <span class="math inline">\(F(y) = 1\)</span>
+</li>
+</ul>
+<p>The pieces join up: <span class="math inline">\(F(1) = \frac14\)</span>, <span class="math inline">\(F(2) = \frac34\)</span>, <span class="math inline">\(F(3) = 1\)</span> ✓.</p>
+<p><strong>c.</strong> <span class="math inline">\(f\)</span> is a trapezoid: it rises linearly to <span class="math inline">\(\frac12\)</span>, stays flat, then falls to 0. <span class="math inline">\(F\)</span> is an S-curve: quadratic, then linear, then quadratic.</p>
+<p><strong>d.</strong> Each endpoint falls in a different piece of <span class="math inline">\(F\)</span>: <span class="math display">\[P(0.5 &lt; Y &lt; 1.5) = F(1.5) - F(0.5) = \frac{2(1.5) - 1}{4} - \frac{0.5^2}{4} = 0.5 - 0.0625 = 0.4375.\]</span></p>
+</div>
+</div>
+<div class="no-row-height column-margin column-container"><div id="fn16"><p><sup>16</sup>&nbsp;<span class="math inline">\(\int_2^y\frac{3-t}{2}dt = \frac14\left[-(3 - t)^2\right]_2^y = \frac14\left[1 - (3 - y)^2\right]\)</span>, and <span class="math inline">\(\frac34 + \frac14 - \frac{(3-y)^2}{4} = 1 - \frac{(3-y)^2}{4}\)</span>.</p></div></div><div class="no-row-height column-margin column-container"><div id="fn15"><p><sup>15</sup>&nbsp;Piece 1: <span class="math inline">\(\int_0^c\frac y2dy = \frac{c^2}{4}\)</span>. Piece 2: <span class="math inline">\(\frac12(2 - c)\)</span>. Piece 3: <span class="math inline">\(\int_2^3\frac{3-y}{2}dy = \frac12\left[3y - \frac{y^2}{2}\right]_2^3 = \frac12(4.5 - 4) = \frac14\)</span>.</p></div></div><div class="cell">
+<div class="cell-output-display">
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure"><p><a href="05-exam2-practice_files/figure-html/f-exam-p12-1.png" class="lightbox" data-gallery="quarto-lightbox-gallery-1" title="Problem 12 with c = 1: the density is a trapezoid (left) and the CDF is an S-curve (right). The shaded area is P(0.5 < Y < 1.5) = 0.4375."><img src="05-exam2-practice_files/figure-html/f-exam-p12-1.png" class="img-fluid figure-img" style="width:100.0%" alt="Problem 12 with c = 1: the density is a trapezoid (left) and the CDF is an S-curve (right). The shaded area is P(0.5 < Y < 1.5) = 0.4375."></a></p>
+<figcaption>Problem 12 with c = 1: the density is a trapezoid (left) and the CDF is an S-curve (right). The shaded area is P(0.5 &lt; Y &lt; 1.5) = 0.4375.</figcaption></figure>
+</div>
+</div>
+</div>
+</section><section id="p13" class="level3 page-columns page-full"><h3 class="anchored" data-anchor-id="p13">Problem 13 · §4.2: Budgeting repairs</h3>
+<p><span class="math inline">\(f(y) = 3(1 - y)^2\)</span> on <span class="math inline">\((0, 1)\)</span>, in hundreds of dollars. What budget <span class="math inline">\(b\)</span> is exceeded only 10% of the time?</p>
+<div class="callout callout-style-default callout-tip callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+Solution
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>We need <span class="math inline">\(P(Y &gt; b) = 0.10\)</span>, which makes <span class="math inline">\(b\)</span> the 90th percentile. Use the complement directly, without expanding <span class="math inline">\((1 - y)^2\)</span>:<a href="#fn17" class="footnote-ref" id="fnref17" role="doc-noteref"><sup>17</sup></a> <span class="math display">\[P(Y &gt; b) = \int_b^13(1 - y)^2\,dy = \left[-(1 - y)^3\right]_b^1 = (1 - b)^3.\]</span> Set <span class="math inline">\((1 - b)^3 = 0.1\)</span>: <span class="math inline">\(1 - b = 0.1^{1/3} = 0.4642\)</span>, so <span class="math inline">\(b = 0.5358\)</span>.</p>
+<p><strong>Budget about $53.58 per week.</strong></p>
+</div>
+</div>
+<div class="no-row-height column-margin column-container"><div id="fn17"><p><sup>17</sup>&nbsp;Substitute <span class="math inline">\(u = 1 - y\)</span>: <span class="math inline">\(\int_b^1 3(1-y)^2dy = \int_0^{1-b}3u^2du = (1 - b)^3\)</span>.</p></div></div></section><section id="p14" class="level3 page-columns page-full"><h3 class="anchored" data-anchor-id="p14">Problem 14 · §4.2, 4.3: <span class="math inline">\(f(y) = 4y^c\)</span>
+</h3>
+<p>On <span class="math inline">\(0 &lt; y &lt; 1\)</span>: (a) find <span class="math inline">\(c\)</span>; (b) the CDF; (c) <span class="math inline">\(\mu\)</span> and <span class="math inline">\(\sigma\)</span>; (d) <span class="math inline">\(P(0.25 &lt; Y &lt; 0.75)\)</span> via the CDF; (e) the median; (f) the mean and variance of <span class="math inline">\(X = Y(5 - Y)\)</span>.</p>
+<div class="callout callout-style-default callout-tip callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+Solution
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p><strong>a.</strong> <span class="math inline">\(\int_0^14y^c\,dy = \dfrac{4}{c + 1} = 1\)</span>, so <span class="math inline">\(c = 3\)</span> and <span class="math inline">\(f(y) = 4y^3\)</span>.</p>
+<p><strong>b.</strong> <span class="math inline">\(F(y) = \int_0^y4t^3dt = y^4\)</span> for <span class="math inline">\(0 &lt; y &lt; 1\)</span> (0 below, 1 above).</p>
+<p><strong>c.</strong> <span class="math inline">\(E(Y) = \int_0^14y^4dy = \frac45\)</span> and <span class="math inline">\(E(Y^2) = \int_0^14y^5dy = \frac46 = \frac23\)</span>. Then <span class="math display">\[\sigma^2 = \frac23 - \frac{16}{25} = \frac{2}{75} = 0.0267,\qquad\sigma = 0.163.\]</span> Over a common denominator, <span class="math inline">\(\frac{50}{75} - \frac{48}{75} = \frac{2}{75}\)</span>.<a href="#fn18" class="footnote-ref" id="fnref18" role="doc-noteref"><sup>18</sup></a></p>
+<p><strong>d.</strong> <span class="math inline">\(P(0.25 &lt; Y &lt; 0.75) = F(0.75) - F(0.25) = 0.75^4 - 0.25^4 = 0.3164 - 0.0039 = 0.3125\)</span>.</p>
+<p><strong>e.</strong> <span class="math inline">\(F(\phi) = \phi^4 = 0.5\)</span>, so <span class="math inline">\(\phi_{.5} = 0.5^{1/4} = 0.841\)</span>. The median is above the mean (0.8) because the density is left-skewed.</p>
+<p><strong>f.</strong> <span class="math inline">\(X = 5Y - Y^2\)</span>. We need <span class="math inline">\(E(Y^k) = \int_0^14y^{k+3}dy = \frac{4}{k + 4}\)</span>.<a href="#fn19" class="footnote-ref" id="fnref19" role="doc-noteref"><sup>19</sup></a> <span class="math display">\[E(X) = 5\cdot\tfrac45 - \tfrac23 = \tfrac{10}{3} = 3.333.\]</span> Squaring <span class="math inline">\(X\)</span> first,<a href="#fn20" class="footnote-ref" id="fnref20" role="doc-noteref"><sup>20</sup></a> <span class="math display">\[E(X^2) = E(25Y^2 - 10Y^3 + Y^4) = \tfrac{50}{3} - \tfrac{40}{7} + \tfrac12 = \tfrac{481}{42} = 11.452.\]</span> <span class="math display">\[V(X) = \tfrac{481}{42} - \left(\tfrac{10}{3}\right)^2 = \tfrac{43}{126} = 0.341.\]</span> Note that <span class="math inline">\(X\)</span> is <strong>not</strong> linear in <span class="math inline">\(Y\)</span>, so <span class="math inline">\(V(X)\ne\)</span> (anything)<span class="math inline">\(\times V(Y)\)</span>: you must compute <span class="math inline">\(E(X^2)\)</span>.</p>
+</div>
+</div>
+<div class="no-row-height column-margin column-container"><div id="fn20"><p><sup>20</sup>&nbsp;Expand <span class="math inline">\((5Y - Y^2)^2 = 25Y^2 - 10Y^3 + Y^4\)</span>. Common denominator 42: <span class="math inline">\(\frac{700 - 240 + 21}{42}\)</span>.</p></div></div><div class="no-row-height column-margin column-container"><div id="fn19"><p><sup>19</sup>&nbsp;So <span class="math inline">\(E(Y) = \frac45\)</span>, <span class="math inline">\(E(Y^2) = \frac23\)</span>, <span class="math inline">\(E(Y^3) = \frac47\)</span>, <span class="math inline">\(E(Y^4) = \frac12\)</span>.</p></div></div><div class="no-row-height column-margin column-container"><div id="fn18"><p><sup>18</sup>&nbsp;Common denominator: <span class="math inline">\(\frac23 = \frac{50}{75}\)</span> and <span class="math inline">\(\frac{16}{25} = \frac{48}{75}\)</span>.</p></div></div></section><section id="p15" class="level3 page-columns page-full"><h3 class="anchored" data-anchor-id="p15">Problem 15 · §4.4: Circuit-board delivery (WMS 4.47)</h3>
+<p>Delivery time <span class="math inline">\(Y\)</span> is uniform on <span class="math inline">\((1, 5)\)</span> days. The cost is <span class="math inline">\(C = c_0 + c_1Y^2\)</span>. (a) <span class="math inline">\(P(Y &gt; 2)\)</span>. (b) <span class="math inline">\(E(C)\)</span>.</p>
+<div class="callout callout-style-default callout-tip callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+Solution
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p><strong>a.</strong> Uniform probabilities are proportions of the interval’s length: <span class="math inline">\(P(Y &gt; 2) = \dfrac{5 - 2}{5 - 1} = \dfrac34\)</span>.</p>
+<p><strong>b.</strong> <span class="math inline">\(E(Y^2) = \frac14\int_1^5y^2dy = \dfrac{125 - 1}{12} = \dfrac{31}{3}\)</span>,<a href="#fn21" class="footnote-ref" id="fnref21" role="doc-noteref"><sup>21</sup></a> so <span class="math display">\[E(C) = c_0 + c_1E(Y^2) = c_0 + \frac{31}{3}c_1.\]</span></p>
+</div>
+</div>
+<div class="no-row-height column-margin column-container"><div id="fn21"><p><sup>21</sup>&nbsp;Or use <span class="math inline">\(E(Y^2) = V(Y) + \mu^2 = \frac{(5-1)^2}{12} + 3^2 = \frac43 + 9 = \frac{31}{3}\)</span>.</p></div></div></section><section id="p16" class="level3 page-columns page-full"><h3 class="anchored" data-anchor-id="p16">Problem 16 · §4.3, 4.9: <span class="math inline">\(f(y) = 2e^{2y}\)</span> for <span class="math inline">\(y &lt; 0\)</span>
+</h3>
+<p>(a) <span class="math inline">\(E(e^Y)\)</span>. (b) The MGF. (c) The mean and SD. (d) <span class="math inline">\(P(Y &gt; -1)\)</span>.</p>
+<div class="callout callout-style-default callout-tip callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+Solution
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p><strong>a.</strong> <span class="math inline">\(E(e^Y) = \int_{-\infty}^0e^y\cdot2e^{2y}dy = 2\int_{-\infty}^0e^{3y}dy = 2\cdot\frac13 = \frac23\)</span>.<a href="#fn22" class="footnote-ref" id="fnref22" role="doc-noteref"><sup>22</sup></a></p>
+<p><strong>b.</strong> <span class="math inline">\(m(t) = \int_{-\infty}^0 2e^{(2 + t)y}dy = \dfrac{2}{2 + t}\)</span>, valid for <span class="math inline">\(t &gt; -2\)</span> (the integral needs <span class="math inline">\(2 + t &gt; 0\)</span>). Check: <span class="math inline">\(m(0) = 1\)</span> ✓. And part (a) is just <span class="math inline">\(m(1) = \frac23\)</span>.</p>
+<p><strong>c.</strong> <span class="math inline">\(m'(t) = -2(2 + t)^{-2}\)</span>, so <span class="math inline">\(E(Y) = -\frac12\)</span>. <span class="math inline">\(m''(t) = 4(2 + t)^{-3}\)</span>, so <span class="math inline">\(E(Y^2) = \frac12\)</span>. <span class="math display">\[V(Y) = \tfrac12 - \tfrac14 = \tfrac14,\qquad\sigma = \tfrac12.\]</span> (Sanity check: <span class="math inline">\(-Y\)</span> is exponential with mean <span class="math inline">\(\frac12\)</span>, whose mean and SD are equal.)</p>
+<p><strong>d.</strong> <span class="math inline">\(P(Y &gt; -1) = \int_{-1}^02e^{2y}dy = 1 - e^{-2} = 0.8647\)</span>.</p>
+</div>
+</div>
+<div class="no-row-height column-margin column-container"><div id="fn22"><p><sup>22</sup>&nbsp;<span class="math inline">\(\int_{-\infty}^0e^{ky}dy = \left[\frac{e^{ky}}{k}\right]_{-\infty}^0 = \frac1k\)</span> for <span class="math inline">\(k &gt; 0\)</span>, since <span class="math inline">\(e^{ky}\to0\)</span> as <span class="math inline">\(y\to-\infty\)</span>.</p></div></div></section></section><section id="extra-practice-from-wms" class="level2"><h2 class="anchored" data-anchor-id="extra-practice-from-wms">Extra practice from WMS</h2>
+<p>These are textbook exercises <strong>not</strong> already solved elsewhere in this primer. Each mirrors one of the practice problems above (noted in brackets).</p>
+<p><strong>WMS 3.60</strong> [Problems 4, 5]. Four items are sold from a large lot with 10% defectives. Let <span class="math inline">\(Y\)</span> be the number of defectives sold. The repair cost is <span class="math inline">\(C = 3Y^2 + Y + 2\)</span>. Find <span class="math inline">\(E(C)\)</span>.</p>
+<div class="callout callout-style-default callout-tip callout-titled">
+<div class="callout-header d-flex align-content-center" data-bs-toggle="collapse" data-bs-target=".callout-27-contents" aria-controls="callout-27" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+Solution · §3.4, 3.3
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-27" class="callout-27-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<p><span class="math inline">\(Y\)</span> is binomial with <span class="math inline">\(n = 4\)</span>, <span class="math inline">\(p = 0.1\)</span>, so <span class="math inline">\(\mu = 0.4\)</span> and <span class="math inline">\(\sigma^2 = 0.36\)</span>. Then <span class="math inline">\(E(Y^2) = \sigma^2 + \mu^2 = 0.52\)</span>, and <span class="math display">\[E(C) = 3(0.52) + 0.4 + 2 = \$3.96.\]</span></p>
+</div>
+</div>
+</div>
+<p><strong>WMS 3.62(b)</strong> [Problem 5]. A crack is detected on an inspected plane with probability <span class="math inline">\(p_1p_2p_3 = (0.9)(0.8)(0.5)\)</span>. If three planes are inspected, find P(a crack is detected on at least one).</p>
+<div class="callout callout-style-default callout-tip callout-titled">
+<div class="callout-header d-flex align-content-center" data-bs-toggle="collapse" data-bs-target=".callout-28-contents" aria-controls="callout-28" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+Solution · §3.4
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-28" class="callout-28-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<p><span class="math inline">\(p = 0.36\)</span> per plane. With <span class="math inline">\(Y\sim\text{Bin}(3, 0.36)\)</span>: <span class="math inline">\(P(Y\ge1) = 1 - 0.64^3 = 0.7379\)</span>.</p>
+</div>
+</div>
+</div>
+<p><strong>WMS 3.73 &amp; 3.74</strong> [Problems 7, 9]. Nine of ten audits contain substantial errors. Find the probability that the first account with errors (a) is the third audited; (b) occurs on or after the third. (c) Find the mean and SD of the number of accounts examined.</p>
+<div class="callout callout-style-default callout-tip callout-titled">
+<div class="callout-header d-flex align-content-center" data-bs-toggle="collapse" data-bs-target=".callout-29-contents" aria-controls="callout-29" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+Solution · §3.5
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-29" class="callout-29-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<p>Geometric with <span class="math inline">\(p = 0.9\)</span>, <span class="math inline">\(q = 0.1\)</span>.</p>
+<p><strong>(a)</strong> <span class="math inline">\(q^2p = (0.01)(0.9) = 0.009\)</span>. <strong>(b)</strong> <span class="math inline">\(P(Y\ge3) = q^2 = 0.01\)</span>. <strong>(c)</strong> <span class="math inline">\(\mu = 1/0.9 = 1.11\)</span>; <span class="math inline">\(\sigma = \sqrt q/p = \sqrt{0.1}/0.9 = 0.351\)</span>.</p>
+</div>
+</div>
+</div>
+<p><strong>WMS 3.90 &amp; 3.91</strong> [Problem 9]. 40% of employees test positive. (a) Find P(ten employees must be tested to find three positives). (b) Each test costs $20; find the mean and variance of the total cost.</p>
+<div class="callout callout-style-default callout-tip callout-titled">
+<div class="callout-header d-flex align-content-center" data-bs-toggle="collapse" data-bs-target=".callout-30-contents" aria-controls="callout-30" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+Solution · §3.6
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-30" class="callout-30-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<p><strong>(a)</strong> Negative binomial with <span class="math inline">\(r = 3\)</span>, <span class="math inline">\(p = 0.4\)</span>: <span class="math inline">\(P(Y = 10) = \binom92(0.4)^3(0.6)^7 = 36(0.064)(0.02799) = 0.0645\)</span>.</p>
+<p><strong>(b)</strong> <span class="math inline">\(E(Y) = r/p = 7.5\)</span> and <span class="math inline">\(V(Y) = rq/p^2 = 3(0.6)/0.16 = 11.25\)</span>. Cost <span class="math inline">\(= 20Y\)</span>: mean $150, variance <span class="math inline">\(400(11.25) = 4500\)</span> (SD $67.08).</p>
+</div>
+</div>
+</div>
+<p><strong>WMS 3.111</strong> [Problems 1a, 8]. Choose 3 of 10 thermistors. Give the distribution of <span class="math inline">\(Y\)</span>, the number not conforming, if (a) 2 of the 10 don’t conform; (b) 4 don’t conform.</p>
+<div class="callout callout-style-default callout-tip callout-titled">
+<div class="callout-header d-flex align-content-center" data-bs-toggle="collapse" data-bs-target=".callout-31-contents" aria-controls="callout-31" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+Solution · §3.7
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-31" class="callout-31-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<p>Hypergeometric, <span class="math inline">\(N = 10\)</span>, <span class="math inline">\(n = 3\)</span>, with <span class="math inline">\(\binom{10}{3} = 120\)</span> total samples.</p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 16%">
+<col style="width: 20%">
+<col style="width: 20%">
+<col style="width: 20%">
+<col style="width: 20%">
+</colgroup>
+<thead><tr class="header">
+<th style="text-align: left;"></th>
+<th style="text-align: center;"><span class="math inline">\(y = 0\)</span></th>
+<th style="text-align: center;">1</th>
+<th style="text-align: center;">2</th>
+<th style="text-align: center;">3</th>
+</tr></thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">(a) <span class="math inline">\(r = 2\)</span>
+</td>
+<td style="text-align: center;"><span class="math inline">\(\frac{56}{120} = .467\)</span></td>
+<td style="text-align: center;"><span class="math inline">\(\frac{56}{120} = .467\)</span></td>
+<td style="text-align: center;"><span class="math inline">\(\frac{8}{120} = .067\)</span></td>
+<td style="text-align: center;">0</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">(b) <span class="math inline">\(r = 4\)</span>
+</td>
+<td style="text-align: center;"><span class="math inline">\(\frac{20}{120} = .167\)</span></td>
+<td style="text-align: center;"><span class="math inline">\(\frac{60}{120} = .500\)</span></td>
+<td style="text-align: center;"><span class="math inline">\(\frac{36}{120} = .300\)</span></td>
+<td style="text-align: center;"><span class="math inline">\(\frac{4}{120} = .033\)</span></td>
+</tr>
+</tbody>
+</table>
+<p>For example, (b) <span class="math inline">\(y = 1\)</span>: <span class="math inline">\(\binom41\binom62 = 4\cdot15 = 60\)</span>.</p>
+</div>
+</div>
+</div>
+<p><strong>WMS 3.132 &amp; 3.133</strong> [Problem 6]. On average, one car enters a tunnel per two-minute period (Poisson). (a) Find P(more than 3 in a period). (b) Over ten independent periods, find P(more than 3 in at least one).</p>
+<div class="callout callout-style-default callout-tip callout-titled">
+<div class="callout-header d-flex align-content-center" data-bs-toggle="collapse" data-bs-target=".callout-32-contents" aria-controls="callout-32" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+Solution · §3.8
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-32" class="callout-32-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<p><strong>(a)</strong> <span class="math inline">\(\lambda = 1\)</span>: <span class="math inline">\(P(Y &gt; 3) = 1 - e^{-1}(1 + 1 + \frac12 + \frac16) = 0.0190\)</span>.</p>
+<p><strong>(b)</strong> The number of “bad” periods is <span class="math inline">\(\text{Bin}(10, 0.019)\)</span>, so the probability is <span class="math inline">\(1 - (1 - 0.019)^{10} = 0.1745\)</span>.</p>
+</div>
+</div>
+</div>
+<p><strong>WMS 3.141</strong> [Problem 4]. Breakdowns per day <span class="math inline">\(Y\)</span> are Poisson with mean 2, and revenue is <span class="math inline">\(R = 1600 - 50Y^2\)</span>. Find <span class="math inline">\(E(R)\)</span>.</p>
+<div class="callout callout-style-default callout-tip callout-titled">
+<div class="callout-header d-flex align-content-center" data-bs-toggle="collapse" data-bs-target=".callout-33-contents" aria-controls="callout-33" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+Solution · §3.8, 3.3
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-33" class="callout-33-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<p>For a Poisson, <span class="math inline">\(E(Y^2) = \lambda + \lambda^2 = 6\)</span>. So <span class="math inline">\(E(R) = 1600 - 50(6) = \$1300\)</span>.</p>
+</div>
+</div>
+</div>
+<p><strong>WMS 3.150 &amp; 3.151</strong> [Problem 2c, d]. Identify the distribution with MGF (a) <span class="math inline">\(\dfrac{0.3e^t}{1 - 0.7e^t}\)</span>; (b) <span class="math inline">\((0.7e^t + 0.3)^{10}\)</span>, and find <span class="math inline">\(P(Y\le5)\)</span> for (b).</p>
+<div class="callout callout-style-default callout-tip callout-titled">
+<div class="callout-header d-flex align-content-center" data-bs-toggle="collapse" data-bs-target=".callout-34-contents" aria-controls="callout-34" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+Solution · §3.9
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-34" class="callout-34-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<p><strong>(a)</strong> Geometric with <span class="math inline">\(p = 0.3\)</span>. <strong>(b)</strong> Binomial with <span class="math inline">\(n = 10\)</span>, <span class="math inline">\(p = 0.7\)</span>; <span class="math inline">\(P(Y\le5) = 0.1503\)</span> (Table 1, or <code>pbinom(5, 10, 0.7)</code>).</p>
+</div>
+</div>
+</div>
+<p><strong>WMS 4.146</strong> [Problem 11]. Tire mileage has mean 25,000 and SD 4,000, and nothing else is known. Suggest an interval that excludes no more than 10% of tires.</p>
+<div class="callout callout-style-default callout-tip callout-titled">
+<div class="callout-header d-flex align-content-center" data-bs-toggle="collapse" data-bs-target=".callout-35-contents" aria-controls="callout-35" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+Solution · §4.10
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-35" class="callout-35-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<p><span class="math inline">\(1 - \frac{1}{k^2} = 0.9\)</span> gives <span class="math inline">\(k = \sqrt{10} = 3.16\)</span>. So <span class="math inline">\(25{,}000\pm3.16(4{,}000) = (12{,}351,\ 37{,}649)\)</span> miles.</p>
+</div>
+</div>
+</div>
+<p><strong>WMS 4.148</strong> [Problems 11, 14]. For <span class="math inline">\(f(y) = \frac12(2 - y)\)</span> on <span class="math inline">\([0, 2]\)</span> (WMS 4.16), find <span class="math inline">\(P(|Y - \mu|\le2\sigma)\)</span> and compare with Tchebysheff’s bound and the empirical rule.</p>
+<div class="callout callout-style-default callout-tip callout-titled">
+<div class="callout-header d-flex align-content-center" data-bs-toggle="collapse" data-bs-target=".callout-36-contents" aria-controls="callout-36" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+Solution · §4.3, 4.10
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-36" class="callout-36-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<p><span class="math inline">\(\mu = \frac23\)</span>, <span class="math inline">\(E(Y^2) = \frac23\)</span>, <span class="math inline">\(\sigma^2 = \frac29\)</span>, and <span class="math inline">\(\sigma = 0.471\)</span>. The interval <span class="math inline">\(\mu\pm2\sigma = (-0.276,\ 1.609)\)</span> covers the whole lower part of the support: <span class="math display">\[P = F(1.609) = 1.609 - \frac{1.609^2}{4} = 0.962,\]</span> using <span class="math inline">\(F(y) = y - \frac{y^2}{4}\)</span>. Tchebysheff guarantees at least 0.75; the empirical rule says about 0.95. The true value beats both.</p>
+</div>
+</div>
+</div>
+<p><strong>WMS 4.160</strong> [Problems 12, 14]. <span class="math inline">\(f(y) = \dfrac{2}{\pi(1 + y^2)}\)</span> on <span class="math inline">\([-1, 1]\)</span>. (a) Find the CDF. (b) Find <span class="math inline">\(E(Y)\)</span>.</p>
+<div class="callout callout-style-default callout-tip callout-titled">
+<div class="callout-header d-flex align-content-center" data-bs-toggle="collapse" data-bs-target=".callout-37-contents" aria-controls="callout-37" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+Solution · §4.2, 4.3
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-37" class="callout-37-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<p><strong>(a)</strong> <span class="math inline">\(F(y) = \int_{-1}^y\frac{2}{\pi(1 + t^2)}dt = \frac2\pi\left[\arctan y + \frac\pi4\right] = \frac12 + \frac2\pi\arctan y\)</span> for <span class="math inline">\(-1\le y\le1\)</span> (0 below, 1 above).</p>
+<p><strong>(b)</strong> <span class="math inline">\(f\)</span> is symmetric about 0, so <span class="math inline">\(E(Y) = 0\)</span>.</p>
+</div>
+</div>
+</div>
+<p><strong>WMS 4.165</strong> [Problems 14, 16]. <span class="math inline">\(f(y) = cye^{-2y}\)</span> for <span class="math inline">\(y\ge0\)</span>. (a) Find <span class="math inline">\(c\)</span>. (b) Find the mean and variance. (c) Find the MGF.</p>
+<div class="callout callout-style-default callout-tip callout-titled">
+<div class="callout-header d-flex align-content-center" data-bs-toggle="collapse" data-bs-target=".callout-38-contents" aria-controls="callout-38" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+Solution · §4.2, 4.3, 4.9
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-38" class="callout-38-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<p>Use <span class="math inline">\(\int_0^\infty y^ne^{-ay}dy = \dfrac{n!}{a^{n+1}}\)</span>.</p>
+<p><strong>(a)</strong> <span class="math inline">\(c\cdot\frac{1}{4} = 1\)</span>, so <span class="math inline">\(c = 4\)</span>.</p>
+<p><strong>(b)</strong> <span class="math inline">\(E(Y) = 4\cdot\frac{2!}{2^3} = 1\)</span>; <span class="math inline">\(E(Y^2) = 4\cdot\frac{3!}{2^4} = 1.5\)</span>; <span class="math inline">\(V(Y) = 0.5\)</span>.</p>
+<p><strong>(c)</strong> <span class="math inline">\(m(t) = 4\int_0^\infty ye^{-(2 - t)y}dy = \dfrac{4}{(2 - t)^2}\)</span> for <span class="math inline">\(t &lt; 2\)</span>. (This is a gamma distribution with <span class="math inline">\(\alpha = 2\)</span>, <span class="math inline">\(\beta = \frac12\)</span>, from §4.6.)</p>
+</div>
+</div>
+</div>
+<p><strong>WMS 4.184</strong> [Problem 16]. <span class="math inline">\(f(y) = \frac12e^{-|y|}\)</span> on the whole real line. Find the MGF and use it to find <span class="math inline">\(E(Y)\)</span>.</p>
+<div class="callout callout-style-default callout-tip callout-titled">
+<div class="callout-header d-flex align-content-center" data-bs-toggle="collapse" data-bs-target=".callout-39-contents" aria-controls="callout-39" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+Solution · §4.9
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-39" class="callout-39-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<p>Split at 0: <span class="math display">\[m(t) = \tfrac12\int_0^\infty e^{-(1 - t)y}dy + \tfrac12\int_{-\infty}^0e^{(1 + t)y}dy = \tfrac12\left[\frac{1}{1 - t} + \frac{1}{1 + t}\right] = \frac{1}{1 - t^2},\]</span> for <span class="math inline">\(|t| &lt; 1\)</span>. Then <span class="math inline">\(m'(t) = \dfrac{2t}{(1 - t^2)^2}\)</span>, so <span class="math inline">\(E(Y) = m'(0) = 0\)</span>, as symmetry predicts.</p>
+</div>
+</div>
+</div>
+
+
+</section></main><!-- /main --><script id="quarto-html-after-body" type="application/javascript">
+window.document.addEventListener("DOMContentLoaded", function (event) {
+  const toggleBodyColorMode = (bsSheetEl) => {
+    const mode = bsSheetEl.getAttribute("data-mode");
+    const bodyEl = window.document.querySelector("body");
+    if (mode === "dark") {
+      bodyEl.classList.add("quarto-dark");
+      bodyEl.classList.remove("quarto-light");
+    } else {
+      bodyEl.classList.add("quarto-light");
+      bodyEl.classList.remove("quarto-dark");
+    }
+  }
+  const toggleBodyColorPrimary = () => {
+    const bsSheetEl = window.document.querySelector("link#quarto-bootstrap");
+    if (bsSheetEl) {
+      toggleBodyColorMode(bsSheetEl);
+    }
+  }
+  toggleBodyColorPrimary();  
+  const disableStylesheet = (stylesheets) => {
+    for (let i=0; i < stylesheets.length; i++) {
+      const stylesheet = stylesheets[i];
+      stylesheet.rel = 'prefetch';
+    }
+  }
+  const enableStylesheet = (stylesheets) => {
+    for (let i=0; i < stylesheets.length; i++) {
+      const stylesheet = stylesheets[i];
+      stylesheet.rel = 'stylesheet';
+    }
+  }
+  const manageTransitions = (selector, allowTransitions) => {
+    const els = window.document.querySelectorAll(selector);
+    for (let i=0; i < els.length; i++) {
+      const el = els[i];
+      if (allowTransitions) {
+        el.classList.remove('notransition');
+      } else {
+        el.classList.add('notransition');
+      }
+    }
+  }
+  const toggleGiscusIfUsed = (isAlternate, darkModeDefault) => {
+    const baseTheme = document.querySelector('#giscus-base-theme')?.value ?? 'light';
+    const alternateTheme = document.querySelector('#giscus-alt-theme')?.value ?? 'dark';
+    let newTheme = '';
+    if(darkModeDefault) {
+      newTheme = isAlternate ? baseTheme : alternateTheme;
+    } else {
+      newTheme = isAlternate ? alternateTheme : baseTheme;
+    }
+    const changeGiscusTheme = () => {
+      // From: https://github.com/giscus/giscus/issues/336
+      const sendMessage = (message) => {
+        const iframe = document.querySelector('iframe.giscus-frame');
+        if (!iframe) return;
+        iframe.contentWindow.postMessage({ giscus: message }, 'https://giscus.app');
+      }
+      sendMessage({
+        setConfig: {
+          theme: newTheme
+        }
+      });
+    }
+    const isGiscussLoaded = window.document.querySelector('iframe.giscus-frame') !== null;
+    if (isGiscussLoaded) {
+      changeGiscusTheme();
+    }
+  }
+  const toggleColorMode = (alternate) => {
+    // Switch the stylesheets
+    const alternateStylesheets = window.document.querySelectorAll('link.quarto-color-scheme.quarto-color-alternate');
+    manageTransitions('#quarto-margin-sidebar .nav-link', false);
+    if (alternate) {
+      enableStylesheet(alternateStylesheets);
+      for (const sheetNode of alternateStylesheets) {
+        if (sheetNode.id === "quarto-bootstrap") {
+          toggleBodyColorMode(sheetNode);
+        }
+      }
+    } else {
+      disableStylesheet(alternateStylesheets);
+      toggleBodyColorPrimary();
+    }
+    manageTransitions('#quarto-margin-sidebar .nav-link', true);
+    // Switch the toggles
+    const toggles = window.document.querySelectorAll('.quarto-color-scheme-toggle');
+    for (let i=0; i < toggles.length; i++) {
+      const toggle = toggles[i];
+      if (toggle) {
+        if (alternate) {
+          toggle.classList.add("alternate");     
+        } else {
+          toggle.classList.remove("alternate");
+        }
+      }
+    }
+    // Hack to workaround the fact that safari doesn't
+    // properly recolor the scrollbar when toggling (#1455)
+    if (navigator.userAgent.indexOf('Safari') > 0 && navigator.userAgent.indexOf('Chrome') == -1) {
+      manageTransitions("body", false);
+      window.scrollTo(0, 1);
+      setTimeout(() => {
+        window.scrollTo(0, 0);
+        manageTransitions("body", true);
+      }, 40);  
+    }
+  }
+  const isFileUrl = () => { 
+    return window.location.protocol === 'file:';
+  }
+  const hasAlternateSentinel = () => {  
+    let styleSentinel = getColorSchemeSentinel();
+    if (styleSentinel !== null) {
+      return styleSentinel === "alternate";
+    } else {
+      return false;
+    }
+  }
+  const setStyleSentinel = (alternate) => {
+    const value = alternate ? "alternate" : "default";
+    if (!isFileUrl()) {
+      window.localStorage.setItem("quarto-color-scheme", value);
+    } else {
+      localAlternateSentinel = value;
+    }
+  }
+  const getColorSchemeSentinel = () => {
+    if (!isFileUrl()) {
+      const storageValue = window.localStorage.getItem("quarto-color-scheme");
+      return storageValue != null ? storageValue : localAlternateSentinel;
+    } else {
+      return localAlternateSentinel;
+    }
+  }
+  const darkModeDefault = true;
+  let localAlternateSentinel = darkModeDefault ? 'alternate' : 'default';
+  // Dark / light mode switch
+  window.quartoToggleColorScheme = () => {
+    // Read the current dark / light value 
+    let toAlternate = !hasAlternateSentinel();
+    toggleColorMode(toAlternate);
+    setStyleSentinel(toAlternate);
+    toggleGiscusIfUsed(toAlternate, darkModeDefault);
+  };
+  // Ensure there is a toggle, if there isn't float one in the top right
+  if (window.document.querySelector('.quarto-color-scheme-toggle') === null) {
+    const a = window.document.createElement('a');
+    a.classList.add('top-right');
+    a.classList.add('quarto-color-scheme-toggle');
+    a.href = "";
+    a.onclick = function() { try { window.quartoToggleColorScheme(); } catch {} return false; };
+    const i = window.document.createElement("i");
+    i.classList.add('bi');
+    a.appendChild(i);
+    window.document.body.appendChild(a);
+  }
+  // Switch to dark mode if need be
+  if (hasAlternateSentinel()) {
+    toggleColorMode(true);
+  } else {
+    toggleColorMode(false);
+  }
+  const icon = "";
+  const anchorJS = new window.AnchorJS();
+  anchorJS.options = {
+    placement: 'right',
+    icon: icon
+  };
+  anchorJS.add('.anchored');
+  const isCodeAnnotation = (el) => {
+    for (const clz of el.classList) {
+      if (clz.startsWith('code-annotation-')) {                     
+        return true;
+      }
+    }
+    return false;
+  }
+  const onCopySuccess = function(e) {
+    // button target
+    const button = e.trigger;
+    // don't keep focus
+    button.blur();
+    // flash "checked"
+    button.classList.add('code-copy-button-checked');
+    var currentTitle = button.getAttribute("title");
+    button.setAttribute("title", "Copied!");
+    let tooltip;
+    if (window.bootstrap) {
+      button.setAttribute("data-bs-toggle", "tooltip");
+      button.setAttribute("data-bs-placement", "left");
+      button.setAttribute("data-bs-title", "Copied!");
+      tooltip = new bootstrap.Tooltip(button, 
+        { trigger: "manual", 
+          customClass: "code-copy-button-tooltip",
+          offset: [0, -8]});
+      tooltip.show();    
+    }
+    setTimeout(function() {
+      if (tooltip) {
+        tooltip.hide();
+        button.removeAttribute("data-bs-title");
+        button.removeAttribute("data-bs-toggle");
+        button.removeAttribute("data-bs-placement");
+      }
+      button.setAttribute("title", currentTitle);
+      button.classList.remove('code-copy-button-checked');
+    }, 1000);
+    // clear code selection
+    e.clearSelection();
+  }
+  const getTextToCopy = function(trigger) {
+      const codeEl = trigger.previousElementSibling.cloneNode(true);
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
+        }
+      }
+      return codeEl.innerText;
+  }
+  const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+    text: getTextToCopy
+  });
+  clipboard.on('success', onCopySuccess);
+  if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+    const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+      text: getTextToCopy,
+      container: window.document.getElementById('quarto-embedded-source-code-modal')
+    });
+    clipboardModal.on('success', onCopySuccess);
+  }
+    var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+    var mailtoRegex = new RegExp(/^mailto:/);
+      var filterRegex = new RegExp('/' + window.location.host + '/');
+    var isInternal = (href) => {
+        return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+    }
+    // Inspect non-navigation links and adorn them if external
+ 	var links = window.document.querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+    for (var i=0; i<links.length; i++) {
+      const link = links[i];
+      if (!isInternal(link.href)) {
+        // undo the damage that might have been done by quarto-nav.js in the case of
+        // links that we want to consider external
+        if (link.dataset.originalHref !== undefined) {
+          link.href = link.dataset.originalHref;
+        }
+          // target, if specified
+          link.setAttribute("target", "_blank");
+          if (link.getAttribute("rel") === null) {
+            link.setAttribute("rel", "noopener");
+          }
+      }
+    }
+  function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+    const config = {
+      allowHTML: true,
+      maxWidth: 500,
+      delay: 100,
+      arrow: false,
+      appendTo: function(el) {
+          return el.parentElement;
+      },
+      interactive: true,
+      interactiveBorder: 10,
+      theme: 'quarto',
+      placement: 'bottom-start',
+    };
+    if (contentFn) {
+      config.content = contentFn;
+    }
+    if (onTriggerFn) {
+      config.onTrigger = onTriggerFn;
+    }
+    if (onUntriggerFn) {
+      config.onUntrigger = onUntriggerFn;
+    }
+    window.tippy(el, config); 
+  }
+  const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+  for (var i=0; i<noterefs.length; i++) {
+    const ref = noterefs[i];
+    tippyHover(ref, function() {
+      // use id or data attribute instead here
+      let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+      try { href = new URL(href).hash; } catch {}
+      const id = href.replace(/^#\/?/, "");
+      const note = window.document.getElementById(id);
+      if (note) {
+        return note.innerHTML;
+      } else {
+        return "";
+      }
+    });
+  }
+  const xrefs = window.document.querySelectorAll('a.quarto-xref');
+  const processXRef = (id, note) => {
+    // Strip column container classes
+    const stripColumnClz = (el) => {
+      el.classList.remove("page-full", "page-columns");
+      if (el.children) {
+        for (const child of el.children) {
+          stripColumnClz(child);
+        }
+      }
+    }
+    stripColumnClz(note)
+    if (id === null || id.startsWith('sec-')) {
+      // Special case sections, only their first couple elements
+      const container = document.createElement("div");
+      if (note.children && note.children.length > 2) {
+        container.appendChild(note.children[0].cloneNode(true));
+        for (let i = 1; i < note.children.length; i++) {
+          const child = note.children[i];
+          if (child.tagName === "P" && child.innerText === "") {
+            continue;
+          } else {
+            container.appendChild(child.cloneNode(true));
+            break;
+          }
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(container);
+        }
+        return container.innerHTML
+      } else {
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        return note.innerHTML;
+      }
+    } else {
+      // Remove any anchor links if they are present
+      const anchorLink = note.querySelector('a.anchorjs-link');
+      if (anchorLink) {
+        anchorLink.remove();
+      }
+      if (window.Quarto?.typesetMath) {
+        window.Quarto.typesetMath(note);
+      }
+      if (note.classList.contains("callout")) {
+        return note.outerHTML;
+      } else {
+        return note.innerHTML;
+      }
+    }
+  }
+  for (var i=0; i<xrefs.length; i++) {
+    const xref = xrefs[i];
+    tippyHover(xref, undefined, function(instance) {
+      instance.disable();
+      let url = xref.getAttribute('href');
+      let hash = undefined; 
+      if (url.startsWith('#')) {
+        hash = url;
+      } else {
+        try { hash = new URL(url).hash; } catch {}
+      }
+      if (hash) {
+        const id = hash.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note !== null) {
+          try {
+            const html = processXRef(id, note.cloneNode(true));
+            instance.setContent(html);
+          } finally {
+            instance.enable();
+            instance.show();
+          }
+        } else {
+          // See if we can fetch this
+          fetch(url.split('#')[0])
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.getElementById(id);
+            if (note !== null) {
+              const html = processXRef(id, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      } else {
+        // See if we can fetch a full url (with no hash to target)
+        // This is a special case and we should probably do some content thinning / targeting
+        fetch(url)
+        .then(res => res.text())
+        .then(html => {
+          const parser = new DOMParser();
+          const htmlDoc = parser.parseFromString(html, "text/html");
+          const note = htmlDoc.querySelector('main.content');
+          if (note !== null) {
+            // This should only happen for chapter cross references
+            // (since there is no id in the URL)
+            // remove the first header
+            if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+              note.children[0].remove();
+            }
+            const html = processXRef(null, note);
+            instance.setContent(html);
+          } 
+        }).finally(() => {
+          instance.enable();
+          instance.show();
+        });
+      }
+    }, function(instance) {
+    });
+  }
+      let selectedAnnoteEl;
+      const selectorForAnnotation = ( cell, annotation) => {
+        let cellAttr = 'data-code-cell="' + cell + '"';
+        let lineAttr = 'data-code-annotation="' +  annotation + '"';
+        const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+        return selector;
+      }
+      const selectCodeLines = (annoteEl) => {
+        const doc = window.document;
+        const targetCell = annoteEl.getAttribute("data-target-cell");
+        const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+        const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+        const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+        const lineIds = lines.map((line) => {
+          return targetCell + "-" + line;
+        })
+        let top = null;
+        let height = null;
+        let parent = null;
+        if (lineIds.length > 0) {
+            //compute the position of the single el (top and bottom and make a div)
+            const el = window.document.getElementById(lineIds[0]);
+            top = el.offsetTop;
+            height = el.offsetHeight;
+            parent = el.parentElement.parentElement;
+          if (lineIds.length > 1) {
+            const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+            const bottom = lastEl.offsetTop + lastEl.offsetHeight;
+            height = bottom - top;
+          }
+          if (top !== null && height !== null && parent !== null) {
+            // cook up a div (if necessary) and position it 
+            let div = window.document.getElementById("code-annotation-line-highlight");
+            if (div === null) {
+              div = window.document.createElement("div");
+              div.setAttribute("id", "code-annotation-line-highlight");
+              div.style.position = 'absolute';
+              parent.appendChild(div);
+            }
+            div.style.top = top - 2 + "px";
+            div.style.height = height + 4 + "px";
+            div.style.left = 0;
+            let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+            if (gutterDiv === null) {
+              gutterDiv = window.document.createElement("div");
+              gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+              gutterDiv.style.position = 'absolute';
+              const codeCell = window.document.getElementById(targetCell);
+              const gutter = codeCell.querySelector('.code-annotation-gutter');
+              gutter.appendChild(gutterDiv);
+            }
+            gutterDiv.style.top = top - 2 + "px";
+            gutterDiv.style.height = height + 4 + "px";
+          }
+          selectedAnnoteEl = annoteEl;
+        }
+      };
+      const unselectCodeLines = () => {
+        const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+        elementsIds.forEach((elId) => {
+          const div = window.document.getElementById(elId);
+          if (div) {
+            div.remove();
+          }
+        });
+        selectedAnnoteEl = undefined;
+      };
+        // Handle positioning of the toggle
+    window.addEventListener(
+      "resize",
+      throttle(() => {
+        elRect = undefined;
+        if (selectedAnnoteEl) {
+          selectCodeLines(selectedAnnoteEl);
+        }
+      }, 10)
+    );
+    function throttle(fn, ms) {
+    let throttle = false;
+    let timer;
+      return (...args) => {
+        if(!throttle) { // first call gets through
+            fn.apply(this, args);
+            throttle = true;
+        } else { // all the others get throttled
+            if(timer) clearTimeout(timer); // cancel #2
+            timer = setTimeout(() => {
+              fn.apply(this, args);
+              timer = throttle = false;
+            }, ms);
+        }
+      };
+    }
+      // Attach click handler to the DT
+      const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+      for (const annoteDlNode of annoteDls) {
+        annoteDlNode.addEventListener('click', (event) => {
+          const clickedEl = event.target;
+          if (clickedEl !== selectedAnnoteEl) {
+            unselectCodeLines();
+            const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+            if (activeEl) {
+              activeEl.classList.remove('code-annotation-active');
+            }
+            selectCodeLines(clickedEl);
+            clickedEl.classList.add('code-annotation-active');
+          } else {
+            // Unselect the line
+            unselectCodeLines();
+            clickedEl.classList.remove('code-annotation-active');
+          }
+        });
+      }
+  const findCites = (el) => {
+    const parentEl = el.parentElement;
+    if (parentEl) {
+      const cites = parentEl.dataset.cites;
+      if (cites) {
+        return {
+          el,
+          cites: cites.split(' ')
+        };
+      } else {
+        return findCites(el.parentElement)
+      }
+    } else {
+      return undefined;
+    }
+  };
+  var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+  for (var i=0; i<bibliorefs.length; i++) {
+    const ref = bibliorefs[i];
+    const citeInfo = findCites(ref);
+    if (citeInfo) {
+      tippyHover(citeInfo.el, function() {
+        var popup = window.document.createElement('div');
+        citeInfo.cites.forEach(function(cite) {
+          var citeDiv = window.document.createElement('div');
+          citeDiv.classList.add('hanging-indent');
+          citeDiv.classList.add('csl-entry');
+          var biblioDiv = window.document.getElementById('ref-' + cite);
+          if (biblioDiv) {
+            citeDiv.innerHTML = biblioDiv.innerHTML;
+          }
+          popup.appendChild(citeDiv);
+        });
+        return popup.innerHTML;
+      });
+    }
+  }
+});
+</script><nav class="page-navigation"><div class="nav-page nav-page-previous">
+      <a href="./05-exam2-primer.html" class="pagination-link" aria-label="Exam 2 Primer: Every Concept, From Scratch">
+        <i class="bi bi-arrow-left-short"></i> <span class="nav-page-text"><span class="chapter-title">Exam 2 Primer: Every Concept, From Scratch</span></span>
+      </a>          
+  </div>
+  <div class="nav-page nav-page-next">
+      <a href="./a-formula-sheet.html" class="pagination-link" aria-label="Formula Sheet">
+        <span class="nav-page-text"><span class="chapter-title">Formula Sheet</span></span> <i class="bi bi-arrow-right-short"></i>
+      </a>
+  </div>
+</nav>
+</div> <!-- /content -->
+<script>var lightboxQuarto = GLightbox({"closeEffect":"zoom","descPosition":"bottom","loop":false,"openEffect":"zoom","selector":".lightbox"});
+(function() {
+  let previousOnload = window.onload;
+  window.onload = () => {
+    if (previousOnload) {
+      previousOnload();
+    }
+    lightboxQuarto.on('slide_before_load', (data) => {
+      const { slideIndex, slideNode, slideConfig, player, trigger } = data;
+      const href = trigger.getAttribute('href');
+      if (href !== null) {
+        const imgEl = window.document.querySelector(`a[href="${href}"] img`);
+        if (imgEl !== null) {
+          const srcAttr = imgEl.getAttribute("src");
+          if (srcAttr && srcAttr.startsWith("data:")) {
+            slideConfig.href = srcAttr;
+          }
+        }
+      } 
+    });
+  
+    lightboxQuarto.on('slide_after_load', (data) => {
+      const { slideIndex, slideNode, slideConfig, player, trigger } = data;
+      if (window.Quarto?.typesetMath) {
+        window.Quarto.typesetMath(slideNode);
+      }
+    });
+  
+  };
+  
+})();
+          </script>
+
+
+<script src="site_libs/quarto-html/zenscroll-min.js"></script>
+</body></html>

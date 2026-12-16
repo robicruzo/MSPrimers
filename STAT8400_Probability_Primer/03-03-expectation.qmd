@@ -1,0 +1,390 @@
+# 3.3 Expected Value & Variance
+
+```{r}
+#| include: false
+source("_common.R")
+```
+
+A PMF tells us everything about a discrete random variable, but often we want a couple of numbers that summarize it: where is the distribution centered, and how spread out is it? The answers are the **expected value** (mean) and the **variance** (with its square root, the standard deviation). The variance turns out to be a special kind of expected value, so we start there.
+
+## A game of chance
+
+::: {.example}
+[Example 1 · Ch. 3 worksheet p. 9]{.box-title}
+
+You invent a game: a player rolls a fair die and wins \$1 for a 1, 2 or 3; \$2 for a 4 or 5; and \$3 for a 6. If $Y$ is the payout, its distribution is
+$$p(y) = \frac{4 - y}{6},\qquad y = 1, 2, 3.$$
+How much should you charge per play so that, on average, you break even?
+
+[Solution]{.solution-label}
+
+[Step 1. The three probabilities.]{.step}
+$$P(\text{win } \$1) = p(1) = \tfrac36 = \tfrac12,\qquad P(\text{win } \$2) = p(2) = \tfrac26 = \tfrac13,\qquad P(\text{win } \$3) = p(3) = \tfrac16.$$
+
+[Step 2. Think long run.]{.step} Over 600 plays you'd expect about 300 payouts of \$1, 200 of \$2, and 100 of \$3. Total paid: $300 + 400 + 300 = \$1000$, which is $\$1000/600\approx\$1.67$ per play. Dividing each count by 600 shows that this average is just
+$$1\cdot\tfrac12 + 2\cdot\tfrac13 + 3\cdot\tfrac16 = \tfrac{3 + 4 + 3}{6} = \tfrac53\approx \$1.67.$$
+
+Charge about **\$1.67** per play to break even in the long run (more if you want a profit).
+:::
+
+That weighted average has a name.
+
+::: {.defn}
+[Definition 3.4 · Expected value]{.box-title}
+
+If $Y$ is a discrete random variable with PMF $p(y)$, the **expected value** of $Y$ is
+$$E(Y) = \sum_{y} y\,p(y),$$
+provided the sum exists (it converges absolutely).
+:::
+
+A few notes:
+
+- **Notation.** $E(Y)$ is often written $\mu$ ("mu") and called the **mean** of $Y$ (or of its distribution).
+- **Weighted mean.** It's the average of the possible values, each weighted by its probability $p(y)$.
+- **Center.** $E(Y)$ measures the central tendency, or location, of the distribution: think of the PMF as weights on a seesaw, and $\mu$ is the balance point.
+- **Long-run average.** If the experiment is repeated many times, the average of the observed $y$'s approaches $\mu$ (this is the relative-frequency interpretation once more).
+
+::: {.example}
+[Example 2 · worksheet p. 10: interpreting E(Y)]{.box-title}
+
+For the game, is the long-run average \$1.67 the most likely payout? Will you ever see it on a single roll?
+
+[Solution]{.solution-label}
+
+$E(Y) = 5/3$, but the **most likely** payout is \$1 (probability 1/2), and a single play pays \$1, \$2 or \$3, never \$1.67. The expected value is a *long-run average*, not a prediction for one play and not necessarily a possible value.
+:::
+
+```{r}
+#| label: f-balance
+#| fig-cap: "The mean is the balance point of the distribution. For the game of chance, the bars at 1, 2, 3 (weights 1/2, 1/3, 1/6) balance at 5/3."
+#| fig-asp: 0.45
+#| out-width: "60%"
+pmf_plot(1:3, c(3, 2, 1) / 6, xlab = "Payout y (dollars)") +
+  annotate("point", x = 5 / 3, y = -0.025, shape = 17, size = 5, colour = rust) +
+  annotate("text", x = 5 / 3, y = -0.07, label = "μ = 5/3", family = "serif", colour = rust, size = 4) +
+  scale_y_continuous(limits = c(-0.09, 0.55))
+```
+
+::: {.example}
+[Example 3 · WMS Example 3.2]{.box-title}
+
+Find the mean of $Y$ with distribution $p(0) = 1/8$, $p(1) = 1/4$, $p(2) = 3/8$, $p(3) = 1/4$.
+
+[Solution]{.solution-label}
+
+$$\mu = 0\cdot\tfrac18 + 1\cdot\tfrac14 + 2\cdot\tfrac38 + 3\cdot\tfrac14 = 0 + .25 + .75 + .75 = 1.75.$$
+(We'll find its variance below.)
+:::
+
+## Expected value of a function of Y
+
+Sometimes we want the mean of some *function* of $Y$: your expected losses as the host ($X = -Y$), the energy of a molecule (proportional to velocity squared), or, crucially, the squared distance from the mean.
+
+::: {.thm}
+[Theorem 3.2 · Expected value of a function]{.box-title}
+
+If $Y$ is a discrete random variable with PMF $p(y)$ and $g(Y)$ is a real-valued function of $Y$, then
+$$E[g(Y)] = \sum_{y} g(y)\,p(y),$$
+provided the sum exists.
+:::
+
+You **don't** need to find the distribution of $g(Y)$ first: just weight each $g(y)$ by the probability of the $y$ that produced it. (The proof groups together the $y$'s that give the same value of $g$.)
+
+::: {.example}
+[Example 4 · worksheet p. 10: two ways to E(Y²)]{.box-title}
+
+$Y$ has $p(y) = 1/3$ for $y\in\{-1, 0, 1\}$. Let $X = g(Y) = Y^2$. Find $E(X)$ (1) by first finding the distribution of $X$, and (2) using Theorem 3.2.
+
+[Solution]{.solution-label}
+
+**(1) Distribution of $X$ first.** $X = Y^2$ is 0 when $Y = 0$ and 1 when $Y = \pm 1$, so
+$$P(X = 0) = \tfrac13,\qquad P(X = 1) = P(Y = -1) + P(Y = 1) = \tfrac23,$$
+and $E(X) = 0\cdot\tfrac13 + 1\cdot\tfrac23 = \tfrac23$.
+
+**(2) Theorem 3.2.**
+$$E(Y^2) = (-1)^2\tfrac13 + 0^2\cdot\tfrac13 + 1^2\cdot\tfrac13 = \tfrac23. \;✓$$
+Same answer, less work.
+:::
+
+## Properties of expected value
+
+::: {.thm}
+[Theorems 3.3–3.5 · Properties of E]{.box-title}
+
+When the expectations exist:
+
+1. If $c$ is a constant, $E(c) = c$.
+2. If $c$ is a constant and $g$ a function, $E[c\,g(Y)] = c\,E[g(Y)]$.
+3. If $c_1, c_2$ are constants and $g_1, g_2$ functions, $E[c_1g_1(Y) + c_2g_2(Y)] = c_1E[g_1(Y)] + c_2E[g_2(Y)]$.
+:::
+
+Each is one line from Theorem 3.2 and $\sum p(y) = 1$; for example $E(c) = \sum c\,p(y) = c\sum p(y) = c$. More concisely, **$E$ is a linear operator**: for any constants $a$ and $b$,
+$$E(aY + b) = a\,E(Y) + b.$$
+
+::: {.callout-warning}
+## Linearity has limits
+You **cannot** split an expectation across a product (or quotient) of random quantities:
+$$E[g_1(Y)\,g_2(Y)] \ne E[g_1(Y)]\,E[g_2(Y)]\quad\text{in general.}$$
+For instance $E(Y^2)\ne [E(Y)]^2$ in Example 4: $2/3\ne 0^2$. Constants factor out; random variables do not.
+:::
+
+::: {.example}
+[Example 5 · worksheet p. 11]{.box-title}
+
+Let $E(Y) = 20$ and $E(Y^2) = 416$. Find (a) $E(4Y - 3)$; (b) $E(2Y^2 - 6Y)$.
+
+[Solution]{.solution-label}
+
+(a) Linearity: $E(4Y - 3) = 4E(Y) - 3 = 80 - 3 = 77$.
+
+(b) Linearity again (with $g_1(Y) = Y^2$, $g_2(Y) = Y$): $E(2Y^2 - 6Y) = 2E(Y^2) - 6E(Y) = 832 - 120 = 712$.
+:::
+
+## Mean isn't the only thing that matters
+
+Two games can have the same expected winnings and feel completely different.
+
+```{r}
+#| label: f-games
+#| fig-cap: "Two games with the same mean winnings (100 dollars). Game A almost always pays close to 100; Game B is a gamble between losing 100 and winning 300. The difference is spread, which the variance measures."
+#| fig-asp: 0.35
+#| out-width: "95%"
+#| fig-width: 9
+(pmf_plot(c(90, 100, 110), rep(1 / 3, 3), "Game A", "Winnings ($)") + scale_x_continuous(limits = c(-120, 320), breaks = seq(-100, 300, 100))) +
+  (pmf_plot(c(-100, 300), c(1 / 2, 1 / 2), "Game B", "Winnings ($)", fill = rust) + scale_x_continuous(limits = c(-120, 320), breaks = seq(-100, 300, 100)))
+```
+
+## Variance and standard deviation
+
+::: {.defn}
+[Definition 3.5 · Variance and standard deviation]{.box-title}
+
+If $Y$ is a random variable with mean $E(Y) = \mu$:
+
+- the **variance** of $Y$ is the expected value of $(Y - \mu)^2$:
+$$V(Y) = E\big[(Y-\mu)^2\big];$$
+- the **standard deviation** of $Y$ is the positive square root of the variance: $\sigma = \sqrt{V(Y)}$.
+:::
+
+Notes on variance:
+
+- **Notation.** $V(Y)$ is often written $\sigma^2$ ("sigma squared"), and the standard deviation $\sigma$.
+- **Spread.** $(y - \mu)$ is how far a value falls from the mean; variance is a *weighted average of squared distances* from the mean. Squaring makes every deviation count positively and penalizes large deviations heavily.
+- **Units.** Variance is in *squared* units (dollars²); the standard deviation is back in the original units, which is why we usually report $\sigma$.
+- **Sums of squares** like this are everywhere in statistics (regression, ANOVA).
+
+::: {.example}
+[Example 6 · worksheet p. 12: variance of the game, by definition]{.box-title}
+
+Find the variance and standard deviation of the payout $Y$ in the game of chance.
+
+[Solution]{.solution-label}
+
+With $\mu = 5/3$, the deviations are $1 - \tfrac53 = -\tfrac23$, $\;2 - \tfrac53 = \tfrac13$, $\;3 - \tfrac53 = \tfrac43$. By Theorem 3.2 with $g(y) = (y - \mu)^2$:
+$$
+V(Y) = \left(-\tfrac23\right)^2\tfrac12 + \left(\tfrac13\right)^2\tfrac13 + \left(\tfrac43\right)^2\tfrac16
+= \tfrac{4}{18} + \tfrac{1}{27} + \tfrac{16}{54} = \tfrac{12 + 2 + 16}{54} = \tfrac{30}{54} = \tfrac59.
+$$
+$$\sigma = \sqrt{5/9}\approx 0.745 \text{ dollars}.$$
+:::
+
+The definition is clean but arithmetic-heavy because of the fractions in $y - \mu$. There's a shortcut.
+
+::: {.thm}
+[Theorem 3.6 · The shortcut formula]{.box-title}
+
+If $Y$ has mean $E(Y) = \mu$, then
+$$V(Y) = \sigma^2 = E(Y^2) - \mu^2 = E(Y^2) - [E(Y)]^2.$$
+:::
+
+**Proof.** Expand the square and use linearity ($\mu$ is a constant):
+$$
+\begin{aligned}
+V(Y) &= E[(Y-\mu)^2] && \text{(Definition 3.5)}\\
+&= E[Y^2 - 2\mu Y + \mu^2]\\
+&= E(Y^2) - 2\mu E(Y) + \mu^2 && \text{(Theorem 3.5)}\\
+&= E(Y^2) - 2\mu^2 + \mu^2 && (\mu = E(Y))\\
+&= E(Y^2) - \mu^2. \;\blacksquare
+\end{aligned}
+$$
+
+Memory aid: **"mean of the square minus square of the mean."** Since variance is never negative, this also shows $E(Y^2)\ge [E(Y)]^2$.
+
+::: {.example}
+[Example 7 · worksheet p. 13: the shortcut]{.box-title}
+
+Use the shortcut to find the variance of the game's payout, given $E(Y^2) = 10/3$.
+
+[Solution]{.solution-label}
+
+First confirm $E(Y^2) = 1^2\cdot\tfrac12 + 2^2\cdot\tfrac13 + 3^2\cdot\tfrac16 = \tfrac12 + \tfrac43 + \tfrac32 = \tfrac{3 + 8 + 9}{6} = \tfrac{10}3$. Then
+$$V(Y) = \tfrac{10}{3} - \left(\tfrac53\right)^2 = \tfrac{30}{9} - \tfrac{25}{9} = \tfrac59. \;✓$$
+:::
+
+::: {.example}
+[Example 8 · worksheet p. 13 & WMS Examples 3.2–3.3]{.box-title}
+
+(a) $Y$ has $p(y) = 1/3$ for $y = -1, 0, 1$. Find its variance and standard deviation. (b) Find the variance of the $Y$ in WMS Example 3.2 ($\mu = 1.75$).
+
+[Solution]{.solution-label}
+
+(a) $E(Y) = (-1 + 0 + 1)/3 = 0$ and $E(Y^2) = 2/3$ (Example 4), so $V(Y) = 2/3 - 0 = 2/3$ and $\sigma = \sqrt{2/3}\approx .816$.
+
+(b) $E(Y^2) = 0\cdot\tfrac18 + 1\cdot\tfrac14 + 4\cdot\tfrac38 + 9\cdot\tfrac14 = .25 + 1.5 + 2.25 = 4$, so $\sigma^2 = 4 - 1.75^2 = 4 - 3.0625 = .9375$ and $\sigma\approx .97$.
+
+Notice that the interval $\mu\pm\sigma = (0.78, 2.72)$ contains $Y = 1$ and $Y = 2$, which carry $5/8$ of the probability, roughly in line with the empirical rule from Chapter 1.
+:::
+
+## Properties of variance
+
+What happens to the variance if we **add a constant** to every value? The whole distribution slides over; nothing gets more or less spread out, so the variance is unchanged. If we **multiply by a constant** $a$, every deviation from the mean is multiplied by $a$, so every *squared* deviation is multiplied by $a^2$.
+
+::: {.thm}
+[Theorem · Variance of a linear function]{.box-title}
+
+If $Y$ has finite variance, then for any constants $a$ and $b$,
+$$V(aY + b) = a^2\,V(Y).$$
+In particular $V(b) = 0$: a constant doesn't vary.
+:::
+
+**Proof.** Since $E(aY+b) = aE(Y) + b$,
+$$
+\begin{aligned}
+V(aY+b) &= E\big[\big((aY+b) - E(aY+b)\big)^2\big] = E\big[(aY + b - aE(Y) - b)^2\big]\\
+&= E\big[a^2\,(Y - E(Y))^2\big] = a^2\,E\big[(Y-E(Y))^2\big] = a^2 V(Y).\;\blacksquare
+\end{aligned}
+$$
+The square on $a$ reflects the fact that variance is measured in squared units. For standard deviations, $\sigma_{aY+b} = |a|\,\sigma_Y$.
+
+::: {.example}
+[Example 9 · worksheet p. 14]{.box-title}
+
+Given $E(Y + 4) = 10$ and $E[(Y+4)^2] = 116$, find (1) $\mu = E(Y)$; (2) $V(Y + 4)$; (3) $\sigma^2 = V(Y)$; (4) $V\!\left(\tfrac12 Y + 3\right)$.
+
+[Solution]{.solution-label}
+
+(1) Linearity: $E(Y) + 4 = 10$, so $\mu = 6$.
+
+(2) Let $X = Y + 4$. The shortcut gives $V(X) = E(X^2) - [E(X)]^2 = 116 - 10^2 = 16$.
+
+(3) Adding 4 doesn't change the spread: $V(Y) = V(Y + 4) = 16$.
+
+(4) $V\!\left(\tfrac12 Y + 3\right) = \left(\tfrac12\right)^2 V(Y) = \tfrac14\cdot16 = 4$.
+:::
+
+::: {.example}
+[Example 10 · WMS Example 3.4: which machine?]{.box-title}
+
+A plant manager must choose between machines A and B. With $t$ hours of daily operation, machine A needs $Y_1$ repairs with mean and variance both $.10t$; machine B needs $Y_2$ repairs with mean and variance both $.12t$. Daily costs are $C_A = 10t + 30Y_1^2$ and $C_B = 8t + 30Y_2^2$. Which machine minimizes expected daily cost for a 10-hour and a 20-hour day?
+
+[Solution]{.solution-label}
+
+The key move: rearrange the shortcut formula to get $E(Y^2) = V(Y) + [E(Y)]^2$.
+$$E(C_A) = 10t + 30E(Y_1^2) = 10t + 30\big[.10t + (.10t)^2\big] = 13t + .3t^2,$$
+$$E(C_B) = 8t + 30\big[.12t + (.12t)^2\big] = 11.6t + .432t^2.$$
+
+| $t$ | $E(C_A)$ | $E(C_B)$ | Better |
+|:---:|:---:|:---:|:---:|
+| 10 | 160 | 159.2 | B |
+| 20 | 380 | 404.8 | A |
+
+B is cheaper for short days (lower hourly cost); A wins for long days because its repairs grow more slowly.
+:::
+
+## Practice problems
+
+**WMS 3.12.** $Y$ has distribution $p(1) = .4$, $p(2) = .3$, $p(3) = .2$, $p(4) = .1$. Find $E(Y)$, $E(1/Y)$, $E(Y^2 - 1)$, and $V(Y)$.
+
+::: {.callout-tip collapse="true"}
+## Solution
+- $E(Y) = 1(.4) + 2(.3) + 3(.2) + 4(.1) = .4 + .6 + .6 + .4 = 2$.
+- $E(1/Y) = \tfrac{.4}{1} + \tfrac{.3}{2} + \tfrac{.2}{3} + \tfrac{.1}{4} = .4 + .15 + .0667 + .025\approx .642$. (Note $E(1/Y)\ne 1/E(Y) = .5$.)
+- $E(Y^2) = 1(.4) + 4(.3) + 9(.2) + 16(.1) = 5$, so $E(Y^2 - 1) = 5 - 1 = 4$.
+- $V(Y) = 5 - 2^2 = 1$.
+:::
+
+**WMS 3.13.** For the coin game of WMS 3.2 (lose \$1 on a mismatch, win \$1 on TT, \$2 on HH), find the mean and variance of your winnings. How much should you pay to play so that net winnings have mean 0?
+
+::: {.callout-tip collapse="true"}
+## Solution
+$E(Y) = (-1)\tfrac12 + 1\cdot\tfrac14 + 2\cdot\tfrac14 = \tfrac14$; $E(Y^2) = \tfrac12 + \tfrac14 + 1 = \tfrac74$; $V(Y) = \tfrac74 - \tfrac1{16} = \tfrac{27}{16}$. To make the net mean zero, pay $E(Y) = \$0.25$ per play, since $E(Y - c) = E(Y) - c$.
+:::
+
+**WMS 3.14.** Actual patent life $Y$ (years) has the distribution below. Find (a) the mean; (b) the standard deviation; (c) $P(\mu - 2\sigma\le Y\le\mu+2\sigma)$.
+
+| $y$ | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12 | 13 |
+|:---|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|
+| $p(y)$ | .03 | .05 | .07 | .10 | .14 | .20 | .18 | .12 | .07 | .03 | .01 |
+
+::: {.callout-tip collapse="true"}
+## Solution
+(a) $\mu = \sum y\,p(y) = 7.9$ years.
+(b) $E(Y^2) = \sum y^2p(y) = 67.14$, so $\sigma^2 = 67.14 - 7.9^2 = 4.73$ and $\sigma\approx 2.175$.
+(c) $\mu\pm2\sigma = (3.55, 12.25)$, which contains $y = 4,\dots,12$: probability $1 - .03 - .01 = .96$.
+
+```{r}
+#| echo: true
+y <- 3:13
+p <- c(.03, .05, .07, .10, .14, .20, .18, .12, .07, .03, .01)
+mu <- sum(y * p); sigma <- sqrt(sum(y^2 * p) - mu^2)
+c(mu = mu, sigma = sigma, prob = sum(p[abs(y - mu) <= 2 * sigma]))
+```
+:::
+
+**WMS 3.15.** An insurer sells a one-year \$1000 policy against an event $A$ that befalls 2 in 100 policyholders. Fees are \$15 per policy. What premium $C$ gives an expected profit of \$50?
+
+::: {.callout-tip collapse="true"}
+## Solution
+Profit is $C - 15$ with probability .98 and $C - 15 - 1000$ with probability .02, so
+$$E(\text{profit}) = C - 15 - 1000(.02) = C - 35.$$
+Setting $C - 35 = 50$ gives $C = \$85$.
+:::
+
+**WMS 3.22.** A fair die is tossed once. Find the mean and variance of the number $Y$ facing up.
+
+::: {.callout-tip collapse="true"}
+## Solution
+$E(Y) = \tfrac{1+\cdots+6}{6} = 3.5$; $E(Y^2) = \tfrac{1+4+9+16+25+36}{6} = \tfrac{91}{6}$; $V(Y) = \tfrac{91}6 - 3.5^2 = \tfrac{91}{6} - \tfrac{49}{4} = \tfrac{35}{12}\approx 2.917$.
+:::
+
+**WMS 3.23.** Draw one card: win \$15 for a jack or queen, \$5 for a king or ace, and pay \$4 otherwise. Find the expected gain.
+
+::: {.callout-tip collapse="true"}
+## Solution
+P(J or Q) $= 8/52$, P(K or A) $= 8/52$, P(other) $= 36/52$.
+$$E(\text{gain}) = 15\cdot\tfrac8{52} + 5\cdot\tfrac8{52} - 4\cdot\tfrac{36}{52} = \tfrac{120 + 40 - 144}{52} = \tfrac{16}{52}\approx \$0.31.$$
+:::
+
+**WMS 3.27.** An \$85,000 fire policy: a total loss occurs with probability .001 and a 50% loss with probability .01 (ignore other losses). What premium breaks even?
+
+::: {.callout-tip collapse="true"}
+## Solution
+Expected payout $= 85{,}000(.001) + 42{,}500(.01) = 85 + 425 = \$510$, so the break-even premium is \$510.
+:::
+
+**WMS 3.34.** Daily demand for a tool has $p(0) = .1$, $p(1) = .5$, $p(2) = .4$, and each use costs \$10. Find the mean and variance of the daily cost.
+
+::: {.callout-tip collapse="true"}
+## Solution
+$E(Y) = .5 + .8 = 1.3$ and $E(Y^2) = .5 + 1.6 = 2.1$, so $V(Y) = 2.1 - 1.69 = .41$. Cost $C = 10Y$: $E(C) = 10(1.3) = \$13$ and $V(C) = 10^2(.41) = 41$ (dollars²).
+:::
+
+## Further practice
+
+::: {.further}
+1. **WMS 3.17.** For $Y$ = number of empty bowls (WMS 3.7), find $\mu$, $\sigma$, and P($Y$ within 2σ of μ).
+2. **WMS 3.21.** The number of homes served is $N = 8\pi R^2$; given the distribution of $R$ (21–26 blocks), find $E(N)$.
+3. **WMS 3.24.** 10% of bottles have flaws; two are sampled. Find the mean and variance of the number flawed.
+4. **WMS 3.25.** Two contracts go at random (independently) to firms I, II, III; each is worth \$90,000. Find firm I's expected profit, and the expected total if one person owns I and II.
+5. **WMS 3.30–3.33.** Show $E(Y+1) = \mu + 1$, $V(Y+1) = \sigma^2$, $E(2Y) = 2\mu$, $V(2Y) = 4\sigma^2$, and in general $V(aY+b) = a^2\sigma^2$.
+6. **WMS 3.29.** For a positive-integer-valued $Y$, show $E(Y) = \sum_{k\ge1}P(Y\ge k)$.
+
+::: {.callout-note collapse="true"}
+## Answers
+1. $\mu = 24/27\approx .889$, $\sigma^2\approx .321$, $\sigma\approx .567$; the interval $(-.245, 2.023)$ contains all of the support, so the probability is 1.
+2. $E(N) = 8\pi E(R^2)\approx 13{,}800.4$.
+3. $p(0) = .81$, $p(1) = .18$, $p(2) = .01$: mean $.2$, variance $.18$.
+4. \$60,000; \$120,000.
+6. Write $Y = \sum_{k\ge1}\mathbf 1\{Y\ge k\}$, or swap the order of summation in $\sum_y y\,p(y)$.
+:::
+:::

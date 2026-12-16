@@ -1,0 +1,299 @@
+# Observational Studies & Experiments
+
+```{r}
+#| include: false
+source("_common.R")
+```
+
+::: {.exam}
+[On Exam 1 · from the exam guide]{.box-title}
+
+- Given a scenario, identify **experimental vs observational study**, and justify your choice.
+- Identify the **factors, response, factor levels, treatments, control/placebo, blinding, measurement unit, experimental unit, and replication**. → [Vocabulary of designed experiments](#the-vocabulary-of-designed-experiments)
+- Identify **potential lurking variables**, and explain what conclusions can and cannot be drawn (causation vs association). → [Why observational studies can't prove causation](#why-observational-studies-cant-prove-causation)
+
+Practice Exam 1 questions on this page: T/F 2, 4, 7, 11. → [jump](#from-practice-exam-1)
+:::
+
+How data are collected determines what conclusions they can support. There are two broad ways to collect data, and the difference between them is the difference between "associated with" and "causes."
+
+::: {.defn}
+[Definitions · Two ways to collect data]{.box-title}
+
+1. **Observational study:** a *passive* study. The researcher observes conditions in the past, present, or future without interfering in the process that generates the data. Surveys are observational studies.
+2. **Experimental study (designed experiment):** an *active* study. The researcher **manipulates** conditions, assigning subjects to treatments, to study the effect on an outcome.
+:::
+
+Examples of experiments: Moderna and Merck assigning patients to a new melanoma vaccine or a control; an agronomist assigning fertilizer and watering levels to soybean plots; a teacher assigning sections to different teaching strategies. An observational example: MLB records from game tapes whether 32 randomly chosen players wear shin guards (or asks them in a survey). Nobody is *assigned* to wear shin guards.
+
+## The vocabulary of designed experiments
+
+We'll anchor every term to the slides' running example.
+
+> **Moose example.** We want to know how large moose get (kg) when fed one of three plant types (A, B, C) and housed in one of two environments (A, B).
+
+::: {.defn}
+[Definitions · Experimental design terms]{.box-title}
+
+- **Factors** (explanatory or independent variables): variables the researcher controls. *Moose: plant type and environment type.*
+- **Response** (dependent variable): the outcome believed to depend on the factors. *Moose: weight.*
+- **Factor levels:** the values a factor can take. *Plant: A, B, C (3 levels). Environment: A, B (2 levels).*
+- **Treatment:** a specific *combination* of factor levels. *Moose: 3 × 2 = 6 treatments, such as (Plant A, Environment B).*
+- **Control treatment:** a benchmark treatment that the others are compared to. *If Plant A and Environment B are the zoo's standards, that combination is the control.*
+- **Measurement (observational) unit:** the physical entity on which the response is measured. *Each moose.*
+- **Experimental unit:** the physical entity to which a treatment is **assigned**. *It depends on the randomization; see below.*
+- **Replication:** one application of a treatment to one experimental unit. The number of replications is the number of experimental units per treatment.
+:::
+
+```{r}
+#| label: f-moose
+#| fig-cap: "The 3 × 2 factorial structure: every cell is one treatment. With two enclosures per treatment we would have 12 enclosures and 2 replications."
+#| fig-asp: 0.45
+#| out-width: "70%"
+tr <- expand.grid(plant = c("Plant A", "Plant B", "Plant C"), env = c("Env A", "Env B"))
+tr$lab <- paste0("(", sub("Plant ", "", tr$plant), ", ", sub("Env ", "", tr$env), ")")
+ggplot(tr, aes(plant, env)) +
+  geom_tile(fill = c(rep("#dfe8f2", 3), "#f6dccf", rep("#dfe8f2", 2)), colour = "white", linewidth = 2) +
+  geom_text(aes(label = lab), family = "serif", size = 5) +
+  annotate("text", x = 1, y = 2.32, label = "control", family = "serif", fontface = "italic", colour = rust) +
+  labs(x = "Factor 1: plant type (3 levels)", y = "Factor 2: environment (2 levels)") +
+  theme(panel.grid = element_blank())
+```
+
+### Experimental unit vs. measurement unit
+
+This is the distinction students most often get wrong, so go slowly.
+
+**Scenario 1.** Several moose live together in an enclosure; each *enclosure* gets one plant type and one environment. The treatment is applied to the enclosure, not separately to each moose, so the **enclosure is the experimental unit**. Each moose is still weighed, so **each moose is a measurement unit**.
+
+**Scenario 2.** Each moose is *individually* randomly assigned to an enclosure with a given plant–environment combination. Now assigning a treatment to a moose is the same as assigning it to its enclosure, so the **moose is both the experimental unit and the measurement unit**.
+
+::: {.keyidea}
+[Key idea · How to find the experimental unit]{.box-title}
+
+Ask: *what is the smallest thing that could have received a different treatment from its neighbor?* That thing is the experimental unit. Things you merely measure, possibly several per experimental unit, are measurement units.
+:::
+
+**Replications** count experimental units, not measurements. If there are 12 enclosures and 6 treatments, each treatment is applied to 2 enclosures: **2 replications**, no matter how many moose live in each enclosure.
+
+## Blinding and placebos
+
+::: {.defn}
+[Definitions · Blinding and placebos]{.box-title}
+
+- **Blinding:** running an experiment so that participants don't know which treatment was assigned, so this knowledge can't influence the response or how it is assessed.
+  - Two groups can affect results: (1) those who influence the reported results (subjects, doctors), and (2) those who analyze the results (statisticians).
+  - **Single-blind:** everyone in *one* of these groups is blinded. **Double-blind:** everyone in *both* groups is blinded.
+- **Placebo:** a "fake" treatment indistinguishable from the real one. It is the best way to blind subjects, and a placebo group serves as a **placebo control**.
+- **Placebo effect:** the tendency to respond simply because one is being treated.
+:::
+
+The placebo effect is real and measurable. In the depression study on the slides, 52% of patients on the medication improved, and so did **38%** of those on placebo, whose brain scans actually changed. Without a placebo group, the drug would be credited with all 52%.
+
+## Completely randomized design
+
+::: {.defn}
+[Definition · Completely randomized design (CRD)]{.box-title}
+
+In a **completely randomized design**, treatments (built from one or more factors) are **randomly assigned** to the experimental units.
+:::
+
+Random assignment is what lets an experiment support causal claims: it balances out, on average, every other variable, including ones we never thought to measure. There are many other designs (for example, the randomized block design in Ott §2.5), but the CRD is the foundation.
+
+```{r}
+#| echo: true
+# Randomly assign 12 enclosures to the 6 moose treatments (2 replications each)
+set.seed(2026)
+treatments <- rep(c("A-A", "A-B", "B-A", "B-B", "C-A", "C-B"), each = 2)
+data.frame(enclosure = 1:12, treatment = sample(treatments))
+```
+
+::: {.example}
+[Example 1 · HW 1 #3 = Ott 2.19: seafood storage]{.box-title}
+
+A researcher studies how storage temperature (0, 5, 10 °C) and seafood type (oysters, mussels) affect bacterial growth. Nine cold-storage units are available, three per temperature. Each unit holds one package of oysters and one of mussels for 2 weeks; then two samples are taken from each package and bacteria are counted. Identify the factors, factor levels, treatments, experimental unit, measurement unit, and replications.
+
+[Solution]{.solution-label}
+
+- **Factors:** temperature and seafood type.
+- **Factor levels:** temperature 0, 5, 10 °C; seafood oysters, mussels.
+- **Treatments:** $3 \times 2 = 6$ combinations: oysters at 0, 5, 10 °C and mussels at 0, 5, 10 °C.
+- **Experimental unit:** each **package** of seafood. It is *not* the storage unit, because each storage unit holds two different treatments (oysters and mussels at that temperature).
+- **Measurement unit:** each **sample** taken from a package (two per package).
+- **Replications:** each treatment is applied to 3 packages (one in each of the 3 units at that temperature), so **3 replications**.
+:::
+
+## Why observational studies can't prove causation
+
+Observational studies are excellent for discovering trends and possible relationships. But they can almost never demonstrate that one variable **causes** another, because of lurking variables.
+
+::: {.defn}
+[Definition · Lurking (confounding) variable]{.box-title}
+
+A **lurking variable** is associated with both variables of interest. It creates an association between them that tempts us to think one causes the other.
+:::
+
+Cities with more churches have more bars. Does religion drive people to drink? No: **population size** drives both.
+
+```{mermaid}
+flowchart TD
+  L["<b>Lurking variable</b><br/>population size"] --> X["# churches"]
+  L --> Y["# bars"]
+  X -. "association,<br/>not causation" .- Y
+```
+
+::: {.example}
+[Example 2 · Slides: sex bias at UC Berkeley?]{.box-title}
+
+In one year, 44% of 8,442 male applicants to UC Berkeley's graduate school were admitted, compared with 35% of 4,321 female applicants. The admission rates for the six largest majors were:
+
+| Major | Men: applicants | Men: % admitted | Women: applicants | Women: % admitted |
+|:---:|---:|---:|---:|---:|
+| A | 825 | 62% | 108 | 82% |
+| B | 560 | 63% | 25 | 68% |
+| C | 325 | 37% | 593 | 34% |
+| D | 417 | 33% | 375 | 35% |
+| E | 191 | 28% | 393 | 24% |
+| F | 272 | 6% | 341 | 7% |
+
+Is there evidence of discrimination against women?
+
+[Solution]{.solution-label}
+
+[Step 1.]{.step} Compare within majors. Women have a *higher* admission rate in four of the six majors (A, B, D, F), and the gaps where men lead (C, E) are small.
+
+[Step 2.]{.step} Look at where each group applied. Men applied mostly to majors A and B, which admit over 60%. Women applied mostly to C–F, which admit 6–37%.
+
+[Step 3.]{.step} Recombine. Pooling only these six majors, men's overall admission rate is about 46%, women's about 30%: a large gap created entirely by *where* people applied.
+
+**Major** is the lurking variable: it is associated with both sex (which majors people apply to) and admission (how selective the major is). This reversal of a comparison when a lurking variable is accounted for is called **Simpson's paradox**.
+:::
+
+```{r}
+#| label: f-berkeley
+#| fig-cap: "Within each major the gap is small or favors women; the aggregate gap comes from women applying to the more selective majors (larger dots = more applicants)."
+#| fig-asp: 0.5
+bk <- data.frame(major = rep(LETTERS[1:6], 2), sex = rep(c("Men", "Women"), each = 6),
+                 n = c(825, 560, 325, 417, 191, 272, 108, 25, 593, 375, 393, 341),
+                 rate = c(62, 63, 37, 33, 28, 6, 82, 68, 34, 35, 24, 7))
+ggplot(bk, aes(major, rate, colour = sex, size = n)) +
+  geom_point(alpha = 0.8) +
+  scale_colour_manual(values = c(Men = ink, Women = rust)) +
+  scale_size_area(max_size = 10, guide = "none") +
+  labs(x = "major", y = "% admitted", colour = NULL)
+```
+
+::: {.example}
+[Example 3 · Slides: do jobs make students do better?]{.box-title}
+
+A professor surveys his class and finds that students with jobs perform better on average than students without. He tells colleagues that having a job *causes* better performance. (a) What type of study is this? (b) Is the conclusion justified? (c) Name some lurking variables.
+
+[Solution]{.solution-label}
+
+(a) Observational: nobody was assigned to have a job.
+
+(b) No. An observational study can show an association, not causation.
+
+(c) Time-management skills, motivation or conscientiousness, maturity or age, and financial situation could each be related to both holding a job and doing well in class.
+:::
+
+### Moral of the story
+
+::: {.keyidea}
+[Key idea · What each kind of study can claim]{.box-title}
+
+- A **well-designed experiment** (with random assignment) can establish **causation**.
+- An **observational study** can establish only **association**.
+- In experiments, *random assignment* of treatments is essential (plus random sampling to generalize). In observational studies, *random sampling* is essential.
+:::
+
+Each type has its weaknesses. Experiments can't always be done (we can't randomly assign people to use heroin to study heart attacks), and ethical research often relies on volunteers, which limits generalizability. Observational studies are vulnerable to lurking variables: homes with oil heat may have fewer fires, but that doesn't mean oil heat is less likely to *cause* fires.
+
+## Practice problems
+
+**Ott 2.1(a).** A prospective study of 5,000 subjects records drinking status and follows them for 10 years:
+
+| Drinking status | Lung cancer: yes | No | Total |
+|:---|---:|---:|---:|
+| Heavy drinker | 50 | 2,150 | 2,200 |
+| Light drinker | 30 | 2,770 | 2,800 |
+
+Identify the explanatory variable and a confounding variable, explain how confounding could invalidate the conclusion, and suggest a fix.
+
+::: {.callout-tip collapse="true"}
+## Solution
+**Explanatory variable:** drinking status. The lung-cancer rate is $50/2200 = 2.27\%$ for heavy drinkers versus $30/2800 = 1.07\%$ for light drinkers, so heavy drinkers have about twice the rate.
+
+**Confounder:** smoking. Heavy drinkers are more likely to smoke, and smoking causes lung cancer, so the excess may be due to smoking rather than alcohol.
+
+**Fix:** record smoking status and compare drinkers *within* smoking groups (non-smokers vs non-smokers, smokers vs smokers). An experiment is unethical here, so controlling for confounders is the best we can do.
+:::
+
+**Ott 2.2(b).** A teacher offers students optional after-school access to new SAT software. Students who used it scored significantly higher. She concludes the software works. What is wrong?
+
+::: {.callout-tip collapse="true"}
+## Solution
+Students **chose** whether to use the software (self-selection), so this is observational. Students who stay after school for extra practice are likely more motivated and better prepared, which raises SAT scores regardless of the software. **Motivation is a confounder.** Fix: randomly assign students to software or no software.
+:::
+
+**Ott 2.16 and 2.17.** A study compares a new drug D1, a standard drug D2, and a placebo in 10 hospitals, each with six wards; six patients are chosen per ward. (2.16) Within each hospital, two wards are randomly assigned to each treatment, and all patients in a ward get that ward's treatment. (2.17) Instead, within each ward, two patients are randomly assigned to each treatment. For each design, identify the factor(s), treatments, experimental unit, measurement unit, and replications.
+
+::: {.callout-tip collapse="true"}
+## Solution
+Both designs: one **factor** (drug) with 3 **levels/treatments** (D1, D2, placebo, where the placebo is the control). Hospitals serve as blocks.
+
+**2.16:** treatments are assigned to *wards*, so the **experimental unit is the ward** and the **measurement unit is the patient**. Each treatment gets 2 wards × 10 hospitals = **20 replications**.
+
+**2.17:** treatments are assigned to *patients*, so the **patient is both the experimental and measurement unit**. Each treatment gets 2 patients × 6 wards × 10 hospitals = **120 replications**.
+
+Same patients, same measurements, but very different designs. Design 2.17 has far more independent replications.
+:::
+
+## From Practice Exam 1
+
+These questions come from Dr. Roth's Practice Exam 1. Answer first, then open the solution. No R: on the exam you have only a calculator, the z-table, and your cheat sheet.
+
+**T/F 2.** Generally, we can make claims about causality based on observational studies.
+
+::: {.callout-tip collapse="true"}
+## Answer
+**False.** Observational studies show **association** only; lurking variables can't be ruled out. Causal claims need a well-designed experiment with random assignment.
+:::
+
+**T/F 4.** The number of replications in an experiment is equal to the number of factor levels.
+
+::: {.callout-tip collapse="true"}
+## Answer
+**False.** Replications count the **experimental units that receive each treatment**. They have nothing to do with how many levels a factor has. (In the seafood example: 2 × 3 = 6 treatments, 3 replications each.)
+:::
+
+**T/F 7.** The response of interest is more likely to be affected by lurking variables in an experimental study.
+
+::: {.callout-tip collapse="true"}
+## Answer
+**False.** It's the reverse: **observational** studies are the ones vulnerable to lurking variables. Random assignment in an experiment balances them out across treatments.
+:::
+
+**T/F 11.** The experimental unit is the physical entity to which treatment is assigned.
+
+::: {.callout-tip collapse="true"}
+## Answer
+**True.** That is the definition. The *measurement* unit is what you measure, which may be smaller (moose within an enclosure, samples within a package).
+:::
+
+## Further practice
+
+::: {.further}
+1. **Ott 2.3.** A news report says minority students who take advanced high-school math have first-year college GPAs similar to white students, and a columnist blames the lack of advanced math in inner-city schools for low college success. What confounders might invalidate this?
+2. **Ott 2.4.** Students at 50 high schools with a foreign-language requirement score 25% higher on an English exam than students at 50 schools without one. What confounders might explain this?
+3. **Ott 2.14.** In the irrigation-pipe study (two plants, four temperatures, three hardeners, strength measured at five locations on each of 48 pipes), identify the factors, levels, treatments, experimental unit, and measurement unit.
+4. Classify as observational or experiment, and say whether a causal conclusion is possible: (a) 500 volunteers are randomly split into nightly-melatonin and placebo groups and sleep quality is compared; (b) a survey finds people who drink coffee daily live longer.
+
+::: {.callout-note collapse="true"}
+## Answers
+1. Family income and school funding, parents' education, and quality of instruction in other subjects. Students taking advanced math may differ in many ways besides the course.
+2. School funding and income level, parents' education, and student selectivity: schools that require a foreign language may be better resourced or more academically selective.
+3. **Factors:** temperature (4 levels) and hardener (3 levels). Not every combination appears in the table: 225 °F is used only with H2 and H3, and 250 °F only with H1 and H3, so there are 10 treatments rather than 12. **Experimental unit:** the pipe. **Measurement unit:** each of the 5 locations on a pipe. Plant acts as a block (two plants, 24 pipes each).
+4. (a) An experiment with random assignment and a placebo control, so a causal conclusion is possible (for people like these volunteers). (b) Observational, so association only. Income, health, and lifestyle could all be lurking variables.
+:::
+:::

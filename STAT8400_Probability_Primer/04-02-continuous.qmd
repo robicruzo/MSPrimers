@@ -1,0 +1,485 @@
+# 4.2 Continuous Random Variables
+
+```{r}
+#| include: false
+source("_common.R")
+# plot a function on a grid, with optional shaded region [a, b]
+fplot <- function(fun, from, to, title = NULL, ylab = "f(y)", a = NULL, b = NULL, col = ink) {
+  d <- data.frame(y = seq(from, to, length.out = 800)); d$v <- fun(d$y)
+  g <- ggplot(d, aes(y, v))
+  if (!is.null(a)) g <- g + geom_area(data = subset(d, y >= a & y <= b), fill = col, alpha = .3)
+  g + geom_line(colour = col, linewidth = 1) + labs(x = "y", y = ylab, title = title)
+}
+```
+
+Everything in Chapter 3 was **discrete**: the random variable took values we could list (0, 1, 2, …), and we assigned a probability to each one. Many quantities don't work that way: rainfall, waiting times, the lifetime of a transistor, the proportion of an exam finished. These can take *any* value in an interval.
+
+For such variables the Chapter 3 recipe breaks down. An interval contains uncountably many points, and it is mathematically impossible to give each one a positive probability while keeping the total at 1. We need a different way to describe the distribution. WMS builds it in two steps: first the **distribution function** $F(y)$, which works for *every* random variable, then its derivative, the **density function** $f(y)$.
+
+::: {.keyidea}
+[Discrete vs continuous at a glance (class notes)]{.box-title}
+
+| | Discrete | Continuous |
+|:---|:---|:---|
+| possible values | finite or countably infinite list ($y = 0, 1, 2, \dots$) | an interval ($y\in(0, \infty)$) |
+| example | number of cars speeding on Lancaster Ave. | speed of cars on Lancaster Ave. |
+| describes the distribution | PMF $p(y) = P(Y = y)$: height is a probability | PDF $f(y)\ne P(Y = y)$: height is a *density* |
+| total | $\sum_y p(y) = 1$ | $\int f(y)\,dy = 1$ |
+| $P(a \le Y \le b)$ | $\sum_{y=a}^b p(y)$ | $\int_a^b f(y)\,dy$ |
+| CDF | $F(y) = P(Y\le y)$, a step function | $F(y) = P(Y\le y)$, continuous |
+| mean | $E(Y) = \sum_y y\,p(y)$ | $E(Y) = \int y\,f(y)\,dy$ |
+
+Other continuous examples: inches of rain in a randomly chosen storm, the weight of a random pet cat, the square footage of a random house.
+:::
+
+## The distribution function, revisited
+
+You've already met this on the [random variables page](03-01-random-variables.qmd#the-cumulative-distribution-function-cdf). Here is a recap.
+
+::: {.defn}
+[Definition 4.1 · Distribution function]{.box-title}
+
+For any random variable $Y$, the **distribution function** (cumulative distribution function, CDF) is
+$$F(y) = P(Y \le y),\qquad -\infty < y < \infty.$$
+:::
+
+::: {.thm}
+[Theorem 4.1 · Properties of a distribution function]{.box-title}
+
+1. $F(-\infty) = \lim_{y\to-\infty}F(y) = 0$.
+2. $F(\infty) = \lim_{y\to\infty}F(y) = 1$.
+3. $F$ is **nondecreasing**: if $y_1 < y_2$ then $F(y_1) \le F(y_2)$.
+
+(Technically $F$ is also **right-continuous**.)
+:::
+
+::: {.example}
+[Example 1 · WMS Example 4.1: a binomial CDF]{.box-title}
+
+$Y \sim \text{Bin}(2, 1/2)$. Find $F(y)$ for every real $y$.
+
+[Solution]{.solution-label}
+
+The PMF is $p(0) = 1/4$, $p(1) = 1/2$, $p(2) = 1/4$. Accumulate it, being careful *between* the support points:
+
+- for $y < 0$, no possible value is $\le y$, so $F(y) = 0$ (e.g. $F(-2) = 0$);
+- for $0 \le y < 1$, only $Y = 0$ qualifies: $F(y) = 1/4$;
+- for $1 \le y < 2$: $F(y) = 1/4 + 1/2 = 3/4$ (e.g. $F(1.5) = 3/4$);
+- for $y \ge 2$: $F(y) = 1$.
+
+$$F(y) = \begin{cases} 0, & y < 0,\\ 1/4, & 0 \le y < 1,\\ 3/4, & 1 \le y < 2,\\ 1, & y \ge 2.\end{cases}$$
+:::
+
+The CDF of a discrete variable is a **step function**: flat between support points, with a jump of size $p(y)$ at each one. A continuous variable's CDF looks completely different: it rises smoothly.
+
+```{r}
+#| label: f-twocdfs
+#| fig-cap: "Left: the step-function CDF of Bin(2, 1/2) (Example 1). Right: a smooth CDF, the kind that defines a continuous random variable."
+#| fig-asp: 0.38
+#| out-width: "100%"
+#| fig-width: 9.5
+cdf_plot(0:2, c(.25, .5, .25), "Discrete: jumps") +
+  fplot(function(y) pgamma(y, 3, 2), 0, 5, "Continuous: no jumps", ylab = "F(y)")
+```
+
+## Continuous random variables and densities
+
+::: {.defn}
+[Definition 4.2 · Continuous random variable]{.box-title}
+
+A random variable $Y$ is **continuous** if its distribution function $F(y)$ is continuous for all $-\infty < y < \infty$.
+:::
+
+The definition has an immediate and surprising consequence.
+
+::: {.keyidea}
+[Key idea · Single points have probability zero]{.box-title}
+
+If $Y$ is continuous, then $P(Y = y) = 0$ for **every** real number $y$.
+
+*Why:* if $P(Y = y_0) = p_0 > 0$ for some $y_0$, then $F$ would jump by $p_0$ at $y_0$, which would make it discontinuous.
+:::
+
+This isn't as strange as it sounds. What's the chance tomorrow's rainfall is *exactly* 2.193000… inches? You could measure rain for a lifetime and never see that exact value, even though you'd see plenty of days between 2 and 3 inches. Probability lives on intervals, not points.
+
+::: {.defn}
+[Definition 4.3 · Probability density function]{.box-title}
+
+If $F(y)$ is the distribution function of a continuous random variable $Y$, then
+$$f(y) = \frac{dF(y)}{dy} = F'(y),$$
+wherever the derivative exists, is the **probability density function** (PDF) of $Y$. By the fundamental theorem of calculus, going the other way,
+$$F(y) = \int_{-\infty}^{y} f(t)\,dt.$$
+:::
+
+So $F$ and $f$ are two views of the same distribution: $F(y_0)$ is the **area under $f$ to the left of $y_0$**. The density is the theoretical version of a relative-frequency histogram. Imagine measuring a population forever with ever-finer bins; the outline of the histogram settles onto $f$.
+
+::: {.thm}
+[Theorem 4.2 · Properties of a density function]{.box-title}
+
+If $f$ is the density of a continuous random variable, then
+
+1. $f(y) \ge 0$ for all $y$ (because $F$ is nondecreasing, its derivative can't be negative);
+2. $\displaystyle\int_{-\infty}^{\infty} f(y)\,dy = 1$ (because $F(\infty) = 1$).
+
+Conversely, any function with these two properties is a valid density.
+:::
+
+::: {.callout-warning}
+## A density is not a probability
+$f(y)$ is a *height*, not a probability, and it **can exceed 1**. (In Example 3 below, $f(1) = 3$.) Only *areas* under $f$ are probabilities. A density can also be discontinuous, while $F$ must be continuous.
+:::
+
+## Computing probabilities as areas
+
+::: {.thm}
+[Theorem 4.3 · Interval probabilities]{.box-title}
+
+If $Y$ has density $f$ and $a < b$, then
+$$P(a \le Y \le b) = \int_a^b f(y)\,dy = F(b) - F(a).$$
+Because single points have probability zero, **endpoints don't matter** for continuous variables:
+$$P(a < Y < b) = P(a \le Y < b) = P(a < Y \le b) = P(a \le Y \le b).$$
+:::
+
+The second line is the most practical fact on this page, and it is **false for discrete variables** (WMS Exercise 4.7 below shows why). With discrete variables you must track $<$ versus $\le$ obsessively; with continuous ones you can relax.
+
+## Worked examples
+
+::: {.example}
+[Example 2 · WMS Example 4.2: from $F$ to $f$]{.box-title}
+
+Suppose
+$$F(y) = \begin{cases} 0, & y < 0,\\ y, & 0 \le y \le 1,\\ 1, & y > 1.\end{cases}$$
+Find the density $f(y)$.
+
+[Solution]{.solution-label}
+
+Differentiate piece by piece:
+$$f(y) = \begin{cases} \frac{d}{dy}0 = 0, & y < 0,\\[2pt] \frac{d}{dy}y = 1, & 0 < y < 1,\\[2pt] \frac{d}{dy}1 = 0, & y > 1,\end{cases}$$
+and $f$ is undefined at $y = 0$ and $y = 1$, where $F$ has corners. This is the **uniform distribution on $[0, 1]$**: every subinterval of the same length has the same probability. Note that $F$ is continuous but $f$ jumps, which is allowed.
+:::
+
+::: {.example}
+[Example 3 · WMS Example 4.3: from $f$ to $F$]{.box-title}
+
+Let $f(y) = 3y^2$ for $0 \le y \le 1$ and $f(y) = 0$ elsewhere. Find $F(y)$, and graph both.
+
+[Solution]{.solution-label}
+
+Integrate from $-\infty$ up to $y$, one region at a time.
+
+[Step 1.]{.step} For $y < 0$: $F(y) = \int_{-\infty}^{y} 0\,dt = 0$.
+
+[Step 2.]{.step} For $0 \le y \le 1$: $F(y) = \int_{-\infty}^{0} 0\,dt + \int_0^y 3t^2\,dt = \big[t^3\big]_0^y = y^3$.
+
+[Step 3.]{.step} For $y > 1$: $F(y) = \int_0^1 3t^2\,dt + \int_1^y 0\,dt = 1$.
+
+$$F(y) = \begin{cases} 0, & y < 0,\\ y^3, & 0 \le y \le 1,\\ 1, & y > 1.\end{cases}$$
+
+Always check the pieces join up: $F(0) = 0^3 = 0$ and $F(1) = 1^3 = 1$. ✓ A jump here would signal an algebra mistake.
+:::
+
+```{r}
+#| label: f-ex43
+#| fig-cap: "Example 3: the density f(y) = 3y² (left) and its distribution function F(y) = y³ (right). The shaded area to the left of y₀ = 0.7 equals F(0.7) = 0.343."
+#| fig-asp: 0.38
+#| out-width: "100%"
+#| fig-width: 9.5
+f43 <- function(y) ifelse(y >= 0 & y <= 1, 3 * y^2, 0)
+F43 <- function(y) pmin(pmax(y, 0), 1)^3
+fplot(f43, -0.3, 1.3, "Density f(y)", a = -0.3, b = 0.7) +
+  annotate("text", x = 0.45, y = 0.35, label = "area = 0.343", family = "serif") +
+  fplot(F43, -0.3, 1.3, "Distribution function F(y)", ylab = "F(y)") +
+  annotate("point", x = 0.7, y = 0.343, colour = rust, size = 3) +
+  annotate("segment", x = 0.7, xend = 0.7, y = 0, yend = 0.343, linetype = 3)
+```
+
+::: {.example}
+[Example 4 · WMS Examples 4.4–4.5: finding the constant, then a probability]{.box-title}
+
+Let $f(y) = cy^2$ for $0 \le y \le 2$, and $0$ elsewhere. (a) Find $c$ so that $f$ is a valid density. (b) Find $P(1 \le Y \le 2)$ and $P(1 < Y < 2)$.
+
+[Solution]{.solution-label}
+
+(a) Use Theorem 4.2(2), the total area must be 1:
+$$\int_0^2 cy^2\,dy = c\left[\frac{y^3}{3}\right]_0^2 = \frac{8c}{3} = 1 \quad\Longrightarrow\quad c = \frac38.$$
+(And $f \ge 0$ since $c > 0$, so property 1 holds too.)
+
+(b) By Theorem 4.3:
+$$P(1 \le Y \le 2) = \int_1^2 \frac38 y^2\,dy = \frac38\left[\frac{y^3}{3}\right]_1^2 = \frac18(8 - 1) = \frac78.$$
+$Y$ is continuous, so $P(Y = 1) = P(Y = 2) = 0$, and $P(1 < Y < 2) = 7/8$ as well.
+:::
+
+```{r}
+#| echo: true
+f <- function(y) 3/8 * y^2
+integrate(f, lower = 0, upper = 2)   # total area: should be 1
+integrate(f, lower = 1, upper = 2)   # P(1 <= Y <= 2) = 7/8
+```
+
+## Quantiles
+
+The CDF answers "what's the probability of being at most $y$?" Often we want the reverse: "below what value does a given fraction of the distribution lie?"
+
+::: {.defn}
+[Definition 4.4 · Quantile]{.box-title}
+
+For $0 < p < 1$, the **$p$th quantile** of $Y$, written $\phi_p$, is the smallest value such that
+$$F(\phi_p) = P(Y \le \phi_p) \ge p.$$
+If $Y$ is continuous, $\phi_p$ is the smallest value with $F(\phi_p) = p$ exactly. $\phi_p$ is also called the $100p$th **percentile**, and $\phi_{.5}$ is the **median**.
+:::
+
+**Recipe for a continuous $Y$:** set $F(\phi_p) = p$ and solve for $\phi_p$.
+
+::: {.example}
+[Example 5 · WMS §4.2: the median in Example 3]{.box-title}
+
+Find the median of $Y$ with $f(y) = 3y^2$, $0 \le y \le 1$.
+
+[Solution]{.solution-label}
+
+Set $F(\phi_{.5}) = 0.5$: $\phi_{.5}^3 = 0.5$, so $\phi_{.5} = 0.5^{1/3} = 0.7937$.
+
+The density piles up near 1, so half the probability sits above 0.79. The median is well right of the interval's midpoint 0.5.
+:::
+
+For discrete variables the "smallest value with $F \ge p$" wording matters, because $F$ jumps and may never equal $p$ exactly. In Example 1, $F(y) = 1/4$ on $[0, 1)$ and $3/4$ on $[1, 2)$, so the median is the smallest $y$ with $F(y) \ge 0.5$, which is $\phi_{.5} = 1$.
+
+```{r}
+#| echo: true
+F <- function(y) y^3
+uniroot(function(y) F(y) - 0.5, interval = c(0, 1))$root   # numeric median
+0.5^(1/3)                                                  # exact
+```
+
+::: {.keyidea}
+[Key idea · Moving between $F$ and $f$]{.box-title}
+
+| You have | You want | Do this |
+|:---|:---|:---|
+| $F(y)$ | $f(y)$ | differentiate, piece by piece |
+| $f(y)$ | $F(y)$ | integrate from $-\infty$ to $y$, region by region; check the pieces join |
+| $f$ with an unknown $c$ | $c$ | set the total integral equal to 1 |
+| $f$ or $F$ | $P(a \le Y \le b)$ | $\int_a^b f$, or $F(b) - F(a)$ |
+| $F$ | $\phi_p$ | solve $F(\phi_p) = p$ |
+| $F$ | $P(A \mid B)$ | $P(A \cap B)/P(B)$, each as an $F$ difference |
+:::
+
+## More examples from the class notes
+
+::: {.example}
+[Example 6 · Class notes: a CDF on the whole real line]{.box-title}
+
+Let $F(y) = \dfrac{1}{1 + e^{-y}}$ for $-\infty < y < \infty$. (a) Check that $F$ has the properties of a CDF. (b) Is $Y$ discrete or continuous? (c) Find the PDF.
+
+[Solution]{.solution-label}
+
+**(a)**
+
+- As $y\to-\infty$, $e^{-y}\to\infty$, so $F(y)\to 1/\infty = 0$ ✓.
+- As $y\to\infty$, $e^{-y}\to0$, so $F(y)\to1/1 = 1$ ✓.
+- Nondecreasing: as $y$ grows, $e^{-y}$ shrinks, the denominator shrinks, and $F$ grows. Formally, $F'(y) > 0$ (part c) ✓.
+
+**(b)** $F$ is continuous everywhere (a quotient of continuous functions with a denominator that's never 0), so $Y$ is **continuous**. There are no jumps, so no single point carries positive probability.
+
+**(c)** Differentiate with the chain rule, $F(y) = (1 + e^{-y})^{-1}$:
+$$f(y) = F'(y) = -(1 + e^{-y})^{-2}\cdot(-e^{-y}) = \frac{e^{-y}}{(1 + e^{-y})^2},\qquad-\infty < y < \infty.$$
+This is the **logistic** distribution, the S-shaped curve behind logistic regression. It's symmetric about 0, like the normal, but with heavier tails.
+:::
+
+::: {.example}
+[Example 7 · Class notes: a piecewise (triangular) density]{.box-title}
+
+$$f(y) = \begin{cases} y + c, & -1 < y < 0,\\ 1 - y, & 0\le y < 1,\\ 0, & \text{elsewhere.}\end{cases}$$
+(a) Find $c$. (b) Find $F(y)$. (c) Find $P(-\tfrac12 < Y < \tfrac12)$. (d) Find $P(\tfrac34 < Y < 1\mid Y > 0)$.
+
+[Solution]{.solution-label}
+
+**(a)** The total area must be 1:
+$$\int_{-1}^0(y + c)\,dy + \int_0^1(1 - y)\,dy = \left[\tfrac{y^2}{2} + cy\right]_{-1}^0 + \left[y - \tfrac{y^2}{2}\right]_0^1 = \left(c - \tfrac12\right) + \tfrac12 = c.$$
+So $c = 1$, and $f(y) = 1 + y$ on $(-1, 0)$, $1 - y$ on $[0, 1)$: a **triangle** with peak 1 at $y = 0$. (Check: base 2 × height 1 / 2 = 1 ✓.)
+
+**(b)** Region by region:
+
+- $y < -1$: $F(y) = 0$.
+- $-1\le y < 0$: $F(y) = \int_{-1}^y(1 + t)\,dt = \dfrac{(1 + y)^2}{2}$.
+- $0\le y < 1$: $F(y) = \tfrac12 + \int_0^y(1 - t)\,dt = \tfrac12 + y - \tfrac{y^2}{2} = 1 - \dfrac{(1 - y)^2}{2}$.
+- $y\ge1$: $F(y) = 1$.
+
+The pieces join: $F(0) = \tfrac12$ from both sides, and $F(1) = 1$ ✓.
+
+**(c)** $F(\tfrac12) - F(-\tfrac12) = \left(1 - \tfrac{(1/2)^2}{2}\right) - \tfrac{(1/2)^2}{2} = 0.875 - 0.125 = 0.75.$
+
+**(d)** $\{\tfrac34 < Y < 1\}$ is inside $\{Y > 0\}$, so
+$$P\left(\tfrac34 < Y < 1\mid Y > 0\right) = \frac{P(\tfrac34 < Y < 1)}{P(Y > 0)} = \frac{F(1) - F(\tfrac34)}{1 - F(0)} = \frac{(1/4)^2/2}{1/2} = \frac{0.03125}{0.5} = 0.0625.$$
+:::
+
+::: {.example}
+[Example 8 · Class notes: percentiles of a failure time]{.box-title}
+
+The time $Y$ (months) until a product fails has
+$$f(y) = \frac{3y^2}{4^3}e^{-(y/4)^3},\quad y > 0;\qquad F(y) = 1 - e^{-(y/4)^3},\quad y\ge0.$$
+(a) Find the median. (b) Find the 10th percentile.
+
+[Solution]{.solution-label}
+
+Solve $F(\phi_p) = p$ in general:
+$$1 - e^{-(\phi_p/4)^3} = p\iff\left(\frac{\phi_p}{4}\right)^3 = -\ln(1 - p)\iff\phi_p = 4\left[-\ln(1 - p)\right]^{1/3}.$$
+
+**(a)** $p = 0.5$: $\phi_{.5} = 4(\ln 2)^{1/3} = 4(0.885) = 3.54$ months.
+
+**(b)** $p = 0.1$: $\phi_{.1} = 4(-\ln0.9)^{1/3} = 4(0.105)^{1/3} = 1.89$ months. One in ten products fails within about 1.9 months.
+
+The notes' figure marks $\phi_{.3} = 4(-\ln0.7)^{1/3} = 2.84$ and $\phi_{.9} = 4(\ln10)^{1/3} = 5.28$, from the same formula. (This is a **Weibull** distribution, common in reliability.)
+:::
+
+```{r}
+#| echo: true
+phi <- function(p) 4 * (-log(1 - p))^(1/3)
+phi(c(0.1, 0.3, 0.5, 0.9))
+qweibull(c(0.1, 0.3, 0.5, 0.9), shape = 3, scale = 4)   # same, built in
+```
+
+## Practice problems
+
+**WMS 4.1.** $Y$ has $p(1) = .4$, $p(2) = .3$, $p(3) = .2$, $p(4) = .1$. Give $F(y)$ for all real $y$ and sketch it.
+
+::: {.callout-tip collapse="true"}
+## Solution
+$$F(y) = \begin{cases} 0, & y < 1,\\ .4, & 1 \le y < 2,\\ .7, & 2 \le y < 3,\\ .9, & 3 \le y < 4,\\ 1, & y \ge 4.\end{cases}$$
+
+```{r}
+#| fig-asp: 0.45
+#| out-width: "55%"
+cdf_plot(1:4, c(.4, .3, .2, .1))
+```
+:::
+
+**WMS 4.2.** A box has five keys, one of which opens a lock. Keys are tried at random, one at a time, and discarded if they fail. Let $Y$ = the trial on which the lock opens. (a) Find $p(y)$. (b) Find $F(y)$. (c) Find $P(Y < 3)$, $P(Y \le 3)$, $P(Y = 3)$. (d) Does (c) contradict "$P(Y = a) = 0$"?
+
+::: {.callout-tip collapse="true"}
+## Solution
+(a) Without replacement, the working key is equally likely to be in any of the 5 positions: $p(y) = 1/5$ for $y = 1, \dots, 5$. (Check: $P(Y = 2) = \frac45 \cdot \frac14 = \frac15$.)
+
+(b) $F(y) = 0$ for $y < 1$; $F(y) = k/5$ for $k \le y < k + 1$, $k = 1, \dots, 4$; $F(y) = 1$ for $y \ge 5$.
+
+(c) $P(Y < 3) = 2/5$, $P(Y \le 3) = 3/5$, $P(Y = 3) = 1/5$.
+
+(d) No. $Y$ is **discrete**; the zero-probability rule applies only to continuous variables.
+:::
+
+**WMS 4.7.** $Y \sim \text{Bin}(10, .2)$. (a) Find $P(2 < Y < 5)$ and $P(2 \le Y < 5)$. Equal? (b) Find $P(2 < Y \le 5)$ and $P(2 \le Y \le 5)$. (c) Does (a) contradict Theorem 4.3?
+
+::: {.callout-tip collapse="true"}
+## Solution
+With $p(2) = .3020$, $p(3) = .2013$, $p(4) = .0881$, $p(5) = .0264$:
+
+(a) $P(2 < Y < 5) = p(3) + p(4) = .2894$; $P(2 \le Y < 5) = .2894 + .3020 = .5914$. Not equal: they differ by $p(2)$.
+
+(b) $P(2 < Y \le 5) = .3158$; $P(2 \le Y \le 5) = .6178$.
+
+(c) No. Theorem 4.3's "endpoints don't matter" holds only for continuous variables. For a discrete $Y$, an endpoint can carry positive probability.
+:::
+
+**WMS 4.8.** $f(y) = ky(1 - y)$ for $0 \le y \le 1$. (a) Find $k$. (b) $P(.4 \le Y \le 1)$. (c) $P(.4 \le Y < 1)$. (d) $P(Y \le .4 \mid Y \le .8)$. (e) $P(Y < .4 \mid Y < .8)$.
+
+::: {.callout-tip collapse="true"}
+## Solution
+(a) $\int_0^1 k(y - y^2)\,dy = k\left(\frac12 - \frac13\right) = \frac k6 = 1$, so $k = 6$. Then $F(y) = 3y^2 - 2y^3$ on $[0, 1]$.
+
+(b) $F(1) - F(.4) = 1 - (.48 - .128) = 1 - .352 = .648$.
+
+(c) The same, $.648$: endpoints don't matter.
+
+(d) $\dfrac{P(Y \le .4)}{P(Y \le .8)} = \dfrac{F(.4)}{F(.8)} = \dfrac{.352}{1.92 - 1.024} = \dfrac{.352}{.896} = .3929$. (The intersection is just $\{Y \le .4\}$.)
+
+(e) The same, $.3929$.
+:::
+
+**WMS 4.11.** $f(y) = cy$ for $0 \le y \le 2$. (a) Find $c$. (b) Find $F(y)$. (d) Use $F$ to find $P(1 \le Y \le 2)$. (e) Check it with geometry.
+
+::: {.callout-tip collapse="true"}
+## Solution
+(a) $\int_0^2 cy\,dy = 2c = 1$, so $c = 1/2$.
+
+(b) $F(y) = 0$ for $y < 0$; $\int_0^y \frac t2\,dt = \frac{y^2}{4}$ for $0 \le y \le 2$; $1$ for $y > 2$.
+
+(d) $F(2) - F(1) = 1 - \frac14 = \frac34$.
+
+(e) $f$ is a straight line from $(0, 0)$ to $(2, 1)$. The region over $[1, 2]$ is a trapezoid with parallel sides $f(1) = 1/2$ and $f(2) = 1$, and width 1: area $= \frac{1/2 + 1}{2}\cdot 1 = \frac34$. ✓
+:::
+
+**WMS 4.12.** Transistor lifetime $Y$ (hundreds of hours) has $F(y) = 1 - e^{-y^2}$ for $y \ge 0$ (and 0 otherwise). (b) Find $\phi_{.30}$. (c) Find $f(y)$. (d) P(it lasts at least 200 hours)? (e) Find $P(Y > 1 \mid Y \le 2)$.
+
+::: {.callout-tip collapse="true"}
+## Solution
+(b) $1 - e^{-\phi^2} = .30 \Rightarrow \phi^2 = -\ln .70 \Rightarrow \phi_{.30} = \sqrt{0.3567} = 0.597$, about 60 hours.
+
+(c) $f(y) = F'(y) = 2y\,e^{-y^2}$ for $y \ge 0$.
+
+(d) $P(Y \ge 2) = 1 - F(2) = e^{-4} = 0.0183$.
+
+(e) $\dfrac{P(1 < Y \le 2)}{P(Y \le 2)} = \dfrac{F(2) - F(1)}{F(2)} = \dfrac{e^{-1} - e^{-4}}{1 - e^{-4}} = \dfrac{0.3496}{0.9817} = 0.356$.
+:::
+
+**WMS 4.14.** Monthly gas pumped, $Y$ (units of 10,000 gallons), has $f(y) = y$ on $(0, 1)$, $2 - y$ on $[1, 2)$, and 0 elsewhere. (b) Find $F(y)$. (c) P(between 8,000 and 12,000 gallons)? (d) Given more than 10,000 gallons, P(more than 15,000)?
+
+::: {.callout-tip collapse="true"}
+## Solution
+(b) Region by region:
+
+- $0 \le y < 1$: $F(y) = \int_0^y t\,dt = \dfrac{y^2}{2}$, so $F(1) = \frac12$.
+- $1 \le y < 2$: $F(y) = \frac12 + \int_1^y (2 - t)\,dt = \frac12 + \left[2t - \frac{t^2}{2}\right]_1^y = 2y - \dfrac{y^2}{2} - 1$.
+
+Check: $F(2) = 4 - 2 - 1 = 1$ ✓. $F(y) = 0$ for $y < 0$ and $1$ for $y \ge 2$.
+
+(c) $F(1.2) - F(0.8) = (2.4 - 0.72 - 1) - 0.32 = 0.68 - 0.32 = 0.36$.
+
+(d) $\dfrac{P(Y > 1.5)}{P(Y > 1)} = \dfrac{1 - F(1.5)}{1 - F(1)} = \dfrac{1 - 0.875}{0.5} = 0.25$.
+
+```{r}
+#| fig-asp: 0.38
+#| out-width: "100%"
+#| fig-width: 9.5
+f14 <- function(y) ifelse(y > 0 & y < 1, y, ifelse(y >= 1 & y < 2, 2 - y, 0))
+F14 <- function(y) ifelse(y < 0, 0, ifelse(y < 1, y^2 / 2, ifelse(y < 2, 2 * y - y^2 / 2 - 1, 1)))
+fplot(f14, -0.3, 2.3, "f(y): a triangle", a = 0.8, b = 1.2) + fplot(F14, -0.3, 2.3, "F(y)", ylab = "F(y)")
+```
+:::
+
+**WMS 4.17.** Exam completion time $Y$ (hours) has $f(y) = cy^2 + y$ for $0 \le y \le 1$. (a) Find $c$. (b) Find $F(y)$. (e) P(finish in under half an hour)? (f) Given she needs at least 15 minutes, P(she needs at least 30)?
+
+::: {.callout-tip collapse="true"}
+## Solution
+(a) $\dfrac c3 + \dfrac12 = 1$, so $c = \dfrac32$.
+
+(b) $F(y) = \dfrac{y^3}{2} + \dfrac{y^2}{2}$ on $[0, 1]$ (0 below, 1 above).
+
+(e) $F(0.5) = 0.0625 + 0.125 = 0.1875$.
+
+(f) $\dfrac{P(Y \ge .5)}{P(Y \ge .25)} = \dfrac{1 - 0.1875}{1 - F(.25)} = \dfrac{0.8125}{1 - 0.0391} = 0.8455$.
+:::
+
+## Further practice
+
+::: {.further}
+1. **WMS 4.6.** For a geometric $Y$, show that $F(i) = 1 - q^i$ for integers $i \ge 0$, and write $F(y)$ for all real $y$.
+2. **WMS 4.9.** $F(y)$ jumps to 1/8 at 2, 3/16 at 2.5, 1/2 at 4, 5/8 at 5.5, 11/16 at 6, and 1 at 7. Is $Y$ discrete or continuous? Find $p(y)$ and the median $\phi_{.5}$.
+3. **WMS 4.10.** For the density of 4.8, find $\phi_{.95}$ and a $y_0$ with $P(Y < y_0) = .95$. How do they compare?
+4. **WMS 4.13.** Kerosene demand (hundreds of gallons): $f(y) = y$ on $[0, 1]$, $1$ on $(1, 1.5]$. Find $F(y)$, $P(0 \le Y \le .5)$, and $P(.5 \le Y \le 1.2)$.
+5. **WMS 4.15.** Maze time: $f(y) = b/y^2$ for $y \ge b$. Find $F(y)$, $P(Y > b + c)$, and $P(Y > b + d \mid Y > b + c)$ for $d > c > 0$.
+6. **WMS 4.16.** $f(y) = c(2 - y)$ on $[0, 2]$. Find $c$, $F(y)$, and $P(1 \le Y \le 2)$ two ways.
+7. **WMS 4.18.** $f(y) = .2$ on $(-1, 0]$, $.2 + cy$ on $(0, 1]$. Find $c$, $P(0 \le Y \le .5)$, and $P(Y > .5 \mid Y > .1)$.
+8. **WMS 4.19.** $F(y) = y/8$ on $(0, 2)$, $y^2/16$ on $[2, 4)$. Find $f(y)$, $P(1 \le Y \le 3)$, $P(Y \ge 1.5)$, and $P(Y \ge 1 \mid Y \le 3)$.
+
+::: {.callout-note collapse="true"}
+## Answers
+1. $F(i) = \sum_{y=1}^{i} q^{y-1}p = p\,\frac{1 - q^i}{1 - q} = 1 - q^i$; so $F(y) = 0$ for $y < 1$ and $F(y) = 1 - q^{\lfloor y\rfloor}$ for $y \ge 1$ (a step function).
+2. Discrete (F jumps). $p(2) = 1/8$, $p(2.5) = 1/16$, $p(4) = 5/16$, $p(5.5) = 1/8$, $p(6) = 1/16$, $p(7) = 5/16$. Median: the smallest $y$ with $F(y) \ge .5$ is $\phi_{.5} = 4$.
+3. Solve $3y^2 - 2y^3 = .95$: $\phi_{.95} = y_0 = 0.865$. They are equal because $Y$ is continuous ($P(Y < y) = P(Y \le y)$).
+4. $F(y) = y^2/2$ on $[0, 1]$, $y - 1/2$ on $(1, 1.5]$, $1$ beyond; $0.125$; $0.575$.
+5. $F(y) = 1 - b/y$ for $y \ge b$; $\dfrac{b}{b + c}$; $\dfrac{b + c}{b + d}$.
+6. $c = 1/2$; $F(y) = y - y^2/4$ on $[0, 2]$; $P = 1 - 0.75 = 0.25$ (a triangle of base 1, height 1/2).
+7. $c = 1.2$; $0.25$; $0.55/0.774 = 0.711$.
+8. $f(y) = 1/8$ on $(0, 2)$, $y/8$ on $(2, 4)$; $7/16 = 0.4375$; $0.8125$; $7/9 = 0.778$.
+:::
+:::

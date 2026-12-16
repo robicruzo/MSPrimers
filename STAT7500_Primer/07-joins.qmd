@@ -1,0 +1,702 @@
+# Joining data frames {#sec-joins}
+
+::: {.lesson-overview}
+## Lesson overview {.unnumbered}
+
+By the end of this lesson you should be able to:
+
+- Identify **keys**: the variables that link two tables, even when their names differ.
+- Choose among the four **mutating joins** (`left_join()`, `right_join()`, `inner_join()`, `full_join()`) and predict the rows and columns they return.
+- Use the two **filtering joins** (`semi_join()`, `anti_join()`) to subset rows by matches, and use `anti_join()` to diagnose unmatched keys.
+- Specify keys with `by = "id"`, `by = c("dest" = "faa")` or `join_by()`.
+- Recognize suffixes (`.x`, `.y`) and duplicated keys, and what they do to the result.
+- Plan a multi-table pipeline backwards from a desired visualization.
+:::
+
+```{r}
+#| include: false
+library(tidyverse)
+options(tibble.print_min = 6, tibble.print_max = 10, pillar.width = 80)
+```
+
+## We have multiple data frames; we want one
+
+Real analyses rarely live in one table. Information about the *same* entities is spread across tables, each describing a different observational unit (rule 3 of tidy data). **Joins** bring them together.
+
+Our running example: ten women in science who changed the world, with information split across three files.
+
+```{r}
+professions <- read_csv("data/scientists/professions.csv")
+dates       <- read_csv("data/scientists/dates.csv")
+works       <- read_csv("data/scientists/works.csv")
+```
+
+```{r}
+professions
+dates
+works
+```
+
+Before joining anything, take inventory: what columns do the tables share, and how many rows does each have?
+
+```{r}
+names(professions); names(dates); names(works)
+c(nrow(professions), nrow(dates), nrow(works))
+```
+
+All three share `name`, our **key**. But `dates` is missing two scientists and `works` is missing one, so how the join treats non-matches matters.
+
+## The join family
+
+```{r}
+#| eval: false
+something_join(x, y)        # function form
+x |> something_join(y)      # piped form: x is the "left" table
+```
+
+**Mutating joins** add columns from `y` to `x`:
+
+| Join | Keeps rows... |
+|:---|:---|
+| `left_join(x, y)` | all rows of `x` |
+| `right_join(x, y)` | all rows of `y` |
+| `full_join(x, y)` | all rows of `x` *or* `y` |
+| `inner_join(x, y)` | only rows of `x` with a match in `y` |
+
+**Filtering joins** keep or drop rows of `x`, never adding columns:
+
+| Join | Keeps rows of `x`... |
+|:---|:---|
+| `semi_join(x, y)` | that **have** a match in `y` |
+| `anti_join(x, y)` | that **do not** have a match in `y` |
+
+## Seeing each join
+
+Two toy tables. `id` 1 and 2 are in both, 3 only in `x`, 4 only in `y`:
+
+```{r}
+x <- tibble(id = c(1, 2, 3), value_x = c("x1", "x2", "x3"))
+y <- tibble(id = c(1, 2, 4), value_y = c("y1", "y2", "y4"))
+```
+
+The animations are from Garrick Aden-Buie's [tidyexplain](https://github.com/gadenbuie/tidyexplain).
+
+::: {.panel-tabset}
+
+### left
+
+::: {.figure-card}
+![](images/left-join.gif){width=60%}
+:::
+
+```{r}
+left_join(x, y)
+```
+
+Every row of `x` survives; `id` 3 has no partner, so `value_y` is `NA`.
+
+### right
+
+::: {.figure-card}
+![](images/right-join.gif){width=60%}
+:::
+
+```{r}
+right_join(x, y)
+```
+
+The mirror image: every row of `y` survives.
+
+### full
+
+::: {.figure-card}
+![](images/full-join.gif){width=60%}
+:::
+
+```{r}
+full_join(x, y)
+```
+
+Everything from both, with `NA`s wherever there was no partner.
+
+### inner
+
+::: {.figure-card}
+![](images/inner-join.gif){width=60%}
+:::
+
+```{r}
+inner_join(x, y)
+```
+
+Only matched rows. Unmatched rows from either side vanish *silently*. Be sure that's what you want.
+
+### semi
+
+::: {.figure-card}
+![](images/semi-join.gif){width=60%}
+:::
+
+```{r}
+semi_join(x, y)
+```
+
+Rows of `x` that have a match, but *no columns* from `y`. Like `filter(id %in% y$id)`.
+
+### anti
+
+::: {.figure-card}
+![](images/anti-join.gif){width=60%}
+:::
+
+```{r}
+anti_join(x, y)
+```
+
+Rows of `x` *without* a match. Your best diagnostic tool: "which keys failed to match?"
+
+:::
+
+Back to the scientists. Predict the dimensions before running each line:
+
+```{r}
+professions |> left_join(dates)      # 10 rows: all professions kept
+professions |> right_join(dates)     # 8 rows: only scientists with dates
+dates |> inner_join(works)           # 7 rows: in both
+dates |> anti_join(works)            # Rosalind Franklin: dates but no works
+```
+
+And the desired output, every scientist with every piece of information, chains two left joins:
+
+```{r}
+professions |>
+  left_join(dates) |>
+  left_join(works)
+```
+
+## Specifying keys
+
+With no `by` argument dplyr performs a **natural join** on *all* columns with the same name, and tells you so: `Joining with by = join_by(name)`. That message is your cue to check it chose correctly. Be explicit in real code:
+
+```{r}
+#| eval: false
+x |> left_join(y, by = "id")                      # same name in both
+flights |> left_join(airports, by = c("dest" = "faa"))   # different names: x's "dest" matches y's "faa"
+flights |> left_join(airports, join_by(dest == faa))     # the modern equivalent
+```
+
+Two things to watch:
+
+- **Suffixes.** If both tables have a non-key column with the same name, the result gets `name.x` and `name.y`. Rename beforehand, or set `suffix = c("_enrol", "_survey")`.
+- **Duplicate keys.** If a key value appears several times in `y`, each matching row of `x` is *repeated* once per match, and the result can have more rows than `x`. Sometimes that's exactly right (one customer, many purchases); sometimes it's a bug. dplyr warns about many-to-many matches.
+
+## Case study: student records
+
+We **have** the official `enrolment` list and a self-reported `survey`. The survey is missing students who never filled it out, and includes students who filled it out but later dropped.
+
+```{r}
+enrolment <- read_csv("data/students/enrolment.csv")
+survey    <- read_csv("data/students/survey.csv")
+enrolment
+survey
+```
+
+Each question maps onto a join:
+
+```{r}
+# Survey info for everyone currently enrolled (keep all enrolled rows)
+enrolment |> left_join(survey, by = "id")
+
+# Enrolled students who did NOT fill out the survey
+enrolment |> anti_join(survey, by = "id")
+
+# Students who filled out the survey but dropped the course
+survey |> anti_join(enrolment, by = "id")
+```
+
+Note the `name.x` / `name.y` suffixes in the first result: both tables have a `name` column and they disagree ("Sura Selvarajah" vs "Sura"). Joining on `id`, not name, was the right call.
+
+## Case study: grocery sales
+
+We **have** `purchases` (one row per customer per item) and `prices` (one row per item). We **want** total revenue.
+
+```{r}
+purchases <- read_csv("data/sales/purchases.csv")
+prices    <- read_csv("data/sales/prices.csv")
+
+purchases |>
+  left_join(prices, by = "item") |>
+  summarise(total_revenue = sum(price))
+
+purchases |>
+  left_join(prices, by = "item") |>
+  group_by(customer_id) |>
+  summarise(total_revenue = sum(price))
+```
+
+Here `prices` is a *lookup table*: each item appears once in it but possibly many times in `purchases`. The left join copies the price onto every purchase line, which is exactly what we need before summing.
+
+## Planning a pipeline backwards
+
+The hardest part of wrangling is deciding *what the data need to look like*. Work backwards from the end product. Consider this map of every route out of New York in 2013:
+
+![](images/flights_map.png){width=90%}
+
+1. **What does one row of the plotting data represent?** For the curves, one *route* (origin–destination pair); for the dots, one *destination*.
+2. **Which columns are needed?** For the curves: origin longitude/latitude, destination longitude/latitude, number of flights (for transparency). For the dots: destination longitude/latitude, number of flights (size).
+3. **Where do they come from?** Routes and counts from `flights`; coordinates from `airports`, which must be joined *twice* (once for the origin, once for the destination) because both ends need coordinates.
+4. **Pseudocode:** count flights by `dest` and `origin` → left-join destination coordinates → rename them → left-join origin coordinates → rename → drop Alaska and Hawaii so the map stays readable.
+
+The full solution is in the assignment below (week 5, "extra mapping fun").
+
+::: {.assignment}
+## Assignment {.unnumbered}
+
+### In class: `week_05.qmd` (NYC flights, multiple tables) {.unnumbered}
+
+```{r}
+library(nycflights13)
+```
+
+**Exercise 1.** Dimensions of `airports`, `flights` and `planes`; which variables link them?
+
+::: {.callout-tip collapse="true"}
+## Solution
+```{r}
+dim(airports); dim(flights); dim(planes)
+```
+
+| Link | Key in `flights` | Key in other table |
+|:---|:---|:---|
+| flights ↔ airports | `origin` **or** `dest` | `faa` |
+| flights ↔ planes | `tailnum` | `tailnum` |
+
+Note the trap: `flights$year` (the flight year, 2013) and `planes$year` (the manufacture year) share a *name* but not a *meaning*. A natural join of `flights` and `planes` would match on both `tailnum` *and* `year` and fail almost everywhere. Always specify `by = "tailnum"`.
+:::
+
+**Example.** Join airport information to each flight's destination:
+
+```{r}
+flights |>
+  left_join(airports, by = c("dest" = "faa"))
+```
+
+**Exercise 2.** Which destinations are in `flights` but not in `airports`? Which airports are in `airports` but never a destination?
+
+::: {.callout-tip collapse="true"}
+## Solution
+```{r}
+flights |>
+  anti_join(airports, by = c("dest" = "faa")) |>
+  distinct(dest)
+```
+
+Four destinations: **BQN** (Aguadilla), **SJU** (San Juan) and **PSE** (Ponce) in Puerto Rico, and **STT** (St. Thomas, U.S. Virgin Islands). The `airports` table covers only the 50 states, so U.S. territories are missing.
+
+```{r}
+airports |>
+  anti_join(flights, by = c("faa" = "dest")) |>
+  distinct(faa)
+```
+
+1,357 of the 1,458 airports received no direct flight from New York in 2013: small regional airports, seaplane bases and the like.
+:::
+
+**Exercise 3.** `dest_delays`: median arrival delay per destination.
+
+::: {.callout-tip collapse="true"}
+## Solution
+```{r}
+dest_delays <- flights |>
+  group_by(dest) |>
+  summarize(med_arr_delay = median(arr_delay, na.rm = TRUE))
+dest_delays                      # 105 × 2
+```
+:::
+
+**Exercise 4.** Add airport information to `dest_delays`, keeping all its rows, as `delays_by_airport`. How many rows will lack coordinates?
+
+::: {.callout-tip collapse="true"}
+## Solution
+```{r}
+delays_by_airport <- dest_delays |>
+  left_join(airports, by = c("dest" = "faa"))
+dim(delays_by_airport)           # 105 × 9
+
+# equivalently, with airports on the left:
+airports |>
+  right_join(dest_delays, by = c("faa" = "dest"))
+```
+
+We expect **4** rows with missing latitude/longitude: the four territorial airports from Exercise 2.
+
+```{r}
+delays_by_airport |> filter(is.na(lat))
+```
+:::
+
+**Exercise 5.** Is there a relationship between a plane's age and its delays?
+
+::: {.callout-tip collapse="true"}
+## Solution
+```{r}
+plane_delays <- flights |>
+  group_by(tailnum) |>
+  summarize(med_arr_delay = median(arr_delay, na.rm = TRUE))   # 4,044 × 2
+
+delays_by_plane <- planes |>
+  left_join(plane_delays, by = "tailnum") |>
+  mutate(age = 2013 - year)
+```
+
+```{r}
+ggplot(delays_by_plane, aes(x = age, y = med_arr_delay)) +
+  geom_jitter(alpha = 0.3) +
+  geom_smooth() +
+  labs(title = "Older planes are not noticeably more delayed",
+       x = "Plane age in 2013 (years)", y = "Median arrival delay (minutes)")
+```
+
+There is essentially no relationship ($r \approx 0.00$): typical delays hover just below zero at every age, with a cloud of noisy planes that flew few times. A few old planes are sparse, so the smoother wiggles at the right where data are thin. (Starting from `planes` keeps only the 3,322 planes with registry information; 722 tail numbers in `flights` aren't in `planes`.)
+:::
+
+**Extra mapping fun.** Recreate the route map.
+
+::: {.callout-tip collapse="true"}
+## Solution
+```{r}
+#| fig-width: 10
+#| fig-asp: 0.62
+#| out-width: "100%"
+library(maps)
+state <- map_data("state")        # polygons for the lower 48
+
+dest_counts <- flights |>
+  count(dest, name = "n_flights") |>
+  left_join(airports, by = c("dest" = "faa")) |>
+  filter(!(dest %in% c("HNL", "ANC")))
+
+paths <- flights |>
+  count(dest, origin, name = "n_flights") |>
+  left_join(airports |> select(faa, lat, lon), by = c("dest" = "faa")) |>
+  rename(lat_d = lat, lon_d = lon) |>
+  left_join(airports |> select(faa, lat, lon), by = c("origin" = "faa")) |>
+  rename(lat_o = lat, lon_o = lon) |>
+  filter(!(dest %in% c("HNL", "ANC")))
+
+ggplot() +
+  geom_polygon(data = state, aes(x = long, y = lat, group = group),
+               fill = "lightblue", color = "white") +
+  geom_point(data = dest_counts, aes(x = lon, y = lat, size = n_flights)) +
+  geom_curve(data = paths,
+             aes(x = lon_o, xend = lon_d, y = lat_o, yend = lat_d, alpha = n_flights),
+             curvature = -0.2) +
+  theme_void() +
+  coord_fixed(1.3) +
+  theme(legend.position = "bottom") +
+  guides(alpha = "none") +
+  labs(title = "Flights from NYC to the contiguous 48 states",
+       subtitle = "nycflights13, 2013",
+       size = "Number of flights to destination")
+```
+
+Three lessons hide in here: (1) **each layer can have its own `data`** (polygons, points and curves come from three different data frames); (2) `airports` is joined **twice**, with `rename()` after each join so the origin and destination coordinates don't collide; (3) `select(faa, lat, lon)` before joining keeps the result lean. The four territorial airports have `NA` coordinates and simply aren't drawn.
+:::
+
+### R HW 05: National Women's Soccer League {.unnumbered}
+
+The homework loads data from GitHub with the **nwslR** package:
+
+```{r}
+#| eval: false
+library(nwslR)
+matches <- load_matches()
+players <- load_players()
+teams   <- load_teams()
+metrics <- load_metrics()
+```
+
+Downloads can be slow or flaky, so this book reads cached copies of the same tables (a good habit, as in @sec-import):
+
+```{r}
+library(kableExtra)
+library(ggridges)
+library(viridis)
+
+matches <- read_csv("data/nwsl/matches.csv")
+players <- read_csv("data/nwsl/players.csv")
+teams   <- read_csv("data/nwsl/teams.csv")
+player_stats <- readRDS("data/player_stats.rds")
+```
+
+**Exercise 1.** Find Portland's team id; keep only Portland's matches (home or away) as `portland_matches`.
+
+::: {.callout-tip collapse="true"}
+## Solution
+```{r}
+teams |>
+  select(team_name, team_abbreviation, external_team_id)
+
+portland_matches <- matches |>
+  filter(home_team_id == 8 | away_team_id == 8)
+nrow(portland_matches)
+```
+
+The Thorns' `external_team_id` is **8**, which is the id used in `matches`. (The `team_id` column in `teams` is a different, hashed identifier: always check *which* id a table uses.)
+:::
+
+**Exercise 2.** Join team names and abbreviations for the home team (given) and the away team.
+
+::: {.callout-tip collapse="true"}
+## Solution
+```{r}
+home_team_info <- teams |>
+  select(home_team_id = external_team_id,
+         home_team_name = team_name,
+         home_team_abbr = team_abbreviation)
+
+away_team_info <- teams |>
+  select(away_team_id = external_team_id,
+         away_team_name = team_name,
+         away_team_abbr = team_abbreviation)
+
+portland_matches <- portland_matches |>
+  left_join(home_team_info, by = "home_team_id") |>
+  left_join(away_team_info, by = "away_team_id")
+
+dim(portland_matches)            # 223 × 19
+```
+
+The trick is renaming *inside* `select()` so that the lookup table's key has the same name as the column in `portland_matches`, and its other columns arrive with informative, non-colliding names. It's the same "join twice" pattern as the flights map.
+:::
+
+**Exercise 3.** Create `POR_points`, `OPP_points` and `result`.
+
+::: {.callout-tip collapse="true"}
+## Solution
+```{r}
+portland_matches <- portland_matches |>
+  mutate(POR_points = if_else(home_team_abbr == "POR", home_team_score, away_team_score),
+         OPP_points = if_else(home_team_abbr == "POR", away_team_score, home_team_score),
+         result = case_when(POR_points >  OPP_points ~ "Win",
+                            POR_points <  OPP_points ~ "Loss",
+                            POR_points == OPP_points ~ "Tie"))
+
+portland_matches |> count(result)
+```
+
+One match has `result = NA`. Let's investigate rather than ignore it:
+
+```{r}
+portland_matches |>
+  filter(is.na(result)) |>
+  select(match_id, home_team_id, home_team_abbr, away_team_abbr)
+```
+
+Team 17 (Bay FC, an expansion team) isn't in the `teams` table, so the left join gave `home_team_abbr = NA`, and `if_else(NA == "POR", ...)` is `NA`. A textbook join diagnostic.
+:::
+
+**Exercise 4.** Bar chart of `result`; interpret.
+
+::: {.callout-tip collapse="true"}
+## Solution
+```{r}
+#| fig-width: 6
+#| out-width: "70%"
+portland_matches |>
+  drop_na(result) |>
+  mutate(result = factor(result, levels = c("Win", "Tie", "Loss"))) |>
+  ggplot(aes(x = result, fill = result)) +
+  geom_bar(show.legend = FALSE) +
+  scale_fill_manual(values = c(Win = "#2f7d4f", Tie = "grey60", Loss = "#b53a1d")) +
+  labs(title = "Portland Thorns results, 2016–2024",
+       x = NULL, y = "Number of matches")
+```
+
+Portland won 99 of 222 decided-or-drawn matches (45%), tied 73 and lost only 50. But see the next exercise before trusting the ties.
+
+`factor(..., levels = ...)` puts the bars in a meaningful order instead of alphabetical.
+:::
+
+**Exercise 5.** Performance by season.
+
+::: {.callout-tip collapse="true"}
+## Solution
+```{r}
+#| fig-width: 8
+portland_matches |>
+  drop_na(result) |>
+  mutate(result = factor(result, levels = c("Win", "Tie", "Loss"))) |>
+  ggplot(aes(y = season, fill = result)) +
+  geom_bar() +
+  scale_fill_manual(values = c(Win = "#2f7d4f", Tie = "grey60", Loss = "#b53a1d")) +
+  labs(title = "Portland results by season", x = "Number of matches", y = NULL, fill = NULL)
+```
+
+Patterns: (1) regular seasons are consistently winning ones (2016 and 2017 stand out, matching their NWSL Shield/Championship years); (2) Challenge Cup "seasons" are short tournaments of 4–6 games, so a proportion chart would exaggerate their noise; (3) **2024 is anomalous**: 23 ties and no wins. That isn't a collapse in form. In the cached data, nearly every 2024 match league-wide is recorded 0–0, which looks like placeholder scores. Trust, but verify:
+
+```{r}
+matches |>
+  filter(year == 2024) |>
+  count(home_team_score, away_team_score, sort = TRUE) |>
+  slice_head(n = 3)
+```
+
+Any honest analysis should drop or flag 2024.
+:::
+
+**Exercise 6.** Is there a home-field advantage? Create a home/away variable, then box plots and ridges of points scored.
+
+::: {.callout-tip collapse="true"}
+## Solution
+```{r}
+portland_matches <- portland_matches |>
+  mutate(location = if_else(home_team_id == 8, "Home", "Away"))
+```
+
+```{r}
+#| layout-ncol: 2
+#| fig-width: 5.5
+#| out-width: "100%"
+portland_matches |>
+  filter(year < 2024) |>
+  ggplot(aes(x = POR_points, y = location)) +
+  geom_boxplot() +
+  labs(title = "Goals scored, home vs away", x = "Portland goals", y = NULL)
+
+portland_matches |>
+  filter(year < 2024) |>
+  ggplot(aes(x = POR_points, y = location, fill = location)) +
+  geom_density_ridges(alpha = 0.7, show.legend = FALSE) +
+  scale_fill_viridis_d(end = 0.8) +
+  labs(title = "Distribution of goals", x = "Portland goals", y = NULL)
+```
+
+Note that `location` uses the team *id*, which is never missing, rather than the joined abbreviation. Observations (2016–2023): Portland's median is 2 goals at home vs 1 away; the away distribution piles up at 0–1 while the home distribution has a fatter right tail (3+ goals). Goals are discrete counts, so the ridges' smoothness is partly an artifact; the box plot's quartiles are more honest here.
+:::
+
+**Exercise 7.** Formatted table: proportion won, home vs away.
+
+::: {.callout-tip collapse="true"}
+## Solution
+```{r}
+portland_matches |>
+  filter(year < 2024) |>
+  group_by(location) |>
+  summarise(games = n(),
+            win_pct  = mean(result == "Win"),
+            tie_pct  = mean(result == "Tie"),
+            loss_pct = mean(result == "Loss")) |>
+  mutate(across(ends_with("pct"), scales::percent)) |>
+  kable(col.names = c("Location", "Games", "Won", "Tied", "Lost"),
+        align = "lrrrr") |>
+  kable_styling(full_width = FALSE)
+```
+
+The Thorns perform much better at home, winning 63% of home games against 37% away, and losing only 18% at home. `across()` applies one function to several columns at once (here, formatting the three percentages).
+:::
+
+**Exercise 8.** Which Portland players (≥ 15 shots) took the highest share of shots from outside the box, and which converted the highest share of shots?
+
+::: {.callout-tip collapse="true"}
+## Solution
+Plan backwards: the end product has one row per **player** with their name, total shots, outside-box shots and goals. `player_stats` has one row per player **per match** (and includes opponents), so we must filter to Portland, aggregate by player, filter on volume, compute proportions, then join names.
+
+```{r}
+shooting <- player_stats |>
+  filter(team_id == 8) |>
+  select(player_id, team_id, shots_total, shots_outside_box, goals) |>
+  group_by(player_id) |>
+  summarise(shots_total       = sum(shots_total, na.rm = TRUE),
+            shots_outside_box = sum(shots_outside_box, na.rm = TRUE),
+            goals             = sum(goals, na.rm = TRUE)) |>
+  filter(shots_total >= 15) |>
+  mutate(prop_outside_box = shots_outside_box / shots_total,
+         prop_goals       = goals / shots_total) |>
+  left_join(players, by = "player_id")
+```
+
+```{r}
+#| fig-width: 7
+shooting |>
+  slice_max(prop_outside_box, n = 10) |>
+  ggplot(aes(x = prop_outside_box,
+             y = reorder(player_match_name, prop_outside_box))) +
+  geom_col(fill = "purple") +
+  scale_x_continuous(labels = scales::percent) +
+  theme_minimal() +
+  labs(x = "Percentage of shots taken outside the box", y = NULL,
+       title = "Portland players with the highest % of shots from outside the box",
+       subtitle = "Minimum 15 shots")
+```
+
+```{r}
+shooting |>
+  slice_max(prop_goals, n = 10) |>
+  select(player_match_name, shots_total, goals, prop_goals) |>
+  mutate(prop_goals = scales::percent(prop_goals, accuracy = 0.1)) |>
+  kable(col.names = c("Player", "Shots", "Goals", "Conversion")) |>
+  kable_styling(full_width = FALSE)
+```
+
+`reorder(name, value)` orders the bars by value rather than alphabetically. A. Salem, S. Coffey and T. Porter take most of their shots from distance; E. Sonnett and H. Sugita convert most efficiently, while C. Sinclair's 54 goals from 322 shots (16.8%) is remarkable at that volume. Small samples (16 or 26 shots) make the top of both lists noisy, which is why the 15-shot minimum exists.
+:::
+
+**Bonus.** Propose and answer another question.
+
+::: {.callout-tip collapse="true"}
+## Solution (one example)
+**Who scored the most goals per 90 minutes played?** (minimum 900 minutes)
+
+```{r}
+player_stats |>
+  filter(team_id == 8) |>
+  group_by(player_id) |>
+  summarise(minutes = sum(minutes, na.rm = TRUE),
+            goals   = sum(goals, na.rm = TRUE)) |>
+  filter(minutes >= 900) |>
+  mutate(goals_per_90 = goals / minutes * 90) |>
+  left_join(players, by = "player_id") |>
+  slice_max(goals_per_90, n = 5) |>
+  select(player_match_name, minutes, goals, goals_per_90)
+```
+
+Rates "per 90" normalize for playing time, so substitutes and starters can be compared fairly.
+:::
+:::
+
+::: {.knowledge-check}
+## Knowledge check {.unnumbered}
+
+<details><summary>Which code keeps every enrolled student and nobody who dropped? `left_join`, `inner_join`, `semi_join` or `full_join` (enrolment on the left)?</summary>
+`enrolment |> left_join(survey, by = "id")`. It keeps all of `enrolment`'s rows (and only those). `inner_join` would lose enrolled students without a survey; `semi_join` keeps the right rows but adds no survey columns.
+</details>
+
+<details><summary>Which code returns students who filled out the survey but dropped?</summary>
+`survey |> anti_join(enrolment, by = "id")`.
+</details>
+
+<details><summary>What's the difference between `semi_join(x, y)` and `inner_join(x, y)`?</summary>
+Both keep only rows of `x` with a match; `inner_join` also adds `y`'s columns (and can duplicate rows when keys repeat in `y`), whereas `semi_join` adds nothing and never duplicates.
+</details>
+
+<details><summary>How do you join when the key is called `dest` in `x` and `faa` in `y`?</summary>
+`left_join(x, y, by = c("dest" = "faa"))` or `left_join(x, y, join_by(dest == faa))`.
+</details>
+
+<details><summary>A left join returned more rows than `x` had. Why?</summary>
+Some key values occur more than once in `y`, so matching rows of `x` were duplicated, once per match.
+</details>
+
+<details><summary>Your join output has `name.x` and `name.y`. What happened?</summary>
+Both tables had a non-key column called `name`; dplyr kept both and disambiguated with suffixes.
+</details>
+:::
+
+::: {.resources}
+## Additional resources {.unnumbered}
+
+- R4DS: [Ch. 19 Joins](https://r4ds.hadley.nz/joins.html).
+- MDSR: [Ch. 5 Data wrangling on multiple tables](https://mdsr-book.github.io/mdsr3e/05-joins.html).
+- Garrick Aden-Buie, [tidyexplain](https://github.com/gadenbuie/tidyexplain) (the join animations).
+:::

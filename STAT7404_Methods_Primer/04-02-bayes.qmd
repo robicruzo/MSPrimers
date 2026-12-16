@@ -1,0 +1,209 @@
+# Bayes' Rule
+
+```{r}
+#| include: false
+source("_common.R")
+```
+
+::: {.exam}
+[On Exam 1 · from the exam guide]{.box-title}
+
+- Apply **Bayes' rule** to calculate event probabilities. → [Bayes' rule](#bayes-rule)
+
+Practice Exam 1 question on this page: Short answer 3 (Bryce Harper). → [jump](#from-practice-exam-1)
+:::
+
+Medical tests, spam filters, and loan screens all report probabilities in the "wrong" direction. A test's accuracy is described as $P(\text{positive} \mid \text{disease})$, but a patient holding a positive result wants $P(\text{disease}\mid\text{positive})$. **Bayes' rule** turns one into the other.
+
+## Motivating example: HIV screening
+
+::: {.example}
+[Example 1 · Slides: HIV testing]{.box-title}
+
+An enzyme immunoassay test for HIV has **sensitivity** 99.7%, $P(+\mid \text{HIV}) = 0.997$, and **specificity** 98.5%, $P(-\mid \text{no HIV}) = 0.985$. So the false-negative rate is 0.3% and the false-positive rate is 1.5%. Suppose 0.5% of the population has HIV. (1) A randomly chosen person tests positive. What is the probability they have HIV? (2) What is the probability someone who tests negative has HIV?
+
+[Solution]{.solution-label}
+
+[Step 1.]{.step} **Write down what's given.**
+$P(\text{HIV}) = 0.005$, $P(\text{no HIV}) = 0.995$, $P(+\mid\text{HIV}) = 0.997$, $P(+\mid\text{no HIV}) = 0.015$, $P(-\mid\text{HIV}) = 0.003$, $P(-\mid \text{no HIV}) = 0.985$.
+
+[Step 2.]{.step} **Write the target with the definition of conditional probability:**
+$$P(\text{HIV}\mid +) = \frac{P(\text{HIV}\cap +)}{P(+)}.$$
+
+[Step 3.]{.step} **Numerator.** By the multiplicative rule, $P(\text{HIV}\cap +) = P(+\mid \text{HIV})P(\text{HIV}) = 0.997 \times 0.005 = 0.004985$.
+
+[Step 4.]{.step} **Denominator.** A positive test comes either from someone with HIV or from someone without:
+$$P(+) = P(+\cap\text{HIV}) + P(+\cap\text{no HIV}) = 0.004985 + 0.015 \times 0.995 = 0.004985 + 0.014925 = 0.01991.$$
+
+[Step 5.]{.step} **Divide:** $P(\text{HIV}\mid +) = 0.004985/0.01991 = 0.25$.
+
+Only **25%** of positives actually have HIV, despite a 99.7%-sensitive test. HIV is rare, so the 1.5% false-positive rate applied to the huge HIV-negative majority produces three times as many false positives as true ones.
+
+(2) The same steps for a negative result:
+$$P(\text{HIV}\mid -) = \frac{0.003 \times 0.005}{0.003 \times 0.005 + 0.985 \times 0.995} = \frac{0.000015}{0.980090} \approx 0.000015.$$
+A negative result is extremely reassuring: about 0.0015%.
+:::
+
+The cleanest way to *see* this is with **natural frequencies**: imagine 100,000 people.
+
+```{mermaid}
+flowchart LR
+  P["100,000 people"] --> H["500 with HIV<br/>(0.5%)"]
+  P --> N["99,500 without HIV"]
+  H --> HP["<b>498.5 test +</b><br/>(99.7%)"]
+  H --> HN["1.5 test −"]
+  N --> NP["<b>1,492.5 test +</b><br/>(1.5% false +)"]
+  N --> NN["98,007.5 test −"]
+```
+
+Among all $498.5 + 1{,}492.5 = 1{,}991$ positives, only 498.5 have HIV: $498.5/1991 = 25\%$.
+
+## Bayes' rule
+
+::: {.thm}
+[Bayes' rule (two events)]{.box-title}
+
+From $P(A\cap B) = P(B\mid A)P(A)$ and $P(B) = P(B\cap A) + P(B\cap A^c)$:
+$$P(A\mid B) = \frac{P(B\mid A)\,P(A)}{P(B\mid A)\,P(A) + P(B\mid A^c)\,P(A^c)}.$$
+:::
+
+::: {.thm}
+[Bayes' rule (general)]{.box-title}
+
+Suppose $A_1, \dots, A_k$ are mutually exclusive with $\sum_{i=1}^{k} P(A_i) = 1$ (exactly one of them happens). Then for any event $B$:
+$$P(A_i\mid B) = \frac{P(B\mid A_i)\,P(A_i)}{\sum_{j=1}^{k} P(B\mid A_j)\,P(A_j)}.$$
+The denominator, $P(B) = \sum_j P(B\mid A_j)P(A_j)$, is the **law of total probability**: add up the ways $B$ can happen, one for each $A_j$.
+:::
+
+Vocabulary: $P(A_i)$ is the **prior** probability (before seeing $B$), and $P(A_i \mid B)$ is the **posterior** probability (after seeing $B$).
+
+::: {.keyidea}
+[Key idea · A recipe for Bayes problems]{.box-title}
+
+1. Name the events and list every given probability; note which are conditional.
+2. The *known* conditionals are usually "evidence given cause"; the *wanted* one is "cause given evidence."
+3. Numerator: the one path you want, $P(B\mid A_i)P(A_i)$.
+4. Denominator: the sum of **all** paths that lead to $B$.
+5. Sanity check with 100,000 imaginary people if the answer looks surprising.
+:::
+
+::: {.example}
+[Example 2 · Slides: Villanova admissions by siblings]{.box-title}
+
+Of applicants, 50% have 2+ siblings ($S_2$), 40% have 1 sibling ($S_1$), and 10% are only children ($S_0$). Acceptance rates: 40% for $S_2$, 25% for $S_1$, 50% for $S_0$. Find the probability an applicant is an only child, given they were accepted.
+
+[Solution]{.solution-label}
+
+Given: $P(S_2) = 0.5$, $P(S_1) = 0.4$, $P(S_0) = 0.1$; $P(A\mid S_2) = 0.4$, $P(A\mid S_1) = 0.25$, $P(A\mid S_0) = 0.5$.
+
+[Step 1.]{.step} **Total probability of acceptance:**
+$$P(A) = 0.5(0.1) + 0.25(0.4) + 0.4(0.5) = 0.05 + 0.10 + 0.20 = 0.35.$$
+
+[Step 2.]{.step} **Bayes:**
+$$P(S_0\mid A) = \frac{P(A\mid S_0)P(S_0)}{P(A)} = \frac{0.05}{0.35} = 0.143.$$
+
+Only children are accepted at the highest rate (50%), yet they make up only 14% of those accepted, because they're only 10% of applicants.
+:::
+
+```{r}
+#| echo: true
+prior <- c(two_plus = 0.5, one = 0.4, only = 0.1)
+p_acc <- c(two_plus = 0.4, one = 0.25, only = 0.5)
+posterior <- prior * p_acc / sum(prior * p_acc)
+round(posterior, 3)
+```
+
+## How the prior drives the answer
+
+The HIV result depends heavily on the 0.5% prevalence. The same test applied to a high-risk group gives very different answers:
+
+```{r}
+#| label: f-prior
+#| fig-cap: "P(HIV | positive) for the same test (sensitivity 99.7%, specificity 98.5%) as prevalence changes. At 0.5% a positive is 25% reliable; at 10% it is about 88% reliable."
+#| fig-asp: 0.45
+prev <- 10^seq(-4, -0.3, length.out = 300)
+post <- 0.997 * prev / (0.997 * prev + 0.015 * (1 - prev))
+ggplot(data.frame(prev, post), aes(prev, post)) + geom_line(colour = ink, linewidth = 1) +
+  geom_point(data = data.frame(prev = c(.005, .10), post = c(.2504, .8807)), colour = rust, size = 3) +
+  annotate("text", x = c(.005, .10), y = c(.2504, .8807), label = c("0.5% → 0.25", "10% → 0.88"),
+           hjust = -0.15, vjust = 1.2, family = "serif") +
+  scale_x_log10(labels = scales::percent) + scale_y_continuous(labels = scales::percent, limits = c(0, 1)) +
+  labs(x = "prevalence P(HIV) (log scale)", y = "P(HIV | +)")
+```
+
+This is why positive screening tests for rare conditions are always followed by a second, more specific test.
+
+## Practice problems
+
+**Ott 4.29.** Of a finance company's loans, 1% default. Of defaulted loans, 30% went to poor risks, 40% to fair, and 30% to good risks. Of non-defaulted loans, 10% went to poor risks, 40% to fair, and 50% to good. Find the probability that a poor-risk loan defaults.
+
+::: {.callout-tip collapse="true"}
+## Solution
+Let $D$ = default and $R_1$ = poor risk. Given $P(D) = 0.01$, $P(R_1\mid D) = 0.30$, $P(R_1\mid D^c) = 0.10$:
+$$P(D\mid R_1) = \frac{0.30(0.01)}{0.30(0.01) + 0.10(0.99)} = \frac{0.003}{0.102} = 0.0294.$$
+A poor-risk rating triples the default probability (from 1% to about 2.9%), but most poor-risk loans still don't default.
+:::
+
+**Ott 4.30.** In 4.29, show that P(default | fair risk) equals the prior, P(default). Why does that make sense?
+
+::: {.callout-tip collapse="true"}
+## Solution
+$$P(D\mid R_2) = \frac{0.40(0.01)}{0.40(0.01) + 0.40(0.99)} = \frac{0.40(0.01)}{0.40} = 0.01 = P(D).$$
+Fair risks make up 40% of defaulted loans *and* 40% of non-defaulted ones, so learning a loan is "fair risk" carries no information about default. $D$ and $R_2$ are independent.
+:::
+
+**Ott 4.33.** Of homes with wood-burning furnaces, 30% have type 1, 25% type 2, 15% type 3, and 30% other types. Over 3 years, fire rates were 5%, 3%, 2%, and 4% respectively. Given a fire, what is the probability it was a type 1 furnace?
+
+::: {.callout-tip collapse="true"}
+## Solution
+$$P(T_1\mid F) = \frac{0.05(0.30)}{0.05(0.30) + 0.03(0.25) + 0.02(0.15) + 0.04(0.30)} = \frac{0.015}{0.015 + 0.0075 + 0.003 + 0.012} = \frac{0.015}{0.0375} = 0.40.$$
+:::
+
+**Ott 4.34.** In 100 suspected appendicitis patients, CT results versus confirmed diagnosis:
+
+| CT reading | Confirmed (C) | Ruled out (RO) |
+|:---|---:|---:|
+| Definitely appendicitis (DA) | 50 | 1 |
+| Equivocal (EA) | 2 | 2 |
+| Definitely not (DNA) | 1 | 44 |
+
+The population rate is $P(C) = 0.00108$. (a) Find the sensitivity and specificity, treating DA as "positive" and DNA as "negative." (b) Find $P(C\mid \text{DA})$. (c) Find $P(\text{RO} \mid \text{DA})$. (d) Find $P(\text{RO}\mid\text{DNA})$.
+
+::: {.callout-tip collapse="true"}
+## Solution
+(a) Sensitivity $= P(\text{DA}\mid C) = 50/53 = 0.943$. Specificity $= P(\text{DNA}\mid \text{RO}) = 44/47 = 0.936$.
+
+(b) With $P(\text{DA}\mid \text{RO}) = 1/47 = 0.0213$:
+$$P(C\mid\text{DA}) = \frac{0.943(0.00108)}{0.943(0.00108) + 0.0213(0.99892)} = \frac{0.001019}{0.022272} = 0.046.$$
+
+(c) $1 - 0.046 = 0.954$. In the general population, even a "definite" CT reading is usually wrong, because appendicitis is so rare. (In the study's ER population, where 53% had appendicitis, the picture is completely different, which is the prior at work again.)
+
+(d) $P(\text{RO}\mid\text{DNA}) = \dfrac{0.936(0.99892)}{0.936(0.99892) + (1/53)(0.00108)} \approx 0.99998$.
+:::
+
+## From Practice Exam 1
+
+These questions come from Dr. Roth's Practice Exam 1. Answer first, then open the solution. No R: on the exam you have only a calculator, the z-table, and your cheat sheet.
+
+**Short answer 3.** Bryce Harper hits .310 when someone is on base and .270 when no one is. If someone is on base 40% of the time when Harper bats, what is the probability someone was on base, given that he got a hit?
+
+::: {.callout-tip collapse="true"}
+## Solution
+Let $O$ = someone on base, $H$ = Harper gets a hit. **Know:** $P(H\mid O) = 0.31$, $P(H\mid O^c) = 0.27$, $P(O) = 0.4$ (so $P(O^c) = 0.6$). **Want:** $P(O\mid H)$.
+$$P(O\mid H) = \frac{P(H\mid O)P(O)}{P(H\mid O)P(O) + P(H\mid O^c)P(O^c)} = \frac{0.31(0.4)}{0.31(0.4) + 0.27(0.6)} = \frac{0.124}{0.286} = 0.4336.$$
+:::
+
+## Further practice
+
+::: {.further}
+1. **Ott 4.35.** Three diseases $A_1, A_2, A_3$ occur in 25%, 15%, and 12% of the population. The symptom state $B_1$ occurs with probability .08, .17, .10 under each disease. Find $P(A_2\mid B_1)$, using the textbook's convention of conditioning only on these three diseases.
+2. A spam filter flags 95% of spam and 2% of legitimate email; 30% of email is spam. What fraction of flagged emails are actually spam?
+3. Redo the HIV example for a population with 20% prevalence.
+
+::: {.callout-note collapse="true"}
+## Answers
+1. $\dfrac{0.17(0.15)}{0.08(0.25) + 0.17(0.15) + 0.10(0.12)} = \dfrac{0.0255}{0.0575} = 0.4435$.
+2. $\dfrac{0.95(0.30)}{0.95(0.30) + 0.02(0.70)} = \dfrac{0.285}{0.299} = 0.953$.
+3. $\dfrac{0.997(0.2)}{0.997(0.2) + 0.015(0.8)} = \dfrac{0.1994}{0.2114} = 0.943$.
+:::
+:::

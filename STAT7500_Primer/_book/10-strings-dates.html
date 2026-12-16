@@ -1,0 +1,2201 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en"><head>
+<meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.7.32">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+<title>10&nbsp; Working with strings &amp; dates – The STAT 7500 Primer</title>
+<style>
+code{white-space: pre-wrap;}
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: min(4vw, 1.5em);}
+div.column{flex: auto; overflow-x: auto;}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+/* CSS for syntax highlighting */
+html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+  { counter-reset: source-line 0; }
+pre.numberSource code > span
+  { position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+  { content: counter(source-line);
+    position: relative; left: -1em; text-align: right; vertical-align: baseline;
+    border: none; display: inline-block;
+    -webkit-touch-callout: none; -webkit-user-select: none;
+    -khtml-user-select: none; -moz-user-select: none;
+    -ms-user-select: none; user-select: none;
+    padding: 0 4px; width: 4em;
+  }
+pre.numberSource { margin-left: 3em;  padding-left: 4px; }
+div.sourceCode
+  {   }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+</style>
+
+<script src="site_libs/quarto-nav/quarto-nav.js"></script>
+<script src="site_libs/quarto-nav/headroom.min.js"></script>
+<script src="site_libs/clipboard/clipboard.min.js"></script>
+<script src="site_libs/quarto-search/autocomplete.umd.js"></script>
+<script src="site_libs/quarto-search/fuse.min.js"></script>
+<script src="site_libs/quarto-search/quarto-search.js"></script>
+<meta name="quarto:offset" content="./">
+<link href="./11-statistical-programming.html" rel="next">
+<link href="./09-cleaning.html" rel="prev">
+<script src="site_libs/quarto-html/quarto.js" type="module"></script>
+<script src="site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="site_libs/quarto-html/popper.min.js"></script>
+<script src="site_libs/quarto-html/tippy.umd.min.js"></script>
+<script src="site_libs/quarto-html/anchor.min.js"></script>
+<link href="site_libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="site_libs/quarto-html/quarto-syntax-highlighting-d6cba63352ce7d7fefccc78965feb036.css" rel="stylesheet" class="quarto-color-scheme" id="quarto-text-highlighting-styles">
+<link href="site_libs/quarto-html/quarto-syntax-highlighting-dark-b7ed9fde28995e94faa511c5dc1b2868.css" rel="stylesheet" class="quarto-color-scheme quarto-color-alternate" id="quarto-text-highlighting-styles">
+<script src="site_libs/bootstrap/bootstrap.min.js"></script>
+<link href="site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="site_libs/bootstrap/bootstrap-29f405ee37b2fe785e82fc797a3f1ac3.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
+<link href="site_libs/bootstrap/bootstrap-dark-e06cd32003a1f5a1f17f77b7401b47c4.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
+<script src="site_libs/quarto-contrib/glightbox/glightbox.min.js"></script>
+<link href="site_libs/quarto-contrib/glightbox/glightbox.min.css" rel="stylesheet">
+<link href="site_libs/quarto-contrib/glightbox/lightbox.css" rel="stylesheet"><script id="quarto-search-options" type="application/json">{
+  "location": "sidebar",
+  "copy-button": false,
+  "collapse-after": 3,
+  "panel-placement": "start",
+  "type": "textbox",
+  "limit": 50,
+  "keyboard-shortcut": [
+    "f",
+    "/",
+    "s"
+  ],
+  "language": {
+    "search-no-results-text": "No results",
+    "search-matching-documents-text": "matching documents",
+    "search-copy-link-title": "Copy link to search",
+    "search-hide-matches-text": "Hide additional matches",
+    "search-more-match-text": "more match in this document",
+    "search-more-matches-text": "more matches in this document",
+    "search-clear-button-title": "Clear",
+    "search-text-placeholder": "",
+    "search-detached-cancel-button-title": "Cancel",
+    "search-submit-button-title": "Submit",
+    "search-label": "Search"
+  }
+}</script><style>html{ scroll-behavior: smooth; }</style>
+<script src="https://cdnjs.cloudflare.com/polyfill/v3/polyfill.min.js?features=es6"></script><script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml-full.js" type="text/javascript"></script><script type="text/javascript">
+const typesetMath = (el) => {
+  if (window.MathJax) {
+    // MathJax Typeset
+    window.MathJax.typeset([el]);
+  } else if (window.katex) {
+    // KaTeX Render
+    var mathElements = el.getElementsByClassName("math");
+    var macros = [];
+    for (var i = 0; i < mathElements.length; i++) {
+      var texText = mathElements[i].firstChild;
+      if (mathElements[i].tagName == "SPAN") {
+        window.katex.render(texText.data, mathElements[i], {
+          displayMode: mathElements[i].classList.contains('display'),
+          throwOnError: false,
+          macros: macros,
+          fleqn: false
+        });
+      }
+    }
+  }
+}
+window.Quarto = {
+  typesetMath
+};
+</script><link rel="stylesheet" href="styles.css">
+</head>
+<body class="nav-sidebar docked quarto-dark"><script id="quarto-html-before-body" type="application/javascript">
+    const toggleBodyColorMode = (bsSheetEl) => {
+      const mode = bsSheetEl.getAttribute("data-mode");
+      const bodyEl = window.document.querySelector("body");
+      if (mode === "dark") {
+        bodyEl.classList.add("quarto-dark");
+        bodyEl.classList.remove("quarto-light");
+      } else {
+        bodyEl.classList.add("quarto-light");
+        bodyEl.classList.remove("quarto-dark");
+      }
+    }
+    const toggleBodyColorPrimary = () => {
+      const bsSheetEl = window.document.querySelector("link#quarto-bootstrap:not([rel=disabled-stylesheet])");
+      if (bsSheetEl) {
+        toggleBodyColorMode(bsSheetEl);
+      }
+    }
+    const setColorSchemeToggle = (alternate) => {
+      const toggles = window.document.querySelectorAll('.quarto-color-scheme-toggle');
+      for (let i=0; i < toggles.length; i++) {
+        const toggle = toggles[i];
+        if (toggle) {
+          if (alternate) {
+            toggle.classList.add("alternate");
+          } else {
+            toggle.classList.remove("alternate");
+          }
+        }
+      }
+    };
+    const toggleColorMode = (alternate) => {
+      // Switch the stylesheets
+      const primaryStylesheets = window.document.querySelectorAll('link.quarto-color-scheme:not(.quarto-color-alternate)');
+      const alternateStylesheets = window.document.querySelectorAll('link.quarto-color-scheme.quarto-color-alternate');
+      manageTransitions('#quarto-margin-sidebar .nav-link', false);
+      if (alternate) {
+        // note: dark is layered on light, we don't disable primary!
+        enableStylesheet(alternateStylesheets);
+        for (const sheetNode of alternateStylesheets) {
+          if (sheetNode.id === "quarto-bootstrap") {
+            toggleBodyColorMode(sheetNode);
+          }
+        }
+      } else {
+        disableStylesheet(alternateStylesheets);
+        enableStylesheet(primaryStylesheets)
+        toggleBodyColorPrimary();
+      }
+      manageTransitions('#quarto-margin-sidebar .nav-link', true);
+      // Switch the toggles
+      setColorSchemeToggle(alternate)
+      // Hack to workaround the fact that safari doesn't
+      // properly recolor the scrollbar when toggling (#1455)
+      if (navigator.userAgent.indexOf('Safari') > 0 && navigator.userAgent.indexOf('Chrome') == -1) {
+        manageTransitions("body", false);
+        window.scrollTo(0, 1);
+        setTimeout(() => {
+          window.scrollTo(0, 0);
+          manageTransitions("body", true);
+        }, 40);
+      }
+    }
+    const disableStylesheet = (stylesheets) => {
+      for (let i=0; i < stylesheets.length; i++) {
+        const stylesheet = stylesheets[i];
+        stylesheet.rel = 'disabled-stylesheet';
+      }
+    }
+    const enableStylesheet = (stylesheets) => {
+      for (let i=0; i < stylesheets.length; i++) {
+        const stylesheet = stylesheets[i];
+        if(stylesheet.rel !== 'stylesheet') { // for Chrome, which will still FOUC without this check
+          stylesheet.rel = 'stylesheet';
+        }
+      }
+    }
+    const manageTransitions = (selector, allowTransitions) => {
+      const els = window.document.querySelectorAll(selector);
+      for (let i=0; i < els.length; i++) {
+        const el = els[i];
+        if (allowTransitions) {
+          el.classList.remove('notransition');
+        } else {
+          el.classList.add('notransition');
+        }
+      }
+    }
+    const isFileUrl = () => {
+      return window.location.protocol === 'file:';
+    }
+    const hasAlternateSentinel = () => {
+      let styleSentinel = getColorSchemeSentinel();
+      if (styleSentinel !== null) {
+        return styleSentinel === "alternate";
+      } else {
+        return false;
+      }
+    }
+    const setStyleSentinel = (alternate) => {
+      const value = alternate ? "alternate" : "default";
+      if (!isFileUrl()) {
+        window.localStorage.setItem("quarto-color-scheme", value);
+      } else {
+        localAlternateSentinel = value;
+      }
+    }
+    const getColorSchemeSentinel = () => {
+      if (!isFileUrl()) {
+        const storageValue = window.localStorage.getItem("quarto-color-scheme");
+        return storageValue != null ? storageValue : localAlternateSentinel;
+      } else {
+        return localAlternateSentinel;
+      }
+    }
+    const toggleGiscusIfUsed = (isAlternate, darkModeDefault) => {
+      const baseTheme = document.querySelector('#giscus-base-theme')?.value ?? 'light';
+      const alternateTheme = document.querySelector('#giscus-alt-theme')?.value ?? 'dark';
+      let newTheme = '';
+      if(authorPrefersDark) {
+        newTheme = isAlternate ? baseTheme : alternateTheme;
+      } else {
+        newTheme = isAlternate ? alternateTheme : baseTheme;
+      }
+      const changeGiscusTheme = () => {
+        // From: https://github.com/giscus/giscus/issues/336
+        const sendMessage = (message) => {
+          const iframe = document.querySelector('iframe.giscus-frame');
+          if (!iframe) return;
+          iframe.contentWindow.postMessage({ giscus: message }, 'https://giscus.app');
+        }
+        sendMessage({
+          setConfig: {
+            theme: newTheme
+          }
+        });
+      }
+      const isGiscussLoaded = window.document.querySelector('iframe.giscus-frame') !== null;
+      if (isGiscussLoaded) {
+        changeGiscusTheme();
+      }
+    };
+    const authorPrefersDark = true;
+    const darkModeDefault = authorPrefersDark;
+    let localAlternateSentinel = darkModeDefault ? 'alternate' : 'default';
+    // Dark / light mode switch
+    window.quartoToggleColorScheme = () => {
+      // Read the current dark / light value
+      let toAlternate = !hasAlternateSentinel();
+      toggleColorMode(toAlternate);
+      setStyleSentinel(toAlternate);
+      toggleGiscusIfUsed(toAlternate, darkModeDefault);
+      window.dispatchEvent(new Event('resize'));
+    };
+    // Switch to dark mode if need be
+    if (hasAlternateSentinel()) {
+      toggleColorMode(true);
+    } else {
+      toggleColorMode(false);
+    }
+  </script>
+
+<div id="quarto-search-results"></div>
+  <header id="quarto-header" class="headroom fixed-top"><nav class="quarto-secondary-nav"><div class="container-fluid d-flex">
+      <button type="button" class="quarto-btn-toggle btn" data-bs-toggle="collapse" role="button" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Toggle sidebar navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+        <i class="bi bi-layout-text-sidebar-reverse"></i>
+      </button>
+        <nav class="quarto-page-breadcrumbs" aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="./06-dplyr.html">Wrangling</a></li><li class="breadcrumb-item"><a href="./10-strings-dates.html"><span class="chapter-number">10</span>&nbsp; <span class="chapter-title">Working with strings &amp; dates</span></a></li></ol></nav>
+        <a class="flex-grow-1" role="navigation" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Toggle sidebar navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">      
+        </a>
+      <button type="button" class="btn quarto-search-button" aria-label="Search" onclick="window.quartoOpenSearch();">
+        <i class="bi bi-search"></i>
+      </button>
+    </div>
+  </nav></header><!-- content --><div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article">
+<!-- sidebar -->
+  <nav id="quarto-sidebar" class="sidebar collapse collapse-horizontal quarto-sidebar-collapse-item sidebar-navigation docked overflow-auto"><div class="pt-lg-2 mt-2 text-left sidebar-header">
+    <div class="sidebar-title mb-0 py-0">
+      <a href="./">The STAT 7500 Primer</a> 
+        <div class="sidebar-tools-main">
+  <a href="" class="quarto-color-scheme-toggle quarto-navigation-tool  px-1" onclick="window.quartoToggleColorScheme(); return false;" title="Toggle dark mode"><i class="bi"></i></a>
+  <a href="" class="quarto-reader-toggle quarto-navigation-tool px-1" onclick="window.quartoToggleReader(); return false;" title="Toggle reader mode">
+  <div class="quarto-reader-toggle-btn">
+  <i class="bi"></i>
+  </div>
+</a>
+</div>
+    </div>
+      </div>
+        <div class="mt-2 flex-shrink-0 align-items-center">
+        <div class="sidebar-search">
+        <div id="quarto-search" class="" title="Search"></div>
+        </div>
+        </div>
+    <div class="sidebar-menu-container"> 
+    <ul class="list-unstyled mt-1">
+<li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./index.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Welcome</span></a>
+  </div>
+</li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-1" role="navigation" aria-expanded="true">
+ <span class="menu-text">Foundations</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-1" role="navigation" aria-expanded="true" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-1" class="collapse list-unstyled sidebar-section depth1 show">
+<li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./01-r-rstudio-quarto.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">1</span>&nbsp; <span class="chapter-title">R, RStudio &amp; Quarto</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./02-data-basics.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">2</span>&nbsp; <span class="chapter-title">Data basics in R</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./03-import.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">3</span>&nbsp; <span class="chapter-title">Importing &amp; exporting data</span></span></a>
+  </div>
+</li>
+      </ul>
+</li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-2" role="navigation" aria-expanded="true">
+ <span class="menu-text">Visualization</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-2" role="navigation" aria-expanded="true" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-2" class="collapse list-unstyled sidebar-section depth1 show">
+<li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./04-ggplot-grammar.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">4</span>&nbsp; <span class="chapter-title">The grammar of graphics</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./05-viz-types.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">5</span>&nbsp; <span class="chapter-title">Variable types &amp; plot types</span></span></a>
+  </div>
+</li>
+      </ul>
+</li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-3" role="navigation" aria-expanded="true">
+ <span class="menu-text">Wrangling</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-3" role="navigation" aria-expanded="true" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-3" class="collapse list-unstyled sidebar-section depth1 show">
+<li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./06-dplyr.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">6</span>&nbsp; <span class="chapter-title">Wrangling one table with dplyr</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./07-joins.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">7</span>&nbsp; <span class="chapter-title">Joining data frames</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./08-pivoting.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">8</span>&nbsp; <span class="chapter-title">Pivoting &amp; proportions</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./09-cleaning.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">9</span>&nbsp; <span class="chapter-title">Data types, importing &amp; cleaning</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./10-strings-dates.html" class="sidebar-item-text sidebar-link active">
+ <span class="menu-text"><span class="chapter-number">10</span>&nbsp; <span class="chapter-title">Working with strings &amp; dates</span></span></a>
+  </div>
+</li>
+      </ul>
+</li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-4" role="navigation" aria-expanded="true">
+ <span class="menu-text">Programming</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-4" role="navigation" aria-expanded="true" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-4" class="collapse list-unstyled sidebar-section depth1 show">
+<li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./11-statistical-programming.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">11</span>&nbsp; <span class="chapter-title">Statistical programming</span></span></a>
+  </div>
+</li>
+      </ul>
+</li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-5" role="navigation" aria-expanded="true">
+ <span class="menu-text">Python</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-5" role="navigation" aria-expanded="true" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-5" class="collapse list-unstyled sidebar-section depth1 show">
+<li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./12-python-foundations.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">12</span>&nbsp; <span class="chapter-title">Python foundations</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./13-python-wrangling-1.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">13</span>&nbsp; <span class="chapter-title">Python data wrangling I: pandas</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./14-python-wrangling-2.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">14</span>&nbsp; <span class="chapter-title">Python data wrangling II: groups, joins and reshaping</span></span></a>
+  </div>
+</li>
+      </ul>
+</li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-6" role="navigation" aria-expanded="true">
+ <span class="menu-text">Appendices</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-6" role="navigation" aria-expanded="true" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-6" class="collapse list-unstyled sidebar-section depth1 show">
+<li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./a-reference.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">A</span>&nbsp; <span class="chapter-title">Function reference</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./b-gotchas.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">B</span>&nbsp; <span class="chapter-title">Common errors &amp; gotchas</span></span></a>
+  </div>
+</li>
+      </ul>
+</li>
+    </ul>
+</div>
+</nav><div id="quarto-sidebar-glass" class="quarto-sidebar-collapse-item" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item"></div>
+<!-- margin-sidebar -->
+    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
+        <nav id="TOC" role="doc-toc" class="toc-active"><h2 id="toc-title">On this page</h2>
+   
+  <ul>
+<li><a href="#lesson-overview" id="toc-lesson-overview" class="nav-link active" data-scroll-target="#lesson-overview">Lesson overview</a></li>
+  <li>
+<a href="#stringr-basics" id="toc-stringr-basics" class="nav-link" data-scroll-target="#stringr-basics"><span class="header-section-number">10.1</span> stringr basics</a>
+  <ul class="collapse">
+<li><a href="#changing-case" id="toc-changing-case" class="nav-link" data-scroll-target="#changing-case">Changing case</a></li>
+  <li><a href="#matching-is-case-sensitive" id="toc-matching-is-case-sensitive" class="nav-link" data-scroll-target="#matching-is-case-sensitive">Matching is case-sensitive</a></li>
+  <li><a href="#length-and-substrings" id="toc-length-and-substrings" class="nav-link" data-scroll-target="#length-and-substrings">Length and substrings</a></li>
+  <li><a href="#finding-strings" id="toc-finding-strings" class="nav-link" data-scroll-target="#finding-strings">Finding strings</a></li>
+  <li><a href="#find-and-replace" id="toc-find-and-replace" class="nav-link" data-scroll-target="#find-and-replace">Find and replace</a></li>
+  <li><a href="#counting-occurrences" id="toc-counting-occurrences" class="nav-link" data-scroll-target="#counting-occurrences">Counting occurrences</a></li>
+  <li><a href="#special-characters-fixed" id="toc-special-characters-fixed" class="nav-link" data-scroll-target="#special-characters-fixed">Special characters: <code>fixed()</code></a></li>
+  <li><a href="#pasting-strings-together" id="toc-pasting-strings-together" class="nav-link" data-scroll-target="#pasting-strings-together">Pasting strings together</a></li>
+  </ul>
+</li>
+  <li>
+<a href="#strings-in-a-data-frame" id="toc-strings-in-a-data-frame" class="nav-link" data-scroll-target="#strings-in-a-data-frame"><span class="header-section-number">10.2</span> Strings in a data frame</a>
+  <ul class="collapse">
+<li><a href="#the-babynames-data" id="toc-the-babynames-data" class="nav-link" data-scroll-target="#the-babynames-data">The babynames data</a></li>
+  <li><a href="#names-or-babies-know-what-youre-counting" id="toc-names-or-babies-know-what-youre-counting" class="nav-link" data-scroll-target="#names-or-babies-know-what-youre-counting">Names or babies? Know what you’re counting</a></li>
+  <li><a href="#counts-or-proportions" id="toc-counts-or-proportions" class="nav-link" data-scroll-target="#counts-or-proportions">Counts or proportions?</a></li>
+  <li><a href="#strings-in-other-data-movies" id="toc-strings-in-other-data-movies" class="nav-link" data-scroll-target="#strings-in-other-data-movies">Strings in other data: movies</a></li>
+  </ul>
+</li>
+  <li>
+<a href="#splitting-and-combining-columns" id="toc-splitting-and-combining-columns" class="nav-link" data-scroll-target="#splitting-and-combining-columns"><span class="header-section-number">10.3</span> Splitting and combining columns</a>
+  <ul class="collapse">
+<li><a href="#one-column-holding-two-values" id="toc-one-column-holding-two-values" class="nav-link" data-scroll-target="#one-column-holding-two-values">One column holding two values</a></li>
+  <li><a href="#when-the-pieces-dont-line-up" id="toc-when-the-pieces-dont-line-up" class="nav-link" data-scroll-target="#when-the-pieces-dont-line-up">When the pieces don’t line up</a></li>
+  <li><a href="#text-that-should-be-numbers" id="toc-text-that-should-be-numbers" class="nav-link" data-scroll-target="#text-that-should-be-numbers">Text that should be numbers</a></li>
+  <li><a href="#unite-the-reverse" id="toc-unite-the-reverse" class="nav-link" data-scroll-target="#unite-the-reverse"><code>unite()</code>: the reverse</a></li>
+  <li><a href="#data-spread-across-excel-sheets" id="toc-data-spread-across-excel-sheets" class="nav-link" data-scroll-target="#data-spread-across-excel-sheets">Data spread across Excel sheets</a></li>
+  </ul>
+</li>
+  <li><a href="#case-study-the-phillies-roster" id="toc-case-study-the-phillies-roster" class="nav-link" data-scroll-target="#case-study-the-phillies-roster"><span class="header-section-number">10.4</span> Case study: the Phillies roster</a></li>
+  <li>
+<a href="#more-on-dates-and-times" id="toc-more-on-dates-and-times" class="nav-link" data-scroll-target="#more-on-dates-and-times"><span class="header-section-number">10.5</span> More on dates and times</a>
+  <ul class="collapse">
+<li><a href="#recap-parse-first-with-a-time-zone" id="toc-recap-parse-first-with-a-time-zone" class="nav-link" data-scroll-target="#recap-parse-first-with-a-time-zone">Recap: parse first, with a time zone</a></li>
+  <li><a href="#pull-out-the-pieces-you-need" id="toc-pull-out-the-pieces-you-need" class="nav-link" data-scroll-target="#pull-out-the-pieces-you-need">Pull out the pieces you need</a></li>
+  <li><a href="#weekday-or-weekend" id="toc-weekday-or-weekend" class="nav-link" data-scroll-target="#weekday-or-weekend">Weekday or weekend?</a></li>
+  <li><a href="#when-files-disagree-on-format" id="toc-when-files-disagree-on-format" class="nav-link" data-scroll-target="#when-files-disagree-on-format">When files disagree on format</a></li>
+  <li><a href="#always-check-what-parsing-did" id="toc-always-check-what-parsing-did" class="nav-link" data-scroll-target="#always-check-what-parsing-did">Always check what parsing did</a></li>
+  <li><a href="#time-between-two-date-times" id="toc-time-between-two-date-times" class="nav-link" data-scroll-target="#time-between-two-date-times">Time between two date-times</a></li>
+  <li><a href="#rounding-down-to-a-day-week-or-month" id="toc-rounding-down-to-a-day-week-or-month" class="nav-link" data-scroll-target="#rounding-down-to-a-day-week-or-month">Rounding down to a day, week, or month</a></li>
+  <li><a href="#joining-trips-to-daily-weather" id="toc-joining-trips-to-daily-weather" class="nav-link" data-scroll-target="#joining-trips-to-daily-weather">Joining trips to daily weather</a></li>
+  </ul>
+</li>
+  <li><a href="#knowledge-check" id="toc-knowledge-check" class="nav-link" data-scroll-target="#knowledge-check">Knowledge check</a></li>
+  <li><a href="#additional-resources" id="toc-additional-resources" class="nav-link" data-scroll-target="#additional-resources">Additional resources</a></li>
+  </ul></nav>
+    </div>
+<!-- main -->
+<main class="content" id="quarto-document-content"><header id="title-block-header" class="quarto-title-block default"><nav class="quarto-page-breadcrumbs quarto-title-breadcrumbs d-none d-lg-block" aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="./06-dplyr.html">Wrangling</a></li><li class="breadcrumb-item"><a href="./10-strings-dates.html"><span class="chapter-number">10</span>&nbsp; <span class="chapter-title">Working with strings &amp; dates</span></a></li></ol></nav><div class="quarto-title">
+<h1 class="title"><span id="sec-strings" class="quarto-section-identifier"><span class="chapter-number">10</span>&nbsp; <span class="chapter-title">Working with strings &amp; dates</span></span></h1>
+</div>
+
+
+
+<div class="quarto-title-meta">
+
+    
+  
+    
+  </div>
+  
+
+
+</header><section id="lesson-overview" class="level2 unnumbered lesson-overview"><h2 class="unnumbered anchored" data-anchor-id="lesson-overview">Lesson overview</h2>
+<p>By the end of this lesson you should be able to:</p>
+<ul>
+<li>Use the core <strong>stringr</strong> functions: change case, measure length, take substrings, detect/find, count, replace and remove.</li>
+<li>Explain why matching is <strong>case-sensitive</strong>, and when a pattern needs <code>fixed()</code> or <code>[ ]</code>.</li>
+<li>Build strings with <code><a href="https://rdrr.io/r/base/paste.html">paste()</a></code>, <code><a href="https://rdrr.io/r/base/paste.html">paste0()</a></code> and <code>str_c()</code>, and tell <code>sep</code> from <code>collapse</code>.</li>
+<li>Use string functions inside <code>mutate()</code> and <code><a href="https://rdrr.io/r/stats/filter.html">filter()</a></code> on real data (babynames, movies).</li>
+<li>Decide whether you’re counting <strong>names</strong> (rows) or <strong>babies</strong> (<code>sum(n)</code>), and whether to compare <strong>counts</strong> or <strong>proportions</strong>.</li>
+<li>Split one column into several (<code>separate_wider_delim()</code>), extract numbers from text (<code>parse_number()</code>), and stack Excel sheets (<code>bind_rows(.id =)</code>).</li>
+<li>Parse date-times with a time zone, extract components, compute durations (<code><a href="https://rdrr.io/r/base/difftime.html">difftime()</a></code>), round dates (<code>floor_date()</code>), and join trip-level data to daily weather.</li>
+</ul></section><p><a href="09-cleaning.html" class="quarto-xref"><span>Chapter 9</span></a> showed that text gets in the way of analysis: <code>"three"</code> in a numeric column, dates stored as text. This chapter treats text as <em>data</em> worth analyzing in its own right: names, titles and labels that you search, slice, count and split. The second half picks up dates and times where <a href="09-cleaning.html" class="quarto-xref"><span>Chapter 9</span></a> left off, with exactly the tools you need for the Indego data challenge: date-time components, durations, weekly/monthly roll-ups, and joining trips to daily weather.</p>
+<section id="stringr-basics" class="level2" data-number="10.1"><h2 data-number="10.1" class="anchored" data-anchor-id="stringr-basics">
+<span class="header-section-number">10.1</span> stringr basics</h2>
+<div class="figure-card">
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure"><p><a href="images/sanchez_strings.png" class="lightbox" data-gallery="quarto-lightbox-gallery-1" title="Handling Strings with R (Gaston Sanchez), a free online book"><img src="images/sanchez_strings.png" class="img-fluid figure-img" style="width:30.0%" alt="Handling Strings with R (Gaston Sanchez), a free online book"></a></p>
+<figcaption><em>Handling Strings with R</em> (Gaston Sanchez), a free online book</figcaption></figure>
+</div>
+</div>
+<p>The <strong>stringr</strong> package is part of the tidyverse. Almost every function starts with <code>str_</code> and takes the <strong>string(s) as its first argument</strong>, so it works naturally in a pipe and inside <code>mutate()</code>/<code><a href="https://rdrr.io/r/stats/filter.html">filter()</a></code>. Every function is <strong>vectorized</strong>: give it a vector of 50 strings and you get 50 answers back.</p>
+<p>To read a whole text file into R as strings:</p>
+<div class="cell">
+<div class="sourceCode" id="cb1"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="fu">read_file</span><span class="op">(</span><span class="st">"notes.txt"</span><span class="op">)</span>    <span class="co"># the entire file as ONE string</span></span>
+<span><span class="fu">read_lines</span><span class="op">(</span><span class="st">"notes.txt"</span><span class="op">)</span>   <span class="co"># a character vector, one element per line</span></span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+</div>
+<section id="changing-case" class="level3"><h3 class="anchored" data-anchor-id="changing-case">Changing case</h3>
+<div class="cell">
+<div class="sourceCode" id="cb2"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="fu">str_to_lower</span><span class="op">(</span><span class="st">"Villanova"</span><span class="op">)</span></span>
+<span><span class="co">#&gt; [1] "villanova"</span></span>
+<span><span class="fu">str_to_upper</span><span class="op">(</span><span class="st">"Go cats!"</span><span class="op">)</span></span>
+<span><span class="co">#&gt; [1] "GO CATS!"</span></span>
+<span><span class="fu">str_to_title</span><span class="op">(</span><span class="st">"Make this look like a title of an article"</span><span class="op">)</span></span>
+<span><span class="co">#&gt; [1] "Make This Look Like A Title Of An Article"</span></span>
+<span><span class="fu">str_to_sentence</span><span class="op">(</span><span class="st">"Make This Look Like A Regular Sentence"</span><span class="op">)</span></span>
+<span><span class="co">#&gt; [1] "Make this look like a regular sentence"</span></span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+</div>
+</section><section id="matching-is-case-sensitive" class="level3"><h3 class="anchored" data-anchor-id="matching-is-case-sensitive">Matching is case-sensitive</h3>
+<div class="cell">
+<div class="sourceCode" id="cb3"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="fu">str_detect</span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span><span class="st">"Anna"</span>, <span class="st">"Joanne"</span>, <span class="st">"Hannah"</span><span class="op">)</span>, <span class="st">"ann"</span><span class="op">)</span></span>
+<span><span class="co">#&gt; [1] FALSE  TRUE  TRUE</span></span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+</div>
+<p><code>"Anna"</code> contains <code>"Ann"</code>, not <code>"ann"</code>, so it doesn’t match. Convert to one case first, then match:</p>
+<div class="cell">
+<div class="sourceCode" id="cb4"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="fu">str_detect</span><span class="op">(</span><span class="fu">str_to_lower</span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span><span class="st">"Anna"</span>, <span class="st">"Joanne"</span>, <span class="st">"Hannah"</span><span class="op">)</span><span class="op">)</span>, <span class="st">"ann"</span><span class="op">)</span></span>
+<span><span class="co">#&gt; [1] TRUE TRUE TRUE</span></span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+</div>
+<div class="callout callout-style-default callout-tip callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+Search names and titles in lower case
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>Whenever you search names or titles, ask whether the pattern could appear at the <em>start</em> (capitalized) as well as in the middle. <code>str_detect(str_to_lower(x), "pattern")</code> catches both.</p>
+</div>
+</div>
+</section><section id="length-and-substrings" class="level3"><h3 class="anchored" data-anchor-id="length-and-substrings">Length and substrings</h3>
+<p><code>str_length()</code> counts characters, including spaces and punctuation:</p>
+<div class="cell">
+<div class="sourceCode" id="cb5"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="fu">str_length</span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span><span class="st">"Ava"</span>, <span class="st">"Maximilian"</span>, <span class="st">"Zoe"</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="co">#&gt; [1]  3 10  3</span></span>
+<span><span class="fu">str_length</span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span><span class="st">"Jaws"</span>, <span class="st">"Star Wars: A New Hope"</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="co">#&gt; [1]  4 21</span></span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+</div>
+<p><code>str_sub(string, start, end)</code> extracts characters by position. <strong>Negative positions count from the end</strong>, so they work no matter how long each string is:</p>
+<div class="cell">
+<div class="sourceCode" id="cb6"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="fu">str_sub</span><span class="op">(</span><span class="st">"Villanova"</span>, <span class="fl">1</span>, <span class="fl">1</span><span class="op">)</span>   <span class="co"># first character</span></span>
+<span><span class="co">#&gt; [1] "V"</span></span>
+<span><span class="fu">str_sub</span><span class="op">(</span><span class="st">"Villanova"</span>, <span class="fl">6</span>, <span class="fl">9</span><span class="op">)</span>   <span class="co"># characters 6 through 9</span></span>
+<span><span class="co">#&gt; [1] "nova"</span></span>
+<span><span class="fu">str_sub</span><span class="op">(</span><span class="st">"Villanova"</span>, <span class="fl">6</span><span class="op">)</span>      <span class="co"># from 6 to the end</span></span>
+<span><span class="co">#&gt; [1] "nova"</span></span>
+<span><span class="fu">str_sub</span><span class="op">(</span><span class="st">"Villanova"</span>, <span class="op">-</span><span class="fl">4</span><span class="op">)</span>     <span class="co"># last 4 characters</span></span>
+<span><span class="co">#&gt; [1] "nova"</span></span>
+<span><span class="fu">str_sub</span><span class="op">(</span><span class="st">"Villanova"</span>, <span class="op">-</span><span class="fl">1</span><span class="op">)</span>     <span class="co"># last character</span></span>
+<span><span class="co">#&gt; [1] "a"</span></span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+</div>
+</section><section id="finding-strings" class="level3"><h3 class="anchored" data-anchor-id="finding-strings">Finding strings</h3>
+<p>Three functions ask the same question (“does this string contain the pattern?”) but return different things:</p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 25%">
+<col style="width: 25%">
+<col style="width: 25%">
+<col style="width: 25%">
+</colgroup>
+<thead><tr class="header">
+<th style="text-align: left;">Function</th>
+<th style="text-align: left;">Returns</th>
+<th style="text-align: left;">Base R equivalent</th>
+<th style="text-align: left;">Typical use</th>
+</tr></thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;"><code>str_detect(x, pattern)</code></td>
+<td style="text-align: left;">
+<code>TRUE</code>/<code>FALSE</code> for each element</td>
+<td style="text-align: left;"><code><a href="https://rdrr.io/r/base/grep.html">grepl()</a></code></td>
+<td style="text-align: left;">inside <code><a href="https://rdrr.io/r/stats/filter.html">filter()</a></code> / <code>mutate()</code>
+</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><code>str_which(x, pattern)</code></td>
+<td style="text-align: left;">
+<strong>positions</strong> (indices) of matches</td>
+<td style="text-align: left;"><code><a href="https://rdrr.io/r/base/grep.html">grep()</a></code></td>
+<td style="text-align: left;">indexing a vector</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><code>str_subset(x, pattern)</code></td>
+<td style="text-align: left;">the matching <strong>values</strong>
+</td>
+<td style="text-align: left;"><code>grep(value = TRUE)</code></td>
+<td style="text-align: left;">quick look at matches</td>
+</tr>
+</tbody>
+</table>
+<div class="cell">
+<div class="sourceCode" id="cb7"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="va">critters</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span><span class="st">"Aardvark"</span>, <span class="st">"Anteater"</span>, <span class="st">"Alligator"</span><span class="op">)</span></span>
+<span><span class="fu">str_detect</span><span class="op">(</span><span class="va">critters</span>, <span class="st">"k"</span><span class="op">)</span></span>
+<span><span class="co">#&gt; [1]  TRUE FALSE FALSE</span></span>
+<span><span class="fu">str_which</span><span class="op">(</span><span class="va">critters</span>, <span class="st">"k"</span><span class="op">)</span></span>
+<span><span class="co">#&gt; [1] 1</span></span>
+<span><span class="fu">str_subset</span><span class="op">(</span><span class="va">critters</span>, <span class="st">"k"</span><span class="op">)</span></span>
+<span><span class="co">#&gt; [1] "Aardvark"</span></span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+</div>
+<p><code>str_starts()</code> and <code>str_ends()</code> are <code>str_detect()</code> anchored to the beginning or end:</p>
+<div class="cell">
+<div class="sourceCode" id="cb8"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="va">animals</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span><span class="st">"Aardvark"</span>, <span class="st">"Anteater"</span>, <span class="st">"Alligator"</span>, <span class="st">"Kangaroo"</span><span class="op">)</span></span>
+<span><span class="fu">str_starts</span><span class="op">(</span><span class="va">animals</span>, <span class="st">"Al"</span><span class="op">)</span></span>
+<span><span class="co">#&gt; [1] FALSE FALSE  TRUE FALSE</span></span>
+<span><span class="fu">str_ends</span><span class="op">(</span><span class="va">animals</span>, <span class="st">"r"</span><span class="op">)</span></span>
+<span><span class="co">#&gt; [1] FALSE  TRUE  TRUE FALSE</span></span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+</div>
+<p><strong>Square brackets</strong> in a pattern mean “any <strong>one</strong> of these characters”:</p>
+<div class="cell">
+<div class="sourceCode" id="cb9"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="fu">str_detect</span><span class="op">(</span><span class="va">critters</span>, <span class="st">"[gk]"</span><span class="op">)</span>      <span class="co"># contains a g OR a k</span></span>
+<span><span class="co">#&gt; [1]  TRUE FALSE  TRUE</span></span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+</div>
+<p>For checking whether a <em>single character</em> is one of a set, <code>%in%</code> also works:</p>
+<div class="cell">
+<div class="sourceCode" id="cb10"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="va">last</span> <span class="op">&lt;-</span> <span class="fu">str_sub</span><span class="op">(</span><span class="va">animals</span>, <span class="op">-</span><span class="fl">1</span><span class="op">)</span></span>
+<span><span class="va">last</span></span>
+<span><span class="co">#&gt; [1] "k" "r" "r" "o"</span></span>
+<span><span class="va">last</span> <span class="op"><a href="https://rdrr.io/r/base/match.html">%in%</a></span> <span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span><span class="st">"a"</span>, <span class="st">"e"</span>, <span class="st">"i"</span>, <span class="st">"o"</span>, <span class="st">"u"</span><span class="op">)</span></span>
+<span><span class="co">#&gt; [1] FALSE FALSE FALSE  TRUE</span></span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+</div>
+<div class="callout callout-style-default callout-note callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+Exercise 1 (in class): state names
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>Run each line and add a comment describing what it does.</p>
+<div class="cell">
+<div class="sourceCode" id="cb11"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="fu">str_which</span><span class="op">(</span><span class="va">state.name</span>, <span class="st">"V"</span><span class="op">)</span></span>
+<span><span class="fu">str_subset</span><span class="op">(</span><span class="va">state.name</span>, <span class="st">"V"</span><span class="op">)</span></span>
+<span><span class="fu">str_subset</span><span class="op">(</span><span class="fu">str_to_upper</span><span class="op">(</span><span class="va">state.name</span><span class="op">)</span>, <span class="st">"V"</span><span class="op">)</span></span>
+<span><span class="fu">str_subset</span><span class="op">(</span><span class="va">state.name</span>, <span class="st">"[Vv]"</span><span class="op">)</span></span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+</div>
+</div>
+</div>
+<div class="callout callout-style-default callout-tip callout-titled">
+<div class="callout-header d-flex align-content-center" data-bs-toggle="collapse" data-bs-target=".callout-3-contents" aria-controls="callout-3" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+Solution
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-3" class="callout-3-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<div class="cell">
+<div class="sourceCode" id="cb12"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="fu">str_which</span><span class="op">(</span><span class="va">state.name</span>, <span class="st">"V"</span><span class="op">)</span>                  <span class="co"># POSITIONS of states containing a capital V</span></span>
+<span><span class="co">#&gt; [1] 45 46 48</span></span>
+<span><span class="fu">str_subset</span><span class="op">(</span><span class="va">state.name</span>, <span class="st">"V"</span><span class="op">)</span>                 <span class="co"># the NAMES of those states</span></span>
+<span><span class="co">#&gt; [1] "Vermont"       "Virginia"      "West Virginia"</span></span>
+<span><span class="fu">str_subset</span><span class="op">(</span><span class="fu">str_to_upper</span><span class="op">(</span><span class="va">state.name</span><span class="op">)</span>, <span class="st">"V"</span><span class="op">)</span>   <span class="co"># states with a V in any case (returned in UPPER CASE)</span></span>
+<span><span class="co">#&gt; [1] "NEVADA"        "PENNSYLVANIA"  "VERMONT"       "VIRGINIA"     </span></span>
+<span><span class="co">#&gt; [5] "WEST VIRGINIA"</span></span>
+<span><span class="fu">str_subset</span><span class="op">(</span><span class="va">state.name</span>, <span class="st">"[Vv]"</span><span class="op">)</span>              <span class="co"># same states, original spelling: V or v</span></span>
+<span><span class="co">#&gt; [1] "Nevada"        "Pennsylvania"  "Vermont"       "Virginia"     </span></span>
+<span><span class="co">#&gt; [5] "West Virginia"</span></span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+</div>
+<p>The first two find only <em>capital</em> V, which in practice means names <em>starting</em> with V (Vermont, Virginia) or a word starting with V (West Virginia). Upper-casing everything first also catches lower-case v’s (Nevada, Pennsylvania), but returns the shouted version. <code>"[Vv]"</code> gets the same set <strong>and</strong> keeps the original spelling, which is usually what you want.</p>
+</div>
+</div>
+</div>
+</section><section id="find-and-replace" class="level3"><h3 class="anchored" data-anchor-id="find-and-replace">Find and replace</h3>
+<div class="cell">
+<div class="sourceCode" id="cb13"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="fu">str_replace</span><span class="op">(</span><span class="va">string</span>, <span class="va">pattern</span>, <span class="va">replacement</span><span class="op">)</span>      <span class="co"># first occurrence in each string</span></span>
+<span><span class="fu">str_replace_all</span><span class="op">(</span><span class="va">string</span>, <span class="va">pattern</span>, <span class="va">replacement</span><span class="op">)</span>  <span class="co"># every occurrence</span></span>
+<span><span class="fu">str_remove</span><span class="op">(</span><span class="va">string</span>, <span class="va">pattern</span><span class="op">)</span>                    <span class="co"># delete the first occurrence</span></span>
+<span><span class="fu">str_remove_all</span><span class="op">(</span><span class="va">string</span>, <span class="va">pattern</span><span class="op">)</span>                <span class="co"># delete every occurrence</span></span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+</div>
+<div class="cell">
+<div class="sourceCode" id="cb14"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="va">fruits</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span><span class="st">"one apple"</span>, <span class="st">"two pears"</span>, <span class="st">"three bananas"</span><span class="op">)</span></span>
+<span><span class="fu">str_remove</span><span class="op">(</span><span class="va">fruits</span>, <span class="st">"[aeiou]"</span><span class="op">)</span>       <span class="co"># first vowel in each</span></span>
+<span><span class="co">#&gt; [1] "ne apple"     "tw pears"     "thre bananas"</span></span>
+<span><span class="fu">str_remove_all</span><span class="op">(</span><span class="va">fruits</span>, <span class="st">"[aeiou]"</span><span class="op">)</span>   <span class="co"># every vowel</span></span>
+<span><span class="co">#&gt; [1] "n ppl"    "tw prs"   "thr bnns"</span></span>
+<span><span class="fu">str_replace_all</span><span class="op">(</span><span class="va">fruits</span>, <span class="st">" "</span>, <span class="st">"_"</span><span class="op">)</span></span>
+<span><span class="co">#&gt; [1] "one_apple"     "two_pears"     "three_bananas"</span></span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+</div>
+</section><section id="counting-occurrences" class="level3"><h3 class="anchored" data-anchor-id="counting-occurrences">Counting occurrences</h3>
+<p><code>str_count()</code> counts matches <em>within</em> each string:</p>
+<div class="cell">
+<div class="sourceCode" id="cb15"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="fu">str_count</span><span class="op">(</span><span class="st">"supercalifragilisticexpialidocious"</span>, <span class="st">"[aeiou]"</span><span class="op">)</span></span>
+<span><span class="co">#&gt; [1] 16</span></span>
+<span></span>
+<span><span class="va">fruit</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span><span class="st">"apple"</span>, <span class="st">"banana"</span>, <span class="st">"pear"</span>, <span class="st">"pineapple"</span><span class="op">)</span></span>
+<span><span class="va">p_count</span> <span class="op">&lt;-</span> <span class="fu">str_count</span><span class="op">(</span><span class="va">fruit</span>, <span class="st">"p"</span><span class="op">)</span></span>
+<span><span class="va">p_count</span></span>
+<span><span class="co">#&gt; [1] 2 0 1 3</span></span>
+<span><span class="va">fruit</span><span class="op">[</span><span class="va">p_count</span> <span class="op">&gt;</span> <span class="fl">1</span><span class="op">]</span></span>
+<span><span class="co">#&gt; [1] "apple"     "pineapple"</span></span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+</div>
+<p>It even works on a whole web page read in as one string. The slides count how often “Villanova” appears on its Wikipedia article:</p>
+<div class="cell">
+<div class="sourceCode" id="cb16"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="fu">str_count</span><span class="op">(</span><span class="fu">read_file</span><span class="op">(</span><span class="st">"https://en.wikipedia.org/wiki/Villanova_University"</span><span class="op">)</span>, <span class="st">"Villanova"</span><span class="op">)</span></span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+</div>
+</section><section id="special-characters-fixed" class="level3"><h3 class="anchored" data-anchor-id="special-characters-fixed">Special characters: <code>fixed()</code>
+</h3>
+<p>Patterns are <strong>regular expressions</strong>, where some characters have special meanings: <code>? . * + ( ) [ ] $ ^ |</code> and <code>\</code>. A bare <code>"?"</code> is an incomplete instruction, so R errors:</p>
+<div class="cell">
+<div class="sourceCode" id="cb17"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="fu">str_detect</span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span><span class="st">"Why?"</span>, <span class="st">"Hello"</span><span class="op">)</span>, <span class="st">"?"</span><span class="op">)</span></span>
+<span><span class="co">#&gt; Error in stri_detect_regex(string, pattern, negate = negate, opts_regex = opts(pattern)): Syntax error in regex pattern. (U_REGEX_RULE_SYNTAX, context=`?`)</span></span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+</div>
+<p>Wrap the pattern in <code>fixed()</code> to match it <strong>literally</strong>:</p>
+<div class="cell">
+<div class="sourceCode" id="cb18"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="fu">str_detect</span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span><span class="st">"Why?"</span>, <span class="st">"Hello"</span><span class="op">)</span>, <span class="fu">fixed</span><span class="op">(</span><span class="st">"?"</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="co">#&gt; [1]  TRUE FALSE</span></span>
+<span><span class="fu">str_remove_all</span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span><span class="st">"$20.00"</span>, <span class="st">"$40"</span><span class="op">)</span>, <span class="fu">fixed</span><span class="op">(</span><span class="st">"$"</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="co">#&gt; [1] "20.00" "40"</span></span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+</div>
+<p>A <code>.</code> is the sneakiest: it means “any character”, so <code>str_detect("abc", ".")</code> is <code>TRUE</code> without an error. Use <code>fixed(".")</code> when you mean a period. Ordinary characters like <code>:</code> or <code>-</code> need no special treatment.</p>
+<div class="callout callout-style-default callout-note callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+Need something fancier? Regular expressions
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>The patterns above (<code>[ ]</code>, plus <code>fixed()</code> to switch the specials off) are a small piece of <strong>regex</strong>. The in-class solutions use two more: <code>"^Elizab"</code> (<code>^</code> = starts with) and <code>"[0-9]"</code> (any digit). For a complex pattern, describe in words what you want to match and ask an AI tool for the regex, then <strong>test it</strong> on examples that should and shouldn’t match.</p>
+</div>
+</div>
+</section><section id="pasting-strings-together" class="level3"><h3 class="anchored" data-anchor-id="pasting-strings-together">Pasting strings together</h3>
+<div class="cell">
+<div class="sourceCode" id="cb19"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/paste.html">paste</a></span><span class="op">(</span><span class="st">"Pi is about"</span>, <span class="fu"><a href="https://rdrr.io/r/base/Round.html">round</a></span><span class="op">(</span><span class="va">pi</span>, <span class="fl">5</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="co">#&gt; [1] "Pi is about 3.14159"</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/paste.html">paste</a></span><span class="op">(</span><span class="st">"Pi="</span>, <span class="va">pi</span><span class="op">)</span>              <span class="co"># default sep = " " puts a space after =</span></span>
+<span><span class="co">#&gt; [1] "Pi= 3.14159265358979"</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/paste.html">paste</a></span><span class="op">(</span><span class="st">"Pi="</span>, <span class="va">pi</span>, sep <span class="op">=</span> <span class="st">""</span><span class="op">)</span>    <span class="co"># no space</span></span>
+<span><span class="co">#&gt; [1] "Pi=3.14159265358979"</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/paste.html">paste0</a></span><span class="op">(</span><span class="st">"Pi="</span>, <span class="va">pi</span><span class="op">)</span>             <span class="co"># shortcut for sep = ""</span></span>
+<span><span class="co">#&gt; [1] "Pi=3.14159265358979"</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/paste.html">paste</a></span><span class="op">(</span><span class="st">"MAT"</span>, <span class="fl">1</span><span class="op">:</span><span class="fl">5</span>, sep <span class="op">=</span> <span class="st">"-"</span><span class="op">)</span>  <span class="co"># recycled: one result per element</span></span>
+<span><span class="co">#&gt; [1] "MAT-1" "MAT-2" "MAT-3" "MAT-4" "MAT-5"</span></span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+</div>
+<p>Two different arguments:</p>
+<ul>
+<li>
+<strong><code>sep</code></strong> goes <em>between the arguments</em>, element by element (the result has as many elements as the longest input).</li>
+<li>
+<strong><code>collapse</code></strong> squashes a <em>vector</em> into <strong>one</strong> string.</li>
+</ul>
+<div class="cell">
+<div class="sourceCode" id="cb20"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/paste.html">paste</a></span><span class="op">(</span><span class="st">"MAT"</span>, <span class="fl">1</span><span class="op">:</span><span class="fl">3</span>, sep <span class="op">=</span> <span class="st">"-"</span><span class="op">)</span></span>
+<span><span class="co">#&gt; [1] "MAT-1" "MAT-2" "MAT-3"</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/paste.html">paste</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span><span class="st">"a"</span>, <span class="st">"b"</span>, <span class="st">"c"</span><span class="op">)</span>, collapse <span class="op">=</span> <span class="st">", "</span><span class="op">)</span></span>
+<span><span class="co">#&gt; [1] "a, b, c"</span></span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+</div>
+<p><code>str_c()</code> is the stringr version with the same two arguments (its default <code>sep</code> is <code>""</code>, like <code><a href="https://rdrr.io/r/base/paste.html">paste0()</a></code>):</p>
+<div class="cell">
+<div class="sourceCode" id="cb21"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="fu">str_c</span><span class="op">(</span><span class="st">"MAT"</span>, <span class="fl">1</span><span class="op">:</span><span class="fl">3</span>, sep <span class="op">=</span> <span class="st">"-"</span><span class="op">)</span></span>
+<span><span class="co">#&gt; [1] "MAT-1" "MAT-2" "MAT-3"</span></span>
+<span><span class="fu">str_c</span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span><span class="st">"a"</span>, <span class="st">"b"</span>, <span class="st">"c"</span><span class="op">)</span>, collapse <span class="op">=</span> <span class="st">", "</span><span class="op">)</span></span>
+<span><span class="co">#&gt; [1] "a, b, c"</span></span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+</div>
+<p>A favourite use: computed values in plot labels, so the label updates when the data do.</p>
+<div class="cell">
+<div class="sourceCode" id="cb22"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="fu">ggplot</span><span class="op">(</span><span class="va">mtcars</span>, <span class="fu">aes</span><span class="op">(</span>x <span class="op">=</span> <span class="va">wt</span>, y <span class="op">=</span> <span class="va">mpg</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
+<span>  <span class="fu">geom_point</span><span class="op">(</span><span class="op">)</span> <span class="op">+</span></span>
+<span>  <span class="fu">geom_smooth</span><span class="op">(</span>method <span class="op">=</span> <span class="st">"lm"</span><span class="op">)</span> <span class="op">+</span></span>
+<span>  <span class="fu">labs</span><span class="op">(</span>subtitle <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/paste.html">paste</a></span><span class="op">(</span><span class="st">"Correlation ="</span>, <span class="fu"><a href="https://rdrr.io/r/base/Round.html">round</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/stats/cor.html">cor</a></span><span class="op">(</span><span class="va">mtcars</span><span class="op">$</span><span class="va">wt</span>, <span class="va">mtcars</span><span class="op">$</span><span class="va">mpg</span><span class="op">)</span>, <span class="fl">4</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output-display">
+<div>
+<figure class="figure"><p><a href="10-strings-dates_files/figure-html/unnamed-chunk-23-1.png" class="lightbox" data-gallery="quarto-lightbox-gallery-2"><img src="10-strings-dates_files/figure-html/unnamed-chunk-23-1.png" class="img-fluid figure-img" style="width:88.0%"></a></p>
+</figure>
+</div>
+</div>
+</div>
+</section></section><section id="strings-in-a-data-frame" class="level2" data-number="10.2"><h2 data-number="10.2" class="anchored" data-anchor-id="strings-in-a-data-frame">
+<span class="header-section-number">10.2</span> Strings in a data frame</h2>
+<section id="the-babynames-data" class="level3"><h3 class="anchored" data-anchor-id="the-babynames-data">The babynames data</h3>
+<div class="cell">
+<div class="sourceCode" id="cb23"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="fu">glimpse</span><span class="op">(</span><span class="va">babynames</span><span class="op">)</span></span>
+<span><span class="co">#&gt; Rows: 1,924,665</span></span>
+<span><span class="co">#&gt; Columns: 5</span></span>
+<span><span class="co">#&gt; $ year &lt;dbl&gt; 1880, 1880, 1880, 1880, 1880, 1880, 1880, 1880, 1880, 1880, 1880,…</span></span>
+<span><span class="co">#&gt; $ sex  &lt;chr&gt; "F", "F", "F", "F", "F", "F", "F", "F", "F", "F", "F", "F", "F", …</span></span>
+<span><span class="co">#&gt; $ name &lt;chr&gt; "Mary", "Anna", "Emma", "Elizabeth", "Minnie", "Margaret", "Ida",…</span></span>
+<span><span class="co">#&gt; $ n    &lt;int&gt; 7065, 2604, 2003, 1939, 1746, 1578, 1472, 1414, 1320, 1288, 1258,…</span></span>
+<span><span class="co">#&gt; $ prop &lt;dbl&gt; 0.07238359, 0.02667896, 0.02052149, 0.01986579, 0.01788843, 0.016…</span></span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+</div>
+<div class="callout callout-style-default callout-important callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+What is one row?
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>Each row is a <strong>name × sex × year</strong> combination, <em>not</em> one baby.</p>
+<ul>
+<li>
+<code>n</code> is the number of babies given that name, of that sex, that year (names given to fewer than 5 babies are omitted).</li>
+<li>
+<code>prop</code> is <code>n</code> divided by the total number of babies of that sex born that year.</li>
+</ul>
+</div>
+</div>
+<p>String functions are vectorized, so they slot straight into <code>mutate()</code>:</p>
+<div class="cell">
+<div class="sourceCode" id="cb24"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="va">babynames</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu">mutate</span><span class="op">(</span></span>
+<span>    first_two <span class="op">=</span> <span class="fu">str_sub</span><span class="op">(</span><span class="va">name</span>, <span class="fl">1</span>, <span class="fl">2</span><span class="op">)</span>,</span>
+<span>    has_z     <span class="op">=</span> <span class="fu">str_detect</span><span class="op">(</span><span class="fu">str_to_lower</span><span class="op">(</span><span class="va">name</span><span class="op">)</span>, <span class="st">"z"</span><span class="op">)</span></span>
+<span>  <span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu">select</span><span class="op">(</span><span class="va">year</span>, <span class="va">sex</span>, <span class="va">name</span>, <span class="va">first_two</span>, <span class="va">has_z</span><span class="op">)</span></span>
+<span><span class="co">#&gt; # A tibble: 1,924,665 × 5</span></span>
+<span><span class="co">#&gt;    year sex   name      first_two has_z</span></span>
+<span><span class="co">#&gt;   &lt;dbl&gt; &lt;chr&gt; &lt;chr&gt;     &lt;chr&gt;     &lt;lgl&gt;</span></span>
+<span><span class="co">#&gt; 1  1880 F     Mary      Ma        FALSE</span></span>
+<span><span class="co">#&gt; 2  1880 F     Anna      An        FALSE</span></span>
+<span><span class="co">#&gt; 3  1880 F     Emma      Em        FALSE</span></span>
+<span><span class="co">#&gt; 4  1880 F     Elizabeth El        TRUE </span></span>
+<span><span class="co">#&gt; 5  1880 F     Minnie    Mi        FALSE</span></span>
+<span><span class="co">#&gt; 6  1880 F     Margaret  Ma        FALSE</span></span>
+<span><span class="co">#&gt; # ℹ 1,924,659 more rows</span></span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+</div>
+<p>And into <code><a href="https://rdrr.io/r/stats/filter.html">filter()</a></code>, which keeps rows where the condition is <code>TRUE</code>:</p>
+<div class="cell">
+<div class="sourceCode" id="cb25"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="va">babynames</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu"><a href="https://rdrr.io/r/stats/filter.html">filter</a></span><span class="op">(</span><span class="va">sex</span> <span class="op">==</span> <span class="st">"F"</span>, <span class="fu">str_starts</span><span class="op">(</span><span class="va">name</span>, <span class="st">"Ann"</span><span class="op">)</span>, <span class="va">name</span> <span class="op">!=</span> <span class="st">"Ann"</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu">distinct</span><span class="op">(</span><span class="va">name</span><span class="op">)</span></span>
+<span><span class="co">#&gt; # A tibble: 309 × 1</span></span>
+<span><span class="co">#&gt;   name   </span></span>
+<span><span class="co">#&gt;   &lt;chr&gt;  </span></span>
+<span><span class="co">#&gt; 1 Anna   </span></span>
+<span><span class="co">#&gt; 2 Annie  </span></span>
+<span><span class="co">#&gt; 3 Anne   </span></span>
+<span><span class="co">#&gt; 4 Annette</span></span>
+<span><span class="co">#&gt; 5 Annetta</span></span>
+<span><span class="co">#&gt; 6 Annabel</span></span>
+<span><span class="co">#&gt; # ℹ 303 more rows</span></span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+</div>
+</section><section id="names-or-babies-know-what-youre-counting" class="level3"><h3 class="anchored" data-anchor-id="names-or-babies-know-what-youre-counting">Names or babies? Know what you’re counting</h3>
+<p>Because each row is a name (in a year), summaries over rows answer questions about <strong>names</strong>. To answer questions about <strong>babies</strong>, weight by <code>n</code>:</p>
+<div class="cell">
+<div class="sourceCode" id="cb26"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="va">toy</span> <span class="op">&lt;-</span> <span class="fu">tibble</span><span class="op">(</span>name <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span><span class="st">"Ava"</span>, <span class="st">"Maximilian"</span>, <span class="st">"Zoe"</span><span class="op">)</span>,</span>
+<span>              n    <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span><span class="fl">1000</span>, <span class="fl">5</span>, <span class="fl">10</span><span class="op">)</span><span class="op">)</span></span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+</div>
+<div class="columns">
+<div class="column" style="width:48%;">
+<p><strong>Per name</strong> (each row counts once)</p>
+<div class="cell">
+<div class="sourceCode" id="cb27"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/nrow.html">nrow</a></span><span class="op">(</span><span class="va">toy</span><span class="op">)</span></span>
+<span><span class="co">#&gt; [1] 3</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/mean.html">mean</a></span><span class="op">(</span><span class="fu">str_length</span><span class="op">(</span><span class="va">toy</span><span class="op">$</span><span class="va">name</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="co">#&gt; [1] 5.333333</span></span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+</div>
+</div><div class="column" style="width:4%;">
+
+</div><div class="column" style="width:48%;">
+<p><strong>Per baby</strong> (weight by <code>n</code>)</p>
+<div class="cell">
+<div class="sourceCode" id="cb28"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/sum.html">sum</a></span><span class="op">(</span><span class="va">toy</span><span class="op">$</span><span class="va">n</span><span class="op">)</span></span>
+<span><span class="co">#&gt; [1] 1015</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/stats/weighted.mean.html">weighted.mean</a></span><span class="op">(</span><span class="fu">str_length</span><span class="op">(</span><span class="va">toy</span><span class="op">$</span><span class="va">name</span><span class="op">)</span>, <span class="va">toy</span><span class="op">$</span><span class="va">n</span><span class="op">)</span></span>
+<span><span class="co">#&gt; [1] 3.034483</span></span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+</div>
+</div>
+</div>
+<p>The average <em>name</em> is 5.7 letters long, but the average <em>baby’s</em> name is barely over 3, because 1000 of the 1015 babies are Avas. <code>weighted.mean(x, w)</code> is <span class="math inline">\(\sum w_i x_i / \sum w_i\)</span>. Inside a grouped <code>summarise()</code>, <code>sum(n * x) / sum(n)</code> does the same. <strong>Decide which question you are answering before you summarise.</strong></p>
+</section><section id="counts-or-proportions" class="level3"><h3 class="anchored" data-anchor-id="counts-or-proportions">Counts or proportions?</h3>
+<div class="cell">
+<div class="sourceCode" id="cb29"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="va">babynames</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu">group_by</span><span class="op">(</span><span class="va">year</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu">summarise</span><span class="op">(</span>total_babies <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/sum.html">sum</a></span><span class="op">(</span><span class="va">n</span><span class="op">)</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu">ggplot</span><span class="op">(</span><span class="fu">aes</span><span class="op">(</span>x <span class="op">=</span> <span class="va">year</span>, y <span class="op">=</span> <span class="va">total_babies</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
+<span>  <span class="fu">geom_line</span><span class="op">(</span><span class="op">)</span> <span class="op">+</span></span>
+<span>  <span class="fu">scale_y_continuous</span><span class="op">(</span>labels <span class="op">=</span> <span class="fu">label_comma</span><span class="op">(</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
+<span>  <span class="fu">labs</span><span class="op">(</span>x <span class="op">=</span> <span class="cn">NULL</span>, y <span class="op">=</span> <span class="st">"Babies recorded"</span><span class="op">)</span></span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output-display">
+<div>
+<figure class="figure"><p><a href="10-strings-dates_files/figure-html/unnamed-chunk-30-1.png" class="lightbox" data-gallery="quarto-lightbox-gallery-3"><img src="10-strings-dates_files/figure-html/unnamed-chunk-30-1.png" class="img-fluid figure-img" style="width:88.0%"></a></p>
+</figure>
+</div>
+</div>
+</div>
+<ul>
+<li>
+<strong>Counts</strong> (<code>n</code>) answer <em>how many babies?</em> Use them for totals and rankings within a year.</li>
+<li>
+<strong>Proportions</strong> (<code>prop</code>) answer <em>how common, relative to all babies that year?</em> Total births (and the share of births recorded) changed enormously, so use proportions when comparing popularity <strong>across years</strong>. A name with the same <code>n</code> in 1900 and 1990 was far more popular in 1900.</li>
+</ul></section><section id="strings-in-other-data-movies" class="level3"><h3 class="anchored" data-anchor-id="strings-in-other-data-movies">Strings in other data: movies</h3>
+<p><code>movies</code> (from <strong>ggplot2movies</strong>) holds 58,788 films from IMDb with their average user rating and number of votes:</p>
+<div class="cell">
+<div class="sourceCode" id="cb30"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="va">movies</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu">select</span><span class="op">(</span><span class="va">title</span>, <span class="va">year</span>, <span class="va">rating</span>, <span class="va">votes</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu">mutate</span><span class="op">(</span>title_length <span class="op">=</span> <span class="fu">str_length</span><span class="op">(</span><span class="va">title</span><span class="op">)</span>,</span>
+<span>         has_colon    <span class="op">=</span> <span class="fu">str_detect</span><span class="op">(</span><span class="va">title</span>, <span class="st">":"</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="co">#&gt; # A tibble: 58,788 × 6</span></span>
+<span><span class="co">#&gt;   title                     year rating votes title_length has_colon</span></span>
+<span><span class="co">#&gt;   &lt;chr&gt;                    &lt;int&gt;  &lt;dbl&gt; &lt;int&gt;        &lt;int&gt; &lt;lgl&gt;    </span></span>
+<span><span class="co">#&gt; 1 $                         1971    6.4   348            1 FALSE    </span></span>
+<span><span class="co">#&gt; 2 $1000 a Touchdown         1939    6      20           17 FALSE    </span></span>
+<span><span class="co">#&gt; 3 $21 a Day Once a Month    1941    8.2     5           22 FALSE    </span></span>
+<span><span class="co">#&gt; 4 $40,000                   1996    8.2     6            7 FALSE    </span></span>
+<span><span class="co">#&gt; 5 $50,000 Climax Show, The  1975    3.4    17           24 FALSE    </span></span>
+<span><span class="co">#&gt; 6 $pent                     2000    4.3    45            5 FALSE    </span></span>
+<span><span class="co">#&gt; # ℹ 58,782 more rows</span></span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+</div>
+<div class="callout callout-style-default callout-note callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+Exercises 2–6 (in class): babynames &amp; movies
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>Before coding each question, decide: what string function creates the variable you need? Am I counting <strong>names</strong> (rows) or <strong>babies</strong> (<code>sum(n)</code>)? Should I compare <strong>counts</strong> or <strong>proportions</strong> across years?</p>
+<ol start="2" type="1">
+<li>Plot <code>n</code> over time, by name, for girls whose name starts with “Elizab” but isn’t “Elizabeth”.</li>
+<li>How many unique names contain the string “liz”?</li>
+<li>Explore variations of your own name.</li>
+<li>What is the most common (first) letter of first names? Has it changed over time?</li>
+<li>Explore <code>movies</code>: do longer titles go with higher or lower ratings? Movies with question marks in the title? Colons? Numbers?</li>
+</ol>
+</div>
+</div>
+<p><strong>Exercise 2.</strong> Girls’ names starting with “Elizab”, excluding Elizabeth.</p>
+<div class="callout callout-style-default callout-tip callout-titled">
+<div class="callout-header d-flex align-content-center" data-bs-toggle="collapse" data-bs-target=".callout-7-contents" aria-controls="callout-7" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+Solution
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-7" class="callout-7-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<div class="cell">
+<div class="sourceCode" id="cb31"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="va">elizab</span> <span class="op">&lt;-</span> <span class="va">babynames</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu"><a href="https://rdrr.io/r/stats/filter.html">filter</a></span><span class="op">(</span><span class="va">sex</span> <span class="op">==</span> <span class="st">"F"</span>, <span class="fu">str_starts</span><span class="op">(</span><span class="va">name</span>, <span class="st">"Elizab"</span><span class="op">)</span>, <span class="va">name</span> <span class="op">!=</span> <span class="st">"Elizabeth"</span><span class="op">)</span></span>
+<span></span>
+<span><span class="va">elizab</span> <span class="op">|&gt;</span> <span class="fu">distinct</span><span class="op">(</span><span class="va">name</span><span class="op">)</span> <span class="op">|&gt;</span> <span class="fu"><a href="https://rdrr.io/r/base/nrow.html">nrow</a></span><span class="op">(</span><span class="op">)</span></span>
+<span><span class="co">#&gt; [1] 21</span></span>
+<span></span>
+<span><span class="fu">ggplot</span><span class="op">(</span><span class="va">elizab</span>, <span class="fu">aes</span><span class="op">(</span>x <span class="op">=</span> <span class="va">year</span>, y <span class="op">=</span> <span class="va">n</span>, colour <span class="op">=</span> <span class="va">name</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
+<span>  <span class="fu">geom_line</span><span class="op">(</span><span class="op">)</span> <span class="op">+</span></span>
+<span>  <span class="fu">labs</span><span class="op">(</span>x <span class="op">=</span> <span class="cn">NULL</span>, y <span class="op">=</span> <span class="st">"Babies per year"</span>, colour <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>       title <span class="op">=</span> <span class="st">'Girls\' names starting with "Elizab" (excluding Elizabeth)'</span><span class="op">)</span></span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output-display">
+<div>
+<figure class="figure"><p><a href="10-strings-dates_files/figure-html/unnamed-chunk-32-1.png" class="lightbox" data-gallery="quarto-lightbox-gallery-4"><img src="10-strings-dates_files/figure-html/unnamed-chunk-32-1.png" class="img-fluid figure-img" style="width:88.0%"></a></p>
+</figure>
+</div>
+</div>
+</div>
+<p>Three equivalent filters: <code>str_starts(name, "Elizab")</code>, <code>str_sub(name, 1, 6) == "Elizab"</code>, or the regex <code>str_detect(name, "^Elizab")</code> (<code>^</code> anchors the match to the start). Without the anchor, <code>str_detect(name, "Elizab")</code> would also match names with “Elizab” anywhere, such as a hyphenated or compound name. Excluding Elizabeth matters: at 10,000–20,000 babies a year it would flatten every other line against the x-axis. With 21 names the legend is crowded. Restricting to the variants with a decent total (e.g.&nbsp;<code>group_by(name) |&gt; filter(sum(n) &gt; 500)</code>) makes the plot readable.</p>
+</div>
+</div>
+</div>
+<p><strong>Exercise 3.</strong> How many unique names contain “liz”?</p>
+<div class="callout callout-style-default callout-tip callout-titled">
+<div class="callout-header d-flex align-content-center" data-bs-toggle="collapse" data-bs-target=".callout-8-contents" aria-controls="callout-8" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+Solution
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-8" class="callout-8-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<div class="cell">
+<div class="sourceCode" id="cb32"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="va">babynames</span> <span class="op">|&gt;</span> <span class="fu"><a href="https://rdrr.io/r/stats/filter.html">filter</a></span><span class="op">(</span><span class="fu">str_detect</span><span class="op">(</span><span class="va">name</span>, <span class="st">"liz"</span><span class="op">)</span><span class="op">)</span> <span class="op">|&gt;</span> <span class="fu">distinct</span><span class="op">(</span><span class="va">name</span><span class="op">)</span> <span class="op">|&gt;</span> <span class="fu"><a href="https://rdrr.io/r/base/nrow.html">nrow</a></span><span class="op">(</span><span class="op">)</span></span>
+<span><span class="co">#&gt; [1] 209</span></span>
+<span><span class="va">babynames</span> <span class="op">|&gt;</span> <span class="fu"><a href="https://rdrr.io/r/stats/filter.html">filter</a></span><span class="op">(</span><span class="fu">str_detect</span><span class="op">(</span><span class="fu">str_to_lower</span><span class="op">(</span><span class="va">name</span><span class="op">)</span>, <span class="st">"liz"</span><span class="op">)</span><span class="op">)</span> <span class="op">|&gt;</span> <span class="fu">distinct</span><span class="op">(</span><span class="va">name</span><span class="op">)</span> <span class="op">|&gt;</span> <span class="fu"><a href="https://rdrr.io/r/base/nrow.html">nrow</a></span><span class="op">(</span><span class="op">)</span></span>
+<span><span class="co">#&gt; [1] 265</span></span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+</div>
+<p>The literal answer is <strong>209</strong>. But the case-sensitive search misses every name that <em>starts</em> with “Liz” (Liz, Liza, Lizbeth, …), because those begin with a capital L. Lower-casing first gives <strong>265</strong>. Which is “right” depends on the question. If the intent is “names containing that sequence of letters,” 265 is the better answer, and this is the tip from the slides in action. <code>distinct(name)</code> matters: without it you’d count name × sex × year <em>rows</em>, not names.</p>
+</div>
+</div>
+</div>
+<p><strong>Exercise 4.</strong> Explore variations of your own name.</p>
+<div class="callout callout-style-default callout-tip callout-titled">
+<div class="callout-header d-flex align-content-center" data-bs-toggle="collapse" data-bs-target=".callout-9-contents" aria-controls="callout-9" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+Solution
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-9" class="callout-9-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<p>Start by checking whether the name appears at all; rare names (fewer than 5 babies a year) are excluded from the data.</p>
+<div class="cell">
+<div class="sourceCode" id="cb33"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="va">babynames</span> <span class="op">|&gt;</span> <span class="fu"><a href="https://rdrr.io/r/stats/filter.html">filter</a></span><span class="op">(</span><span class="va">name</span> <span class="op">==</span> <span class="st">"Robsen"</span><span class="op">)</span></span>
+<span><span class="co">#&gt; # A tibble: 0 × 5</span></span>
+<span><span class="co">#&gt; # ℹ 5 variables: year &lt;dbl&gt;, sex &lt;chr&gt;, name &lt;chr&gt;, n &lt;int&gt;, prop &lt;dbl&gt;</span></span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+</div>
+<p>No rows. So explore a family of names with a shared stem instead, e.g.&nbsp;everything starting with “Rob”:</p>
+<div class="cell">
+<div class="sourceCode" id="cb34"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="va">rob</span> <span class="op">&lt;-</span> <span class="va">babynames</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu"><a href="https://rdrr.io/r/stats/filter.html">filter</a></span><span class="op">(</span><span class="fu">str_starts</span><span class="op">(</span><span class="va">name</span>, <span class="st">"Rob"</span><span class="op">)</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu">group_by</span><span class="op">(</span><span class="va">name</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu">summarise</span><span class="op">(</span>total <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/sum.html">sum</a></span><span class="op">(</span><span class="va">n</span><span class="op">)</span>, first_year <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Extremes.html">min</a></span><span class="op">(</span><span class="va">year</span><span class="op">)</span>, peak_year <span class="op">=</span> <span class="va">year</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/which.min.html">which.max</a></span><span class="op">(</span><span class="va">prop</span><span class="op">)</span><span class="op">]</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu">arrange</span><span class="op">(</span><span class="fu">desc</span><span class="op">(</span><span class="va">total</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="va">rob</span></span>
+<span><span class="co">#&gt; # A tibble: 85 × 4</span></span>
+<span><span class="co">#&gt;   name      total first_year peak_year</span></span>
+<span><span class="co">#&gt;   &lt;chr&gt;     &lt;int&gt;      &lt;dbl&gt;     &lt;dbl&gt;</span></span>
+<span><span class="co">#&gt; 1 Robert  4834915       1880      1931</span></span>
+<span><span class="co">#&gt; 2 Robin    334011       1881      1961</span></span>
+<span><span class="co">#&gt; 3 Roberta  171858       1880      1937</span></span>
+<span><span class="co">#&gt; 4 Roberto  108603       1897      1981</span></span>
+<span><span class="co">#&gt; 5 Robyn     62946       1921      1974</span></span>
+<span><span class="co">#&gt; 6 Robbie    43127       1880      1963</span></span>
+<span><span class="co">#&gt; # ℹ 79 more rows</span></span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+</div>
+<div class="cell">
+<div class="sourceCode" id="cb35"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="va">babynames</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu"><a href="https://rdrr.io/r/stats/filter.html">filter</a></span><span class="op">(</span><span class="va">name</span> <span class="op"><a href="https://rdrr.io/r/base/match.html">%in%</a></span> <span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span><span class="st">"Robert"</span>, <span class="st">"Robin"</span>, <span class="st">"Roberta"</span>, <span class="st">"Roberto"</span>, <span class="st">"Robyn"</span>, <span class="st">"Robbie"</span><span class="op">)</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu">group_by</span><span class="op">(</span><span class="va">year</span>, <span class="va">name</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu">summarise</span><span class="op">(</span>prop <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/sum.html">sum</a></span><span class="op">(</span><span class="va">prop</span><span class="op">)</span>, .groups <span class="op">=</span> <span class="st">"drop"</span><span class="op">)</span> <span class="op">|&gt;</span>   <span class="co"># add boys + girls</span></span>
+<span>  <span class="fu">ggplot</span><span class="op">(</span><span class="fu">aes</span><span class="op">(</span>x <span class="op">=</span> <span class="va">year</span>, y <span class="op">=</span> <span class="va">prop</span>, colour <span class="op">=</span> <span class="va">name</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
+<span>  <span class="fu">geom_line</span><span class="op">(</span><span class="op">)</span> <span class="op">+</span></span>
+<span>  <span class="fu">scale_y_continuous</span><span class="op">(</span>labels <span class="op">=</span> <span class="fu">label_percent</span><span class="op">(</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
+<span>  <span class="fu">labs</span><span class="op">(</span>x <span class="op">=</span> <span class="cn">NULL</span>, y <span class="op">=</span> <span class="st">"Share of babies"</span>, colour <span class="op">=</span> <span class="cn">NULL</span><span class="op">)</span></span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output-display">
+<div>
+<figure class="figure"><p><a href="10-strings-dates_files/figure-html/unnamed-chunk-36-1.png" class="lightbox" data-gallery="quarto-lightbox-gallery-5"><img src="10-strings-dates_files/figure-html/unnamed-chunk-36-1.png" class="img-fluid figure-img" style="width:88.0%"></a></p>
+</figure>
+</div>
+</div>
+</div>
+<p><code>prop</code> rather than <code>n</code> puts years on an equal footing. Summing <code>prop</code> over sex is a convenient approximation (boys and girls have slightly different denominators). Robin is an interesting case: <code>babynames |&gt; filter(name == "Robin") |&gt; count(sex, wt = n)</code> shows it’s mostly given to girls (about 289,000) but also to a sizable number of boys (about 45,000). The instructor’s version uses a regex with a <em>negative lookahead</em>, <code>"^(Kat(?!h)|Kati|Kait|Kate)"</code>, meaning “starts with Kat <strong>not followed by</strong> h”. That’s a good example of a pattern worth asking AI for and then testing.</p>
+</div>
+</div>
+</div>
+<p><strong>Exercise 5.</strong> Most common first letter, and change over time.</p>
+<div class="callout callout-style-default callout-tip callout-titled">
+<div class="callout-header d-flex align-content-center" data-bs-toggle="collapse" data-bs-target=".callout-10-contents" aria-controls="callout-10" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+Solution
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-10" class="callout-10-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<p>“Most common” has two defensible meanings, and they give <strong>different answers</strong>:</p>
+<div class="cell">
+<div class="sourceCode" id="cb36"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="va">first_letters</span> <span class="op">&lt;-</span> <span class="va">babynames</span> <span class="op">|&gt;</span> <span class="fu">mutate</span><span class="op">(</span>first <span class="op">=</span> <span class="fu">str_sub</span><span class="op">(</span><span class="va">name</span>, <span class="fl">1</span>, <span class="fl">1</span><span class="op">)</span><span class="op">)</span></span>
+<span></span>
+<span><span class="co"># per BABY: how many babies' names start with each letter?</span></span>
+<span><span class="va">first_letters</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu">group_by</span><span class="op">(</span><span class="va">first</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu">summarise</span><span class="op">(</span>babies <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/sum.html">sum</a></span><span class="op">(</span><span class="va">n</span><span class="op">)</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu">arrange</span><span class="op">(</span><span class="fu">desc</span><span class="op">(</span><span class="va">babies</span><span class="op">)</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu">slice_head</span><span class="op">(</span>n <span class="op">=</span> <span class="fl">3</span><span class="op">)</span></span>
+<span><span class="co">#&gt; # A tibble: 3 × 2</span></span>
+<span><span class="co">#&gt;   first   babies</span></span>
+<span><span class="co">#&gt;   &lt;chr&gt;    &lt;int&gt;</span></span>
+<span><span class="co">#&gt; 1 J     44612175</span></span>
+<span><span class="co">#&gt; 2 M     32864210</span></span>
+<span><span class="co">#&gt; 3 A     28855232</span></span>
+<span></span>
+<span><span class="co"># per NAME: how many distinct names start with each letter?</span></span>
+<span><span class="va">first_letters</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu">distinct</span><span class="op">(</span><span class="va">name</span>, <span class="va">first</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu">count</span><span class="op">(</span><span class="va">first</span>, sort <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu">slice_head</span><span class="op">(</span>n <span class="op">=</span> <span class="fl">3</span><span class="op">)</span></span>
+<span><span class="co">#&gt; # A tibble: 3 × 2</span></span>
+<span><span class="co">#&gt;   first     n</span></span>
+<span><span class="co">#&gt;   &lt;chr&gt; &lt;int&gt;</span></span>
+<span><span class="co">#&gt; 1 A     10292</span></span>
+<span><span class="co">#&gt; 2 S      7931</span></span>
+<span><span class="co">#&gt; 3 J      7817</span></span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+</div>
+<p><strong>J</strong> is the most common first letter for <em>babies</em> (John, James, Joseph, Jennifer, Jessica…), while <strong>A</strong> begins the most <em>distinct names</em>: lots of names, each less popular. Over time, compare <strong>proportions</strong>, since the number of babies changes a lot:</p>
+<div class="cell">
+<div class="sourceCode" id="cb37"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="va">letter_share</span> <span class="op">&lt;-</span> <span class="va">first_letters</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu">group_by</span><span class="op">(</span><span class="va">year</span>, <span class="va">first</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu">summarise</span><span class="op">(</span>babies <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/sum.html">sum</a></span><span class="op">(</span><span class="va">n</span><span class="op">)</span>, .groups <span class="op">=</span> <span class="st">"drop_last"</span><span class="op">)</span> <span class="op">|&gt;</span>   <span class="co"># still grouped by year</span></span>
+<span>  <span class="fu">mutate</span><span class="op">(</span>share <span class="op">=</span> <span class="va">babies</span> <span class="op">/</span> <span class="fu"><a href="https://rdrr.io/r/base/sum.html">sum</a></span><span class="op">(</span><span class="va">babies</span><span class="op">)</span><span class="op">)</span> <span class="op">|&gt;</span>                <span class="co"># share within each year</span></span>
+<span>  <span class="fu">ungroup</span><span class="op">(</span><span class="op">)</span></span>
+<span></span>
+<span><span class="va">letter_share</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu"><a href="https://rdrr.io/r/stats/filter.html">filter</a></span><span class="op">(</span><span class="va">first</span> <span class="op"><a href="https://rdrr.io/r/base/match.html">%in%</a></span> <span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span><span class="st">"J"</span>, <span class="st">"M"</span>, <span class="st">"A"</span>, <span class="st">"C"</span>, <span class="st">"K"</span><span class="op">)</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu">ggplot</span><span class="op">(</span><span class="fu">aes</span><span class="op">(</span>x <span class="op">=</span> <span class="va">year</span>, y <span class="op">=</span> <span class="va">share</span>, colour <span class="op">=</span> <span class="va">first</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
+<span>  <span class="fu">geom_line</span><span class="op">(</span><span class="op">)</span> <span class="op">+</span></span>
+<span>  <span class="fu">scale_y_continuous</span><span class="op">(</span>labels <span class="op">=</span> <span class="fu">label_percent</span><span class="op">(</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
+<span>  <span class="fu">labs</span><span class="op">(</span>x <span class="op">=</span> <span class="cn">NULL</span>, y <span class="op">=</span> <span class="st">"Share of babies"</span>, colour <span class="op">=</span> <span class="st">"First letter"</span><span class="op">)</span></span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output-display">
+<div>
+<figure class="figure"><p><a href="10-strings-dates_files/figure-html/unnamed-chunk-38-1.png" class="lightbox" data-gallery="quarto-lightbox-gallery-6"><img src="10-strings-dates_files/figure-html/unnamed-chunk-38-1.png" class="img-fluid figure-img" style="width:88.0%"></a></p>
+</figure>
+</div>
+</div>
+</div>
+<p>J leads in most years (80 of the 138), M led around the early 1900s, and A, which dipped to under 4% around 1950, has surged to about 14% and led since the early 2000s. K grew from about 1% to about 7% by the 1970s–90s, then eased off. The <code>"drop_last"</code> grouping keeps <code>year</code> as a group, so <code>sum(babies)</code> in the next line is the <em>yearly</em> total: the conditional-proportion pattern from <a href="08-pivoting.html" class="quarto-xref"><span>Chapter 8</span></a>. (Letters <em>anywhere</em> in names would need <code>str_count()</code> for each letter, a fun extension.)</p>
+</div>
+</div>
+</div>
+<p><strong>Exercise 6.</strong> Movies: title length vs rating; question marks; colons; numbers.</p>
+<div class="callout callout-style-default callout-tip callout-titled">
+<div class="callout-header d-flex align-content-center" data-bs-toggle="collapse" data-bs-target=".callout-11-contents" aria-controls="callout-11" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+Solution
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-11" class="callout-11-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<div class="cell">
+<div class="sourceCode" id="cb38"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="va">movies_t</span> <span class="op">&lt;-</span> <span class="va">movies</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu"><a href="https://rdrr.io/r/stats/filter.html">filter</a></span><span class="op">(</span><span class="va">votes</span> <span class="op">&gt;</span> <span class="fl">100</span><span class="op">)</span> <span class="op">|&gt;</span>     <span class="co"># ratings from a handful of votes are noise</span></span>
+<span>  <span class="fu">mutate</span><span class="op">(</span>title_length <span class="op">=</span> <span class="fu">str_length</span><span class="op">(</span><span class="va">title</span><span class="op">)</span><span class="op">)</span></span>
+<span></span>
+<span><span class="fu">ggplot</span><span class="op">(</span><span class="va">movies_t</span>, <span class="fu">aes</span><span class="op">(</span>x <span class="op">=</span> <span class="va">title_length</span>, y <span class="op">=</span> <span class="va">rating</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
+<span>  <span class="fu">geom_hex</span><span class="op">(</span><span class="op">)</span> <span class="op">+</span></span>
+<span>  <span class="fu">geom_smooth</span><span class="op">(</span>method <span class="op">=</span> <span class="st">"lm"</span>, colour <span class="op">=</span> <span class="st">"orange"</span><span class="op">)</span> <span class="op">+</span></span>
+<span>  <span class="fu">labs</span><span class="op">(</span>x <span class="op">=</span> <span class="st">"Title length (characters)"</span>, y <span class="op">=</span> <span class="st">"Average IMDb rating"</span>,</span>
+<span>       subtitle <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/paste.html">paste</a></span><span class="op">(</span><span class="st">"r ="</span>, <span class="fu"><a href="https://rdrr.io/r/base/Round.html">round</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/stats/cor.html">cor</a></span><span class="op">(</span><span class="va">movies_t</span><span class="op">$</span><span class="va">title_length</span>, <span class="va">movies_t</span><span class="op">$</span><span class="va">rating</span><span class="op">)</span>, <span class="fl">3</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output-display">
+<div>
+<figure class="figure"><p><a href="10-strings-dates_files/figure-html/unnamed-chunk-39-1.png" class="lightbox" data-gallery="quarto-lightbox-gallery-7"><img src="10-strings-dates_files/figure-html/unnamed-chunk-39-1.png" class="img-fluid figure-img" style="width:88.0%"></a></p>
+</figure>
+</div>
+</div>
+</div>
+<p>The relationship is essentially <strong>flat</strong>: knowing a title’s length tells you almost nothing about its rating. Thousands of overlapping points need <code>geom_hex()</code> (or <code>alpha</code>) to show density. Filtering on <code>votes</code> is a judgment call worth stating.</p>
+<div class="cell">
+<div class="sourceCode" id="cb39"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="va">movies_t</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu">mutate</span><span class="op">(</span>question <span class="op">=</span> <span class="fu">str_detect</span><span class="op">(</span><span class="va">title</span>, <span class="fu">fixed</span><span class="op">(</span><span class="st">"?"</span><span class="op">)</span><span class="op">)</span>,</span>
+<span>         colon    <span class="op">=</span> <span class="fu">str_detect</span><span class="op">(</span><span class="va">title</span>, <span class="st">":"</span><span class="op">)</span>,</span>
+<span>         number   <span class="op">=</span> <span class="fu">str_detect</span><span class="op">(</span><span class="va">title</span>, <span class="st">"[0-9]"</span><span class="op">)</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu">pivot_longer</span><span class="op">(</span><span class="va">question</span><span class="op">:</span><span class="va">number</span>, names_to <span class="op">=</span> <span class="st">"feature"</span>, values_to <span class="op">=</span> <span class="st">"has_it"</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu">group_by</span><span class="op">(</span><span class="va">feature</span>, <span class="va">has_it</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu">summarise</span><span class="op">(</span>n_movies <span class="op">=</span> <span class="fu">n</span><span class="op">(</span><span class="op">)</span>, mean_rating <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/mean.html">mean</a></span><span class="op">(</span><span class="va">rating</span><span class="op">)</span>, .groups <span class="op">=</span> <span class="st">"drop"</span><span class="op">)</span></span>
+<span><span class="co">#&gt; # A tibble: 6 × 4</span></span>
+<span><span class="co">#&gt;   feature  has_it n_movies mean_rating</span></span>
+<span><span class="co">#&gt;   &lt;chr&gt;    &lt;lgl&gt;     &lt;int&gt;       &lt;dbl&gt;</span></span>
+<span><span class="co">#&gt; 1 colon    FALSE     15100        6.14</span></span>
+<span><span class="co">#&gt; 2 colon    TRUE        531        5.59</span></span>
+<span><span class="co">#&gt; 3 number   FALSE     15062        6.14</span></span>
+<span><span class="co">#&gt; 4 number   TRUE        569        5.49</span></span>
+<span><span class="co">#&gt; 5 question FALSE     15562        6.12</span></span>
+<span><span class="co">#&gt; 6 question TRUE         69        5.95</span></span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+</div>
+<p><code>fixed("?")</code> is essential: a bare <code>"?"</code> errors. Colons often mark sequels and franchise subtitles (“Star Wars: Episode…”), and digits catch sequels (“2”, “III” won’t match!) and years. Titles with a colon or a digit average about <strong>half a point lower</strong> (roughly 5.5–5.6 vs 6.1). That’s consistent with sequels and franchise entries rating below originals, though a digit also catches years and other numbers. Question-mark titles are only slightly lower, and there are just 69 of them, so don’t read much into that one. These are associations in IMDb’s user ratings, not effects of the title.</p>
+</div>
+</div>
+</div>
+</section></section><section id="splitting-and-combining-columns" class="level2" data-number="10.3"><h2 data-number="10.3" class="anchored" data-anchor-id="splitting-and-combining-columns">
+<span class="header-section-number">10.3</span> Splitting and combining columns</h2>
+<section id="one-column-holding-two-values" class="level3"><h3 class="anchored" data-anchor-id="one-column-holding-two-values">One column holding two values</h3>
+<div class="cell">
+<div class="sourceCode" id="cb40"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="va">courses</span> <span class="op">&lt;-</span> <span class="fu">tibble</span><span class="op">(</span>course <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span><span class="st">"STAT-7500"</span>, <span class="st">"MAT-1505"</span>, <span class="st">"CSC-1051"</span><span class="op">)</span><span class="op">)</span></span>
+<span></span>
+<span><span class="va">courses</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu">separate_wider_delim</span><span class="op">(</span><span class="va">course</span>, delim <span class="op">=</span> <span class="st">"-"</span>, names <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span><span class="st">"dept"</span>, <span class="st">"number"</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="co">#&gt; # A tibble: 3 × 2</span></span>
+<span><span class="co">#&gt;   dept  number</span></span>
+<span><span class="co">#&gt;   &lt;chr&gt; &lt;chr&gt; </span></span>
+<span><span class="co">#&gt; 1 STAT  7500  </span></span>
+<span><span class="co">#&gt; 2 MAT   1505  </span></span>
+<span><span class="co">#&gt; 3 CSC   1051</span></span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+</div>
+<p><code>separate_wider_delim()</code> (tidyr) splits one column into several at a <strong>delimiter</strong>. You’ll see <code>separate()</code> in older code online. It still works, but it has been superseded by the <code>separate_wider_*()</code> family.</p>
+<p>Note <code>number</code> is still <code>&lt;chr&gt;</code>: splitting text gives text. Convert afterwards if needed (<code>mutate(number = as.numeric(number))</code>).</p>
+</section><section id="when-the-pieces-dont-line-up" class="level3"><h3 class="anchored" data-anchor-id="when-the-pieces-dont-line-up">When the pieces don’t line up</h3>
+<div class="cell">
+<div class="sourceCode" id="cb41"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="va">addresses</span> <span class="op">&lt;-</span> <span class="fu">tibble</span><span class="op">(</span>addr <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span><span class="st">"800 Lancaster Ave"</span>, <span class="st">"1 Main St"</span>, <span class="st">"30 South Ithan Ave"</span><span class="op">)</span><span class="op">)</span></span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+</div>
+<p>Splitting on <code>" "</code> gives 3, 3 and 4 pieces, so <code>separate_wider_delim()</code> errors unless you say what to do with extras. <code>too_many = "merge"</code> keeps everything after the last split together:</p>
+<div class="cell">
+<div class="sourceCode" id="cb42"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="va">addresses</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu">separate_wider_delim</span><span class="op">(</span><span class="va">addr</span>, delim <span class="op">=</span> <span class="st">" "</span>, too_many <span class="op">=</span> <span class="st">"merge"</span>,</span>
+<span>                       names <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span><span class="st">"number"</span>, <span class="st">"street"</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="co">#&gt; # A tibble: 3 × 2</span></span>
+<span><span class="co">#&gt;   number street         </span></span>
+<span><span class="co">#&gt;   &lt;chr&gt;  &lt;chr&gt;          </span></span>
+<span><span class="co">#&gt; 1 800    Lancaster Ave  </span></span>
+<span><span class="co">#&gt; 2 1      Main St        </span></span>
+<span><span class="co">#&gt; 3 30     South Ithan Ave</span></span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+</div>
+<p>(The opposite problem, too <em>few</em> pieces, is handled by <code>too_few = "align_start"</code>, which fills the missing pieces with <code>NA</code>.)</p>
+</section><section id="text-that-should-be-numbers" class="level3"><h3 class="anchored" data-anchor-id="text-that-should-be-numbers">Text that should be numbers</h3>
+<p><code>parse_number()</code> (readr) drops non-numeric characters <strong>before and after</strong> the first number, and understands thousands separators:</p>
+<div class="cell">
+<div class="sourceCode" id="cb43"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="fu">parse_number</span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span><span class="st">"$20.00"</span>, <span class="st">"45 min"</span>, <span class="st">"1,250"</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="co">#&gt; [1]   20   45 1250</span></span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+</div>
+<div class="cell">
+<div class="sourceCode" id="cb44"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="va">times</span> <span class="op">&lt;-</span> <span class="fu">tibble</span><span class="op">(</span>time <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span><span class="st">"2h 15m"</span>, <span class="st">"1h 5m"</span><span class="op">)</span><span class="op">)</span></span>
+<span></span>
+<span><span class="va">times</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu">separate_wider_delim</span><span class="op">(</span><span class="va">time</span>, delim <span class="op">=</span> <span class="st">" "</span>, names <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span><span class="st">"hours"</span>, <span class="st">"minutes"</span><span class="op">)</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu">mutate</span><span class="op">(</span>total_min <span class="op">=</span> <span class="fu">parse_number</span><span class="op">(</span><span class="va">hours</span><span class="op">)</span> <span class="op">*</span> <span class="fl">60</span> <span class="op">+</span> <span class="fu">parse_number</span><span class="op">(</span><span class="va">minutes</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="co">#&gt; # A tibble: 2 × 3</span></span>
+<span><span class="co">#&gt;   hours minutes total_min</span></span>
+<span><span class="co">#&gt;   &lt;chr&gt; &lt;chr&gt;       &lt;dbl&gt;</span></span>
+<span><span class="co">#&gt; 1 2h    15m           135</span></span>
+<span><span class="co">#&gt; 2 1h    5m             65</span></span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+</div>
+<p>Contrast <code>as.numeric("$20.00")</code>, which gives <code>NA</code> with a warning (<a href="09-cleaning.html" class="quarto-xref"><span>Chapter 9</span></a>).</p>
+</section><section id="unite-the-reverse" class="level3"><h3 class="anchored" data-anchor-id="unite-the-reverse">
+<code>unite()</code>: the reverse</h3>
+<div class="cell">
+<div class="sourceCode" id="cb45"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="fu">tibble</span><span class="op">(</span>dept <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span><span class="st">"STAT"</span>, <span class="st">"MAT"</span><span class="op">)</span>, number <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span><span class="fl">7500</span>, <span class="fl">1505</span><span class="op">)</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu">unite</span><span class="op">(</span>col <span class="op">=</span> <span class="st">"course"</span>, <span class="va">dept</span>, <span class="va">number</span>, sep <span class="op">=</span> <span class="st">"-"</span><span class="op">)</span></span>
+<span><span class="co">#&gt; # A tibble: 2 × 1</span></span>
+<span><span class="co">#&gt;   course   </span></span>
+<span><span class="co">#&gt;   &lt;chr&gt;    </span></span>
+<span><span class="co">#&gt; 1 STAT-7500</span></span>
+<span><span class="co">#&gt; 2 MAT-1505</span></span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+</div>
+<p><code>unite()</code> pastes columns together <em>inside a data frame</em>; it’s the data-frame version of <code><a href="https://rdrr.io/r/base/paste.html">paste()</a></code>. (You met it in the hotels example in <a href="09-cleaning.html" class="quarto-xref"><span>Chapter 9</span></a>.)</p>
+</section><section id="data-spread-across-excel-sheets" class="level3"><h3 class="anchored" data-anchor-id="data-spread-across-excel-sheets">Data spread across Excel sheets</h3>
+<div class="cell">
+<div class="sourceCode" id="cb46"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="va">path</span> <span class="op">&lt;-</span> <span class="st">"data/roster.xlsx"</span></span>
+<span><span class="fu">excel_sheets</span><span class="op">(</span><span class="va">path</span><span class="op">)</span>                     <span class="co"># list the sheet names</span></span>
+<span></span>
+<span><span class="va">sheet_a</span> <span class="op">&lt;-</span> <span class="fu">read_excel</span><span class="op">(</span><span class="va">path</span>, sheet <span class="op">=</span> <span class="st">"Sheet A"</span><span class="op">)</span></span>
+<span><span class="va">sheet_b</span> <span class="op">&lt;-</span> <span class="fu">read_excel</span><span class="op">(</span><span class="va">path</span>, sheet <span class="op">=</span> <span class="st">"Sheet B"</span><span class="op">)</span></span>
+<span></span>
+<span><span class="fu">bind_rows</span><span class="op">(</span>A <span class="op">=</span> <span class="va">sheet_a</span>, B <span class="op">=</span> <span class="va">sheet_b</span>, .id <span class="op">=</span> <span class="st">"source"</span><span class="op">)</span></span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+</div>
+<p><code>bind_rows()</code> stacks data frames <strong>with the same columns</strong> (matched by name). Naming the inputs and setting <code>.id</code> adds a column recording which data frame each row came from. Otherwise that information, often a variable in its own right, is lost.</p>
+</section></section><section id="case-study-the-phillies-roster" class="level2" data-number="10.4"><h2 data-number="10.4" class="anchored" data-anchor-id="case-study-the-phillies-roster">
+<span class="header-section-number">10.4</span> Case study: the Phillies roster</h2>
+<p>The 2025 Phillies roster is one Excel file with four sheets (Pitchers, Catchers, Outfielders, Infielders), each with <code>Name</code>, <code>B/T</code>, <code>Ht</code>, <code>Wt</code> and <code>DOB</code> columns.</p>
+<div class="callout callout-style-default callout-note callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+Your turn (in class)
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p><strong>List every cleaning step</strong> you’d need to get these data into one tidy, analysis-ready data frame. Don’t worry about exact code yet.</p>
+</div>
+</div>
+<p>Look before planning:</p>
+<div class="cell">
+<div class="sourceCode" id="cb47"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="va">path</span> <span class="op">&lt;-</span> <span class="st">"data/Phillies_2025.xlsx"</span></span>
+<span><span class="fu">excel_sheets</span><span class="op">(</span><span class="va">path</span><span class="op">)</span></span>
+<span><span class="co">#&gt; [1] "Pitchers"    "Catchers"    "Outfielders" "Infielders"</span></span>
+<span><span class="fu">read_excel</span><span class="op">(</span><span class="va">path</span>, sheet <span class="op">=</span> <span class="st">"Catchers"</span><span class="op">)</span></span>
+<span><span class="co">#&gt; # A tibble: 3 × 5</span></span>
+<span><span class="co">#&gt;   Name              `B/T` Ht           Wt DOB                </span></span>
+<span><span class="co">#&gt;   &lt;chr&gt;             &lt;chr&gt; &lt;chr&gt;     &lt;dbl&gt; &lt;dttm&gt;             </span></span>
+<span><span class="co">#&gt; 1 Rafael Marchán&nbsp;13 S/R   "5' 9\""    170 1999-02-25 00:00:00</span></span>
+<span><span class="co">#&gt; 2 J.T. Realmuto&nbsp;10  R/R   "6' 0\""    212 1991-03-18 00:00:00</span></span>
+<span><span class="co">#&gt; 3 Garrett Stubbs&nbsp;21 L/R   "5' 10\""   170 1993-05-26 00:00:00</span></span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+</div>
+<div class="callout callout-style-default callout-tip callout-titled">
+<div class="callout-header d-flex align-content-center" data-bs-toggle="collapse" data-bs-target=".callout-13-contents" aria-controls="callout-13" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+Solution: the plan
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-13" class="callout-13-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<ol type="1">
+<li>
+<strong>Read all four sheets and stack them</strong>, keeping the sheet name as a <code>position</code> variable (it’s information, not just a file location).</li>
+<li>
+<strong>Fix names:</strong> <code>B/T</code> isn’t syntactic; <code>clean_names()</code> or <code>rename()</code>.</li>
+<li>
+<strong>Split <code>Name</code>:</strong> each cell holds the player’s name <em>and</em> jersey number (“Bryce Harper 3”), separated by a <strong>non-breaking space</strong> (<code>\u00a0</code>, an invisible character copied from a web page). An ordinary <code>" "</code> won’t split it.</li>
+<li>
+<strong>Split <code>B/T</code></strong> into <code>bats</code> and <code>throws</code> at <code>"/"</code> (values R, L, S = switch).</li>
+<li>
+<strong>Convert height</strong> <code>6' 2"</code> to a single number (inches): split feet and inches, <code>parse_number()</code> each, then <code>feet * 12 + inches</code>.</li>
+<li>
+<strong><code>DOB</code></strong> arrives as a date-<em>time</em> (<code>&lt;dttm&gt;</code>) at midnight; convert to a <code>Date</code> and compute <strong>age</strong> on a reference date.</li>
+<li>
+<strong>Check:</strong> row counts before/after stacking, no new <code>NA</code>s from parsing, plausible ranges for height, weight and age.</li>
+</ol>
+</div>
+</div>
+</div>
+<div class="callout callout-style-default callout-tip callout-titled">
+<div class="callout-header d-flex align-content-center" data-bs-toggle="collapse" data-bs-target=".callout-14-contents" aria-controls="callout-14" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+Solution: the code
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-14" class="callout-14-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<div class="cell">
+<div class="sourceCode" id="cb48"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="va">roster</span> <span class="op">&lt;-</span> <span class="fu">excel_sheets</span><span class="op">(</span><span class="va">path</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu">set_names</span><span class="op">(</span><span class="op">)</span> <span class="op">|&gt;</span>                                 <span class="co"># name each element by its sheet</span></span>
+<span>  <span class="fu">map</span><span class="op">(</span>\<span class="op">(</span><span class="va">s</span><span class="op">)</span> <span class="fu">read_excel</span><span class="op">(</span><span class="va">path</span>, sheet <span class="op">=</span> <span class="va">s</span><span class="op">)</span><span class="op">)</span> <span class="op">|&gt;</span>       <span class="co"># read every sheet into a list</span></span>
+<span>  <span class="fu">list_rbind</span><span class="op">(</span>names_to <span class="op">=</span> <span class="st">"position"</span><span class="op">)</span> <span class="op">|&gt;</span>           <span class="co"># stack; sheet name -&gt; position</span></span>
+<span>  <span class="fu">janitor</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/janitor/man/clean_names.html">clean_names</a></span><span class="op">(</span><span class="op">)</span> <span class="op">|&gt;</span>                      <span class="co"># B/T -&gt; b_t, Ht -&gt; ht, ...</span></span>
+<span>  <span class="fu">separate_wider_delim</span><span class="op">(</span><span class="va">name</span>, delim <span class="op">=</span> <span class="st">"\u00a0"</span>,</span>
+<span>                       names <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span><span class="st">"name"</span>, <span class="st">"jersey"</span><span class="op">)</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu">separate_wider_delim</span><span class="op">(</span><span class="va">b_t</span>, delim <span class="op">=</span> <span class="st">"/"</span>, names <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span><span class="st">"bats"</span>, <span class="st">"throws"</span><span class="op">)</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu">separate_wider_delim</span><span class="op">(</span><span class="va">ht</span>, delim <span class="op">=</span> <span class="st">"' "</span>, names <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span><span class="st">"feet"</span>, <span class="st">"inches"</span><span class="op">)</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu">mutate</span><span class="op">(</span></span>
+<span>    jersey    <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/integer.html">as.integer</a></span><span class="op">(</span><span class="va">jersey</span><span class="op">)</span>,</span>
+<span>    height_in <span class="op">=</span> <span class="fu">parse_number</span><span class="op">(</span><span class="va">feet</span><span class="op">)</span> <span class="op">*</span> <span class="fl">12</span> <span class="op">+</span> <span class="fu">parse_number</span><span class="op">(</span><span class="va">inches</span><span class="op">)</span>,</span>
+<span>    dob       <span class="op">=</span> <span class="fu">as_date</span><span class="op">(</span><span class="va">dob</span><span class="op">)</span>,</span>
+<span>    age       <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/numeric.html">as.numeric</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/difftime.html">difftime</a></span><span class="op">(</span><span class="fu">ymd</span><span class="op">(</span><span class="st">"2025-10-01"</span><span class="op">)</span>, <span class="va">dob</span>, units <span class="op">=</span> <span class="st">"days"</span><span class="op">)</span><span class="op">)</span> <span class="op">/</span> <span class="fl">365.25</span>,</span>
+<span>    position  <span class="op">=</span> <span class="fu">str_remove</span><span class="op">(</span><span class="va">position</span>, <span class="st">"s$"</span><span class="op">)</span>       <span class="co"># "Pitchers" -&gt; "Pitcher"</span></span>
+<span>  <span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu">select</span><span class="op">(</span><span class="va">position</span>, <span class="va">name</span>, <span class="va">jersey</span>, <span class="va">bats</span>, <span class="va">throws</span>, <span class="va">height_in</span>, weight <span class="op">=</span> <span class="va">wt</span>, <span class="va">dob</span>, <span class="va">age</span><span class="op">)</span></span>
+<span></span>
+<span><span class="va">roster</span></span>
+<span><span class="co">#&gt; # A tibble: 28 × 9</span></span>
+<span><span class="co">#&gt;   position name            jersey bats  throws height_in weight dob          age</span></span>
+<span><span class="co">#&gt;   &lt;chr&gt;    &lt;chr&gt;            &lt;int&gt; &lt;chr&gt; &lt;chr&gt;      &lt;dbl&gt;  &lt;dbl&gt; &lt;date&gt;     &lt;dbl&gt;</span></span>
+<span><span class="co">#&gt; 1 Pitcher  Tanner Banks        58 R     L             73    205 1991-10-24  33.9</span></span>
+<span><span class="co">#&gt; 2 Pitcher  Walker Buehler      31 R     R             74    185 1994-07-28  31.2</span></span>
+<span><span class="co">#&gt; 3 Pitcher  Jhoan Duran         59 R     R             77    230 1998-01-08  27.7</span></span>
+<span><span class="co">#&gt; 4 Pitcher  Orion Kerkering     50 R     R             74    204 2001-04-04  24.5</span></span>
+<span><span class="co">#&gt; 5 Pitcher  Max Lazar           60 R     R             73    200 1999-06-03  26.3</span></span>
+<span><span class="co">#&gt; 6 Pitcher  Jesús Luzardo       44 L     L             72    218 1997-09-30  28.0</span></span>
+<span><span class="co">#&gt; # ℹ 22 more rows</span></span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+</div>
+<p><code>set_names() |&gt; map() |&gt; list_rbind(names_to =)</code> is the “any number of sheets” version of <code>bind_rows(Pitchers = ..., Catchers = ..., .id = "position")</code>. It reads every sheet without typing their names. (<code>str_remove(position, "s$")</code> uses the regex anchor <code>$</code>, “at the end”.)</p>
+<p><strong>Checks:</strong></p>
+<div class="cell">
+<div class="sourceCode" id="cb49"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/nrow.html">nrow</a></span><span class="op">(</span><span class="va">roster</span><span class="op">)</span> <span class="op">==</span> <span class="fu"><a href="https://rdrr.io/r/base/sum.html">sum</a></span><span class="op">(</span><span class="fu">map_int</span><span class="op">(</span><span class="fu">excel_sheets</span><span class="op">(</span><span class="va">path</span><span class="op">)</span>, \<span class="op">(</span><span class="va">s</span><span class="op">)</span> <span class="fu"><a href="https://rdrr.io/r/base/nrow.html">nrow</a></span><span class="op">(</span><span class="fu">read_excel</span><span class="op">(</span><span class="va">path</span>, sheet <span class="op">=</span> <span class="va">s</span><span class="op">)</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="co">#&gt; [1] TRUE</span></span>
+<span><span class="va">roster</span> <span class="op">|&gt;</span> <span class="fu">summarise</span><span class="op">(</span><span class="fu">across</span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span><span class="va">jersey</span>, <span class="va">height_in</span>, <span class="va">weight</span>, <span class="va">age</span><span class="op">)</span>, \<span class="op">(</span><span class="va">x</span><span class="op">)</span> <span class="fu"><a href="https://rdrr.io/r/base/sum.html">sum</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/NA.html">is.na</a></span><span class="op">(</span><span class="va">x</span><span class="op">)</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="co">#&gt; # A tibble: 1 × 4</span></span>
+<span><span class="co">#&gt;   jersey height_in weight   age</span></span>
+<span><span class="co">#&gt;    &lt;int&gt;     &lt;int&gt;  &lt;int&gt; &lt;int&gt;</span></span>
+<span><span class="co">#&gt; 1      0         0      0     0</span></span>
+<span><span class="va">roster</span> <span class="op">|&gt;</span> <span class="fu">summarise</span><span class="op">(</span><span class="fu">across</span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span><span class="va">height_in</span>, <span class="va">weight</span>, <span class="va">age</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/base/list.html">list</a></span><span class="op">(</span>min <span class="op">=</span> <span class="va">min</span>, max <span class="op">=</span> <span class="va">max</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="co">#&gt; # A tibble: 1 × 6</span></span>
+<span><span class="co">#&gt;   height_in_min height_in_max weight_min weight_max age_min age_max</span></span>
+<span><span class="co">#&gt;           &lt;dbl&gt;         &lt;dbl&gt;      &lt;dbl&gt;      &lt;dbl&gt;   &lt;dbl&gt;   &lt;dbl&gt;</span></span>
+<span><span class="co">#&gt; 1            67            78        153        235    24.5    40.5</span></span>
+<span><span class="va">roster</span> <span class="op">|&gt;</span> <span class="fu">count</span><span class="op">(</span><span class="va">position</span><span class="op">)</span></span>
+<span><span class="co">#&gt; # A tibble: 4 × 2</span></span>
+<span><span class="co">#&gt;   position       n</span></span>
+<span><span class="co">#&gt;   &lt;chr&gt;      &lt;int&gt;</span></span>
+<span><span class="co">#&gt; 1 Catcher        3</span></span>
+<span><span class="co">#&gt; 2 Infielder      5</span></span>
+<span><span class="co">#&gt; 3 Outfielder     6</span></span>
+<span><span class="co">#&gt; 4 Pitcher       14</span></span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+</div>
+<p>All rows survived the stacking (28 = 14 + 3 + 6 + 5), no values failed to parse, and the ranges are plausible for MLB players (67–78 inches, i.e.&nbsp;5’7”–6’6”; 153–235 lb; ages about 24–40). Now the data can answer questions like “are pitchers taller than position players?”:</p>
+<div class="cell">
+<div class="sourceCode" id="cb50"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="va">roster</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu">group_by</span><span class="op">(</span><span class="va">position</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu">summarise</span><span class="op">(</span>n <span class="op">=</span> <span class="fu">n</span><span class="op">(</span><span class="op">)</span>, mean_height <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/mean.html">mean</a></span><span class="op">(</span><span class="va">height_in</span><span class="op">)</span>, mean_weight <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/mean.html">mean</a></span><span class="op">(</span><span class="va">weight</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="co">#&gt; # A tibble: 4 × 4</span></span>
+<span><span class="co">#&gt;   position       n mean_height mean_weight</span></span>
+<span><span class="co">#&gt;   &lt;chr&gt;      &lt;int&gt;       &lt;dbl&gt;       &lt;dbl&gt;</span></span>
+<span><span class="co">#&gt; 1 Catcher        3        70.3        184 </span></span>
+<span><span class="co">#&gt; 2 Infielder      5        71          188.</span></span>
+<span><span class="co">#&gt; 3 Outfielder     6        73.7        216.</span></span>
+<span><span class="co">#&gt; 4 Pitcher       14        74.4        209</span></span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+</div>
+</div>
+</div>
+</div>
+<div class="callout callout-style-default callout-warning callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+Invisible characters
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>If a split or match mysteriously fails on text copied from the web, suspect a non-breaking space (<code>\u00a0</code>), a tab, or trailing whitespace. <code>str_trim()</code> removes leading/trailing whitespace; <code>str_squish()</code> also collapses internal runs of spaces. To <em>see</em> what’s really there, <code>charToRaw(x[1])</code> shows the bytes (<code>c2 a0</code> is a non-breaking space).</p>
+</div>
+</div>
+</section><section id="more-on-dates-and-times" class="level2" data-number="10.5"><h2 data-number="10.5" class="anchored" data-anchor-id="more-on-dates-and-times">
+<span class="header-section-number">10.5</span> More on dates and times</h2>
+<section id="recap-parse-first-with-a-time-zone" class="level3"><h3 class="anchored" data-anchor-id="recap-parse-first-with-a-time-zone">Recap: parse first, with a time zone</h3>
+<p><a href="09-cleaning.html" class="quarto-xref"><span>Chapter 9</span></a>: match the parser to the <strong>input</strong> format. For date-<em>times</em>, also give the <strong>time zone</strong> the source records in (check its documentation):</p>
+<div class="cell">
+<div class="sourceCode" id="cb51"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="va">trips</span> <span class="op">&lt;-</span> <span class="fu">tibble</span><span class="op">(</span></span>
+<span>  start_time <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span><span class="st">"2025-03-07 08:15:00"</span>, <span class="st">"2025-03-08 17:42:00"</span>, <span class="st">"2025-03-09 23:55:00"</span><span class="op">)</span>,</span>
+<span>  end_time   <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span><span class="st">"2025-03-07 08:32:30"</span>, <span class="st">"2025-03-08 18:10:00"</span>, <span class="st">"2025-03-10 00:20:00"</span><span class="op">)</span></span>
+<span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu">mutate</span><span class="op">(</span><span class="fu">across</span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span><span class="va">start_time</span>, <span class="va">end_time</span><span class="op">)</span>,</span>
+<span>                \<span class="op">(</span><span class="va">x</span><span class="op">)</span> <span class="fu">ymd_hms</span><span class="op">(</span><span class="va">x</span>, tz <span class="op">=</span> <span class="st">"America/New_York"</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="va">trips</span></span>
+<span><span class="co">#&gt; # A tibble: 3 × 2</span></span>
+<span><span class="co">#&gt;   start_time          end_time           </span></span>
+<span><span class="co">#&gt;   &lt;dttm&gt;              &lt;dttm&gt;             </span></span>
+<span><span class="co">#&gt; 1 2025-03-07 08:15:00 2025-03-07 08:32:30</span></span>
+<span><span class="co">#&gt; 2 2025-03-08 17:42:00 2025-03-08 18:10:00</span></span>
+<span><span class="co">#&gt; 3 2025-03-09 23:55:00 2025-03-10 00:20:00</span></span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+</div>
+<p><code>across(cols, fn)</code> applies the same function to several columns at once. <code>\(x) ymd_hms(x, ...)</code> is an anonymous function: “for each column <code>x</code>, do this.” Here we assume local Philadelphia time. Without <code>tz</code>, lubridate assumes UTC, which shifts every hour-of-day calculation by 4–5 hours.</p>
+</section><section id="pull-out-the-pieces-you-need" class="level3"><h3 class="anchored" data-anchor-id="pull-out-the-pieces-you-need">Pull out the pieces you need</h3>
+<div class="cell">
+<div class="sourceCode" id="cb52"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="va">trips</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu">mutate</span><span class="op">(</span></span>
+<span>    date    <span class="op">=</span> <span class="fu">as_date</span><span class="op">(</span><span class="va">start_time</span><span class="op">)</span>,</span>
+<span>    month   <span class="op">=</span> <span class="fu">month</span><span class="op">(</span><span class="va">start_time</span>, label <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span>,</span>
+<span>    weekday <span class="op">=</span> <span class="fu">wday</span><span class="op">(</span><span class="va">start_time</span>, label <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span>,</span>
+<span>    hour    <span class="op">=</span> <span class="fu">hour</span><span class="op">(</span><span class="va">start_time</span><span class="op">)</span></span>
+<span>  <span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu">select</span><span class="op">(</span><span class="op">-</span><span class="va">end_time</span><span class="op">)</span></span>
+<span><span class="co">#&gt; # A tibble: 3 × 5</span></span>
+<span><span class="co">#&gt;   start_time          date       month weekday  hour</span></span>
+<span><span class="co">#&gt;   &lt;dttm&gt;              &lt;date&gt;     &lt;ord&gt; &lt;ord&gt;   &lt;int&gt;</span></span>
+<span><span class="co">#&gt; 1 2025-03-07 08:15:00 2025-03-07 Mar   Fri         8</span></span>
+<span><span class="co">#&gt; 2 2025-03-08 17:42:00 2025-03-08 Mar   Sat        17</span></span>
+<span><span class="co">#&gt; 3 2025-03-09 23:55:00 2025-03-09 Mar   Sun        23</span></span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+</div>
+<p><code>label = TRUE</code> returns an <strong>ordered factor</strong> (<code>&lt;ord&gt;</code>), so months and weekdays plot in calendar order, not alphabetically. That’s exactly the level-order issue from <a href="09-cleaning.html" class="quarto-xref"><span>Chapter 9</span></a>, solved for you.</p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 50%">
+<col style="width: 50%">
+</colgroup>
+<thead><tr class="header">
+<th style="text-align: left;">Function</th>
+<th style="text-align: left;">Returns</th>
+</tr></thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;"><code>as_date(dt)</code></td>
+<td style="text-align: left;">the <code>Date</code> part of a date-time</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">
+<code>year()</code>, <code>month()</code>, <code>day()</code>
+</td>
+<td style="text-align: left;">numeric components (<code>month(x, label = TRUE)</code> for Jan, Feb, …)</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><code>wday(x, label = TRUE)</code></td>
+<td style="text-align: left;">day of week (Sun, Mon, …); numeric <code>wday()</code> has Sunday = 1</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">
+<code>yday()</code>, <code>week()</code>
+</td>
+<td style="text-align: left;">day of year, week of year</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">
+<code>hour()</code>, <code>minute()</code>, <code>second()</code>
+</td>
+<td style="text-align: left;">time components</td>
+</tr>
+</tbody>
+</table></section><section id="weekday-or-weekend" class="level3"><h3 class="anchored" data-anchor-id="weekday-or-weekend">Weekday or weekend?</h3>
+<div class="cell">
+<div class="sourceCode" id="cb53"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="va">trips</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu">mutate</span><span class="op">(</span>weekday <span class="op">=</span> <span class="fu">wday</span><span class="op">(</span><span class="va">start_time</span>, label <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span>,</span>
+<span>         weekend <span class="op">=</span> <span class="va">weekday</span> <span class="op"><a href="https://rdrr.io/r/base/match.html">%in%</a></span> <span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span><span class="st">"Sat"</span>, <span class="st">"Sun"</span><span class="op">)</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu">select</span><span class="op">(</span><span class="va">start_time</span>, <span class="va">weekday</span>, <span class="va">weekend</span><span class="op">)</span></span>
+<span><span class="co">#&gt; # A tibble: 3 × 3</span></span>
+<span><span class="co">#&gt;   start_time          weekday weekend</span></span>
+<span><span class="co">#&gt;   &lt;dttm&gt;              &lt;ord&gt;   &lt;lgl&gt;  </span></span>
+<span><span class="co">#&gt; 1 2025-03-07 08:15:00 Fri     FALSE  </span></span>
+<span><span class="co">#&gt; 2 2025-03-08 17:42:00 Sat     TRUE   </span></span>
+<span><span class="co">#&gt; 3 2025-03-09 23:55:00 Sun     TRUE</span></span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+</div>
+<p><strong>Check by hand:</strong> look up one date on a calendar and confirm R agrees. (7 March 2025 was a Friday.)</p>
+</section><section id="when-files-disagree-on-format" class="level3"><h3 class="anchored" data-anchor-id="when-files-disagree-on-format">When files disagree on format</h3>
+<p>Different files (say, different quarters of a dataset) may write the same moment differently:</p>
+<div class="cell">
+<div class="sourceCode" id="cb54"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="va">x</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span><span class="st">"2025-03-07 08:15:00"</span>, <span class="st">"3/8/2025 17:42"</span><span class="op">)</span></span>
+<span><span class="fu">ymd_hms</span><span class="op">(</span><span class="va">x</span><span class="op">)</span></span>
+<span><span class="co">#&gt; Warning: 1 failed to parse.</span></span>
+<span><span class="co">#&gt; [1] "2025-03-07 08:15:00 UTC" NA</span></span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+</div>
+<p><code>parse_date_time()</code> accepts several candidate formats via <code>orders</code> (letters: <code>y m d</code> for the date, <code>H M S</code> for the time):</p>
+<div class="cell">
+<div class="sourceCode" id="cb55"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="fu">parse_date_time</span><span class="op">(</span><span class="va">x</span>, orders <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span><span class="st">"ymd HMS"</span>, <span class="st">"mdy HM"</span><span class="op">)</span>, tz <span class="op">=</span> <span class="st">"America/New_York"</span><span class="op">)</span></span>
+<span><span class="co">#&gt; [1] "2025-03-07 08:15:00 EST" "2025-03-08 17:42:00 EST"</span></span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+</div>
+</section><section id="always-check-what-parsing-did" class="level3"><h3 class="anchored" data-anchor-id="always-check-what-parsing-did">Always check what parsing did</h3>
+<p>A failed parse becomes <code>NA</code>, usually with only a warning that’s easy to miss in a long render. Keep the raw column, parse into a new one, and compare:</p>
+<div class="cell">
+<div class="sourceCode" id="cb56"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="va">trips_raw</span> <span class="op">&lt;-</span> <span class="fu">tibble</span><span class="op">(</span>start_time_raw <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span><span class="st">"2025-03-07 08:15:00"</span>, <span class="st">"3/8/2025 17:42"</span>, <span class="cn">NA</span><span class="op">)</span><span class="op">)</span></span>
+<span></span>
+<span><span class="va">trips_parsed</span> <span class="op">&lt;-</span> <span class="va">trips_raw</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu">mutate</span><span class="op">(</span>start_time <span class="op">=</span> <span class="fu">ymd_hms</span><span class="op">(</span><span class="va">start_time_raw</span>, tz <span class="op">=</span> <span class="st">"America/New_York"</span>, quiet <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span><span class="op">)</span></span>
+<span></span>
+<span><span class="va">trips_parsed</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu">summarise</span><span class="op">(</span>raw_missing    <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/sum.html">sum</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/NA.html">is.na</a></span><span class="op">(</span><span class="va">start_time_raw</span><span class="op">)</span><span class="op">)</span>,</span>
+<span>            parsed_missing <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/sum.html">sum</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/NA.html">is.na</a></span><span class="op">(</span><span class="va">start_time</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="co">#&gt; # A tibble: 1 × 2</span></span>
+<span><span class="co">#&gt;   raw_missing parsed_missing</span></span>
+<span><span class="co">#&gt;         &lt;int&gt;          &lt;int&gt;</span></span>
+<span><span class="co">#&gt; 1           1              2</span></span>
+<span></span>
+<span><span class="va">trips_parsed</span> <span class="op">|&gt;</span> <span class="fu"><a href="https://rdrr.io/r/stats/filter.html">filter</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/NA.html">is.na</a></span><span class="op">(</span><span class="va">start_time</span><span class="op">)</span>, <span class="op">!</span><span class="fu"><a href="https://rdrr.io/r/base/NA.html">is.na</a></span><span class="op">(</span><span class="va">start_time_raw</span><span class="op">)</span><span class="op">)</span>   <span class="co"># the failures</span></span>
+<span><span class="co">#&gt; # A tibble: 1 × 2</span></span>
+<span><span class="co">#&gt;   start_time_raw start_time</span></span>
+<span><span class="co">#&gt;   &lt;chr&gt;          &lt;dttm&gt;    </span></span>
+<span><span class="co">#&gt; 1 3/8/2025 17:42 NA</span></span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+</div>
+<ul>
+<li>If <code>parsed_missing</code> &gt; <code>raw_missing</code>, some values failed to parse: find those rows and look at them.</li>
+<li>Check the earliest and latest dates (<code><a href="https://rdrr.io/r/base/Extremes.html">min()</a></code>, <code><a href="https://rdrr.io/r/base/Extremes.html">max()</a></code>): do they match the files you read?</li>
+<li>If <code>bind_rows()</code> complains it <strong>can’t combine <code>&lt;datetime&gt;</code> and <code>&lt;character&gt;</code></strong>, the files were read with different types (readr guessed differently). Make the types match before stacking: parse each, or read all with <code>col_types</code>.</li>
+</ul></section><section id="time-between-two-date-times" class="level3"><h3 class="anchored" data-anchor-id="time-between-two-date-times">Time between two date-times</h3>
+<p>Subtracting date-times gives a <strong>difftime</strong>, whose units R picks automatically (seconds, minutes, hours, days…), which is dangerous inside a column. Choose the units yourself:</p>
+<div class="cell">
+<div class="sourceCode" id="cb57"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="va">trips</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu">mutate</span><span class="op">(</span>minutes <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/numeric.html">as.numeric</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/difftime.html">difftime</a></span><span class="op">(</span><span class="va">end_time</span>, <span class="va">start_time</span>, units <span class="op">=</span> <span class="st">"mins"</span><span class="op">)</span><span class="op">)</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu">select</span><span class="op">(</span><span class="va">start_time</span>, <span class="va">end_time</span>, <span class="va">minutes</span><span class="op">)</span></span>
+<span><span class="co">#&gt; # A tibble: 3 × 3</span></span>
+<span><span class="co">#&gt;   start_time          end_time            minutes</span></span>
+<span><span class="co">#&gt;   &lt;dttm&gt;              &lt;dttm&gt;                &lt;dbl&gt;</span></span>
+<span><span class="co">#&gt; 1 2025-03-07 08:15:00 2025-03-07 08:32:30    17.5</span></span>
+<span><span class="co">#&gt; 2 2025-03-08 17:42:00 2025-03-08 18:10:00    28  </span></span>
+<span><span class="co">#&gt; 3 2025-03-09 23:55:00 2025-03-10 00:20:00    25</span></span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+</div>
+<p>Note the third trip crosses midnight and is still computed correctly, because both values are true date-times. This is how you <strong>verify a recorded duration column</strong> against start and end times: compute it independently, then compare (<code>filter(abs(minutes - duration) &gt; 1)</code>).</p>
+</section><section id="rounding-down-to-a-day-week-or-month" class="level3"><h3 class="anchored" data-anchor-id="rounding-down-to-a-day-week-or-month">Rounding down to a day, week, or month</h3>
+<div class="cell">
+<div class="sourceCode" id="cb58"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="fu">floor_date</span><span class="op">(</span><span class="va">trips</span><span class="op">$</span><span class="va">start_time</span>, unit <span class="op">=</span> <span class="st">"day"</span><span class="op">)</span></span>
+<span><span class="co">#&gt; [1] "2025-03-07 EST" "2025-03-08 EST" "2025-03-09 EST"</span></span>
+<span><span class="fu">floor_date</span><span class="op">(</span><span class="va">trips</span><span class="op">$</span><span class="va">start_time</span>, unit <span class="op">=</span> <span class="st">"week"</span><span class="op">)</span>    <span class="co"># weeks start on Sunday by default</span></span>
+<span><span class="co">#&gt; [1] "2025-03-02 EST" "2025-03-02 EST" "2025-03-09 EST"</span></span>
+<span><span class="fu">floor_date</span><span class="op">(</span><span class="va">trips</span><span class="op">$</span><span class="va">start_time</span>, unit <span class="op">=</span> <span class="st">"month"</span><span class="op">)</span></span>
+<span><span class="co">#&gt; [1] "2025-03-01 EST" "2025-03-01 EST" "2025-03-01 EST"</span></span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+</div>
+<p>Group by the floored date to count per week or per month while keeping a real date for the x-axis (better than <code>month()</code>, which would merge January 2024 with January 2025):</p>
+<div class="cell">
+<div class="sourceCode" id="cb59"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="va">trips</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu">count</span><span class="op">(</span>week <span class="op">=</span> <span class="fu">floor_date</span><span class="op">(</span><span class="va">start_time</span>, <span class="st">"week"</span><span class="op">)</span><span class="op">)</span></span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+</div>
+</section><section id="joining-trips-to-daily-weather" class="level3"><h3 class="anchored" data-anchor-id="joining-trips-to-daily-weather">Joining trips to daily weather</h3>
+<p>Weather data have <strong>one row per day</strong>; trips have <strong>one row per trip</strong>. Summarise trips to days <em>first</em>, then join on a <code>Date</code>:</p>
+<div class="cell">
+<div class="sourceCode" id="cb60"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="va">weather</span> <span class="op">&lt;-</span> <span class="fu">tibble</span><span class="op">(</span>DATE <span class="op">=</span> <span class="fu">ymd</span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span><span class="st">"2025-03-07"</span>, <span class="st">"2025-03-08"</span>, <span class="st">"2025-03-09"</span><span class="op">)</span><span class="op">)</span>,</span>
+<span>                  TMAX <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span><span class="fl">52</span>, <span class="fl">61</span>, <span class="fl">70</span><span class="op">)</span><span class="op">)</span></span>
+<span></span>
+<span><span class="va">trips</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu">mutate</span><span class="op">(</span>date <span class="op">=</span> <span class="fu">as_date</span><span class="op">(</span><span class="va">start_time</span><span class="op">)</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu">count</span><span class="op">(</span><span class="va">date</span>, name <span class="op">=</span> <span class="st">"n_trips"</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu">left_join</span><span class="op">(</span><span class="va">weather</span>, by <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span><span class="st">"date"</span> <span class="op">=</span> <span class="st">"DATE"</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="co">#&gt; # A tibble: 3 × 3</span></span>
+<span><span class="co">#&gt;   date       n_trips  TMAX</span></span>
+<span><span class="co">#&gt;   &lt;date&gt;       &lt;int&gt; &lt;dbl&gt;</span></span>
+<span><span class="co">#&gt; 1 2025-03-07       1    52</span></span>
+<span><span class="co">#&gt; 2 2025-03-08       1    61</span></span>
+<span><span class="co">#&gt; 3 2025-03-09       1    70</span></span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+</div>
+<p>Both keys must be the <strong>same type</strong> (<code>Date</code> and <code>Date</code>). A date stored as text, or a date-time at midnight, won’t match a <code>Date</code>. Notice the trip that started at 23:55 on 9 March and ended after midnight is assigned to the 9th, its <em>start</em> date: a definition worth stating. Every trip day matched a weather row here. If any hadn’t (e.g.&nbsp;weather downloaded for the wrong window), <code>left_join()</code> would keep them with <code>NA</code> weather, which is exactly the kind of unmatched record your join diagnostics should report.</p>
+<div class="callout callout-style-default callout-important callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+For the Indego data challenge
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>This section is a dress rehearsal:</p>
+<ul>
+<li>parse <code>start_time</code>/<code>end_time</code> <strong>per quarter</strong>, with <code>tz</code>, and check for new <code>NA</code>s before <code>bind_rows()</code>;</li>
+<li>verify the <code>duration</code> column with <code><a href="https://rdrr.io/r/base/difftime.html">difftime()</a></code> (one of your “verification” checks could be exactly this);</li>
+<li>summarise trips to <strong>one row per day</strong> before joining weather, and decide whether to <em>join weather to trips</em> (every trip gets its day’s weather) or <em>trips-per-day to weather</em>. They answer different questions, and the row counts tell you which you’ve done.</li>
+</ul>
+</div>
+</div>
+</section></section><section id="knowledge-check" class="level2 unnumbered knowledge-check"><h2 class="unnumbered anchored" data-anchor-id="knowledge-check">Knowledge check</h2>
+<details><summary><code>str_detect(c("Anna", "Hannah"), "ann")</code> returns <code>FALSE TRUE</code>. Why, and how do you catch both?
+</summary>
+Matching is case-sensitive: “Anna” has “Ann”. Use <code>str_detect(str_to_lower(x), "ann")</code> (or the pattern <code>"[Aa]nn"</code>).
+</details><details><summary>
+What do <code>str_detect()</code>, <code>str_which()</code> and <code>str_subset()</code> return?
+</summary>
+A logical vector; the indices of matches; the matching values themselves.
+</details><details><summary>
+How do you get the last three characters of every string, whatever its length?
+</summary><code>str_sub(x, -3)</code>. Negative positions count from the end.
+</details><details><summary><code>str_detect(titles, "?")</code> errors. Fix it.
+</summary><code>?</code> is a regex special character. Use <code>str_detect(titles, fixed("?"))</code>.
+</details><details><summary><code>paste("a", "b", sep = "")</code> vs <code>paste(c("a", "b"), collapse = "")</code>?
+</summary>
+Both give <code>"ab"</code>, but differently: <code>sep</code> joins separate <em>arguments</em> element by element; <code>collapse</code> squashes one <em>vector</em> into a single string.
+</details><details><summary>
+In babynames, <code>nrow()</code> of the names starting with “J” vs <code>sum(n)</code> for them. Which answers “how many babies”?
+</summary><code>sum(n)</code>. Each row is a name × sex × year, so <code><a href="https://rdrr.io/r/base/nrow.html">nrow()</a></code> counts name-year combinations, not babies.
+</details><details><summary>
+Why compare name popularity across years with <code>prop</code>, not <code>n</code>?
+</summary>
+The total number of babies recorded changes a lot over time; <code>prop</code> is relative to each year’s total.
+</details><details><summary><code>separate_wider_delim(addr, " ", names = c("num", "street"))</code> errors on “30 South Ithan Ave”. Why, and what’s the fix?
+</summary>
+It splits into 4 pieces but only 2 names were given. Add <code>too_many = "merge"</code> to keep “South Ithan Ave” together.
+</details><details><summary><code>as.numeric("$1,250")</code> vs <code>parse_number("$1,250")</code>?
+</summary><code>NA</code> (with a warning) vs <code>1250</code>.
+</details><details><summary>
+Why use <code>month(x, label = TRUE)</code> rather than <code>format(x, "%b")</code> for plotting?
+</summary><code>label = TRUE</code> returns an ordered factor in calendar order; text month abbreviations would plot alphabetically (Apr, Aug, Dec, …).
+</details><details><summary><code>end - start</code> for two date-times shows “Time difference of 1.5 hours” for one pair and “25 mins” for another. What’s the risk, and the fix?
+</summary>
+Auto-chosen units differ, so a column of them can’t be compared or averaged safely. Use <code>as.numeric(difftime(end, start, units = "mins"))</code>.
+</details><details><summary>
+Your trips-per-day table won’t join to weather even though the dates look identical. What’s the likely cause?
+</summary>
+Key types differ, e.g.&nbsp;a <code>&lt;chr&gt;</code> or <code>&lt;dttm&gt;</code> key vs a <code>&lt;date&gt;</code> key. Convert both to <code>Date</code> (<code>ymd()</code>, <code>as_date()</code>).
+</details></section><section id="additional-resources" class="level2 unnumbered resources"><h2 class="unnumbered anchored" data-anchor-id="additional-resources">Additional resources</h2>
+<ul>
+<li>R4DS: <a href="https://r4ds.hadley.nz/strings.html">Ch. 14 Strings</a>, <a href="https://r4ds.hadley.nz/regexps.html">Ch. 15 Regular expressions</a>, <a href="https://r4ds.hadley.nz/datetimes.html">Ch. 17 Dates and times</a>.</li>
+<li>Gaston Sanchez, <a href="https://www.gastonsanchez.com/r4strings/"><em>Handling Strings with R</em></a>.</li>
+<li>
+<a href="https://stringr.tidyverse.org/">stringr</a> (see the cheatsheet), <a href="https://lubridate.tidyverse.org/">lubridate</a>, and <a href="https://tidyr.tidyverse.org/reference/separate_wider_delim.html">tidyr <code>separate_wider_*</code></a> documentation.</li>
+<li>Slides adapted from Michael Posner.</li>
+</ul></section>
+
+
+</main><!-- /main --><script id="quarto-html-after-body" type="application/javascript">
+  window.document.addEventListener("DOMContentLoaded", function (event) {
+    // Ensure there is a toggle, if there isn't float one in the top right
+    if (window.document.querySelector('.quarto-color-scheme-toggle') === null) {
+      const a = window.document.createElement('a');
+      a.classList.add('top-right');
+      a.classList.add('quarto-color-scheme-toggle');
+      a.href = "";
+      a.onclick = function() { try { window.quartoToggleColorScheme(); } catch {} return false; };
+      const i = window.document.createElement("i");
+      i.classList.add('bi');
+      a.appendChild(i);
+      window.document.body.appendChild(a);
+    }
+    setColorSchemeToggle(hasAlternateSentinel())
+    const icon = "";
+    const anchorJS = new window.AnchorJS();
+    anchorJS.options = {
+      placement: 'right',
+      icon: icon
+    };
+    anchorJS.add('.anchored');
+    const isCodeAnnotation = (el) => {
+      for (const clz of el.classList) {
+        if (clz.startsWith('code-annotation-')) {                     
+          return true;
+        }
+      }
+      return false;
+    }
+    const onCopySuccess = function(e) {
+      // button target
+      const button = e.trigger;
+      // don't keep focus
+      button.blur();
+      // flash "checked"
+      button.classList.add('code-copy-button-checked');
+      var currentTitle = button.getAttribute("title");
+      button.setAttribute("title", "Copied!");
+      let tooltip;
+      if (window.bootstrap) {
+        button.setAttribute("data-bs-toggle", "tooltip");
+        button.setAttribute("data-bs-placement", "left");
+        button.setAttribute("data-bs-title", "Copied!");
+        tooltip = new bootstrap.Tooltip(button, 
+          { trigger: "manual", 
+            customClass: "code-copy-button-tooltip",
+            offset: [0, -8]});
+        tooltip.show();    
+      }
+      setTimeout(function() {
+        if (tooltip) {
+          tooltip.hide();
+          button.removeAttribute("data-bs-title");
+          button.removeAttribute("data-bs-toggle");
+          button.removeAttribute("data-bs-placement");
+        }
+        button.setAttribute("title", currentTitle);
+        button.classList.remove('code-copy-button-checked');
+      }, 1000);
+      // clear code selection
+      e.clearSelection();
+    }
+    const getTextToCopy = function(trigger) {
+        const codeEl = trigger.previousElementSibling.cloneNode(true);
+        for (const childEl of codeEl.children) {
+          if (isCodeAnnotation(childEl)) {
+            childEl.remove();
+          }
+        }
+        return codeEl.innerText;
+    }
+    const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+      text: getTextToCopy
+    });
+    clipboard.on('success', onCopySuccess);
+    if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+      const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+        text: getTextToCopy,
+        container: window.document.getElementById('quarto-embedded-source-code-modal')
+      });
+      clipboardModal.on('success', onCopySuccess);
+    }
+      var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+      var mailtoRegex = new RegExp(/^mailto:/);
+        var filterRegex = new RegExp('/' + window.location.host + '/');
+      var isInternal = (href) => {
+          return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+      }
+      // Inspect non-navigation links and adorn them if external
+     var links = window.document.querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      for (var i=0; i<links.length; i++) {
+        const link = links[i];
+        if (!isInternal(link.href)) {
+          // undo the damage that might have been done by quarto-nav.js in the case of
+          // links that we want to consider external
+          if (link.dataset.originalHref !== undefined) {
+            link.href = link.dataset.originalHref;
+          }
+            // target, if specified
+            link.setAttribute("target", "_blank");
+            if (link.getAttribute("rel") === null) {
+              link.setAttribute("rel", "noopener");
+            }
+        }
+      }
+    function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+      const config = {
+        allowHTML: true,
+        maxWidth: 500,
+        delay: 100,
+        arrow: false,
+        appendTo: function(el) {
+            return el.parentElement;
+        },
+        interactive: true,
+        interactiveBorder: 10,
+        theme: 'quarto',
+        placement: 'bottom-start',
+      };
+      if (contentFn) {
+        config.content = contentFn;
+      }
+      if (onTriggerFn) {
+        config.onTrigger = onTriggerFn;
+      }
+      if (onUntriggerFn) {
+        config.onUntrigger = onUntriggerFn;
+      }
+      window.tippy(el, config); 
+    }
+    const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+    for (var i=0; i<noterefs.length; i++) {
+      const ref = noterefs[i];
+      tippyHover(ref, function() {
+        // use id or data attribute instead here
+        let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+        try { href = new URL(href).hash; } catch {}
+        const id = href.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note) {
+          return note.innerHTML;
+        } else {
+          return "";
+        }
+      });
+    }
+    const xrefs = window.document.querySelectorAll('a.quarto-xref');
+    const processXRef = (id, note) => {
+      // Strip column container classes
+      const stripColumnClz = (el) => {
+        el.classList.remove("page-full", "page-columns");
+        if (el.children) {
+          for (const child of el.children) {
+            stripColumnClz(child);
+          }
+        }
+      }
+      stripColumnClz(note)
+      if (id === null || id.startsWith('sec-')) {
+        // Special case sections, only their first couple elements
+        const container = document.createElement("div");
+        if (note.children && note.children.length > 2) {
+          container.appendChild(note.children[0].cloneNode(true));
+          for (let i = 1; i < note.children.length; i++) {
+            const child = note.children[i];
+            if (child.tagName === "P" && child.innerText === "") {
+              continue;
+            } else {
+              container.appendChild(child.cloneNode(true));
+              break;
+            }
+          }
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(container);
+          }
+          return container.innerHTML
+        } else {
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(note);
+          }
+          return note.innerHTML;
+        }
+      } else {
+        // Remove any anchor links if they are present
+        const anchorLink = note.querySelector('a.anchorjs-link');
+        if (anchorLink) {
+          anchorLink.remove();
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        if (note.classList.contains("callout")) {
+          return note.outerHTML;
+        } else {
+          return note.innerHTML;
+        }
+      }
+    }
+    for (var i=0; i<xrefs.length; i++) {
+      const xref = xrefs[i];
+      tippyHover(xref, undefined, function(instance) {
+        instance.disable();
+        let url = xref.getAttribute('href');
+        let hash = undefined; 
+        if (url.startsWith('#')) {
+          hash = url;
+        } else {
+          try { hash = new URL(url).hash; } catch {}
+        }
+        if (hash) {
+          const id = hash.replace(/^#\/?/, "");
+          const note = window.document.getElementById(id);
+          if (note !== null) {
+            try {
+              const html = processXRef(id, note.cloneNode(true));
+              instance.setContent(html);
+            } finally {
+              instance.enable();
+              instance.show();
+            }
+          } else {
+            // See if we can fetch this
+            fetch(url.split('#')[0])
+            .then(res => res.text())
+            .then(html => {
+              const parser = new DOMParser();
+              const htmlDoc = parser.parseFromString(html, "text/html");
+              const note = htmlDoc.getElementById(id);
+              if (note !== null) {
+                const html = processXRef(id, note);
+                instance.setContent(html);
+              } 
+            }).finally(() => {
+              instance.enable();
+              instance.show();
+            });
+          }
+        } else {
+          // See if we can fetch a full url (with no hash to target)
+          // This is a special case and we should probably do some content thinning / targeting
+          fetch(url)
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.querySelector('main.content');
+            if (note !== null) {
+              // This should only happen for chapter cross references
+              // (since there is no id in the URL)
+              // remove the first header
+              if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+                note.children[0].remove();
+              }
+              const html = processXRef(null, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      }, function(instance) {
+      });
+    }
+        let selectedAnnoteEl;
+        const selectorForAnnotation = ( cell, annotation) => {
+          let cellAttr = 'data-code-cell="' + cell + '"';
+          let lineAttr = 'data-code-annotation="' +  annotation + '"';
+          const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+          return selector;
+        }
+        const selectCodeLines = (annoteEl) => {
+          const doc = window.document;
+          const targetCell = annoteEl.getAttribute("data-target-cell");
+          const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+          const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+          const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+          const lineIds = lines.map((line) => {
+            return targetCell + "-" + line;
+          })
+          let top = null;
+          let height = null;
+          let parent = null;
+          if (lineIds.length > 0) {
+              //compute the position of the single el (top and bottom and make a div)
+              const el = window.document.getElementById(lineIds[0]);
+              top = el.offsetTop;
+              height = el.offsetHeight;
+              parent = el.parentElement.parentElement;
+            if (lineIds.length > 1) {
+              const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+              const bottom = lastEl.offsetTop + lastEl.offsetHeight;
+              height = bottom - top;
+            }
+            if (top !== null && height !== null && parent !== null) {
+              // cook up a div (if necessary) and position it 
+              let div = window.document.getElementById("code-annotation-line-highlight");
+              if (div === null) {
+                div = window.document.createElement("div");
+                div.setAttribute("id", "code-annotation-line-highlight");
+                div.style.position = 'absolute';
+                parent.appendChild(div);
+              }
+              div.style.top = top - 2 + "px";
+              div.style.height = height + 4 + "px";
+              div.style.left = 0;
+              let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+              if (gutterDiv === null) {
+                gutterDiv = window.document.createElement("div");
+                gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+                gutterDiv.style.position = 'absolute';
+                const codeCell = window.document.getElementById(targetCell);
+                const gutter = codeCell.querySelector('.code-annotation-gutter');
+                gutter.appendChild(gutterDiv);
+              }
+              gutterDiv.style.top = top - 2 + "px";
+              gutterDiv.style.height = height + 4 + "px";
+            }
+            selectedAnnoteEl = annoteEl;
+          }
+        };
+        const unselectCodeLines = () => {
+          const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+          elementsIds.forEach((elId) => {
+            const div = window.document.getElementById(elId);
+            if (div) {
+              div.remove();
+            }
+          });
+          selectedAnnoteEl = undefined;
+        };
+          // Handle positioning of the toggle
+      window.addEventListener(
+        "resize",
+        throttle(() => {
+          elRect = undefined;
+          if (selectedAnnoteEl) {
+            selectCodeLines(selectedAnnoteEl);
+          }
+        }, 10)
+      );
+      function throttle(fn, ms) {
+      let throttle = false;
+      let timer;
+        return (...args) => {
+          if(!throttle) { // first call gets through
+              fn.apply(this, args);
+              throttle = true;
+          } else { // all the others get throttled
+              if(timer) clearTimeout(timer); // cancel #2
+              timer = setTimeout(() => {
+                fn.apply(this, args);
+                timer = throttle = false;
+              }, ms);
+          }
+        };
+      }
+        // Attach click handler to the DT
+        const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+        for (const annoteDlNode of annoteDls) {
+          annoteDlNode.addEventListener('click', (event) => {
+            const clickedEl = event.target;
+            if (clickedEl !== selectedAnnoteEl) {
+              unselectCodeLines();
+              const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+              if (activeEl) {
+                activeEl.classList.remove('code-annotation-active');
+              }
+              selectCodeLines(clickedEl);
+              clickedEl.classList.add('code-annotation-active');
+            } else {
+              // Unselect the line
+              unselectCodeLines();
+              clickedEl.classList.remove('code-annotation-active');
+            }
+          });
+        }
+    const findCites = (el) => {
+      const parentEl = el.parentElement;
+      if (parentEl) {
+        const cites = parentEl.dataset.cites;
+        if (cites) {
+          return {
+            el,
+            cites: cites.split(' ')
+          };
+        } else {
+          return findCites(el.parentElement)
+        }
+      } else {
+        return undefined;
+      }
+    };
+    var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+    for (var i=0; i<bibliorefs.length; i++) {
+      const ref = bibliorefs[i];
+      const citeInfo = findCites(ref);
+      if (citeInfo) {
+        tippyHover(citeInfo.el, function() {
+          var popup = window.document.createElement('div');
+          citeInfo.cites.forEach(function(cite) {
+            var citeDiv = window.document.createElement('div');
+            citeDiv.classList.add('hanging-indent');
+            citeDiv.classList.add('csl-entry');
+            var biblioDiv = window.document.getElementById('ref-' + cite);
+            if (biblioDiv) {
+              citeDiv.innerHTML = biblioDiv.innerHTML;
+            }
+            popup.appendChild(citeDiv);
+          });
+          return popup.innerHTML;
+        });
+      }
+    }
+  });
+  </script><nav class="page-navigation"><div class="nav-page nav-page-previous">
+      <a href="./09-cleaning.html" class="pagination-link" aria-label="Data types, importing &amp; cleaning">
+        <i class="bi bi-arrow-left-short"></i> <span class="nav-page-text"><span class="chapter-number">9</span>&nbsp; <span class="chapter-title">Data types, importing &amp; cleaning</span></span>
+      </a>          
+  </div>
+  <div class="nav-page nav-page-next">
+      <a href="./11-statistical-programming.html" class="pagination-link" aria-label="Statistical programming">
+        <span class="nav-page-text"><span class="chapter-number">11</span>&nbsp; <span class="chapter-title">Statistical programming</span></span> <i class="bi bi-arrow-right-short"></i>
+      </a>
+  </div>
+</nav>
+</div> <!-- /content -->
+<script>var lightboxQuarto = GLightbox({"closeEffect":"zoom","descPosition":"bottom","loop":false,"openEffect":"zoom","selector":".lightbox"});
+(function() {
+  let previousOnload = window.onload;
+  window.onload = () => {
+    if (previousOnload) {
+      previousOnload();
+    }
+    lightboxQuarto.on('slide_before_load', (data) => {
+      const { slideIndex, slideNode, slideConfig, player, trigger } = data;
+      const href = trigger.getAttribute('href');
+      if (href !== null) {
+        const imgEl = window.document.querySelector(`a[href="${href}"] img`);
+        if (imgEl !== null) {
+          const srcAttr = imgEl.getAttribute("src");
+          if (srcAttr && srcAttr.startsWith("data:")) {
+            slideConfig.href = srcAttr;
+          }
+        }
+      } 
+    });
+  
+    lightboxQuarto.on('slide_after_load', (data) => {
+      const { slideIndex, slideNode, slideConfig, player, trigger } = data;
+      if (window.Quarto?.typesetMath) {
+        window.Quarto.typesetMath(slideNode);
+      }
+    });
+  
+  };
+  
+})();
+          </script>
+
+
+<script src="site_libs/quarto-html/zenscroll-min.js"></script>
+</body></html>

@@ -1,0 +1,163 @@
+# Week 10 Quiz Primer: §4.2–4.4
+
+```{r}
+#| include: false
+source("_common.R")
+```
+
+**Covers:** §4.2 (quantiles only), §4.3 (expected values), and §4.4 (uniform distribution, *not* its MGF). The questions below are predictions built from the assigned homework (turn-in 4.10a, 4.12b, 4.22, 4.30, 4.32, 4.48, 4.50; practice 4.21, 4.25, 4.31, 4.39, 4.41, 4.43, 4.51, 4.53). They are not leaked questions: the quiz itself may differ.
+
+## What the homework says you'll be asked
+
+| Likely question type | Homework it comes from | Skills tested |
+|:---|:---|:---|
+| **A. Find a quantile** from $f$ or $F$ | 4.10a, 4.12b | build $F$ from $f$; solve $F(\phi_p) = p$; possibly a polynomial you can't factor |
+| **B. Mean and variance from a density** | 4.21, 4.22, 4.25, 4.30a, 4.32a, 4.31a | integrate $yf$ and $y^2f$; piecewise densities; getting $f$ from $F$ first |
+| **C. A linear function of $Y$** (cost, profit, value) | 4.30b, 4.32b | $E(aY + b) = aE(Y) + b$, $V(aY + b) = a^2V(Y)$ |
+| **D. Tchebysheff interval** | 4.30c, 4.31b | $k = 2$ for 75%, $k = 3$ for 8/9; trim to the support |
+| **E. "Would you expect…very often?"** | 4.31c, 4.32c | a z-like distance from the mean, or an exact probability |
+| **F. Uniform probability as length** | 4.39, 4.48, 4.50 | translate words to an interval (or a union of intervals) |
+| **G. Uniform conditional probability** | 4.51, 4.53c | $P(A\mid B) = P(A\cap B)/P(B)$ as ratios of lengths |
+| **H. Uniform mean/variance, or $E[g(Y)]$** | 4.41, 4.43 | $\frac{\theta_1 + \theta_2}{2}$, $\frac{(\theta_2 - \theta_1)^2}{12}$; $E(Y^k)$ by integration |
+| **I. Poisson ⇒ uniform** | 4.53 | given one event in $(0, t)$, its time is $\text{Unif}(0, t)$ |
+
+## The toolkit, on one card
+
+::: {.keyidea}
+[Formulas to have cold]{.box-title}
+
+**Quantiles (§4.2).** $\phi_p$ solves $F(\phi_p) = p$, with $F(y) = \int_{-\infty}^yf(t)\,dt$. For continuous $Y$, $P(Y < y) = P(Y\le y)$.
+
+**Expected values (§4.3).**
+$$E(Y) = \int yf(y)\,dy,\quad E[g(Y)] = \int g(y)f(y)\,dy,\quad V(Y) = E(Y^2) - [E(Y)]^2,$$
+$$E(aY + b) = aE(Y) + b,\qquad V(aY + b) = a^2V(Y),\qquad\sigma_{aY+b} = |a|\sigma.$$
+
+**Tchebysheff.** $P(\mu - k\sigma < Y < \mu + k\sigma)\ge1 - \dfrac{1}{k^2}$: $k = 2\to$ at least 75%; $k = 3\to$ at least 88.9%.
+
+**Uniform (§4.4).** $Y\sim\text{Unif}(\theta_1, \theta_2)$:
+$$f(y) = \frac{1}{\theta_2 - \theta_1},\quad P(a\le Y\le b) = \frac{b - a}{\theta_2 - \theta_1},\quad\mu = \frac{\theta_1 + \theta_2}{2},\quad\sigma^2 = \frac{(\theta_2 - \theta_1)^2}{12}.$$
+:::
+
+::: {.callout-warning}
+## The mistakes that cost the most points
+1. **Forgetting to integrate over the support only**, or not splitting a piecewise density at its break points (4.22, 4.25).
+2. **$V(aY + b) = aV(Y) + b$.** Wrong: the constant drops out and $a$ gets **squared** (4.30b, 4.32b).
+3. **$E(Y^2) = [E(Y)]^2$** or $E(\pi R^2) = \pi[E(R)]^2$. Wrong for any nonlinear $g$ (4.43).
+4. **Picking a root outside the support** when solving $F(\phi) = p$ (4.10a), or forgetting to take the positive square root (4.12b).
+5. **Tchebysheff intervals that run outside the support** (4.30c, 4.31b): report them, then note the tighter version.
+6. **Given $F$, integrating it** instead of differentiating it to get $f$ (4.25).
+7. Writing a uniform's **variance** as $(\theta_2 - \theta_1)/12$ (no square), or confusing the variance with the SD.
+:::
+
+## Solving for a quantile when the equation won't factor
+
+4.10a is the model for this. If $F(\phi) = p$ is a cubic or quartic, don't panic:
+
+1. **Bracket.** Evaluate $F$ at a few points inside the support until $F - p$ changes sign.
+2. **Refine.** Take one Newton step: $\phi_{\text{new}} = \phi - \dfrac{F(\phi) - p}{f(\phi)}$. The derivative of $F$ is just the density $f$, which you already have.
+3. **Discard** roots outside the support, and **check** by plugging back in.
+
+Two or three decimals is plenty on a quiz. If calculators are allowed, a solver does steps 1–2 for you, but you must still set up $F$ correctly and choose the root inside the support.
+
+## Practice quiz
+
+Try each problem before opening its solution. The problems are new, but each mirrors a homework type (marked in brackets).
+
+**Problem 1** [Types A, B, C, D]. $Y$ has density $f(y) = cy^3$ for $0\le y\le2$.
+
+(a) Find $c$. (b) Find $F(y)$, the median, and the 90th percentile. (c) Find $E(Y)$ and $V(Y)$. (d) A profit is $X = 50Y - 20$; find $E(X)$ and $\sigma_X$. (e) Find an interval containing $Y$ with probability at least $8/9$.
+
+::: {.callout-tip collapse="true"}
+## Solution
+**(a)** $\int_0^2cy^3\,dy = c\cdot\frac{16}{4} = 4c = 1$, so $c = \frac14$.
+
+**(b)** $F(y) = \int_0^y\frac{t^3}{4}\,dt = \dfrac{y^4}{16}$ for $0\le y\le2$ (0 below, 1 above).
+
+- Median: $\phi^4/16 = 0.5\Rightarrow\phi^4 = 8\Rightarrow\phi_{.5} = 8^{1/4} = 1.682$.
+- 90th percentile: $\phi^4 = 14.4\Rightarrow\phi_{.9} = 14.4^{1/4} = 1.948$.
+
+**(c)** $E(Y) = \int_0^2\frac{y^4}{4}\,dy = \frac{32}{20} = 1.6$; $E(Y^2) = \int_0^2\frac{y^5}{4}\,dy = \frac{64}{24} = 2.667$; $V(Y) = 2.667 - 2.56 = 0.1067$, $\sigma = 0.327$.
+
+**(d)** $E(X) = 50(1.6) - 20 = 60$; $\sigma_X = 50(0.327) = 16.33$.
+
+**(e)** $1 - 1/k^2 = 8/9\Rightarrow k = 3$: $1.6\pm3(0.327) = (0.620,\ 2.580)$. Trimmed to the support, $(0.620,\ 2]$. (The exact probability is $1 - 0.62^4/16 = 0.991$; Tchebysheff is conservative.)
+:::
+
+**Problem 2** [Type A, the 4.10a kind]. $f(y) = 12y^2(1 - y)$ for $0\le y\le1$. Find the median to two decimals, and find $E(Y)$ and $V(Y)$.
+
+::: {.callout-tip collapse="true"}
+## Solution
+$F(y) = \int_0^y12(t^2 - t^3)\,dt = 4y^3 - 3y^4$. Set $4\phi^3 - 3\phi^4 = 0.5$: a quartic, so solve numerically.
+
+- **Bracket:** $F(0.61) = 0.4925$ and $F(0.62) = 0.5100$, so the median is between 0.61 and 0.62.
+- **Newton from 0.61:** $f(0.61) = 12(0.3721)(0.39) = 1.741$, so $\phi\approx0.61 + \dfrac{0.5 - 0.4925}{1.741} = 0.614$.
+
+$\phi_{.5}\approx0.61$.
+
+Moments: $E(Y) = 12\int_0^1(y^3 - y^4)\,dy = 12\left(\frac14 - \frac15\right) = 0.6$; $E(Y^2) = 12\left(\frac15 - \frac16\right) = 0.4$; $V(Y) = 0.4 - 0.36 = 0.04$, $\sigma = 0.2$.
+
+The mean (0.6) is slightly *below* the median (0.614): the density has a longer left tail.
+:::
+
+**Problem 3** [Type B with a piecewise $F$, the 4.25 kind]. $F(y) = 0$ for $y < 0$, $y^2/2$ for $0\le y < 1$, $y - \frac12$ for $1\le y < 1.5$, and $1$ for $y\ge1.5$. Find $f(y)$ and $E(Y)$.
+
+::: {.callout-tip collapse="true"}
+## Solution
+**Differentiate:** $f(y) = y$ on $(0, 1)$, $1$ on $(1, 1.5)$, $0$ elsewhere. (Check: $\frac12 + \frac12 = 1$ ✓.)
+
+$$E(Y) = \int_0^1y^2\,dy + \int_1^{1.5}y\,dy = \frac13 + \frac{2.25 - 1}{2} = 0.333 + 0.625 = 0.958.$$
+:::
+
+**Problem 4** [Types F, G, H, plus the binomial from 4.40]. A bus comes every 15 minutes, and you arrive at a random time, so your wait $Y\sim\text{Unif}(0, 15)$.
+
+(a) Find $P(Y > 10)$. (b) Find $P(Y > 10\mid Y > 5)$. (c) Find the mean and SD of your wait. (d) Over 5 independent days, what's the probability you wait more than 10 minutes on at least one day?
+
+::: {.callout-tip collapse="true"}
+## Solution
+**(a)** $5/15 = 1/3$.
+
+**(b)** $\dfrac{P(Y > 10)}{P(Y > 5)} = \dfrac{5/15}{10/15} = 0.5$.
+
+**(c)** $\mu = 7.5$ minutes; $\sigma = \sqrt{15^2/12} = 4.33$ minutes.
+
+**(d)** The number of long-wait days is $\text{Bin}(5, 1/3)$, so $P(\ge1) = 1 - (2/3)^5 = 0.868$.
+:::
+
+**Problem 5** [Type H, the 4.43 kind]. A square's side length is $S\sim\text{Unif}(0, 2)$. Find the mean and variance of its area $A = S^2$.
+
+::: {.callout-tip collapse="true"}
+## Solution
+$E(S^k) = \int_0^2\frac{s^k}{2}\,ds = \dfrac{2^k}{k + 1}$.
+
+$E(A) = E(S^2) = \dfrac43$; $E(A^2) = E(S^4) = \dfrac{16}{5}$; $V(A) = \dfrac{16}{5} - \dfrac{16}{9} = \dfrac{64}{45} = 1.42$.
+
+Note $E(A) = 4/3\ne[E(S)]^2 = 1$.
+:::
+
+**Problem 6** [Type E, the 4.31c / 4.32c kind]. For Problem 1's $Y$, would you expect to see $Y < 1$ very often? Justify with a calculation.
+
+::: {.callout-tip collapse="true"}
+## Solution
+$1$ is $(1.6 - 1)/0.327 = 1.84$ SDs below the mean, which already suggests it's uncommon. Exactly, $P(Y < 1) = F(1) = 1/16 = 0.0625$. So no: only about 6% of the time. (Tchebysheff can't settle it by itself here: with $k = 1.84$ it only bounds the two-tailed probability by $1/k^2 = 0.30$.)
+:::
+
+**Problem 7** [Concepts]. True or false?
+
+(a) If $Y$ is continuous, $P(Y\le2) = P(Y < 2)$. (b) A density can never exceed 1. (c) For $Y\sim\text{Unif}(\theta_1, \theta_2)$, the mean equals the median. (d) $E(1/Y) = 1/E(Y)$. (e) $V(-3Y + 7) = 9V(Y)$.
+
+::: {.callout-tip collapse="true"}
+## Solution
+(a) **True** ($P(Y = 2) = 0$). (b) **False**: $f(y) = 3y^2$ has $f(1) = 3$; only areas must be at most 1. (c) **True**: both are $(\theta_1 + \theta_2)/2$, by symmetry. (d) **False** in general (a nonlinear $g$). (e) **True**.
+:::
+
+## Last-minute checklist
+
+- [ ] Can I go from $f$ to $F$ (integrate region by region and check the pieces join), and from $F$ to $f$ (differentiate)?
+- [ ] Can I solve $F(\phi_p) = p$, including one that needs a bracket-and-refine?
+- [ ] Do I compute $E(Y^2)$ and use $V = E(Y^2) - \mu^2$, not $E[(Y - \mu)^2]$ by brute force?
+- [ ] Do I square the multiplier and drop the constant for $V(aY + b)$?
+- [ ] Can I turn "at least 75%" into $k = 2$, and trim the interval to the support?
+- [ ] For uniform word problems: did I identify $\theta_1$ and $\theta_2$, and write each event as an interval (or a union of intervals)?
+- [ ] For "given that" questions: did I shrink the interval and re-divide?
+
+Full homework solutions: [§4.2–4.4 homework](04-04-uniform.qmd#hw-4-2-to-4-4).

@@ -1,0 +1,333 @@
+# Hypothesis Tests for μ
+
+```{r}
+#| include: false
+source("_common.R")
+```
+
+::: {.exam}
+[On Exam 1 · from the exam guide]{.box-title}
+
+This is the **last topic on Exam 1**.
+
+- **Describe a hypothesis test.**
+- For a single mean with σ known: **conduct a hypothesis test, steps 1–5, including both 4a (rejection region) and 4b (p-value)**. → [The procedure](#the-procedure)
+- **Interpret a p-value** in context. → [GPA example](#a-two-tailed-example-villanova-gpa)
+
+Practice Exam 1 questions on this page: Short answer 6(d–g). → [jump](#from-practice-exam-1)
+:::
+
+A confidence interval answers "what is $\mu$, roughly?" A **hypothesis test** answers a yes/no question about it: "is there enough evidence that $\mu$ is less than 14.5?" The logic is that of a courtroom. Assume the defendant is innocent (the **null hypothesis**) and convict (reject it) only if the evidence would be very surprising under innocence.
+
+## The procedure
+
+```{mermaid}
+flowchart TD
+  S0["<b>Step 0</b> · Define the question of interest"] --> S1["<b>Step 1</b> · State H₀ and Hₐ"]
+  S1 --> S2{"<b>Step 2</b> · Assumptions met?"}
+  S2 -- "no" --> X["Use a different test"]
+  S2 -- "yes" --> S3["<b>Step 3</b> · Compute the test statistic"]
+  S3 --> S4a["<b>Step 4a</b> · Rejection region"]
+  S3 --> S4b["<b>Step 4b</b> · p-value"]
+  S4a --> S5{"<b>Step 5</b> · Statistic in RR?<br/>or p-value < α?"}
+  S4b --> S5
+  S5 -- "yes" --> R["<b>Reject H₀</b><br/>Hₐ is supported<br/>'statistically significant'"]
+  S5 -- "no" --> F["<b>Fail to reject H₀</b><br/>Hₐ is not supported<br/>'not statistically significant'"]
+```
+
+We'll walk through every step with the slides' running example.
+
+> **Bear example.** Dr. Bernhardt saw an average of $\bar y = 13$ bears over $n = 30$ visits; assume $\sigma = 3$. Is there enough evidence, at the 0.05 level, that the mean number of bears per visit is **less than 14.5**?
+
+### Step 0: Define the question
+
+The researcher decides, *before looking at the data*, what is being asked and at what significance level $\alpha$. Here: is $\mu < 14.5$, at $\alpha = 0.05$?
+
+### Step 1: State the hypotheses
+
+::: {.defn}
+[Definitions · Null and alternative hypotheses]{.box-title}
+
+- The **null hypothesis $H_0$** is the "status quo" claim about the parameter, assumed true until the evidence says otherwise. It **always includes the equality**.
+- The **alternative (research) hypothesis $H_a$** is what the researcher suspects and needs evidence to show. It always contradicts $H_0$.
+
+The three possible pairs, where $\mu_0$ is the boundary value:
+
+| | $H_0$ | $H_a$ | name |
+|:---|:---:|:---:|:---|
+| (1) | $\mu \ge \mu_0$ | $\mu < \mu_0$ | lower one-tailed |
+| (2) | $\mu \le \mu_0$ | $\mu > \mu_0$ | upper one-tailed |
+| (3) | $\mu = \mu_0$ | $\mu \ne \mu_0$ | two-tailed |
+:::
+
+Bear example: we want evidence that $\mu < 14.5$, so that is $H_a$:
+$$H_0: \mu \ge 14.5\qquad\text{vs}\qquad H_a: \mu < 14.5.$$
+
+::: {.callout-tip}
+## Which one is $H_a$?
+Whatever the question asks you to find evidence **for** ("is there evidence that … less than / greater than / different from …") goes in $H_a$. The equals sign always lives in $H_0$.
+:::
+
+### Step 2: Check the assumptions
+
+For the $z$-test about $\mu$ with $\sigma$ known, the assumptions are the same as for the CI:
+
+1. a random/representative sample;
+2. $\sigma$ known;
+3. $Y$ normal, or $n$ large ($n \ge 30$ for paper problems).
+
+Bear example: the visits aren't really a random sample, we're *pretending* $\sigma$ is known, and $n = 30$ is reasonably large as long as the bear counts aren't too skewed. We proceed, with those caveats noted.
+
+### Step 3: Compute the test statistic
+
+::: {.defn}
+[Definition · Test statistic for $\mu$ ($\sigma$ known)]{.box-title}
+
+A **test statistic** is a function of the data that measures evidence for or against $H_0$. For a mean with $\sigma$ known:
+$$z = \frac{\bar y - \mu_0}{\sigma/\sqrt n}.$$
+If $\mu$ really equals $\mu_0$ (the edge of $H_0$), then $z \sim N(0,1)$: from sample to sample it should usually be "close to 0." **A $z$ far from 0, in the direction of $H_a$, is evidence against $H_0$.**
+:::
+
+Bear example:
+$$z = \frac{13 - 14.5}{3/\sqrt{30}} = \frac{-1.5}{0.5477} = -2.739.$$
+
+### Step 4a: The rejection region
+
+::: {.defn}
+[Definition · Rejection region (RR)]{.box-title}
+
+The **rejection region** is the set of test-statistic values so unlikely under $H_0$ that we reject $H_0$ if we land there. At level $\alpha$:
+
+| $H_a$ | Reject $H_0$ if |
+|:---|:---|
+| $\mu > \mu_0$ (upper tail) | $z > z_\alpha$ |
+| $\mu < \mu_0$ (lower tail) | $z < -z_\alpha$ |
+| $\mu \ne \mu_0$ (two tails) | $\lvert z\rvert > z_{\alpha/2}$ |
+:::
+
+```{r}
+#| label: f-rr
+#| fig-cap: "Rejection regions at α = 0.05. One-tailed tests put all of α in one tail (cutoff 1.645); two-tailed tests split it (cutoffs ±1.96)."
+#| fig-asp: 0.32
+#| out-width: "100%"
+#| fig-width: 9.5
+rr <- function(lo1, hi1, lo2 = NA, hi2 = NA, title, marks) {
+  xs <- seq(-4, 4, length.out = 600); d <- data.frame(x = xs, f = dnorm(xs))
+  g <- ggplot(d, aes(x, f)) + geom_area(data = subset(d, x >= lo1 & x <= hi1), fill = rust, alpha = .5)
+  if (!is.na(lo2)) g <- g + geom_area(data = subset(d, x >= lo2 & x <= hi2), fill = rust, alpha = .5)
+  g + geom_line() + scale_x_continuous(breaks = marks) + labs(title = title, x = "z", y = NULL) +
+    theme(axis.text.y = element_blank())
+}
+rr(-4, -1.645, title = "Ha: μ < μ0", marks = c(-1.645, 0)) +
+  rr(1.645, 4, title = "Ha: μ > μ0", marks = c(0, 1.645)) +
+  rr(-4, -1.96, 1.96, 4, title = "Ha: μ ≠ μ0", marks = c(-1.96, 0, 1.96))
+```
+
+Bear example: lower-tailed with $\alpha = 0.05$, so reject $H_0$ if $z < -z_{0.05} = -1.645$. Our $z = -2.739$ is in the rejection region.
+
+### Step 4b: The p-value
+
+::: {.defn}
+[Definition · p-value]{.box-title}
+
+The **p-value** is the probability, **assuming $H_0$ is true**, of a test statistic as extreme as, or more extreme than, the one observed. "Extreme" means in the direction of $H_a$. It measures **surprise**: the smaller the p-value, the more surprising the data would be under $H_0$.
+
+| $H_a$ | p-value |
+|:---|:---|
+| $\mu > \mu_0$ | $P(Z > z)$ |
+| $\mu < \mu_0$ | $P(Z < z)$ |
+| $\mu \ne \mu_0$ | $2\,P(Z > \lvert z\rvert)$ |
+:::
+
+(Ott & Longnecker call the p-value the "level of significance." We won't, to avoid confusion with $\alpha$.)
+
+Bear example: $\text{p-value} = P(Z < -2.739) = 0.0031$.
+
+```{r}
+#| label: f-pval
+#| fig-cap: "The bear p-value: the area to the left of the observed z = −2.739, assuming μ = 14.5."
+#| fig-asp: 0.4
+norm_area(0, 1, -Inf, -2.739, xlab = "z", marks = c(-2.739, -1.645, 0), fill = rust) +
+  geom_vline(xintercept = -1.645, linetype = 3)
+```
+
+```{r}
+#| echo: true
+z <- (13 - 14.5) / (3 / sqrt(30)); z
+pnorm(z)               # lower-tailed p-value
+-qnorm(0.95)           # rejection-region cutoff, -z_0.05
+```
+
+### Step 5: Conclude and interpret in context
+
+::: {.thm}
+[Decision rule · Reaching a conclusion]{.box-title}
+
+| If the statistic is in the RR, equivalently **p-value < α** | If the statistic is not in the RR, equivalently **p-value ≥ α** |
+|:---|:---|
+| **Reject $H_0$** in favor of $H_a$. | **Fail to reject $H_0$.** |
+| Results are "statistically significant." | Results are "not statistically significant." |
+| "We have enough evidence at the α level to conclude that the mean is less than / greater than / not equal to $\mu_0$." | "We do not have enough evidence at the α level to conclude that the mean is less than / greater than / not equal to $\mu_0$." |
+:::
+
+**Never say "accept $H_0$" or "we proved $H_0$."** Failing to convict doesn't prove innocence; it means the evidence was insufficient. The RR and p-value approaches **must agree**; if they don't, something went wrong earlier.
+
+Bear example: $z = -2.739 < -1.645$ (in the RR), and p-value $= 0.0031 < 0.05$. **Reject $H_0$.** At the 0.05 level, we have enough evidence to conclude that the mean number of bears Dr. Bernhardt sees per visit is less than 14.5.
+
+**Interpreting the p-value in context (slides):** *if* the true mean number of bears per visit is 14.5, the probability of observing a $z$-statistic at least as small as −2.739 is 0.0031. Note the shape of the sentence: "if $H_0$ is true, the probability of a result this extreme is…". The p-value is **not** the probability that $H_0$ is true.
+
+## A two-tailed example: Villanova GPA
+
+::: {.example}
+[Example 1 · Ch 5 day 2 slides: is Villanova's mean GPA different from 3.00?]{.box-title}
+
+The average GPA across all universities is 3.00. A professor randomly samples 50 Villanova students and finds $\bar y = 3.05$. Supposing $\sigma = 0.25$, test at $\alpha = 0.01$ whether Villanova's mean GPA differs from 3.00. Do both 4a and 4b.
+
+[Solution]{.solution-label}
+
+**Given:** $n = 50$, $\sigma = 0.25$, $\mu_0 = 3.00$, $\bar y = 3.05$, $\alpha = 0.01$.
+
+**Step 1.** "Different from" means a two-tailed test: $H_0: \mu = 3$ vs $H_a: \mu \ne 3$.
+
+**Step 2.** Random sample ✓; $\sigma$ known ✓; $n = 50 \ge 30$ ✓.
+
+**Step 3.** $z = \dfrac{3.05 - 3.00}{0.25/\sqrt{50}} = \dfrac{0.05}{0.03536} = 1.414$.
+
+**Step 4a.** Two-tailed with $\alpha = 0.01$, so we need $z_{\alpha/2} = z_{0.005} = 2.576$ (the slides round to 2.58). RR: $|z| > 2.576$. Here $|1.414| < 2.576$, so it is **not** in the RR.
+
+**Step 4b.** p-value $= 2P(Z > 1.414) = 2(1 - 0.9213) = 0.157 > 0.01$.
+
+**Step 5.** Fail to reject $H_0$. We do not have enough evidence at the 0.01 level to conclude that the mean GPA of Villanova students differs from 3.00.
+
+**p-value in context:** if the true mean GPA is 3.00, the probability of observing a sample mean at least as far from 3.00 as ours ($|\bar y - 3.00| \ge 0.05$), equivalently a $|z| \ge 1.414$, is 0.157.
+:::
+
+```{r}
+#| echo: true
+z <- (3.05 - 3.00) / (0.25 / sqrt(50)); z
+2 * pnorm(abs(z), lower.tail = FALSE)        # two-tailed p-value
+qnorm(0.995)                                 # critical value z_0.005
+```
+
+## Statistical vs. practical significance
+
+"Statistically significant" means only that the data are hard to explain by chance under $H_0$. It says **nothing about whether the effect is large enough to matter**. With a big enough sample, a new drug that improves recovery by a minuscule amount can produce $p < 0.0001$. Always report the estimated effect (better, a confidence interval) alongside the p-value, and ask whether that size of effect is important in context.
+
+```{r}
+#| label: f-practical
+#| fig-cap: "The same tiny true effect (mean 100.2 vs μ₀ = 100, σ = 10) becomes 'highly significant' once n is large enough: the p-value depends on n, the effect size doesn't."
+#| fig-asp: 0.42
+nn <- round(10^seq(1, 5.5, length.out = 200))
+pv <- 2 * pnorm(-(0.2 / (10 / sqrt(nn))))
+ggplot(data.frame(nn, pv), aes(nn, pv)) + geom_line(colour = ink, linewidth = 1) +
+  geom_hline(yintercept = 0.05, linetype = 2, colour = rust) +
+  annotate("text", x = 15, y = 0.09, label = "α = 0.05", family = "serif", colour = rust, hjust = 0) +
+  scale_x_log10(labels = scales::comma) + labs(x = "sample size n (log scale)", y = "two-tailed p-value")
+```
+
+What happens when a test reaches the wrong decision, and how to plan a test that can detect effects worth detecting, is the subject of the [next page](05-03-power.qmd).
+
+## Practice problems
+
+Several Ott exercises give a sample SD $s$ with a large $n$. Following the textbook's large-sample approach (and the slides' convention so far), treat $s$ as $\sigma$.
+
+**Ott 5.21(a).** For 90 heart-failure patients on a new treatment, the mean increase in exercise capacity was 2.17 minutes ($s = 1.05$). The old treatment averaged $\mu = 2$. At $\alpha = 0.05$, has the mean increased?
+
+::: {.callout-tip collapse="true"}
+## Solution
+$H_0: \mu \le 2$ vs $H_a: \mu > 2$ (upper-tailed). Assumptions: $n = 90$ is large; treat $s$ as $\sigma$.
+$$z = \frac{2.17 - 2}{1.05/\sqrt{90}} = \frac{0.17}{0.1107} = 1.54.$$
+RR: $z > 1.645$; 1.54 is not in it. p-value $= P(Z > 1.54) = 0.062 > 0.05$.
+**Fail to reject $H_0$.** At the 0.05 level, there is not enough evidence that the new treatment increases mean exercise capacity beyond 2 minutes. (Note that "not enough evidence" is not "no effect": p = 0.062 is close.)
+:::
+
+**Ott 5.25.** The statewide mean math score for underprivileged seniors was 525. After a new program, a random sample of 100 participants averaged 542 ($s = 76$). Has the mean increased? Use $\alpha = 0.05$.
+
+::: {.callout-tip collapse="true"}
+## Solution
+$H_0: \mu \le 525$ vs $H_a: \mu > 525$.
+$$z = \frac{542 - 525}{76/\sqrt{100}} = \frac{17}{7.6} = 2.24.$$
+RR: $z > 1.645$, and 2.24 is in it. p-value $= P(Z > 2.24) = 0.0125 < 0.05$.
+**Reject $H_0$.** There is enough evidence at the 0.05 level that the program increased mean math achievement above 525.
+:::
+
+**Ott 5.28(a).** The current deck stain has mean water absorption 35. With a new additive, 50 test pieces averaged 33.6 ($s = 9.2$). At $\alpha = 0.01$, does the additive reduce mean absorption?
+
+::: {.callout-tip collapse="true"}
+## Solution
+$H_0: \mu \ge 35$ vs $H_a: \mu < 35$.
+$$z = \frac{33.6 - 35}{9.2/\sqrt{50}} = \frac{-1.4}{1.301} = -1.08.$$
+RR: $z < -z_{0.01} = -2.326$; −1.08 is not in it. p-value $= P(Z < -1.08) = 0.14 > 0.01$.
+**Fail to reject $H_0$.** At the 0.01 level, there isn't enough evidence that the additive reduces mean absorption.
+:::
+
+**Ott 5.27(a, c, d).** Lead concentrations at 37 Kenyan stations have $\bar y = 37.24$ and $s = 37.12$ (mg/kg). The normal probability plot is clearly curved, with a few very large values (up to 210). (a) At $\alpha = 0.05$, is the mean above 30? (c, d) Is normality plausible, and is $n = 37$ large enough?
+
+::: {.callout-tip collapse="true"}
+## Solution
+(a) $H_0: \mu \le 30$ vs $H_a: \mu > 30$. $z = \dfrac{37.24 - 30}{37.12/\sqrt{37}} = \dfrac{7.24}{6.10} = 1.19$; p-value $= P(Z > 1.19) = 0.117 > 0.05$. **Fail to reject**: not enough evidence that the mean exceeds 30.
+
+(c, d) No. The data are strongly right-skewed (an SD as large as the mean, and extreme values of 112 and 210), so normality fails. With this much skew, $n = 37$ may not be enough for the CLT to make $\bar Y$ nearly normal (recall the [skewed CLT simulation](04-05-sampling-distributions.qmd)), so the test's p-value is approximate at best.
+
+```{r}
+#| echo: true
+lead <- c(48,53,44,55,52,39,62,38,23,27,41,37,41,46,32,17,32,41,23,12,
+          3,13,10,11,5,30,11,9,7,11,77,210,38,112,52,10,6)
+z <- (mean(lead) - 30) / (sd(lead) / sqrt(length(lead)))
+c(z = z, p = pnorm(z, lower.tail = FALSE))
+```
+:::
+
+## From Practice Exam 1
+
+These questions come from Dr. Roth's Practice Exam 1. Answer first, then open the solution. No R: on the exam you have only a calculator, the z-table, and your cheat sheet.
+
+**Short answer 6(d–g).** Continuing the retirement example ($\sigma = 5.52$, $n = 100$, $\bar y = 60.84$; assumptions already checked):
+(d) At $\alpha = 0.02$, is the true mean retirement age **different from** 62? Do steps 1 and 3–5, including 4a and 4b.
+(e) Interpret the p-value from (d).
+(f) At $\alpha = 0.02$, is the true mean **less than** 62? Redo steps 1, 4a, 4b, and 5.
+(g) Interpret the p-value from (f).
+
+::: {.callout-tip collapse="true"}
+## Solution
+**(d) Step 1:** $H_0: \mu = 62$ vs $H_a: \mu \ne 62$.
+
+**Step 3:** $z = \dfrac{60.84 - 62}{5.52/\sqrt{100}} = \dfrac{-1.16}{0.552} = -2.10$.
+
+**Step 4a:** RR: $|z| > z_{0.01} = 2.33$. Since $|-2.10| = 2.10 < 2.33$, $z$ is **not** in the RR.
+
+**Step 4b:** p-value $= 2P(Z > 2.10) = 2(0.0179) = 0.0358 > 0.02$.
+
+**Step 5:** Fail to reject $H_0$. We do not have sufficient evidence at the 0.02 level to conclude that the mean US retirement age differs from 62.
+
+**(e)** If the true mean retirement age is 62, the probability of observing a sample mean (or test statistic) at least as extreme as ours is 0.0358.
+
+**(f) Step 1:** $H_0: \mu \ge 62$ vs $H_a: \mu < 62$. The test statistic is unchanged: $z = -2.10$.
+
+**Step 4a:** RR: $z < -z_{0.02} = -2.05$. Since $-2.10 < -2.05$, it **is** in the RR.
+
+**Step 4b:** p-value $= P(Z < -2.10) = 0.0179 < 0.02$.
+
+**Step 5:** Reject $H_0$. We have sufficient evidence at the 0.02 level to conclude that the mean US retirement age is less than 62.
+
+**(g)** If the true mean retirement age is 62, the probability of observing a sample mean (or test statistic) at least as small as ours is 0.0179.
+
+**The lesson of (d) vs (f):** the same data can be significant one-sided and not two-sided. A one-sided test puts all of $\alpha$ in one tail, so its cutoff (2.05) is closer to 0 than the two-sided cutoff (2.33), and its p-value is half as large. The direction of $H_a$ must be chosen from the research question **before** looking at the data.
+:::
+
+## Further practice
+
+::: {.further}
+1. **Ott 5.16(a).** Test $H_0: \mu \ge 26$ vs $H_a: \mu < 26$ at $\alpha = 0.05$, given $n = 50$, $\bar y = 25.9$, $s = 7.6$.
+2. **Ott 5.3.** A mask maker claims lenses pop out at an average of 550 °F; 75 tested masks averaged 470 °F. Is this an estimation or a testing problem? What are $H_0$ and $H_a$?
+3. Redo HW 3 #8(b) as a formal test: census $\mu = 5$, $\sigma = 1.3$, $n = 500$, $\bar y = 5.5$. Test $H_a: \mu > 5$ at $\alpha = 0.01$.
+4. True or false: (a) a p-value of 0.03 means there's a 3% chance $H_0$ is true; (b) if we reject at $\alpha = 0.01$, we would also reject at $\alpha = 0.05$; (c) failing to reject $H_0$ proves $H_0$.
+
+::: {.callout-note collapse="true"}
+## Answers
+1. $z = (25.9 - 26)/(7.6/\sqrt{50}) = -0.093$; p-value 0.463. Fail to reject: no evidence the mean is below 26.
+2. Testing. $H_0: \mu \ge 550$ vs $H_a: \mu < 550$, since we want evidence the true mean is lower than claimed.
+3. $z = 0.5/(1.3/\sqrt{500}) = 8.6$, so the p-value is essentially 0 < 0.01. Reject $H_0$: strong evidence mean viewing time increased.
+4. (a) False: the p-value is computed *assuming* $H_0$ is true; it is $P(\text{data this extreme}\mid H_0)$, not $P(H_0\mid\text{data})$. (b) True: p < 0.01 implies p < 0.05. (c) False.
+:::
+:::

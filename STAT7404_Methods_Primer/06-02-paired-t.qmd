@@ -1,0 +1,418 @@
+# Comparing Two Means: Paired Data
+
+```{r}
+#| include: false
+source("_common.R")
+```
+
+The two-sample t-tests on the [previous page](06-01-two-sample-t.qmd) require the two samples to be **independent**. Many of the best study designs deliberately break that: measuring the **same** subjects twice (before/after), or **matching** subjects into similar pairs and treating one of each. Those designs need the **paired t-test** (Ott & Longnecker §6.4, plus the paired sample size formulas from §6.6).
+
+## Motivating example
+
+::: {.example}
+[Example 1 · Ch 6 slides: is Penn's Dynamical Systems final easier?]{.box-title}
+
+Students think Villanova's Dynamical Systems final is too hard. To show Penn's exam is easier, eight students each take **both** finals:
+
+| Student | Lauren | Zoe | Clancy | Jason | Javier | Emma | Sierra | Piper |
+|:---|---:|---:|---:|---:|---:|---:|---:|---:|
+| Penn | 79 | 79 | 65 | 46 | 85 | 93 | 73 | 77 |
+| Villanova | 72 | 66 | 72 | 40 | 81 | 90 | 68 | 75 |
+
+Are the conditions for a pooled or Welch two-sample t-test met?
+
+[Solution]{.solution-label}
+
+**No.** The two sets of scores are **not independent**: each column is the *same student*. Jason scored low on both exams and Emma high on both, because student ability affects both scores. A two-sample test would treat the 16 scores as 16 unrelated people and mistake the large student-to-student variation for noise in the exam comparison.
+:::
+
+## The idea: analyze the differences
+
+::: {.defn}
+[Definition · Paired data]{.box-title}
+
+Each unit $i$ is measured under **both** conditions, giving a pair $(y_{1i}, y_{2i})$. The populations are **not independent**. Compute the **difference** for each pair,
+$$d_i = y_{1i} - y_{2i},$$
+and the parameter of interest becomes the **true mean difference**, $\mu_d$ (equal to $\mu_1 - \mu_2$), estimated by $\bar y_d$.
+:::
+
+For the exam data ($d_i$ = Penn − Villanova):
+
+| Student | Lauren | Zoe | Clancy | Jason | Javier | Emma | Sierra | Piper |
+|:---|---:|---:|---:|---:|---:|---:|---:|---:|
+| $d_i$ | 7 | 13 | −7 | 6 | 4 | 3 | 5 | 2 |
+
+$$\bar y_d = \frac{7 + 13 - 7 + 6 + 4 + 3 + 5 + 2}{8} = \frac{33}8 = 4.125,\qquad s_d = 5.62.$$
+
+::: {.keyidea}
+[Key idea · A paired test is a one-sample t-test on the differences]{.box-title}
+
+1. Calculate the **difference** for each **pair** ($d_i$ values).
+2. Compute the mean difference $\bar y_d$ and the standard deviation of the differences $s_d$.
+3. Run a **one-sample t** procedure ([§5.7](05-04-t-inference.qmd)) using $\bar y_d$ in place of $\bar y$ and $s_d$ in place of $s$, with $n_d$ = the number of pairs.
+:::
+
+Why pairing helps: subtracting within a pair **cancels everything the two measurements share** (the student's ability, the plant's size, the patient's baseline). What's left, $s_d$, is usually much smaller than the SD of either column, so the test is far more sensitive.
+
+```{r}
+#| label: f-pairs
+#| fig-cap: "Each line joins one student's two scores. The between-student spread (46 to 93) is huge, but almost every line slopes the same way: Penn's score is higher for 7 of 8 students. Pairing focuses on the slopes, not the spread."
+#| fig-asp: 0.55
+#| fig-width: 6
+#| out-width: "70%"
+ex <- data.frame(student = c("Lauren","Zoe","Clancy","Jason","Javier","Emma","Sierra","Piper"),
+                 Penn = c(79,79,65,46,85,93,73,77), Villanova = c(72,66,72,40,81,90,68,75))
+exl <- pivot_longer(ex, -student, names_to = "exam", values_to = "score")
+ggplot(exl, aes(exam, score, group = student)) +
+  geom_line(aes(colour = student == "Clancy"), linewidth = .8, show.legend = FALSE) +
+  geom_point(size = 2.5, colour = ink) +
+  scale_colour_manual(values = c(`FALSE` = ink, `TRUE` = rust)) +
+  annotate("text", x = 2.05, y = 72, label = "Clancy", hjust = 0, family = "serif", colour = rust) +
+  labs(x = NULL, y = "Final exam score")
+```
+
+## The paired t-test and interval
+
+::: {.thm}
+[Procedure · Paired t-test and CI]{.box-title}
+
+**Step 1. Hypotheses.** $D_0$ is the hypothesized mean difference, usually 0 ("no difference"):
+
+| Test | $H_0$ (always includes "=") | $H_a$ | Reject if |
+|:---|:---|:---|:---|
+| lower-tailed | $\mu_d\ge D_0$ | $\mu_d < D_0$ | $t < -t_{\alpha,\,n_d-1}$ |
+| upper-tailed | $\mu_d\le D_0$ | $\mu_d > D_0$ | $t > t_{\alpha,\,n_d-1}$ |
+| two-tailed | $\mu_d = D_0$ | $\mu_d\ne D_0$ | $\lvert t\rvert > t_{\alpha/2,\,n_d-1}$ |
+
+**Step 2. Conditions.**
+
+- The **pairs** are randomly sampled / representative.
+- The **differences** are approximately normal, or $n_d\ge30$. ($n_d$ is the **number of pairs**, not the number of data points.)
+
+**Step 3. Test statistic:**
+$$t = \frac{\bar y_d - D_0}{s_d/\sqrt{n_d}},\qquad df = n_d - 1\ \ (\text{number of pairs minus } 1).$$
+
+**Step 4.** The rejection region (table above) and p-value, exactly as for one-sample t.
+
+**Step 5.** Interpret in terms of the **mean difference** ("the mean of Penn − Villanova scores") or as "one mean is higher/lower than the other."
+
+**Confidence interval:** $\;\bar y_d\pm t_{\alpha/2,\,n_d-1}\,\dfrac{s_d}{\sqrt{n_d}}$.
+:::
+
+::: {.callout-important}
+## Decide the direction of subtraction first
+Define $d_i$ = (condition 1) − (condition 2) **before** writing the hypotheses, and keep it consistent. "Penn's mean is higher" becomes $\mu_d > 0$ with $d$ = Penn − Villanova, but $\mu_d < 0$ if you subtract the other way.
+:::
+
+::: {.example}
+[Example 2 · Ch 6 slides: the exam test, all five steps]{.box-title}
+
+At $\alpha = 0.05$, do we have enough evidence that the mean score is higher on Penn's final than on Villanova's? (Known: $\bar y_d = 4.125$, $s_d = 5.62$, $n_d = 8$, with $d$ = Penn − Villanova.)
+
+[Solution]{.solution-label}
+
+**Step 1.** $H_0: \mu_d\le0$ vs $H_a: \mu_d > 0$ (upper-tailed).
+
+**Step 2.** The pairs (students) should be a random or representative sample. These eight were not randomly chosen, so generalize with caution. Normality of the differences: with only 8 pairs, look at a histogram or dot plot. The values are reasonably symmetric apart from Clancy's −7, which is the one student who did better at Villanova. It's not wildly extreme, so we proceed, noting the small sample.
+
+**Step 3.**
+$$t = \frac{4.125 - 0}{5.62/\sqrt8} = \frac{4.125}{1.987} = 2.076,\qquad df = 7.$$
+
+**Step 4a.** RR: $t > t_{0.05,\,7} = 1.895$. Since $2.076 > 1.895$, $t$ is in the RR.
+
+**Step 4b.** In row 7, 2.076 lies between 1.895 (.05) and 2.365 (.025), so $0.025 < p < 0.05$. (Exact: $p = 0.038$.)
+
+**Step 5.** Reject $H_0$. We have enough evidence at the 0.05 level to conclude that the mean score on Penn's Dynamical Systems final is higher than on Villanova's. In other words, the mean difference (Penn − Villanova) is positive.
+
+**For comparison:** a Welch two-sample test on the same 16 scores gives $t\approx0.6$ and $p\approx0.29$, *not* significant. Ignoring the pairing buries a consistent 4-point difference under the 46-to-93 spread between students.
+:::
+
+```{r}
+#| echo: true
+penn      <- c(79, 79, 65, 46, 85, 93, 73, 77)
+villanova <- c(72, 66, 72, 40, 81, 90, 68, 75)
+di <- penn - villanova                      # enter both in the same student order!
+
+t_stat <- (mean(di) - 0) / (sd(di) / sqrt(length(di)))
+c(ybar_d = mean(di), s_d = sd(di), t = t_stat,
+  t_crit = qt(0.05, df = 7, lower.tail = FALSE),
+  p = pt(t_stat, df = 7, lower.tail = FALSE))
+
+t.test(penn, villanova, mu = 0, paired = TRUE, alternative = "greater")$p.value
+t.test(penn, villanova, alternative = "greater")$p.value     # WRONG: ignores pairing
+```
+
+`t.test(x, y, paired = TRUE)` is the same as `t.test(x - y)`. The two vectors must be in the **same order**, pair by pair. Shuffle one and R will happily compute nonsense.
+
+## Sample sizes for paired designs
+
+The formulas are the **one-sample** formulas from [§5.5](05-03-power.qmd), applied to the differences: $\sigma_d$ is the SD of the **differences**, and $n_d$ counts **pairs**.
+
+::: {.thm}
+[Formulas · Number of pairs needed]{.box-title}
+
+- **CI with margin of error $E$:** $\;n_d = \dfrac{z_{\alpha/2}^2\,\sigma_d^2}{E^2}$
+- **Test with power $1-\beta$ to detect $\Delta$:** one-tailed $\;n_d = \dfrac{\sigma_d^2(z_\alpha + z_\beta)^2}{\Delta^2}$; two-tailed $\;n_d\approx\dfrac{\sigma_d^2(z_{\alpha/2} + z_\beta)^2}{\Delta^2}$
+
+No factor of 2 here: there's only one sample of differences. Round **up**.
+:::
+
+## When the normality of differences fails
+
+If the differences are clearly non-normal and $n_d$ is small, use a nonparametric alternative: the **Wilcoxon signed-rank test** (Ott §6.5), or the even simpler **sign test**, which only counts how many differences are positive.
+
+## Which test? Quick check
+
+For each scenario, choose: one-sample t-test, two-sample t-test, paired t-test, or none of these.
+
+::: {.callout-tip collapse="true"}
+## 1. One set of participants sleeps one night in a cold room and the next in a hot room; sleep quality is compared.
+**Paired t-test.** The same people are measured under both conditions; each person is a pair.
+:::
+
+::: {.callout-tip collapse="true"}
+## 2. Two separate groups, randomly assigned to drink coffee or water, have their reaction times compared.
+**Two-sample t-test.** Different people are in each group, so the samples are independent (pooled or Welch, depending on the SDs).
+:::
+
+::: {.callout-tip collapse="true"}
+## 3. A teacher wants to know if the average number of hours spent on homework is about 5.
+**One-sample t-test.** One population mean compared with a fixed value: $H_0: \mu = 5$ vs $H_a: \mu\ne5$.
+:::
+
+::: {.callout-tip collapse="true"}
+## 4. A fitness coach compares participants' weights at the beginning and end of a 12-week program.
+**Paired t-test.** Before/after on the same people.
+:::
+
+::: {.callout-tip collapse="true"}
+## 5. Twenty pairs of plants are matched on size and health; one of each pair goes in the sun, the other in the shade, and growth is compared.
+**Paired t-test.** The plants are different individuals, but they were **matched** into pairs. Matching creates the dependence a paired analysis exploits.
+:::
+
+## Practice problems
+
+**Ott 6.22.** Give the rejection region for the paired t-test: (a) $H_0: \mu_d = 0$ vs $H_a: \mu_d\ne0$, $n = 19$, $\alpha = .05$; (b) $H_0: \mu_d\le0$ vs $H_a: \mu_d > 0$, $n = 8$, $\alpha = .025$; (c) $H_0: \mu_d\ge0$ vs $H_a: \mu_d < 0$, $n = 14$, $\alpha = .01$.
+
+::: {.callout-tip collapse="true"}
+## Solution
+$df = n - 1$ pairs minus one:
+
+(a) $df = 18$: reject if $|t| > t_{.025,\,18} = 2.101$.
+
+(b) $df = 7$: reject if $t > t_{.025,\,7} = 2.365$.
+
+(c) $df = 13$: reject if $t < -t_{.01,\,13} = -2.650$.
+:::
+
+**Ott 6.23–6.24.** Eight pairs of twins; one twin of each pair gets treatment A, the other B:
+
+| Twins | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 |
+|:---|---:|---:|---:|---:|---:|---:|---:|---:|
+| A | 48.3 | 44.6 | 49.7 | 40.5 | 54.3 | 55.6 | 45.8 | 35.4 |
+| B | 43.5 | 43.8 | 53.7 | 43.9 | 54.4 | 54.7 | 45.2 | 34.4 |
+
+Is there significant evidence the treatments differ (paired t, $\alpha = .05$)? Give the p-value and a 95% CI for the mean difference.
+
+::: {.callout-tip collapse="true"}
+## Solution
+$d$ = A − B: 4.8, 0.8, −4.0, −3.4, −0.1, 0.9, 0.6, 1.0. So $\bar y_d = 0.075$ and $s_d = 2.761$.
+
+$H_0: \mu_d = 0$ vs $H_a: \mu_d\ne0$. $t = \dfrac{0.075}{2.761/\sqrt8} = \dfrac{0.075}{0.976} = 0.077$, $df = 7$. RR $|t| > 2.365$: not in it; $p = 0.94$. **No evidence** the treatments differ.
+
+95% CI: $0.075\pm2.365(0.976) = (-2.23,\ 2.38)$, comfortably containing 0.
+
+```{r}
+#| echo: true
+A <- c(48.3, 44.6, 49.7, 40.5, 54.3, 55.6, 45.8, 35.4)
+B <- c(43.5, 43.8, 53.7, 43.9, 54.4, 54.7, 45.2, 34.4)
+t.test(A, B, paired = TRUE)
+```
+:::
+
+**Ott 6.25.** Return to the PCB data (13 Great Lakes sites, 1982 vs 1996). The same sites were measured in both years. Find the correlation between years, then test for a decrease using a **paired** analysis and give a 95% CI. Compare with the independent-samples analysis.
+
+| Site | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12 | 13 |
+|:---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| 1982 | 61.48 | 64.47 | 45.50 | 59.70 | 58.81 | 75.86 | 71.57 | 38.06 | 30.51 | 39.70 | 29.78 | 66.89 | 63.93 |
+| 1996 | 13.99 | 18.26 | 11.28 | 10.02 | 21.00 | 17.36 | 28.20 | 7.30 | 12.80 | 9.41 | 12.63 | 16.83 | 22.74 |
+
+::: {.callout-tip collapse="true"}
+## Solution
+```{r}
+#| echo: true
+p82 <- c(61.48, 64.47, 45.50, 59.70, 58.81, 75.86, 71.57, 38.06, 30.51, 39.70, 29.78, 66.89, 63.93)
+p96 <- c(13.99, 18.26, 11.28, 10.02, 21.00, 17.36, 28.20,  7.30, 12.80,  9.41, 12.63, 16.83, 22.74)
+cor(p82, p96)
+t.test(p82, p96, paired = TRUE, alternative = "greater")$p.value
+t.test(p82, p96, paired = TRUE)$conf.int
+t.test(p82, p96, var.equal = TRUE)$conf.int        # independent-samples version
+```
+
+The correlation is about **0.67**: sites high in 1982 tend to be high in 1996, so the two samples are clearly **not independent**. Pairing by site, $\bar y_d = 38.8$ and $t = 11.2$ with $df = 12$ ($p\approx10^{-7}$). The 95% CI for the mean decrease is **(31.3, 46.3)** ppm.
+
+The independent-samples CI, **(29.2, 48.4)**, is wider, because it leaves the site-to-site variation in the error. Both analyses show a large, significant decrease. Here the effect is so big that either analysis detects it, but the paired analysis is the **correct** one for this design and gives the more precise estimate.
+:::
+
+**Ott 6.29.** Thirty pairs of identical twins, adopted before age 1, with one of each pair raised in an academically oriented home and the other in a non-academic home. Final grades (Academic − Nonacademic) average $\bar y_d = 3.8$ with $s_d = 4.21$. (a) Is there a difference in means at $\alpha = .05$? (b) Give a 95% CI. (d) Was using twins effective?
+
+::: {.callout-tip collapse="true"}
+## Solution
+(a) $H_0: \mu_d = 0$ vs $H_a: \mu_d\ne0$. $t = \dfrac{3.8}{4.21/\sqrt{30}} = \dfrac{3.8}{0.768} = 4.95$, $df = 29$; RR $|t| > 2.045$. Reject ($p = 0.00003$). Students raised in academic homes have significantly higher mean grades.
+
+(b) $3.8\pm2.045(0.768) = (2.23,\ 5.37)$ points.
+
+(c) $n_d = 30$ pairs, so the CLT covers mild non-normality of the differences ✓; the twin pairs are assumed representative.
+
+(d) **Yes, very.** The twins' grades are strongly correlated ($r\approx0.95$): genetics and shared early life make twins alike. Analyzed as two independent samples, the same data give a 95% CI of about $(-2.6,\ 10.2)$, which includes 0, so no significant difference. Pairing removes the huge between-family variation and reveals the effect.
+:::
+
+**Ott 6.40–6.41.** For 23 cooling towers, pollution differences (before − after scrubbers) had SD 20 ppm. A larger study is planned. (a) How many towers are needed for probability .90 of detecting a mean reduction of 10 ppm with an $\alpha = .01$ test? (b) How many for a 99% CI of width 8.5 ppm?
+
+::: {.callout-tip collapse="true"}
+## Solution
+Paired design with $\sigma_d\approx20$.
+
+(a) One-tailed ("reduction"): $z_{.01} = 2.326$, $z_{.10} = 1.282$:
+$$n_d = \frac{20^2(2.326 + 1.282)^2}{10^2} = \frac{400(13.02)}{100} = 52.1\to\mathbf{53}\text{ towers}.$$
+Assumptions: the differences are approximately normal, and $\sigma_d$ in the new state is about 20, the same as in the pilot. (A state with a "more extreme pollution problem" may have *more* variable differences, which would require more towers.)
+
+(b) Width 8.5 means $E = 4.25$; $z_{.005} = 2.576$:
+$$n_d = \frac{2.576^2(20^2)}{4.25^2} = 146.9\to\mathbf{147}\text{ towers}.$$
+:::
+
+## Homework 5: identifying the test, paired data, and sample size {#hw5-paired}
+
+STAT 7404 Homework 5 (Comparing Means), **Problems 1, 5 and 8**. Problems 2–4, 6 and 7 are on the [independent-samples page](06-01-two-sample-t.qmd#hw5-independent).
+
+### Problem 1: which test?
+
+**1.** For each scenario, choose a two-sample t-test (independent samples), a paired t-test, or neither.
+
+::: {.callout-tip collapse="true"}
+## Solution
+| | Scenario | Test | Why |
+|:---|:---|:---|:---|
+| a | test scores in two different classrooms with different teachers | **two-sample t** | different students in each class: independent groups |
+| b | patients' blood pressure before and after a new medication | **paired t** | the same patients measured twice |
+| c | proportion preferring coffee vs tea | **neither** | the response is categorical (a proportion), not a mean. That needs inference for proportions, not a t-test |
+| d | average salaries in marketing vs engineering | **two-sample t** | different employees in each department |
+| e | average height of fathers and their oldest sons | **paired t** | each father is naturally paired with his own son (shared genetics), so the two heights aren't independent |
+:::
+
+### Problem 5: ozone and lung capacity
+
+**5.** Twelve randomly chosen rats were exposed to ozone (2 ppm) for 30 days, with lung capacity (mL) measured before and after:
+
+| Rat | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12 |
+|:---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| Before | 8.7 | 7.9 | 8.3 | 8.4 | 9.2 | 9.1 | 8.2 | 8.1 | 8.9 | 8.2 | 8.9 | 7.5 |
+| After | 9.4 | 9.8 | 9.9 | 10.3 | 8.9 | 8.8 | 9.8 | 8.2 | 9.4 | 9.9 | 12.2 | 9.3 |
+
+(a) At $\alpha = 0.05$, is there evidence that ozone exposure increases lung capacity? Do steps 4a and 4b, and use an R histogram of the differences to check normality. (b) Estimate the increase with a 95% CI, and interpret "95% confidence" (step 3b). (c) Is the researcher's causal claim supported?
+
+::: {.callout-tip collapse="true"}
+## Solution (a): the paired t-test
+The same rats are measured twice, so the data are **paired**. Define $d_i$ = after − before, so an increase means $d > 0$:
+
+| Rat | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12 |
+|:---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| $d_i$ | 0.7 | 1.9 | 1.6 | 1.9 | −0.3 | −0.3 | 1.6 | 0.1 | 0.5 | 1.7 | 3.3 | 1.8 |
+
+$\bar y_d = 14.5/12 = 1.208$ mL, $s_d = 1.077$ mL, $n_d = 12$ pairs.
+
+**Step 1.** $H_0: \mu_d\le0$ vs $H_a: \mu_d > 0$ (ozone increases mean lung capacity).
+
+**Step 2. Conditions.**
+
+- The rats were **randomly chosen** ✓.
+- The **differences** should be approximately normal, since $n_d = 12 < 30$:
+
+```{r}
+#| echo: true
+#| fig-asp: 0.45
+#| fig-width: 6
+#| out-width: "65%"
+before <- c(8.7, 7.9, 8.3, 8.4, 9.2, 9.1, 8.2, 8.1, 8.9, 8.2, 8.9, 7.5)
+after  <- c(9.4, 9.8, 9.9, 10.3, 8.9, 8.8, 9.8, 8.2, 9.4, 9.9, 12.2, 9.3)
+d <- after - before
+hist(d, breaks = seq(-1, 3.5, by = 0.5), col = "grey80",
+     main = "Lung capacity: after − before", xlab = "Difference (mL)")
+```
+
+The histogram is roughly mound-shaped: most differences are between 0 and 2, two rats slightly decreased, and rat 11's +3.3 sits a little out on the right. There's no severe skew or wild outlier, so normality of the differences is reasonable enough to proceed (with $n = 12$, cautiously).
+
+**Step 3.**
+$$t = \frac{\bar y_d - 0}{s_d/\sqrt{n_d}} = \frac{1.208}{1.077/\sqrt{12}} = \frac{1.208}{0.311} = 3.885,\qquad df = 11.$$
+
+**Step 4a.** RR: $t > t_{.05,\,11} = 1.796$. Since $3.885 > 1.796$, $t$ is in the RR.
+
+**Step 4b.** In row 11, 3.885 lies between 3.106 (.005) and 4.025 (.001), so $0.001 < p < 0.005$. (Exact $p = 0.0013$.)
+
+**Step 5.** Reject $H_0$. We have enough evidence at the 0.05 level to conclude that mean lung capacity is higher after 30 days of ozone exposure than before, i.e. the mean difference (after − before) is positive.
+
+```{r}
+#| echo: true
+t.test(after, before, mu = 0, paired = TRUE, alternative = "greater")
+```
+:::
+
+::: {.callout-tip collapse="true"}
+## Solution (b): 95% CI and what "95% confidence" means
+**Step 1.** Conditions: as in (a).
+
+**Step 2.** $t_{.025,\,11} = 2.201$:
+$$1.208\pm2.201(0.311) = 1.208\pm0.685 = (0.524,\ 1.893)\text{ mL}.$$
+
+```{r}
+#| echo: true
+t.test(after, before, paired = TRUE, conf.level = 0.95)$conf.int
+```
+
+**Step 3a. Interpret the interval.** We are 95% confident that the true mean increase in lung capacity after 30 days of ozone exposure is between 0.52 and 1.89 mL.
+
+**Step 3b. Interpret "95% confidence".** If we repeated this study many times, each time with 12 new randomly chosen rats, and built an interval this way each time, about 95% of those intervals would contain the true mean change in lung capacity. The 95% describes the *method*. This particular interval either contains the true mean change or it doesn't.
+:::
+
+::: {.callout-tip collapse="true"}
+## Solution (c): is the causal claim supported?
+**No.** There is **no control group**. Every rat was exposed to ozone, so we can't separate the effect of ozone from everything else that happened during the 30 days. The rats were **30 days older** (lung capacity can grow as young rats grow), they were handled and measured repeatedly, and the lab conditions may have changed. The before/after increase is real and significant, but it could be caused by any of these.
+
+To support a causal claim, randomly assign rats to ozone and to a **control group** (normal air) kept under identical conditions for the same 30 days, then compare the mean *changes* between the two groups.
+:::
+
+### Problem 8: sample size for a paired test
+
+**8.** For an $\alpha = 0.01$ paired test of $H_0: \mu_d = 0$ vs $H_a: \mu_d\ne0$ with $\sigma_d = 0.1$, what sample size gives 85% power to detect a mean difference of at least 0.02 in absolute value?
+
+::: {.callout-tip collapse="true"}
+## Solution
+Paired design, so use the **one-sample** formula on the differences (no factor of 2). Two-tailed: $z_{\alpha/2} = z_{.005} = 2.576$. Power 0.85 gives $\beta = 0.15$ and $z_{.15} = 1.036$. $\Delta = 0.02$:
+$$n_d\approx\frac{\sigma_d^2(z_{\alpha/2} + z_\beta)^2}{\Delta^2} = \frac{0.1^2(2.576 + 1.036)^2}{0.02^2} = \frac{0.01(13.05)}{0.0004} = 326.2\ \to\ \mathbf{327}\text{ pairs}.$$
+
+$z_{.15}$ isn't a standard table value: find the area .85 in the z-table body ($z = 1.04$), or use `qnorm(0.85) = 1.036`. A detectable difference of only $\Delta/\sigma_d = 0.2$ SDs is what drives the large $n$.
+:::
+
+### Suggested practice (not turned in)
+
+- **Ott 6.23(a):** [above](#practice-problems) (twins, treatments A and B).
+- **Ott 6.27:** answer 3 in [Further practice](#further-practice).
+- **Ott 6.40 and 6.41:** [above](#practice-problems) (cooling towers).
+- **Ott 6.6:** on the [independent-samples page](06-01-two-sample-t.qmd#hw5-independent).
+
+## Further practice
+
+::: {.further}
+1. **Ott 6.28.** Salt sensitivity for 10 patients before and after antihypertensive treatment (data in the text): did mean SENS decrease? Estimate the change, and assess the conditions.
+2. **Ott 6.26.** Coating study: soil pH at 20 sites varies from 3.2 to 8.9. Describe how to design the study so pH differences don't cloud the comparison of two coatings.
+3. **Ott 6.27.** Design a 30-participant cholesterol-treatment comparison (a) with independent samples and (b) with paired samples. How would you decide which is more efficient?
+4. You have before/after weights for 12 people, but the "after" file is sorted alphabetically while "before" is sorted by ID. What goes wrong with `t.test(before, after, paired = TRUE)`, and how do you fix it?
+
+::: {.callout-note collapse="true"}
+## Answers
+1. $d$ = before − after: $\bar y_d = 0.97$, $s_d = 11.88$, $t = 0.26$, $p = 0.40$ (one-tailed). No evidence of a decrease; 95% CI $(-7.53,\ 9.47)$. The differences are widely scattered (−19.3 to 16.8) with $n = 10$, so normality is questionable. A signed-rank test is a sensible check, and it doesn't change the conclusion.
+2. **Pair (block) by site:** bury one section with each coating at every site (or match sites with similar pH), then analyze the paired differences at each site. Site pH then cancels out of each difference.
+3. (a) Randomly assign 15 to each treatment. (b) Match participants into 15 pairs on age, body fat, diet and health, then randomly assign one per pair to each treatment. Pairing is more efficient when the matching variables strongly predict the response, i.e. when the within-pair correlation is high, which makes $s_d$ much smaller than the SDs of the individual groups.
+4. The pairs are misaligned, so each $d_i$ subtracts two *different* people's weights, and the test is meaningless (it runs without any error). Join or sort both files by ID first, e.g. `left_join(before, after, by = "id")`, then compute the differences.
+:::
+:::

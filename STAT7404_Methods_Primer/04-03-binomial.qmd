@@ -1,0 +1,359 @@
+# Random Variables & the Binomial
+
+```{r}
+#| include: false
+source("_common.R")
+```
+
+::: {.exam}
+[On Exam 1 · from the exam guide]{.box-title}
+
+- Given an experiment, **determine whether it is a binomial experiment** (and say which condition fails if not).
+- If it is, **calculate the probability of particular values or ranges of values** of $Y$ by hand (watch $\ge$ vs $>$). → [Bernoulli trials and the binomial](#bernoulli-trials-and-the-binomial-distribution)
+
+Practice Exam 1 questions on this page: Multiple choice 3 and Short answer 5 (paper toss). → [jump](#from-practice-exam-1)
+:::
+
+So far probability has been about *events*. Statistics is about *numbers*: counts, measurements, averages. A random variable connects the two.
+
+## Random variables
+
+::: {.defn}
+[Definition · Random variable]{.box-title}
+
+A **random variable (RV)** assigns a numerical value to each outcome of an experiment.
+
+- A **discrete** RV can take only a countable number of values (you could list them): the number of heads, goals in a soccer game, defective items in a batch.
+- A **continuous** RV can take any value in an interval (uncountably many): temperature, speed, height, mile time.
+:::
+
+Example: flip two coins and let $Y$ = the number of heads. The outcome TT maps to 0, HT and TH map to 1, and HH maps to 2. For a continuous example, time a mile run: any value like 5.98 or 10.71 minutes is possible.
+
+## Probability distributions for discrete random variables
+
+::: {.defn}
+[Definition · Probability distribution (PMF)]{.box-title}
+
+The **probability distribution** of a discrete RV $Y$ gives the probability $p(y) = P(Y = y)$ of each possible value $y$. It is also called the **probability mass function (PMF)**. It must satisfy:
+
+1. $0 \le p(y) \le 1$ for every $y$;
+2. $\sum_{\text{all } y} p(y) = 1$;
+3. probabilities of different values **add**, since the values are mutually exclusive: $P(Y = 1 \text{ or } 2) = p(1) + p(2)$.
+:::
+
+```{r}
+#| label: f-pmfs
+#| fig-cap: "Two PMFs from the slides: the number of heads in two coin flips, and a fair die roll."
+#| fig-asp: 0.38
+#| out-width: "100%"
+#| fig-width: 9
+pmf_plot(0:2, c(.25, .5, .25), "Y = # heads in 2 flips") + pmf_plot(1:6, rep(1/6, 6), "Y = roll of a fair die")
+```
+
+### Expected value and variance
+
+::: {.thm}
+[Definitions · Mean and variance of a discrete RV]{.box-title}
+
+The **expected value** (mean) of a discrete RV is the probability-weighted average of its values:
+$$\mu = E(Y) = \sum_y y\,p(y).$$
+The **variance** and **standard deviation** are
+$$\sigma^2 = \text{Var}(Y) = \sum_y (y - \mu)^2 p(y) = \sum_y y^2 p(y) - \mu^2 = E(Y^2) - [E(Y)]^2,\qquad \sigma = \sqrt{\text{Var}(Y)}.$$
+:::
+
+These are the population counterparts of $\bar y$ and $s^2$: center and spread of a whole distribution rather than a sample.
+
+::: {.example}
+[Example 1 · Slides: a fair die]{.box-title}
+
+A boy rolls a fair die. Find the expected value and variance of the roll.
+
+[Solution]{.solution-label}
+
+$$E(Y) = 1\cdot\tfrac16 + 2\cdot\tfrac16 + \cdots + 6\cdot\tfrac16 = \frac{21}{6} = 3.5.$$
+Note that 3.5 is not a possible roll. The expected value is the long-run average, not the "most likely" value.
+
+$$E(Y^2) = \frac{1 + 4 + 9 + 16 + 25 + 36}{6} = \frac{91}{6} = 15.167,\qquad \text{Var}(Y) = 15.167 - 3.5^2 = 2.917,\qquad \sigma = 1.708.$$
+:::
+
+```{r}
+#| echo: true
+y <- 1:6; p <- rep(1/6, 6)
+mu <- sum(y * p); mu
+sum(y^2 * p) - mu^2
+```
+
+## Bernoulli trials and the binomial distribution
+
+Many questions reduce to counting "successes": how many of 10 cars fail inspection? How many of 50 students like in-class polls?
+
+::: {.defn}
+[Definition · Bernoulli trial]{.box-title}
+
+A **Bernoulli trial** is a process with only two possible outcomes, coded 1 ("success") and 0 ("failure"): heads/tails, pass/fail, red hair/not, in favor/not in favor.
+:::
+
+::: {.defn}
+[Definition · Binomial experiment]{.box-title}
+
+A **binomial experiment** has these properties:
+
+1. There are $n$ identical **Bernoulli trials** (two outcomes each).
+2. The trials are **independent** (they don't influence one another).
+3. The probability of success, denoted $\pi$, is **constant** from trial to trial.
+4. The random variable of interest $Y$ is the **total number of successes**.
+
+Notation: $Y \sim \text{Binomial}(n, \pi)$.
+:::
+
+::: {.example}
+[Example 2 · Slides: are the binomial assumptions reasonable?]{.box-title}
+
+(a) A professor asks the 20 students in her class whether they like her in-class polls. (b) A professor randomly samples 50 students from a list of all current students and asks the same question. Binomial?
+
+[Solution]{.solution-label}
+
+(a) **No.** Independence fails: students in one class talk, influence each other, and share an experience.
+
+(b) **Yes**, approximately, provided answers are forced to yes/no. The population is large, so sampling without replacement barely changes $\pi$ from draw to draw, and randomly chosen students are unlikely to influence each other.
+:::
+
+::: {.thm}
+[Formula · The binomial probability distribution]{.box-title}
+
+If $Y\sim\text{Binomial}(n, \pi)$, then
+$$P(Y = y) = \binom{n}{y}\pi^{y}(1-\pi)^{n-y} = \frac{n!}{y!\,(n-y)!}\,\pi^{y}(1-\pi)^{n-y},\qquad y = 0, 1, \dots, n,$$
+where $n! = n(n-1)\cdots(2)(1)$ and $0! = 1$. Its mean and standard deviation are
+$$\mu = E(Y) = n\pi,\qquad \sigma = \sqrt{n\pi(1-\pi)}.$$
+:::
+
+Where the formula comes from: any *particular* sequence with $y$ successes and $n - y$ failures (like SSFSF…) has probability $\pi^y(1-\pi)^{n-y}$, by independence. The binomial coefficient $\binom{n}{y}$ counts how many such sequences there are, since we choose which $y$ of the $n$ trials are the successes.
+
+::: {.example}
+[Example 3 · Slides & `Probability_Code.R`: rolling at least a 5]{.box-title}
+
+Roll a fair die three times and let $Y$ = the number of rolls showing at least a 5. (a) Find the distribution of $Y$. (b) Find P(at least a 5 on two or three of the rolls). (c) Find the mean and standard deviation.
+
+[Solution]{.solution-label}
+
+Each roll is a success (5 or 6) with probability $\pi = 2/6 = 1/3$, the rolls are independent, and $n = 3$. So $Y\sim\text{Binomial}(3, 1/3)$.
+
+(a)
+$$P(Y=0) = \tfrac{3!}{0!\,3!}\left(\tfrac13\right)^0\left(\tfrac23\right)^3 = \tfrac{8}{27},\qquad P(Y=1) = 3\cdot\tfrac13\cdot\tfrac49 = \tfrac49,$$
+$$P(Y=2) = 3\cdot\tfrac19\cdot\tfrac23 = \tfrac29,\qquad P(Y=3) = \left(\tfrac13\right)^3 = \tfrac1{27}.$$
+Check: $\frac{8 + 12 + 6 + 1}{27} = 1$. ✓
+
+(b) $P(Y = 2) + P(Y = 3) = \frac29 + \frac1{27} = \frac{7}{27} = 0.259$.
+
+(c) $E(Y) = n\pi = 3\cdot\frac13 = 1$; $\sigma = \sqrt{3\cdot\frac13\cdot\frac23} = \sqrt{2/3} = 0.816$.
+:::
+
+```{r}
+#| label: f-dice3
+#| fig-cap: "Binomial(3, 1/3): the distribution of the number of rolls (out of 3) showing at least a 5. Part (b) is the gold bars."
+#| fig-asp: 0.45
+#| out-width: "60%"
+pmf_plot(0:3, dbinom(0:3, 3, 1/3), highlight = 2:3)
+```
+
+### The binomial in R: `d`, `p`, `q`, `r`
+
+Every distribution in R has four functions, named by a prefix plus the distribution's abbreviation (`binom`, `norm`, `t`, `chisq`, …):
+
+| Function | Returns | Binomial example |
+|:---|:---|:---|
+| `d…` | the PMF $P(Y = y)$ (or the density height for continuous RVs) | `dbinom(2, size = 3, prob = 1/3)` |
+| `p…` | the CDF $P(Y \le y)$; with `lower.tail = FALSE`, $P(Y > y)$ | `pbinom(1, 3, 1/3, lower.tail = FALSE)` |
+| `q…` | quantiles: the inverse of `p…` | `qbinom(0.5, 3, 1/3)` |
+| `r…` | random draws | `rbinom(1000, 3, 1/3)` |
+
+```{r}
+#| echo: true
+n <- 3; p <- 1/3
+dbinom(0:3, size = n, prob = p)                 # the whole PMF
+dbinom(2, n, p) + dbinom(3, n, p)               # P(Y = 2 or 3)
+pbinom(1, n, p, lower.tail = FALSE)             # same thing: P(Y > 1)
+1 - pbinom(1, n, p)                             # and again: 1 - P(Y <= 1)
+```
+
+::: {.callout-warning}
+## `lower.tail = FALSE` means *strictly* greater
+`pbinom(y, n, p, lower.tail = FALSE)` is $P(Y > y)$, **not** $P(Y \ge y)$. For "6 or more," use `pbinom(5, n, p, lower.tail = FALSE)` or `1 - pbinom(5, n, p)`. For discrete variables, $>$ and $\ge$ are different events.
+:::
+
+Simulation confirms the formulas: 1,000 random draws have a mean near $n\pi$ and a variance near $n\pi(1-\pi)$.
+
+```{r}
+#| echo: true
+set.seed(42)
+Ys <- rbinom(1000, size = 3, prob = 1/3)
+c(mean = mean(Ys), theory = 3 * 1/3)
+c(var = var(Ys), theory = 3 * 1/3 * 2/3)
+```
+
+```{r}
+#| label: f-binshapes
+#| fig-cap: "Binomial PMFs. The center moves with nπ; for larger n the shape becomes bell-like, which foreshadows the normal approximation."
+#| fig-asp: 0.55
+#| out-width: "100%"
+#| fig-width: 9.5
+b <- function(n, p) pmf_plot(0:n, dbinom(0:n, n, p), sprintf("n = %d, π = %s", n, format(round(p, 2)))) +
+  scale_x_continuous(breaks = scales::breaks_pretty(5))
+(b(3, 1/6) + b(3, 2/3)) / (b(30, 1/3) + b(100, 1/3))
+```
+
+## Worked examples
+
+::: {.example}
+[Example 4 · HW 3 #1 = Ott 4.42: bacteria counts]{.box-title}
+
+A biologist selects 10 portions of reservoir water (0.1 cm³ each), counts the bacteria in each, and totals the counts. Is this a binomial experiment?
+
+[Solution]{.solution-label}
+
+**No.** Each portion yields a *count* (0, 1, 2, … bacteria), not a success/failure outcome, and the total is a sum of counts, not a number of successes. There is no fixed $\pi$ and no binary trial. (Counts of events in a volume are typically modeled with a Poisson distribution, Ott §4.8.)
+:::
+
+::: {.example}
+[Example 5 · HW 3 #2 = Ott 4.43: the phone-tap poll]{.box-title}
+
+A newspaper reports a survey of 1,495 households: people opposed warrantless phone tapping 81% to 13%, and so on, with "a few" giving no response. Does this satisfy the binomial characteristics?
+
+[Solution]{.solution-label}
+
+Approximately, with caveats:
+
+- **Two outcomes?** Not quite: the answers are for, against, or no response. If we ignore nonresponders (or merge them into "not against"), each household is a Bernoulli trial.
+- **Independent, constant $\pi$?** Reasonable if households were randomly sampled from a huge population: sampling without replacement barely changes $\pi$.
+- **Fixed $n$?** Yes, $n = 1{,}495$ households.
+
+So it is approximately binomial **if nonresponse is ignored and the sample was random**. Nonresponse could bias the results if nonresponders differ systematically.
+:::
+
+::: {.example}
+[Example 6 · HW 3 #3: emission inspections]{.box-title}
+
+60% of Los Angeles cars fail EPA emissions standards. For a random sample of 10 cars, find by hand and in R: (a) P(exactly 6 fail); (b) P(6 or more fail).
+
+[Solution]{.solution-label}
+
+$Y\sim\text{Binomial}(10, 0.6)$, where "success" = fails inspection.
+
+(a) $P(Y = 6) = \binom{10}{6}(0.6)^6(0.4)^4 = 210 \times 0.046656 \times 0.0256 = 0.2508.$
+
+(b) $P(Y \ge 6) = \sum_{y=6}^{10}\binom{10}{y}(0.6)^y(0.4)^{10-y}$:
+
+| $y$ | 6 | 7 | 8 | 9 | 10 |
+|:---|---:|---:|---:|---:|---:|
+| $\binom{10}{y}$ | 210 | 120 | 45 | 10 | 1 |
+| $P(Y=y)$ | 0.2508 | 0.2150 | 0.1209 | 0.0403 | 0.0060 |
+
+Sum: $P(Y\ge 6) = 0.6331$.
+:::
+
+```{r}
+#| echo: true
+dbinom(6, size = 10, prob = 0.6)                        # (a)
+sum(dbinom(6:10, 10, 0.6))                              # (b) by summing the PMF
+pbinom(5, 10, 0.6, lower.tail = FALSE)                  # (b) P(Y > 5) = P(Y >= 6)
+```
+
+## Practice problems
+
+**Ott 4.45** (suggested practice on HW 3). At a July 4 checkpoint, 20% of drivers are over the legal blood-alcohol limit. For a random sample of 15 vehicles, find P(a) all 15 exceed the limit; (b) exactly 6 exceed it; (c) 6 or more exceed it; (d) all 15 are within the limit.
+
+::: {.callout-tip collapse="true"}
+## Solution
+$Y\sim\text{Binomial}(15, 0.2)$.
+
+(a) $P(Y = 15) = 0.2^{15} = 3.3\times10^{-11}\approx 0$.
+(b) $P(Y=6) = \binom{15}{6}(0.2)^6(0.8)^9 = 5005 \times 0.000064 \times 0.13422 = 0.0430$.
+(c) $P(Y\ge 6) = 1 - P(Y\le 5) = 1 - 0.9389 = 0.0611$.
+(d) $P(Y = 0) = 0.8^{15} = 0.0352$.
+
+```{r}
+#| echo: true
+c(a = dbinom(15, 15, .2), b = dbinom(6, 15, .2),
+  c = pbinom(5, 15, .2, lower.tail = FALSE), d = dbinom(0, 15, .2))
+```
+:::
+
+**Ott 4.40.** Cars failing an emissions test per day:
+
+| $y$ | 0 | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 |
+|:---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| $p(y)$ | .100 | .130 | .250 | .160 | .095 | .075 | .063 | .047 | .041 | .024 | .015 |
+
+Find $P(y \le 2)$, $P(y > 7)$, and $P(2 < y \le 7)$.
+
+::: {.callout-tip collapse="true"}
+## Solution
+- $P(y\le 2) = .100 + .130 + .250 = .480$.
+- $P(y > 7) = .041 + .024 + .015 = .080$.
+- $P(2 < y \le 7) = .160 + .095 + .075 + .063 + .047 = .440$.
+
+Check: $.480 + .440 + .080 = 1$. ✓
+:::
+
+**Ott 4.48.** A hospital's infection rate after a week-long stay is 10%. For 50 randomly selected such patients, find P(at least 5 infections). What are you assuming?
+
+::: {.callout-tip collapse="true"}
+## Solution
+$Y\sim\text{Binomial}(50, 0.10)$: $P(Y\ge 5) = 1 - P(Y \le 4) = 1 - 0.4312 = 0.5688$.
+
+Assumptions: patients' infections are **independent** (no outbreaks spreading between patients, so the 50 should come from different wards and times), and each patient has the **same** 10% risk (but sicker patients may be at higher risk).
+
+```{r}
+#| echo: true
+pbinom(4, 50, 0.10, lower.tail = FALSE)
+```
+:::
+
+**Ott 4.47.** If only 2% of knee-replacement patients have serious complications, would the next 10 patients at a major teaching hospital form a binomial experiment with $n = 10$, $\pi = .02$?
+
+::: {.callout-tip collapse="true"}
+## Solution
+Questionable. Two outcomes and a fixed $n$ are fine, but a teaching hospital may get more complex cases, so its complication rate may not be the national 2% (constant $\pi$ fails). Patients treated by the same team in the same period may also not be independent (a surgeon's bad week).
+:::
+
+## From Practice Exam 1
+
+These questions come from Dr. Roth's Practice Exam 1. Answer first, then open the solution. No R: on the exam you have only a calculator, the z-table, and your cheat sheet.
+
+**Multiple choice 3.** Which is a binomial experiment? (a) Roll a die 5 times; each 3 is a success, anything else a failure. (b) Ask a random sample of 10 people which ice cream flavor they prefer: chocolate, vanilla, or strawberry. (c) Pull 20 socks from a drawer one at a time without putting them back; each black sock is a success.
+
+::: {.callout-tip collapse="true"}
+## Answer
+**(a).** It has two outcomes, a fixed $n = 5$, independent rolls, and constant $\pi = 1/6$.
+(b) fails: there are **three** possible outcomes.
+(c) fails: sampling **without replacement** from a small drawer makes the trials dependent (the chance of black changes with each draw).
+:::
+
+**Short answer 5.** A crumpled paper toss goes in 10% of the time, independently. You throw three times. Find P(a) it goes in all three times; (b) it goes in at least twice.
+
+::: {.callout-tip collapse="true"}
+## Solution
+$Y \sim \text{Binomial}(3, 0.1)$.
+
+(a) $P(Y = 3) = \frac{3!}{3!\,0!}(0.1)^3(0.9)^0 = 0.001$.
+
+(b) $Y$ is discrete, so "at least twice" means $P(Y \ge 2) = P(Y = 2) + P(Y = 3)$, **not** $P(Y > 2)$:
+$$P(Y = 2) = \frac{3!}{2!\,1!}(0.1)^2(0.9) = 3(0.01)(0.9) = 0.027,\qquad P(Y \ge 2) = 0.027 + 0.001 = 0.028.$$
+:::
+
+## Further practice
+
+::: {.further}
+1. **Ott 4.36.** Discrete or continuous? (a) survival time after cancer treatment; (b) ticks on a cow; (c) average August rainfall; (d) daily medication dose; (e) touchdowns in a game; (f) monthly sewage-plant shutdowns.
+2. **Ott 4.41.** Customer callbacks within a week have $p(0..6) = .151, .232, .354, .161, .067, .021, .014$. Find P(more than 3), P(at least 2 but fewer than 5), and P(more than 4).
+3. **Ott 4.46(b, d).** Of returned products, 5% are defective and unrepairable and 15% have no problems. For 20 random returns, find P(exactly 6 are unrepairable) and P(none has any problem at all, i.e., all 20 have *some* issue).
+4. Find the mean and SD of the number of failing cars in HW 3 #3.
+
+::: {.callout-note collapse="true"}
+## Answers
+1. Continuous: a, c, d. Discrete: b, e, f.
+2. .102; .582; .035.
+3. `dbinom(6, 20, .05)` = 0.0003; $P(\text{all 20 have a problem}) = 0.85^{20} = 0.0388$.
+4. $\mu = 10(0.6) = 6$; $\sigma = \sqrt{10(0.6)(0.4)} = 1.549$.
+:::
+:::

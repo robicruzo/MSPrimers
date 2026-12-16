@@ -1,0 +1,261 @@
+# Importing & exporting data {#sec-import}
+
+::: {.lesson-overview}
+## Lesson overview {.unnumbered}
+
+By the end of this lesson you should be able to:
+
+- Organize a project so relative paths like `"data/file.csv"` work anywhere.
+- Import CSV files with `read_csv()` and Excel files with `read_excel()`.
+- Inspect an import critically: dimensions, observational unit, variable types.
+- Diagnose why a numeric column was read as character, and fix it with the `na` argument.
+- Export with `write_csv()` and verify the round trip.
+- Distinguish a variable's **storage type** from its **meaning**.
+:::
+
+```{r}
+#| include: false
+library(tidyverse)
+```
+
+## Where data come from
+
+So far our data came bundled inside packages (`starwars`, `penguins`, `midwest`). Real data live in files:
+
+| Extension | What it is | Read with | Write with |
+|:---|:---|:---|:---|
+| `.csv` | plain-text, comma-separated rectangle | `readr::read_csv()` | `readr::write_csv()` |
+| `.xlsx`, `.xls` | Excel workbook (possibly many sheets) | `readxl::read_excel()` | (use `writexl`) |
+| `.rds` | a single R object, saved exactly | `readRDS()` / `read_rds()` | `saveRDS()` / `write_rds()` |
+
+## Projects and relative paths
+
+A project is organized like this:
+
+```
+STAT_7500/
+├── STAT_7500.Rproj
+├── R_HW_02.qmd
+└── data/
+    ├── nobel.csv
+    └── patients.csv
+```
+
+Because a `.qmd` renders with its own folder as the working directory, the path from `R_HW_02.qmd` to the data is simply `"data/nobel.csv"`, a **relative path**. It works on any computer that has the same folder structure. An **absolute path** like `"/Users/robsen/Desktop/STAT_7500/data/nobel.csv"` works only on one machine, breaking reproducibility.
+
+## Importing a CSV
+
+```{r}
+#| message: true
+nobel <- read_csv("data/nobel.csv")
+```
+
+Three things to note: `read_csv()` reads the file; `<-` stores the resulting tibble as `nobel` (without assignment it would just print and vanish); and the path is a string, so it's in quotes.
+
+The message is readr reporting how it *guessed* each column's type. Silence it with `show_col_types = FALSE` once you've checked it.
+
+::: {.callout-note}
+## `read_csv()` vs `read.csv()`
+Base R's `read.csv()` (with a dot) also exists. The readr version (underscore) is faster, returns a tibble, reports its type guesses, and never mangles column names. Use the underscore.
+:::
+
+## Trust, but verify
+
+**Always** inspect a dataset after importing it. No error message is not the same as a correct import.
+
+```{r}
+glimpse(nobel)
+```
+
+Ask:
+
+- Does each row represent the expected observational unit? (Here: one row per laureate per prize.)
+- Are the expected variables present?
+- Do the types look reasonable? (`year` is `<dbl>`, the dates are `<date>`.)
+- Are the dimensions plausible? (935 × 26.)
+
+### How readr chooses types
+
+readr inspects the first 1,000 rows of each column and picks the most specific type that fits every value:
+
+| Shown as | Type | Guessed when values look like |
+|:---|:---|:---|
+| `<lgl>` | logical | `TRUE`, `FALSE`, `T`, `F` |
+| `<dbl>` | numeric | `1`, `-2.5`, `1e3` |
+| `<date>` | date | `2026-10-01` |
+| `<chr>` | character | anything else |
+
+These guesses are usually helpful but not infallible, and **one non-conforming value demotes a whole column to character**.
+
+## Missing values are not recorded consistently
+
+R's `NA` is unambiguous, but a file might signal missingness with an empty cell, `NA`, `N/A`, `.`, `9999`, `-99`, or text such as `"Not applicable"`. Consider `df-na.csv`:
+
+```{r}
+df_na_raw <- read_csv("data/df-na.csv")
+glimpse(df_na_raw)
+```
+
+All three columns came in as character. Column `x` is clearly meant to be numeric, but one cell holds `"."`, and since `"."` isn't a number the whole column falls back to `<chr>`. Column `z` contains `9999`, a classic sentinel code.
+
+Tell `read_csv()` which strings mean "missing" with the `na` argument:
+
+```{r}
+df_na <- read_csv(
+  "data/df-na.csv",
+  na = c("", "NA", ".", "9999", "Not applicable")
+)
+glimpse(df_na)
+```
+
+Now `x` is `<dbl>`. Supplying `na` *replaces* the default (`c("", "NA")`), so include those two if you still want them.
+
+::: {.callout-warning}
+## Codes come from documentation, not guesswork
+`"."` or `9999` mean "missing" only because *this* dataset's documentation says so. In another file `9999` might be a perfectly real income. Read the codebook first.
+:::
+
+## Exporting
+
+`write_csv()` saves a data frame to disk: first argument the data, second the path.
+
+```{r}
+#| eval: false
+write_csv(nobel, "data/nobel_clean.csv")
+```
+
+It doesn't modify the object in R; it only creates (or overwrites!) the file. Always re-import and check, because a CSV stores text and some information (factor levels, for one) doesn't survive the trip.
+
+For an exact snapshot of any R object (types, factor levels and all) use `.rds`. R HW 05 uses this to cache slow downloads:
+
+```{r}
+#| eval: false
+saveRDS(player_stats, "data/player_stats.rds")      # save once
+player_stats <- readRDS("data/player_stats.rds")    # reload instantly on every render
+```
+
+## Importing Excel files
+
+`read_excel()` from **readxl** (installed with the tidyverse but not attached by `library(tidyverse)`) reads `.xls`/`.xlsx`. A workbook can hold several sheets, so you may need `sheet =` (a name or a number); `excel_sheets()` lists them.
+
+```{r}
+readxl::excel_sheets("data/favourite-food.xlsx")
+food <- readxl::read_excel("data/favourite-food.xlsx", sheet = "Sheet1")
+food
+```
+
+This little file is a museum of import problems: non-syntactic names with spaces (`` `Student ID` ``), `"N/A"` as text, and an `AGE` column that is character because it contains `"five"` and the sentinel `99999`. You'll clean files like this later in the course. For now, the habit to build is to *notice* it.
+
+## A typical workflow
+
+1. **Import** the data.
+2. **Inspect** structure and contents.
+3. Identify the **question** and the relevant **variables**.
+4. **Clean** as necessary.
+5. **Visualize** and analyze.
+6. **Communicate** what you learned.
+
+::: {.assignment}
+## Assignment {.unnumbered}
+
+R HW 02 works with `patients.csv`: thirty patients in a six-week health-awareness program. Per the documentation, `gender_code` is `0` = male, `1` = female, `"Not recorded"` = missing; scores range 0–20 and `"."` = missing.
+
+**Exercise 1.** Import `patients.csv` as `patients_raw` using a relative path; inspect with `glimpse()`.
+
+::: {.callout-tip collapse="true"}
+## Solution
+```{r}
+patients_raw <- read_csv("data/patients.csv")
+glimpse(patients_raw)
+```
+:::
+
+**Exercise 2.** How many observations and variables? What is one row? Which numeric-looking variables were read as character, and why? Why ask these questions before analyzing?
+
+::: {.callout-tip collapse="true"}
+## Solution
+```{r}
+dim(patients_raw)
+```
+
+There are 30 observations of 4 variables; one row is one patient. `gender_code` and `baseline_score` came in as `<chr>` even though their non-missing values are numbers: `gender_code` contains the text `"Not recorded"` and `baseline_score` contains `"."`, and a single non-numeric entry forces the whole column to character. (`followup_score` has no such codes, so it's `<dbl>`.)
+
+Checking first matters because character columns silently break analysis: `mean(patients_raw$baseline_score)` returns `NA` with a warning, and a plot would treat scores as unordered categories. Knowing the unit of observation also tells you what a comparison means (here, before/after on the *same* person).
+:::
+
+**Exercise 3.** Re-import as `patients`, declaring `"Not recorded"` and `"."` missing. Which variables changed type? Did the dimensions change? Should `gender_code` be treated as quantitative? What does this show about storage type vs meaning?
+
+::: {.callout-tip collapse="true"}
+## Solution
+```{r}
+patients <- read_csv("data/patients.csv", na = c("Not recorded", "."))
+glimpse(patients)
+summary(patients)
+```
+
+`gender_code` and `baseline_score` are now `<dbl>`: once the missing-value codes become `NA`, every remaining value is numeric, so readr can store the column as numbers. The dimensions are unchanged (30 × 4): declaring missingness changes *values* to `NA`; it never drops rows or columns.
+
+`gender_code` is stored as a number, but it is a **categorical** variable. Its mean (0.41) is meaningful only as "41% of patients with known gender are coded 1 (female)"; nobody has a gender of 0.41. Storage type is about how the computer holds the values; *meaning* comes from the documentation. A clearer representation would be:
+
+```{r}
+patients |>
+  mutate(gender = factor(gender_code, levels = c(0, 1), labels = c("Male", "Female"))) |>
+  count(gender)
+```
+:::
+
+**Exercise 4** is in @sec-basics.
+
+**Exercise 5.** Export `patients` to `data/patients_clean.csv`, re-import as `patients_check`, verify dimensions and types, and explain why this check is useful.
+
+::: {.callout-tip collapse="true"}
+## Solution
+```{r}
+write_csv(patients, "data/patients_clean.csv")
+patients_check <- read_csv("data/patients_clean.csv")
+
+dim(patients)
+dim(patients_check)
+glimpse(patients_check)
+```
+
+Both are 30 × 4, and the types match: `write_csv()` writes `NA` as an empty field, which `read_csv()` reads back as `NA` by default, so no special `na` argument is needed this time. Verifying an export confirms that whoever (or whatever script) uses the file next receives what you intended. It catches lost rows, mangled types and lost missing-value coding *before* they propagate into someone else's analysis.
+
+```{r}
+#| include: false
+file.remove("data/patients_clean.csv")
+```
+:::
+:::
+
+::: {.knowledge-check}
+## Knowledge check {.unnumbered}
+
+<details><summary>Why use `"data/nobel.csv"` rather than a path starting with `/Users/...`?</summary>
+A relative path resolves from the project/document folder, so it works on any machine with the same project structure; an absolute path only works on yours.
+</details>
+
+<details><summary>A column of ages imports as `<chr>`. Name two likely causes.</summary>
+A text entry ("five", "Not applicable") or a symbol code such as `"."` or `"N/A"` somewhere in the column. One non-numeric value demotes the whole column.
+</details>
+
+<details><summary>You pass `na = c(".", "9999")`. Will empty cells still become `NA`?</summary>
+No. `na` replaces the default `c("", "NA")`, so include `""` and `"NA"` explicitly if they also occur.
+</details>
+
+<details><summary>Does declaring missing values change the number of rows?</summary>
+No. It changes values to `NA`; rows and columns stay put.
+</details>
+
+<details><summary>When would you save `.rds` instead of `.csv`?</summary>
+When you need an exact copy of an R object (types, factor levels, list columns), typically to cache something slow to produce. CSV is better for sharing with other software.
+</details>
+:::
+
+::: {.resources}
+## Additional resources {.unnumbered}
+
+- R4DS: [Ch. 7 Data import](https://r4ds.hadley.nz/data-import.html), [Ch. 20 Spreadsheets](https://r4ds.hadley.nz/spreadsheets.html), [Ch. 6 Workflow: scripts and projects](https://r4ds.hadley.nz/workflow-scripts.html).
+- MDSR: [Appendix D: Reproducible analysis and workflow](https://mdsr-book.github.io/mdsr3e/D-reproducible.html).
+- [readr documentation](https://readr.tidyverse.org/), [readxl documentation](https://readxl.tidyverse.org/).
+:::

@@ -1,0 +1,499 @@
+/* ------------------------------------------------------------------
+   STAT 7500 Primer — shared rules (colors come from --pr-* tokens set
+   in theme-light.scss / theme-dark.scss)
+   ------------------------------------------------------------------ */
+
+body {
+  font-feature-settings: "kern", "liga", "onum";
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* ---------- Sidebar: mdBook-style chapter list ------------------- */
+#quarto-sidebar {
+  background: var(--pr-sidebar-bg);
+  border-right: 1px solid var(--pr-sidebar-border);
+  font-family: "Fira Sans", system-ui, sans-serif;
+}
+#quarto-sidebar .sidebar-title {
+  font-family: "Source Serif 4", Georgia, serif;
+  font-weight: 700;
+  font-size: 1.15rem;
+  line-height: 1.3;
+}
+#quarto-sidebar .sidebar-item-text,
+#quarto-sidebar .menu-text {
+  font-size: 0.93rem;
+  line-height: 1.45;
+}
+#quarto-sidebar .sidebar-item-section > .sidebar-item-container .menu-text,
+#quarto-sidebar .sidebar-item-section > .sidebar-item-container a {
+  font-weight: 600;
+}
+#quarto-sidebar .sidebar-link.active {
+  color: var(--pr-sidebar-active);
+  font-weight: 600;
+}
+#quarto-sidebar .chapter-number { opacity: 0.6; margin-right: 0.15em; }
+.sidebar-navigation .sidebar-section .sidebar-item-text { text-transform: none; }
+.sidebar-tools-main, .quarto-sidebar-toggle { font-family: "Fira Sans", sans-serif; }
+
+/* ---------- Right-hand "On this page" ---------------------------- */
+#TOC, nav[role="doc-toc"] {
+  font-family: "Fira Sans", system-ui, sans-serif;
+  font-size: 0.85rem;
+}
+
+/* ---------- Typography ------------------------------------------- */
+main.content h1.title, .quarto-title h1 {
+  font-size: 2.35rem;
+  letter-spacing: -0.01em;
+  line-height: 1.15;
+}
+main.content h2 {
+  margin-top: 2.6rem;
+  padding-bottom: 0.3rem;
+  border-bottom: 1px solid var(--pr-rule);
+  font-size: 1.6rem;
+}
+main.content h3 { margin-top: 2rem; font-size: 1.28rem; }
+main.content h4 { margin-top: 1.4rem; font-size: 1.08rem; font-style: italic; }
+main.content p, main.content li { hyphens: auto; }
+.header-section-number { color: var(--pr-muted); font-weight: 600; }
+
+blockquote, .blockquote {
+  border-left: 3px solid var(--pr-accent);
+  padding: 0.2rem 0 0.2rem 1rem;
+  color: var(--pr-fg);
+  font-style: italic;
+  margin: 1.2rem 0;
+}
+blockquote p:last-child { margin-bottom: 0; }
+
+kbd {
+  font-family: "Source Code Pro", monospace;
+  font-size: 0.8em;
+  background: var(--pr-kbd-bg);
+  color: var(--pr-fg);
+  border: 1px solid var(--pr-rule);
+  border-bottom-width: 2px;
+  border-radius: 4px;
+  padding: 0.05em 0.4em;
+}
+
+/* ---------- Code -------------------------------------------------- */
+p code:not(.sourceCode), li code:not(.sourceCode), td code:not(.sourceCode),
+h2 code, h3 code, h4 code, .callout code:not(.sourceCode) {
+  background: var(--pr-inline-code-bg);
+  color: var(--pr-inline-code-fg);
+  padding: 0.08em 0.32em;
+  border-radius: 4px;
+  font-size: 0.86em;
+}
+h2 code, h3 code { font-size: 0.85em; }
+a > code:not(.sourceCode) { color: inherit; }
+
+div.sourceCode, pre.sourceCode {
+  background: var(--pr-code-bg) !important;
+  border: none !important;
+  border-radius: 6px;
+}
+pre.sourceCode, pre code { font-size: 0.86rem; line-height: 1.5; }
+div.sourceCode { margin: 0.9rem 0; }
+
+/* console output: lighter treatment so it reads as "result", not "code" */
+.cell-output pre, .cell-output-stdout pre {
+  background: transparent !important;
+  border-left: 3px solid var(--pr-rule);
+  border-radius: 0;
+  padding: 0.3rem 0 0.3rem 0.9rem;
+  font-size: 0.82rem;
+  color: var(--pr-fg);
+  opacity: 0.92;
+}
+.cell-output-error pre { border-left-color: #c0392b; }
+
+/* collapsed code chunks */
+.cell details.code-fold > summary { font-family: "Fira Sans", sans-serif; font-size: 0.85rem; }
+
+/* downlit function links: subtle until hovered */
+code a:any-link, .sourceCode a:any-link {
+  text-decoration: none !important;
+  border-bottom: 1px dotted currentColor;
+}
+
+/* ---------- Figures (white plot cards stay legible in dark mode) --- */
+.cell-output-display img, figure img.figure-img, .card-img {
+  background: var(--pr-figure-card);
+  border-radius: 6px;
+}
+.figure-card img {
+  background: #fdf6e3;
+  border-radius: 8px;
+  padding: 8px;
+}
+figcaption, .figure-caption {
+  font-size: 0.88rem;
+  color: var(--pr-muted);
+  text-align: center;
+}
+
+/* ---------- Tables ------------------------------------------------ */
+main.content table {
+  font-size: 0.92rem;
+}
+main.content table thead th {
+  background: var(--pr-table-head);
+  font-family: "Fira Sans", sans-serif;
+  font-weight: 600;
+  font-size: 0.85rem;
+}
+
+/* ---------- Odin-style lesson blocks ------------------------------ */
+.lesson-overview, .assignment, .knowledge-check, .resources {
+  border-radius: 8px;
+  padding: 0.4rem 1.3rem 0.8rem 1.3rem;
+  margin: 2rem 0;
+  border: 1px solid;
+  border-left-width: 5px;
+}
+.lesson-overview { background: var(--pr-overview-bg); border-color: var(--pr-overview-border); }
+.assignment      { background: var(--pr-assign-bg);  border-color: var(--pr-assign-border); }
+.knowledge-check { background: var(--pr-check-bg);   border-color: var(--pr-check-border); }
+.resources       { background: var(--pr-res-bg);     border-color: var(--pr-res-border); }
+
+main.content .lesson-overview h2, main.content .assignment h2,
+main.content .knowledge-check h2, main.content .resources h2 {
+  font-family: "Fira Sans", system-ui, sans-serif;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  font-size: 0.95rem;
+  font-weight: 600;
+  border-bottom: none;
+  margin-top: 0.9rem;
+  margin-bottom: 0.7rem;
+  padding-bottom: 0;
+  color: var(--pr-muted);
+}
+main.content .assignment h3 { margin-top: 1.6rem; font-size: 1.15rem; }
+.lesson-overview h2 .header-section-number,
+.assignment h2 .header-section-number,
+.knowledge-check h2 .header-section-number,
+.resources h2 .header-section-number { display: none; }
+
+.knowledge-check details {
+  margin: 0.45rem 0;
+  padding: 0.35rem 0.8rem;
+  background: var(--pr-bg);
+  border: 1px solid var(--pr-rule);
+  border-radius: 6px;
+}
+.knowledge-check details > summary {
+  cursor: pointer;
+  font-weight: 600;
+}
+.knowledge-check details[open] > summary { margin-bottom: 0.4rem; }
+
+/* ---------- Exercise / solution callouts --------------------------- */
+.callout { font-size: 0.97rem; }
+.callout .callout-title-container, .callout-header {
+  font-family: "Fira Sans", system-ui, sans-serif;
+  font-weight: 600;
+}
+.solution .callout-header { cursor: pointer; }
+
+/* "verbs" summary grid */
+.verb-grid table td:first-child { white-space: nowrap; }
+
+/* ---------- Bottom page navigation (mdBook arrows) ---------------- */
+.page-navigation {
+  font-family: "Fira Sans", system-ui, sans-serif;
+  border-top: 1px solid var(--pr-rule);
+  padding-top: 1.2rem;
+  margin-top: 3rem;
+}
+.page-navigation .nav-page a { font-size: 1rem; }
+
+/* title block */
+.quarto-title .subtitle { font-style: italic; color: var(--pr-muted); }
+.quarto-title-meta-heading { font-family: "Fira Sans", sans-serif; }
+
+/* mermaid diagrams centered */
+.cell-output-display .mermaid, div.mermaid { text-align: center; }
+
+/* mermaid edge labels: match page background in both themes */
+svg[id^="mermaid"] .edgeLabel,
+svg[id^="mermaid"] .edgeLabel p,
+svg[id^="mermaid"] .labelBkg {
+  background-color: var(--pr-bg) !important;
+}
+svg[id^="mermaid"] .edgeLabel rect { fill: var(--pr-bg) !important; opacity: 1 !important; }
+svg[id^="mermaid"] .edgeLabel, svg[id^="mermaid"] .edgeLabel span { color: var(--pr-muted) !important; font-style: italic; }
+
+
+/* ================= Math primer: definition / theorem / example boxes ================= */
+.defn, .thm, .example, .keyidea {
+  border-radius: 6px;
+  padding: 0.9rem 1.2rem 0.6rem 1.2rem;
+  margin: 1.5rem 0;
+  border: 1px solid var(--pr-rule);
+}
+.defn    { background: var(--pr-defn-bg); border-left: 4px solid var(--pr-defn-border); }
+.thm     { background: var(--pr-thm-bg);  border-left: 4px solid var(--pr-thm-border); }
+.keyidea { background: var(--pr-answer-bg); border-left: 4px solid var(--pr-answer-border); }
+.example { background: var(--pr-exm-bg);  border-left: 4px solid var(--pr-exm-border); }
+
+.box-title {
+  display: block;
+  font-family: "Fira Sans", system-ui, sans-serif;
+  font-weight: 600;
+  font-size: 0.82rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  margin-bottom: 0.45rem;
+}
+.defn .box-title    { color: var(--pr-defn-border); }
+.thm .box-title     { color: var(--pr-thm-border); }
+.keyidea .box-title { color: var(--pr-answer-border); }
+.example .box-title { color: var(--pr-muted); }
+.defn p:last-child, .thm p:last-child, .example p:last-child, .keyidea p:last-child { margin-bottom: 0.4rem; }
+
+/* worked solutions, Paul's-notes style */
+.solution-label {
+  display: inline-block;
+  font-family: "Fira Sans", system-ui, sans-serif;
+  font-weight: 600;
+  font-size: 0.8rem;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--pr-step);
+  margin: 0.5rem 0 0.2rem 0;
+}
+.step { color: var(--pr-step); font-weight: 600; font-style: normal; }
+.answer {
+  background: var(--pr-answer-bg);
+  border: 1px solid var(--pr-answer-border);
+  border-radius: 4px;
+  padding: 0.05rem 0.45rem;
+  font-weight: 600;
+}
+.source { font-family: "Fira Sans", sans-serif; font-size: 0.78rem; color: var(--pr-muted); font-weight: 400; text-transform: none; letter-spacing: 0; }
+
+/* MathJax display spacing */
+mjx-container[display="true"] { margin: 0.8em 0 !important; overflow-x: auto; overflow-y: hidden; }
+
+/* further-practice list */
+.further ol > li { margin-bottom: 0.55rem; }
+
+/* ===================================================================
+   Layout: centered, slightly wider reading column
+   + Obsidian-style floating outline (dash rail that expands on hover)
+   =================================================================== */
+@media (min-width: 992px) {
+  /* --- floating outline ------------------------------------------- */
+  #quarto-margin-sidebar #TOC {
+    position: fixed;
+    top: 50%;
+    right: 14px;
+    transform: translateY(-50%);
+    z-index: 1040;
+    width: 34px;                       /* collapsed: a thin rail of dashes */
+    max-height: 72vh;
+    overflow: hidden;
+    padding: 10px 6px;
+    border: 1px solid transparent;
+    border-radius: 12px;
+    background: transparent;
+    transition: width .18s ease, background-color .18s ease, border-color .18s ease, box-shadow .18s ease;
+  }
+  #quarto-margin-sidebar #TOC #toc-title { display: none; }
+  #quarto-margin-sidebar #TOC ul {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    border: 0 !important;
+  }
+  #quarto-margin-sidebar #TOC ul.collapse { display: block; }   /* show the whole outline */
+  #quarto-margin-sidebar #TOC li { margin: 0; }
+
+  /* collapsed: each heading is a short dash, deeper headings shorter */
+  #quarto-margin-sidebar #TOC a.nav-link {
+    display: block;
+    height: 11px;
+    padding: 0 !important;
+    margin: 0 !important;
+    font-size: 0;
+    line-height: 0;
+    color: transparent;
+    border: 0 !important;
+    overflow: hidden;
+  }
+  #quarto-margin-sidebar #TOC a.nav-link::after {
+    content: "";
+    display: block;
+    margin: 4px 0 0 auto;
+    width: 16px;
+    height: 2px;
+    border-radius: 2px;
+    background: var(--bs-secondary-color, #888);
+    opacity: .55;
+  }
+  #quarto-margin-sidebar #TOC ul ul a.nav-link::after { width: 11px; }
+  #quarto-margin-sidebar #TOC ul ul ul a.nav-link::after { width: 7px; }
+  #quarto-margin-sidebar #TOC a.nav-link.active::after {
+    background: var(--bs-link-color, #6c8cff);
+    opacity: 1;
+    width: 20px;
+  }
+
+  /* expanded card on hover / keyboard focus */
+  #quarto-margin-sidebar #TOC:hover,
+  #quarto-margin-sidebar #TOC:focus-within {
+    width: 290px;
+    overflow-y: auto;
+    padding: 14px 16px 14px 14px;
+    background: var(--bs-body-bg);
+    border-color: var(--bs-border-color, rgba(128,128,128,.35));
+    box-shadow: 0 10px 30px rgba(0,0,0,.28);
+  }
+  #quarto-margin-sidebar #TOC:hover #toc-title,
+  #quarto-margin-sidebar #TOC:focus-within #toc-title {
+    display: block;
+    font-size: .72rem;
+    letter-spacing: .06em;
+    text-transform: uppercase;
+    opacity: .7;
+    margin: 0 0 .5rem 0;
+  }
+  #quarto-margin-sidebar #TOC:hover a.nav-link,
+  #quarto-margin-sidebar #TOC:focus-within a.nav-link {
+    height: auto;
+    font-size: .86rem;
+    line-height: 1.35;
+    color: var(--bs-body-color);
+    padding: .28rem .5rem !important;
+    border-radius: 6px;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+  }
+  #quarto-margin-sidebar #TOC:hover ul ul a.nav-link,
+  #quarto-margin-sidebar #TOC:focus-within ul ul a.nav-link { padding-left: 1.4rem !important; opacity: .85; }
+  #quarto-margin-sidebar #TOC:hover ul ul ul a.nav-link,
+  #quarto-margin-sidebar #TOC:focus-within ul ul ul a.nav-link { padding-left: 2.3rem !important; }
+  #quarto-margin-sidebar #TOC:hover a.nav-link::after,
+  #quarto-margin-sidebar #TOC:focus-within a.nav-link::after { display: none; }
+  #quarto-margin-sidebar #TOC:hover a.nav-link:hover,
+  #quarto-margin-sidebar #TOC:focus-within a.nav-link:focus {
+    background: rgba(128,128,128,.14);
+    text-decoration: none;
+  }
+  #quarto-margin-sidebar #TOC:hover a.nav-link.active,
+  #quarto-margin-sidebar #TOC:focus-within a.nav-link.active {
+    color: var(--bs-link-color);
+    font-weight: 600;
+  }
+}
+
+/* Center the reading column between the left sidebar and the margin-notes column (Rust-book style) */
+@media (min-width: 1200px) {
+  body.docked .page-columns,
+  body.docked.fullcontent .page-columns,
+  body.docked.slimcontent .page-columns {
+    grid-template-columns:
+      [screen-start] 34px [screen-start-inset page-start] 116px [page-start-inset] 58px
+      [body-start-outset] 58px [body-start] minmax(34px, 1fr)
+      [body-content-start] minmax(500px, 880px) [body-content-end]
+      minmax(34px, 1fr) [body-end] 58px [body-end-outset] 116px [page-end-inset] 58px
+      [page-end] 0px [screen-end-inset] 34px [screen-end] !important;
+  }
+  #quarto-margin-sidebar #TOC { right: 8px; }
+}
+
+/* Homework problem box (turn-in problems worked as examples) */
+.hwbox {
+  border-radius: 6px;
+  padding: 0.9rem 1.2rem 0.6rem 1.2rem;
+  margin: 1.5rem 0;
+  border: 1px solid rgba(196, 140, 20, 0.45);
+  border-left: 5px solid #c48c14;
+  background: rgba(196, 140, 20, 0.09);
+}
+.hwbox .box-title { color: #b07d10; }
+.hwbox .box-title::before {
+  content: "HOMEWORK · TURN IN";
+  display: inline-block;
+  margin-right: 0.6rem;
+  padding: 0.05rem 0.45rem;
+  border-radius: 4px;
+  background: #c48c14;
+  color: #fff;
+  font-size: 0.7rem;
+  letter-spacing: 0.08em;
+}
+.hwbox p:last-child { margin-bottom: 0.4rem; }
+
+/* ---------- Final primer: source badges for practice problems ---------- */
+.src {
+  border-radius: 6px;
+  padding: 0.9rem 1.2rem 0.6rem 1.2rem;
+  margin: 1.5rem 0;
+  border: 1px solid rgba(196, 140, 20, 0.45);
+  border-left: 5px solid #c48c14;
+  background: rgba(196, 140, 20, 0.09);
+}
+.src .box-title { color: #b07d10; }
+.src .box-title::before {
+  display: inline-block;
+  margin-right: 0.6rem;
+  padding: 0.05rem 0.45rem;
+  border-radius: 4px;
+  background: #c48c14;
+  color: #fff;
+  font-size: 0.7rem;
+  letter-spacing: 0.08em;
+}
+.src.final .box-title::before { content: "FINAL PRACTICE"; }
+.src.quiz  .box-title::before { content: "QUIZ"; background: #2f7d6b; }
+.src.quiz  { border-left-color: #2f7d6b; border-color: rgba(47,125,107,.45); background: rgba(47,125,107,.08); }
+.src.quiz .box-title { color: #2f7d6b; }
+.src.exam2 .box-title::before { content: "EXAM 2"; background: #8e3b46; }
+.src.exam2 { border-left-color: #8e3b46; border-color: rgba(142,59,70,.45); background: rgba(142,59,70,.07); }
+.src.exam2 .box-title { color: #8e3b46; }
+.src.act .box-title::before { content: "CLASS ACTIVITY"; background: #5a5a9e; }
+.src.act { border-left-color: #5a5a9e; border-color: rgba(90,90,158,.45); background: rgba(90,90,158,.07); }
+.src.act .box-title { color: #5a5a9e; }
+.src p:last-child { margin-bottom: 0.4rem; }
+
+/* ---------- Cheat-sheet tip ---------- */
+.cheat {
+  border: 1.5px dashed rgba(120, 120, 120, 0.7);
+  border-radius: 6px;
+  padding: 0.55rem 1rem 0.3rem 1rem;
+  margin: 1.1rem 0;
+  font-size: 0.95rem;
+}
+.cheat::before {
+  content: "✎ CHEAT SHEET";
+  display: inline-block;
+  font-family: "Fira Sans", sans-serif;
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  padding: 0.05rem 0.45rem;
+  margin-bottom: 0.35rem;
+  border-radius: 4px;
+  background: rgba(120, 120, 120, 0.18);
+}
+.cheat p:last-child { margin-bottom: 0.3rem; }
+.src.exam1 .box-title::before { content: "EXAM 1"; background: #a0452e; }
+.src.exam1 { border-left-color: #a0452e; border-color: rgba(160,69,46,.45); background: rgba(160,69,46,.07); }
+.src.exam1 .box-title { color: #a0452e; }
+.src.e1p .box-title::before { content: "EXAM 1 PRACTICE"; background: #3a6ea5; }
+.src.e1p { border-left-color: #3a6ea5; border-color: rgba(58,110,165,.45); background: rgba(58,110,165,.07); }
+.src.e1p .box-title { color: #3a6ea5; }
+.src.e2p .box-title::before { content: "EXAM 2 PRACTICE"; background: #7a4f9a; }
+.src.e2p { border-left-color: #7a4f9a; border-color: rgba(122,79,154,.45); background: rgba(122,79,154,.07); }
+.src.e2p .box-title { color: #7a4f9a; }
+.src.hw .box-title::before { content: "HOMEWORK"; background: #4f6b3a; }
+.src.hw { border-left-color: #4f6b3a; border-color: rgba(79,107,58,.45); background: rgba(79,107,58,.07); }
+.src.hw .box-title { color: #4f6b3a; }

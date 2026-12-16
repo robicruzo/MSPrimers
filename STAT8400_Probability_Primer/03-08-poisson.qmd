@@ -1,0 +1,272 @@
+# 3.8 The Poisson Distribution
+
+```{r}
+#| include: false
+source("_common.R")
+```
+
+Every distribution so far has been built from discrete *trials*. The Poisson distribution counts **occurrences in a continuum**: calls per hour, typos per page, flaws per roll of fabric, seedlings per square yard. There are no natural "trials" here, yet, as we'll see, the Poisson is secretly a binomial with an enormous $n$ and a tiny $p$.
+
+## Poisson processes
+
+::: {.defn}
+[Poisson process]{.box-title}
+
+Counting the occurrences of an event over a continuous interval (time, length, area, volume, …) is an approximate **Poisson process** with rate $\lambda > 0$ if:
+
+1. the numbers of occurrences in **non-overlapping** intervals are **independent**;
+2. events occur at a **constant average rate**, $\lambda$ per unit of the interval;
+3. the probability of **two or more** occurrences in a sufficiently short subinterval is essentially 0.
+:::
+
+Examples from the worksheet: customers arriving at a coffee shop at an average of 6 per 10 minutes; typos in a manuscript at an average of 2 per 1000 words.
+
+## Where the PMF comes from: binomial → Poisson
+
+Count accidents at an intersection during one week.
+
+[Step 1.]{.step} **Chop the week into $n$ tiny subintervals**, each so short that (by condition 3) it holds at most one accident. Each subinterval is then a Bernoulli trial: an accident with some probability $p$, none with probability $1-p$.
+
+[Step 2.]{.step} **Independence** (condition 1) makes the total count binomial: $Y\sim b(n, p)$.
+
+[Step 3.]{.step} **Refine.** As $n\to\infty$, $p\to0$, but the expected count $np$ stays fixed at the weekly rate $\lambda$ (condition 2). Substitute $p = \lambda/n$:
+$$\binom ny\left(\frac\lambda n\right)^y\left(1 - \frac\lambda n\right)^{n-y} = \frac{\lambda^y}{y!}\;\underbrace{\frac{n(n-1)\cdots(n-y+1)}{n^y}}_{\to\,1}\;\underbrace{\left(1-\frac\lambda n\right)^{n}}_{\to\,e^{-\lambda}}\;\underbrace{\left(1-\frac\lambda n\right)^{-y}}_{\to\,1}.$$
+
+[Step 4.]{.step} **Take the limit:** $p(y)\to\dfrac{\lambda^ye^{-\lambda}}{y!}$.
+
+The key limit is the calculus fact $\lim_{n\to\infty}(1 + x/n)^n = e^x$, with $x = -\lambda$.
+
+::: {.defn}
+[Definition 3.11 · Poisson distribution]{.box-title}
+
+If $Y$ = the number of occurrences of an event in a given interval, with expected rate $\lambda$ for that interval, then $Y$ has a **Poisson distribution**:
+$$p(y) = \frac{\lambda^y e^{-\lambda}}{y!},\qquad y = 0, 1, 2, \dots,\quad\lambda > 0.$$
+
+Notation: $Y\sim\text{Pois}(\lambda)$.
+:::
+
+**Valid PMF (WMS Example 3.18).** Each $p(y) > 0$, and using the Taylor series $e^\lambda = \sum_{y\ge0}\lambda^y/y!$,
+$$\sum_{y=0}^\infty\frac{\lambda^ye^{-\lambda}}{y!} = e^{-\lambda}\sum_{y=0}^\infty\frac{\lambda^y}{y!} = e^{-\lambda}e^{\lambda} = 1.$$
+
+```{r}
+#| label: f-poisshapes
+#| fig-cap: "Poisson PMFs. For small λ the mass piles up at 0 and the distribution is right-skewed; as λ grows it shifts right, spreads out (variance = λ) and becomes bell-shaped."
+#| fig-asp: 0.36
+#| out-width: "100%"
+#| fig-width: 9
+pp <- function(l) pmf_plot(0:16, dpois(0:16, l), sprintf("Y ~ Pois(%g)", l)) + scale_y_continuous(limits = c(0, .62)) + scale_x_continuous(breaks = seq(0, 16, 4))
+pp(0.5) + pp(2) + pp(6)
+```
+
+::: {.callout-important}
+## Match λ to the interval
+$\lambda$ is the mean **for the interval you're asking about**. If events occur at rate $\lambda$ per unit, the count in $a$ units is $\text{Pois}(a\lambda)$. Three accidents per month means $\lambda = 6$ for a two-month window; one flaw per 1200 feet means $\lambda = 4$ for a 4800-foot roll. Rescaling $\lambda$ is the first step of almost every Poisson problem.
+:::
+
+## Mean and variance
+
+::: {.thm}
+[Theorem 3.11 · Poisson mean and variance]{.box-title}
+
+If $Y\sim\text{Pois}(\lambda)$, then
+$$\mu = E(Y) = \lambda\qquad\text{and}\qquad\sigma^2 = V(Y) = \lambda.$$
+:::
+
+The mean equals the variance, a fingerprint of the Poisson. (If count data have a variance far above their mean, a Poisson model is suspect.) The result also matches the derivation: the limit of $np$ is $\lambda$, and the limit of $npq = \lambda(1-p)$ is $\lambda$, since $p\to 0$.
+
+**Proof of the mean (shift the index to rebuild a PMF).**
+
+[Step 1.]{.step} $E(Y) = \sum_{y=0}^\infty y\dfrac{\lambda^ye^{-\lambda}}{y!}$. The $y = 0$ term vanishes, and $y/y! = 1/(y-1)!$, so
+$E(Y) = \sum_{y=1}^\infty\dfrac{\lambda^ye^{-\lambda}}{(y-1)!}.$
+
+[Step 2.]{.step} Factor out one $\lambda$ and set $z = y - 1$:
+$E(Y) = \lambda\sum_{z=0}^\infty\dfrac{\lambda^ze^{-\lambda}}{z!}.$
+
+[Step 3.]{.step} The sum is a Poisson PMF summed over its support, which is 1. So $E(Y) = \lambda.\;\blacksquare$
+
+For the variance, the same trick gives $E[Y(Y-1)] = \lambda^2$ (WMS 3.138), so $V(Y) = \lambda^2 + \lambda - \lambda^2 = \lambda$.
+
+## Worked examples
+
+::: {.example}
+[Example 1 · worksheet p. 24: flaws in fabric]{.box-title}
+
+A fabric has on average one flaw per 1200 feet. Let $Y$ = the number of flaws in a 4800-ft roll. (a) What is the distribution of $Y$? (b) Find P(no flaws). (c) Find the mean and variance of $Y$.
+
+[Solution]{.solution-label}
+
+(a) Flaws scattered along a continuous length form a Poisson process. The roll is $4800/1200 = 4$ units long, so $\lambda = 4(1) = 4$ and $Y\sim\text{Pois}(4)$:
+$$p(y) = \frac{4^ye^{-4}}{y!},\quad y = 0, 1, 2,\dots$$
+
+(b) $p(0) = e^{-4}\approx .0183$.
+
+(c) $E(Y) = V(Y) = 4$.
+:::
+
+```{r}
+#| echo: true
+dpois(0, lambda = 4)
+```
+
+::: {.example}
+[Example 2 · WMS Example 3.19: police patrol]{.box-title}
+
+A patrol officer visits a given location an average of once per half hour, with $Y\sim\text{Pois}(1)$ visits per half hour. Find P(the location is missed), and P(visited once, twice, at least once).
+
+[Solution]{.solution-label}
+
+With $\lambda = 1$, $p(y) = e^{-1}/y!$:
+
+- missed: $p(0) = e^{-1}\approx .368$;
+- once: $p(1) = e^{-1}\approx .368$;
+- twice: $p(2) = e^{-1}/2\approx .184$;
+- at least once: $1 - p(0) = 1 - e^{-1}\approx .632$.
+:::
+
+::: {.example}
+[Example 3 · WMS Example 3.20: seedlings]{.box-title}
+
+Seedlings are randomly dispersed at about 5 per square yard. A forester samples ten 1-square-yard regions. Find P(none of the regions contains a seedling).
+
+[Solution]{.solution-label}
+
+Per region, $Y\sim\text{Pois}(5)$, so $P(Y = 0) = e^{-5}\approx .006738$. The ten regions are independent (non-overlapping), so
+$$P(\text{all ten empty}) = (e^{-5})^{10} = e^{-50}\approx 2\times10^{-22}.$$
+If that actually happened, we'd doubt the randomness assumption, the density, or both. (Equivalently: the total count over 10 square yards is $\text{Pois}(50)$, and $P(0) = e^{-50}$.)
+:::
+
+::: {.example}
+[Example 4 · WMS Example 3.22: are accidents increasing?]{.box-title}
+
+Industrial accidents follow a Poisson process with mean 3 per month. Ten accidents occurred in the last two months. Is that surprising?
+
+[Solution]{.solution-label}
+
+Over two months $Y\sim\text{Pois}(6)$, so $\mu = 6$ and $\sigma = \sqrt6\approx 2.45$. The empirical rule says most values fall within $\mu\pm2\sigma = (1.10,\,10.90)$. Ten is inside, but near the edge, so it's not wildly improbable but may be worth investigating. Exactly, $P(Y\ge10) = 1 - P(Y\le 9)\approx .084$.
+:::
+
+```{r}
+#| echo: true
+1 - ppois(9, lambda = 6)   # P(Y >= 10)
+```
+
+## Poisson approximation to the binomial
+
+::: {.keyidea}
+[Key idea · Binomial ≈ Poisson]{.box-title}
+
+If $Y\sim b(n, p)$ with $n$ **large** and $p$ **small**, then $Y$ is approximately $\text{Pois}(\lambda = np)$. The textbook's guideline is $\lambda = np$ less than about 7.
+:::
+
+::: {.example}
+[Example 5 · WMS Example 3.21]{.box-title}
+
+For $Y\sim b(20, .1)$, compare the exact $P(Y\le3)$ with its Poisson approximation.
+
+[Solution]{.solution-label}
+
+Exact: `pbinom(3, 20, .1)` $= .867$. Poisson with $\lambda = 20(.1) = 2$: `ppois(3, 2)` $= .857$. The error is about .01, even with $n$ only 20.
+:::
+
+```{r}
+#| label: f-binpois
+#| fig-cap: "b(20, .05) (bars) against Pois(1) (dots): already nearly indistinguishable."
+#| fig-asp: 0.45
+y <- 0:7
+ggplot() +
+  geom_col(aes(y, dbinom(y, 20, .05)), fill = ink, alpha = .75, width = .6) +
+  geom_point(aes(y, dpois(y, 1)), colour = rust, size = 3) +
+  labs(x = "y", y = "p(y)", title = "Binomial (bars) vs Poisson (dots)") +
+  scale_x_continuous(breaks = y)
+```
+
+## Practice problems
+
+**WMS 3.121.** $Y\sim\text{Pois}(2)$. Find (a) $P(Y = 4)$; (b) $P(Y\ge4)$; (c) $P(Y < 4)$; (d) $P(Y\ge4\mid Y\ge2)$.
+
+::: {.callout-tip collapse="true"}
+## Solution
+(a) $2^4e^{-2}/4! = \frac{16}{24}e^{-2}\approx .0902$.
+(c) $P(Y\le3) = e^{-2}(1 + 2 + 2 + \frac43)\approx .8571$.
+(b) $1 - .8571 = .1429$.
+(d) $\{Y\ge4\}\subset\{Y\ge2\}$, so the conditional probability is $\dfrac{P(Y\ge4)}{P(Y\ge2)} = \dfrac{.1429}{1 - 3e^{-2}} = \dfrac{.1429}{.5940}\approx .2405$.
+:::
+
+**WMS 3.122.** Customers arrive at a Poisson average of seven per hour. In a given hour, find P(a) no more than three arrive; (b) at least two; (c) exactly five.
+
+::: {.callout-tip collapse="true"}
+## Solution
+$Y\sim\text{Pois}(7)$.
+```{r}
+#| echo: true
+c(a = ppois(3, 7), b = 1 - ppois(1, 7), c = dpois(5, 7))
+```
+(a) $.0818$; (b) $.9927$; (c) $.1277$.
+:::
+
+**WMS 3.123.** $Y$ is Poisson with $p(0) = p(1)$. Find $p(2)$.
+
+::: {.callout-tip collapse="true"}
+## Solution
+$e^{-\lambda} = \lambda e^{-\lambda}$ forces $\lambda = 1$, so $p(2) = e^{-1}/2\approx .1839$.
+:::
+
+**WMS 3.127.** A typist averages four errors per page (Poisson). A page with more than four errors must be retyped. Find P(a random page does not need retyping).
+
+::: {.callout-tip collapse="true"}
+## Solution
+$P(Y\le4)$ with $\lambda = 4$: `ppois(4, 4)` $\approx .6288$.
+:::
+
+**WMS 3.128.** Cars arrive at a toll booth as a Poisson process with mean 80 per hour. Find P(at least one car arrives during a one-minute phone call).
+
+::: {.callout-tip collapse="true"}
+## Solution
+Rescale: one minute is $1/60$ hour, so $\lambda = 80/60 = 4/3$. Then $P(Y\ge1) = 1 - e^{-4/3}\approx .7364$.
+:::
+
+**WMS 3.131.** A wood averages 1.5 knots per 10 cubic feet (Poisson). Find P(a 10-cubic-foot block has at most 1 knot).
+
+::: {.callout-tip collapse="true"}
+## Solution
+$P(Y\le1) = e^{-1.5}(1 + 1.5)\approx .5578$.
+:::
+
+**WMS 3.135.** A sale on a single contact has probability .03. Find the approximate probability of at least one sale in 100 contacts.
+
+::: {.callout-tip collapse="true"}
+## Solution
+$Y\sim b(100, .03)$ is approximately $\text{Pois}(3)$: $P(Y\ge1)\approx 1 - e^{-3} = .9502$. The exact binomial gives $1 - .97^{100} = .9524$.
+:::
+
+**WMS 3.139.** Rope defects per foot are $\text{Pois}(2)$, and the profit per foot is $X = 50 - 2Y - Y^2$. Find the expected profit per foot.
+
+::: {.callout-tip collapse="true"}
+## Solution
+We need $E(Y^2) = V(Y) + [E(Y)]^2 = 2 + 4 = 6$. Then $E(X) = 50 - 2(2) - 6 = 40$.
+:::
+
+## Further practice
+
+::: {.further}
+1. **WMS 3.125.** Each customer in 3.122 takes about 10 minutes to serve. Find the mean and variance of the total service time $S$ for one hour's arrivals. Is $S > 2.5$ hours likely?
+2. **WMS 3.126.** With 7 arrivals per hour, find P(exactly two arrivals between 2 and 4 P.M.), and P(exactly two in 1–2 P.M. and 3–4 P.M. combined).
+3. **WMS 3.129\*.** In 3.128, how long can the call last if P(no cars arrive) must be at least .4?
+4. **WMS 3.130.** Two entrances receive Poisson arrivals at 3 and 4 per hour, independently. Find P(three cars in total in an hour).
+5. **WMS 3.132–3.133.** One car per two minutes enters a tunnel. Find P(more than three in a two-minute period), then P(that happens in at least one of ten periods).
+6. **WMS 3.134.** Compare $b(20, .05)$ with $\text{Pois}(1)$ for $y = 0,\dots,4$.
+7. **WMS 3.137.** P(a mouse contracts a disease) = .2. Use the Poisson approximation for P(at most 3 of 30 mice). How good is it?
+8. **WMS 3.140\*, 3.141.** Find $E[100(1/2)^Y]$ for $Y\sim\text{Pois}(2)$, and $E(1600 - 50Y^2)$ for $Y\sim\text{Pois}(2)$.
+
+::: {.callout-note collapse="true"}
+## Answers
+1. In minutes, $S = 10Y$: $E(S) = 70$, $V(S) = 700$, $\sigma\approx 26.5$. Since 150 minutes is about 3 standard deviations above the mean, it's unlikely. (The book's key reports $E(S) = 7$, $V(S) = 700$; the variance shows the units are minutes, so the mean should read 70.)
+2. Both are $\text{Pois}(14)$ counts (by independence of non-overlapping intervals, the two hours add): $14^2e^{-14}/2\approx 8.1\times10^{-5}$ each.
+3. $e^{-80t/60}\ge .4\iff t\le .687$ minutes $\approx 41$ seconds. (The book's key gives 23 seconds, which is the answer for P(no cars) $\ge .6$.)
+4. The sum is $\text{Pois}(7)$: $7^3e^{-7}/6\approx .0521$.
+5. $1 - P(Y\le3)$ for $\lambda = 1$ is $\approx .0190$; then $1 - (.981)^{10}\approx .1745$.
+6. Binomial $.3585, .3774, .1887, .0596, .0133$; Poisson $.3679, .3679, .1839, .0613, .0153$.
+7. Poisson($\lambda = 6$): $.1512$; exact binomial: $.1227$. That's mediocre, because $p = .2$ is not small.
+8. $100e^{-1}\approx \$36.79$ (use $E(t^Y) = e^{\lambda(t-1)}$ with $t = 1/2$); $1600 - 50(6) = \$1300$.
+:::
+:::

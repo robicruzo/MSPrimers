@@ -1,0 +1,220 @@
+# 3.11 Tchebysheff's Theorem
+
+```{r}
+#| include: false
+source("_common.R")
+```
+
+Often we know a random variable's mean and standard deviation but not its distribution. Then we can't compute $P(a < Y < b)$ exactly, but we'd still like to say *something* about how likely $Y$ is to land near its mean. The empirical rule (68–95–99.7) answers this for mound-shaped distributions. Tchebysheff's theorem answers it for **every** distribution, at the price of a much weaker answer.
+
+## The theorem
+
+::: {.thm}
+[Theorem 3.14 · Tchebysheff's theorem]{.box-title}
+
+Let $Y$ be a random variable with mean $\mu$ and finite variance $\sigma^2$. Then for any constant $k > 0$,
+$$P\big(|Y - \mu| < k\sigma\big)\ \ge\ 1 - \frac1{k^2}\qquad\text{or, equivalently,}\qquad P\big(|Y - \mu|\ge k\sigma\big)\ \le\ \frac1{k^2}.$$
+:::
+
+**In words:** the probability that $Y$ falls **within $k$ standard deviations of its mean** is *at least* $1 - 1/k^2$; the probability it falls $k$ or more standard deviations away is *at most* $1/k^2$.
+
+Unpacking the absolute value: $|Y - \mu| < k\sigma$ is the same event as $\mu - k\sigma < Y < \mu + k\sigma$. So the recipe for any question of the form "what can we say about $P(a < Y < b)$?" is:
+
+[Step 1.]{.step} Check that the interval is **symmetric about $\mu$**: $a = \mu - k\sigma$ and $b = \mu + k\sigma$.
+
+[Step 2.]{.step} Solve for $k$: $k = (b - \mu)/\sigma$, the number of standard deviations from the mean to either end.
+
+[Step 3.]{.step} Conclude $P(a < Y < b)\ge 1 - 1/k^2$.
+
+| $k$ | Tchebysheff: at least | Normal (empirical rule): about |
+|:---:|:---:|:---:|
+| 1 | $1 - 1 = 0$ (no information) | .68 |
+| 1.5 | $1 - 1/2.25 = .556$ | .87 |
+| 2 | $1 - 1/4 = .75$ | .95 |
+| 3 | $1 - 1/9 = .889$ | .997 |
+| 4 | $1 - 1/16 = .9375$ | .99994 |
+
+Two things to notice:
+
+- **It applies to any distribution**, discrete or continuous, symmetric or skewed. You need only $\mu$ and $\sigma$.
+- **It is conservative.** The true probability is usually well above the bound, often by a lot. That's the price of generality. The bound has to hold even for the most awkward distribution imaginable. (It can't be improved in general, though. WMS 3.169 below builds a distribution that attains it exactly.)
+- **It says nothing for $k\le1$.** The bound $1 - 1/k^2$ is $\le 0$ there, which is true but useless.
+
+The proof uses integrals and is deferred to §4.10 in WMS.
+
+```{r}
+#| label: f-cheb
+#| fig-cap: "Tchebysheff's guaranteed minimum P(|Y − μ| < kσ) (red) against the actual probability for three very different distributions. Every curve sits above the bound, usually far above."
+#| fig-asp: 0.55
+#| fig-width: 7.5
+#| out-width: "85%"
+k <- seq(0.5, 4, by = 0.01)
+within_disc <- function(y, p, k) { mu <- sum(y*p); s <- sqrt(sum((y-mu)^2*p)); sapply(k, \(kk) sum(p[abs(y - mu) < kk*s])) }
+yb <- 0:60
+d <- bind_rows(
+  tibble(k, prob = pmax(1 - 1/k^2, 0), dist = "Tchebysheff lower bound"),
+  tibble(k, prob = pnorm(k) - pnorm(-k), dist = "Normal"),
+  tibble(k, prob = within_disc(yb, dpois(yb, 2), k), dist = "Poisson(2) (skewed, discrete)"),
+  tibble(k, prob = within_disc(1:30, dgeom(0:29, .5)/sum(dgeom(0:29, .5)), k), dist = "Geometric(.5) (very skewed)")
+)
+ggplot(d, aes(k, prob, colour = dist, linewidth = dist == "Tchebysheff lower bound")) +
+  geom_step(data = filter(d, dist %in% c("Poisson(2) (skewed, discrete)", "Geometric(.5) (very skewed)"))) +
+  geom_line(data = filter(d, dist %in% c("Normal", "Tchebysheff lower bound"))) +
+  scale_colour_manual(values = c("Tchebysheff lower bound" = rust, Normal = ink,
+                                 "Poisson(2) (skewed, discrete)" = sage, "Geometric(.5) (very skewed)" = gold)) +
+  scale_linewidth_manual(values = c(`TRUE` = 1.4, `FALSE` = 0.7), guide = "none") +
+  scale_y_continuous(limits = c(0, 1)) +
+  labs(x = "k (number of standard deviations)", y = "P(|Y − μ| < kσ)", colour = NULL) +
+  theme(legend.position = "bottom") + guides(colour = guide_legend(nrow = 2))
+```
+
+## Worked examples
+
+::: {.example}
+[Example 1 · Ch. 3 notes p. 32 = WMS Example 3.28: customers at a sales counter]{.box-title}
+
+The number of customers per day at a sales counter, $Y$, has mean 20 and standard deviation 2; its distribution is unknown. What bound can we place on the probability that tomorrow $16 < Y < 24$? What if the standard deviation were 1 instead?
+
+[Solution]{.solution-label}
+
+The distribution is unknown, so Tchebysheff is the tool.
+
+[Step 1.]{.step} The interval $(16, 24)$ is symmetric about $\mu = 20$: it's $20\pm4$.
+
+[Step 2.]{.step} With $\sigma = 2$, the half-width 4 is $k = 4/2 = 2$ standard deviations.
+
+[Step 3.]{.step}
+$$P(16 < Y < 24) = P(\mu - 2\sigma < Y < \mu + 2\sigma)\ \ge\ 1 - \frac1{2^2} = \frac34.$$
+Tomorrow's customer count will be between 16 and 24 with probability **at least .75**.
+
+**If $\sigma = 1$:** the same half-width is now $k = 4/1 = 4$ standard deviations, so
+$$P(16 < Y < 24)\ \ge\ 1 - \frac1{4^2} = \frac{15}{16} = .9375.$$
+
+**Takeaway:** the same interval is far more certain to contain $Y$ when $\sigma$ is smaller. The interval is the same, but it's "wider" measured in standard deviations, and the bound depends only on $k$.
+:::
+
+::: {.example}
+[Example 2 · WMS 3.167: working backwards to an interval]{.box-title}
+
+$Y$ has mean 11 and variance 9. (a) Find a lower bound for $P(6 < Y < 16)$. (b) Find $C$ such that $P(|Y - 11|\ge C)\le .09$.
+
+[Solution]{.solution-label}
+
+$\sigma = \sqrt9 = 3$ (watch for variance vs SD).
+
+**(a)** $(6, 16) = 11\pm5$, so $k = 5/3$ and
+$$P(6 < Y < 16)\ge 1 - \frac1{(5/3)^2} = 1 - \frac9{25} = \frac{16}{25} = .64.$$
+Note $k$ need not be an integer.
+
+**(b)** Here the tail probability is given, so solve for $k$ first: $1/k^2 = .09$ gives $k^2 = 1/.09$, so $k = 1/.3 = 10/3$. Then $C = k\sigma = \frac{10}3(3) = 10$:
+$$P(|Y - 11|\ge 10)\le .09.$$
+:::
+
+::: {.example}
+[Example 3 · WMS 3.171: an interval for a Poisson count]{.box-title}
+
+The number of wireworms per cubic foot has a Poisson distribution with mean 100. Give an interval that includes at least 5/9 of the counts from a large number of 1-cubic-foot samples.
+
+[Solution]{.solution-label}
+
+Poisson, so $\sigma^2 = \lambda = 100$ and $\sigma = 10$. Set $1 - 1/k^2 = 5/9$: then $1/k^2 = 4/9$ and $k = 3/2$. The interval is
+$$\mu\pm k\sigma = 100\pm1.5(10) = (85,\ 115).$$
+Here we *do* know the distribution, so Tchebysheff is a safe but loose answer. The exact Poisson probability of $(85, 115)$ is about .85, far above 5/9.
+:::
+
+## Tchebysheff vs. the exact answer
+
+When the distribution *is* known, compare the bound with the truth to see how conservative it is.
+
+::: {.example}
+[Example 4 · WMS 3.173–3.174: coins, fair and unfair]{.box-title}
+
+A coin is tossed three times; $Y$ = the number of heads. For (i) a fair coin and (ii) a coin with $P(\text{head}) = .1$, find the fraction of the distribution within 1 and within 2 standard deviations of the mean, and compare with Tchebysheff and the empirical rule.
+
+[Solution]{.solution-label}
+
+**(i) Fair, $Y\sim b(3, .5)$:** $p(0), p(1), p(2), p(3) = .125, .375, .375, .125$; $\mu = 1.5$, $\sigma = \sqrt{.75} = .866$.
+
+- Within $1\sigma$: $(0.634,\ 2.366)$ contains $y = 1, 2$: probability **.75** (empirical rule: .68; Tchebysheff: $\ge 0$).
+- Within $2\sigma$: $(-0.23,\ 3.23)$ contains everything: **1** (empirical: .95; Tchebysheff: $\ge .75$).
+
+**(ii) Unfair, $Y\sim b(3, .1)$:** $p(0), p(1), p(2), p(3) = .729, .243, .027, .001$; $\mu = .3$, $\sigma = \sqrt{.27} = .520$.
+
+- Within $1\sigma$: $(-0.22,\ 0.82)$ contains only $y = 0$: **.729**.
+- Within $2\sigma$: $(-0.74,\ 1.34)$ contains $y = 0, 1$: **.972**.
+
+Tchebysheff's guarantees hold in both cases, as they must. The empirical rule happens to be close for this skewed distribution too, but nothing *guarantees* that: it's an approximation for mound-shaped distributions, while Tchebysheff is a guarantee for all of them.
+:::
+
+## Practice problems
+
+**WMS 3.170.** Dimes have mean diameter .5 inch with standard deviation .01. Using Tchebysheff's theorem, find a lower bound for the number of coins in a lot of 400 expected to have diameters between .48 and .52.
+
+::: {.callout-tip collapse="true"}
+## Solution
+$(.48, .52) = .5\pm.02$, so $k = .02/.01 = 2$ and $P(.48 < Y < .52)\ge 1 - 1/4 = .75$. The expected number in a lot of 400 is at least $400(.75) = 300$ coins.
+:::
+
+**WMS 3.168.** A 100-question multiple-choice exam has 5 choices per question, and you guess every answer. (a) Find $E(Y)$, the expected number correct. (b) Find $\sigma$. (c) Find $\mu\pm2\sigma$ and $\mu\pm3\sigma$. (d) If 50 correct is a passing score, are you likely to pass?
+
+::: {.callout-tip collapse="true"}
+## Solution
+$Y\sim b(100, .2)$.
+
+(a) $\mu = 100(.2) = 20$.
+
+(b) $\sigma = \sqrt{100(.2)(.8)} = \sqrt{16} = 4$.
+
+(c) $\mu\pm2\sigma = (12, 28)$; $\mu\pm3\sigma = (8, 32)$.
+
+(d) No. Passing needs $Y\ge50$, which is $(50 - 20)/4 = 7.5$ standard deviations above the mean. Even Tchebysheff, which assumes nothing about the shape, gives
+$$P(Y\ge50)\le P(|Y - 20|\ge 7.5\sigma)\le\frac1{7.5^2}\approx .018.$$
+The exact binomial probability is about $2\times10^{-11}$. Guessing won't get you there.
+:::
+
+**WMS 3.169.** Let $p(-1) = 1/18$, $p(0) = 16/18$, $p(1) = 1/18$. (a) Show $E(Y) = 0$ and $V(Y) = 1/9$. (b) Compute $P(|Y - \mu|\ge3\sigma)$ exactly and compare with Tchebysheff.
+
+::: {.callout-tip collapse="true"}
+## Solution
+(a) By symmetry $E(Y) = -\frac1{18} + 0 + \frac1{18} = 0$. Then $V(Y) = E(Y^2) = 1\cdot\frac1{18} + 0 + 1\cdot\frac1{18} = \frac19$, so $\sigma = \frac13$.
+
+(b) $3\sigma = 1$, so the event is $|Y|\ge1$, i.e. $Y = \pm1$: probability $\frac2{18} = \frac19$. Tchebysheff's upper bound is $1/k^2 = 1/9$. **The bound is attained exactly.** This shows Tchebysheff can't be improved in general: for any $k$, there's a distribution that hits it.
+:::
+
+**WMS 3.177.** Diseased trees per acre $Y\sim\text{Pois}(10)$. Spraying costs \$3 per diseased tree plus \$50 overhead. Find the mean and standard deviation of the cost $C$, and an interval containing $C$ with probability at least .75.
+
+::: {.callout-tip collapse="true"}
+## Solution
+$C = 50 + 3Y$ with $E(Y) = V(Y) = 10$. So $E(C) = 50 + 3(10) = \$80$ and $V(C) = 3^2(10) = 90$, giving $\sigma_C = \sqrt{90}\approx\$9.49$.
+
+"At least .75" means $1 - 1/k^2 = .75$, so $k = 2$:
+$$\mu_C\pm2\sigma_C = 80\pm18.97 = (\$61.03,\ \$98.97).$$
+:::
+
+**WMS 3.176.** In a poll of 549 teenagers, 85% favored banning gang-symbol clothing. If teens were really evenly split, how likely is a result this extreme? What must be assumed about the sampling?
+
+::: {.callout-tip collapse="true"}
+## Solution
+If evenly split, $Y\sim b(549, .5)$: $\mu = 274.5$, $\sigma = \sqrt{549(.25)} = 11.72$. The observed count is $.85(549)\approx466.7$, which is $(466.7 - 274.5)/11.72\approx16.4$ standard deviations above the mean. Tchebysheff:
+$$P(|Y - \mu|\ge16.4\sigma)\le\frac1{16.4^2}\approx .0037.$$
+Even this deliberately pessimistic bound makes the result essentially impossible under an even split, so the data are strong evidence that most teens favor the ban. The calculation assumes the 549 are a **random sample** (independent respondents, each in favor with the same probability), so that $Y$ is binomial.
+:::
+
+## Further practice
+
+::: {.further}
+1. **WMS 3.172.** For the transistor distribution of 3.115 ($p(0) = .2$, $p(1) = .6$, $p(2) = .2$), find the fraction of the population within 2 standard deviations of the mean. Compare with Tchebysheff.
+2. **WMS 3.175.** 32% of adults would like their child to grow up to be president; 120 adults are interviewed. Find the mean and SD of the number who would. Is it likely that more than 40 would?
+3. **WMS 3.178.** 10% of TV tubes burn out under guarantee; 1000 are sold. Find the mean and variance of the number replaced, and limits within which it would be expected to fall.
+4. **WMS 3.179.** Testing costs have mean \$150 and variance 4500. Is it highly unlikely that cost exceeds \$350?
+5. Show that the empirical rule doesn't contradict Tchebysheff: check $k = 2$ and $k = 3$.
+
+::: {.callout-note collapse="true"}
+## Answers
+1. $\mu = 1$, $\sigma = \sqrt{.4} = .632$; $\mu\pm2\sigma = (-0.26, 2.26)$ contains all of $\{0, 1, 2\}$: fraction **1**, versus Tchebysheff's $\ge .75$.
+2. $\mu = 120(.32) = 38.4$, $\sigma = \sqrt{120(.32)(.68)} = 5.11$. 40 is only $0.31\sigma$ above the mean, so exceeding 40 is quite plausible (exact $P(Y > 40)\approx .34$).
+3. $\mu = 100$, $\sigma^2 = 90$, $\sigma = 9.49$. With probability $\ge .75$, $Y\in100\pm2(9.49) = (81, 119)$; with probability $\ge .89$, $Y\in(71.5, 128.5)$.
+4. $\sigma = \sqrt{4500} = 67.08$, and \$350 is $200/67.08 = 2.98\sigma$ above the mean. Tchebysheff gives $P(C\ge350)\le P(|C - 150|\ge2.98\sigma)\le 1/2.98^2\approx .11$. That's a probability of at most about 11%, so "unlikely but not highly unlikely" on Tchebysheff alone. With more knowledge of the distribution's shape you could say more.
+5. Empirical: .95 and .997 for $k = 2, 3$; Tchebysheff requires only $\ge .75$ and $\ge .889$. Both are satisfied, so there's no contradiction.
+:::
+:::

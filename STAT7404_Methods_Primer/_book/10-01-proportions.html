@@ -1,0 +1,1917 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en"><head>
+<meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.6.42">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+<title>Inference for Proportions – Statistical Methods, Step by Step</title>
+<style>
+code{white-space: pre-wrap;}
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: min(4vw, 1.5em);}
+div.column{flex: auto; overflow-x: auto;}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+/* CSS for syntax highlighting */
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { display: inline-block; text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+  { counter-reset: source-line 0; }
+pre.numberSource code > span
+  { position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+  { content: counter(source-line);
+    position: relative; left: -1em; text-align: right; vertical-align: baseline;
+    border: none; display: inline-block;
+    -webkit-touch-callout: none; -webkit-user-select: none;
+    -khtml-user-select: none; -moz-user-select: none;
+    -ms-user-select: none; user-select: none;
+    padding: 0 4px; width: 4em;
+  }
+pre.numberSource { margin-left: 3em;  padding-left: 4px; }
+div.sourceCode
+  {   }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+</style>
+
+<script src="site_libs/quarto-nav/quarto-nav.js"></script>
+<script src="site_libs/quarto-nav/headroom.min.js"></script>
+<script src="site_libs/clipboard/clipboard.min.js"></script>
+<script src="site_libs/quarto-search/autocomplete.umd.js"></script>
+<script src="site_libs/quarto-search/fuse.min.js"></script>
+<script src="site_libs/quarto-search/quarto-search.js"></script>
+<meta name="quarto:offset" content="./">
+<link href="./10-02-goodness-of-fit.html" rel="next">
+<link href="./07-01-variances.html" rel="prev">
+<script src="site_libs/quarto-html/quarto.js"></script>
+<script src="site_libs/quarto-html/popper.min.js"></script>
+<script src="site_libs/quarto-html/tippy.umd.min.js"></script>
+<script src="site_libs/quarto-html/anchor.min.js"></script>
+<link href="site_libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="site_libs/quarto-html/quarto-syntax-highlighting-38819cdb9cf6e2fcc9343c406aab1b58.css" rel="stylesheet" class="quarto-color-scheme" id="quarto-text-highlighting-styles">
+<link href="site_libs/quarto-html/quarto-syntax-highlighting-dark-373037fe2ef8dbcbedfb555a61f1fb86.css" rel="stylesheet" class="quarto-color-scheme quarto-color-alternate" id="quarto-text-highlighting-styles">
+<script src="site_libs/bootstrap/bootstrap.min.js"></script>
+<link href="site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="site_libs/bootstrap/bootstrap-6e0bb8214a87f236d818c1314e8b5a08.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
+<link href="site_libs/bootstrap/bootstrap-dark-2c3dc6d399de7097593b91fa2cd941ef.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark"><script id="quarto-search-options" type="application/json">{
+  "location": "sidebar",
+  "copy-button": false,
+  "collapse-after": 3,
+  "panel-placement": "start",
+  "type": "textbox",
+  "limit": 50,
+  "keyboard-shortcut": [
+    "f",
+    "/",
+    "s"
+  ],
+  "language": {
+    "search-no-results-text": "No results",
+    "search-matching-documents-text": "matching documents",
+    "search-copy-link-title": "Copy link to search",
+    "search-hide-matches-text": "Hide additional matches",
+    "search-more-match-text": "more match in this document",
+    "search-more-matches-text": "more matches in this document",
+    "search-clear-button-title": "Clear",
+    "search-text-placeholder": "",
+    "search-detached-cancel-button-title": "Cancel",
+    "search-submit-button-title": "Submit",
+    "search-label": "Search"
+  }
+}</script><style>html{ scroll-behavior: smooth; }</style>
+<script src="https://cdnjs.cloudflare.com/polyfill/v3/polyfill.min.js?features=es6"></script><script src="mathjax/tex-svg-full.js" type="text/javascript"></script><script type="text/javascript">
+const typesetMath = (el) => {
+  if (window.MathJax) {
+    // MathJax Typeset
+    window.MathJax.typeset([el]);
+  } else if (window.katex) {
+    // KaTeX Render
+    var mathElements = el.getElementsByClassName("math");
+    var macros = [];
+    for (var i = 0; i < mathElements.length; i++) {
+      var texText = mathElements[i].firstChild;
+      if (mathElements[i].tagName == "SPAN") {
+        window.katex.render(texText.data, mathElements[i], {
+          displayMode: mathElements[i].classList.contains('display'),
+          throwOnError: false,
+          macros: macros,
+          fleqn: false
+        });
+      }
+    }
+  }
+}
+window.Quarto = {
+  typesetMath
+};
+</script><link rel="stylesheet" href="styles.css">
+</head>
+<body class="nav-sidebar docked">
+
+<div id="quarto-search-results"></div>
+  <header id="quarto-header" class="headroom fixed-top"><nav class="quarto-secondary-nav"><div class="container-fluid d-flex">
+      <button type="button" class="quarto-btn-toggle btn" data-bs-toggle="collapse" role="button" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Toggle sidebar navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+        <i class="bi bi-layout-text-sidebar-reverse"></i>
+      </button>
+        <nav class="quarto-page-breadcrumbs" aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="./10-01-proportions.html">Chapter 10 · Categorical Data</a></li><li class="breadcrumb-item"><a href="./10-01-proportions.html"><span class="chapter-title">Inference for Proportions</span></a></li></ol></nav>
+        <a class="flex-grow-1" role="navigation" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Toggle sidebar navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">      
+        </a>
+      <button type="button" class="btn quarto-search-button" aria-label="Search" onclick="window.quartoOpenSearch();">
+        <i class="bi bi-search"></i>
+      </button>
+    </div>
+  </nav></header><!-- content --><div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article">
+<!-- sidebar -->
+  <nav id="quarto-sidebar" class="sidebar collapse collapse-horizontal quarto-sidebar-collapse-item sidebar-navigation docked overflow-auto"><div class="pt-lg-2 mt-2 text-left sidebar-header">
+    <div class="sidebar-title mb-0 py-0">
+      <a href="./">Statistical Methods, Step by Step</a> 
+        <div class="sidebar-tools-main">
+  <a href="" class="quarto-color-scheme-toggle quarto-navigation-tool  px-1" onclick="window.quartoToggleColorScheme(); return false;" title="Toggle dark mode"><i class="bi"></i></a>
+  <a href="" class="quarto-reader-toggle quarto-navigation-tool px-1" onclick="window.quartoToggleReader(); return false;" title="Toggle reader mode">
+  <div class="quarto-reader-toggle-btn">
+  <i class="bi"></i>
+  </div>
+</a>
+</div>
+    </div>
+      </div>
+        <div class="mt-2 flex-shrink-0 align-items-center">
+        <div class="sidebar-search">
+        <div id="quarto-search" class="" title="Search"></div>
+        </div>
+        </div>
+    <div class="sidebar-menu-container"> 
+    <ul class="list-unstyled mt-1">
+<li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./index.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Welcome</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./00-exam1-guide.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Exam 1 Guide</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./00-exam2-primer.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Exam 2 Primer: Every Concept, From Scratch</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./00-final-primer.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Final Exam Primer: The Whole Course, From Scratch</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./00-final-qbank.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Final Exam Question Bank</span></a>
+  </div>
+</li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-1" role="navigation" aria-expanded="true">
+ <span class="menu-text">Chapters 1–2 · Gathering Data</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-1" role="navigation" aria-expanded="true" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-1" class="collapse list-unstyled sidebar-section depth1 show">
+<li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./01-statistics-sampling.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">Statistics, Populations &amp; Samples</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./02-experiments.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">Observational Studies &amp; Experiments</span></a>
+  </div>
+</li>
+      </ul>
+</li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-2" role="navigation" aria-expanded="true">
+ <span class="menu-text">Chapter 3 · Summarizing Data</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-2" role="navigation" aria-expanded="true" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-2" class="collapse list-unstyled sidebar-section depth1 show">
+<li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./03-01-categorical.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">Categorical Data: Tables &amp; Bar Charts</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./03-02-quantitative-graphs.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">Quantitative Data: Histograms &amp; Shape</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./03-03-center.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">Measures of Center &amp; Percentiles</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./03-04-spread-boxplots.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">Measures of Spread &amp; Boxplots</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./03-05-scatter-correlation.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">Scatterplots &amp; Correlation</span></a>
+  </div>
+</li>
+      </ul>
+</li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-3" role="navigation" aria-expanded="true">
+ <span class="menu-text">Chapter 4 · Probability &amp; Distributions</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-3" role="navigation" aria-expanded="true" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-3" class="collapse list-unstyled sidebar-section depth1 show">
+<li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./04-01-probability.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">Probability Rules</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./04-02-bayes.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">Bayes’ Rule</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./04-03-binomial.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">Random Variables &amp; the Binomial</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./04-04-normal.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">The Normal Distribution</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./04-05-sampling-distributions.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">Sampling Distributions &amp; the Central Limit Theorem</span></a>
+  </div>
+</li>
+      </ul>
+</li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-4" role="navigation" aria-expanded="true">
+ <span class="menu-text">Chapter 5 · Inference for a Mean</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-4" role="navigation" aria-expanded="true" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-4" class="collapse list-unstyled sidebar-section depth1 show">
+<li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./05-01-confidence-intervals.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">Confidence Intervals for μ</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./05-02-hypothesis-tests.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">Hypothesis Tests for μ</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./05-03-power.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">Errors, Power &amp; Sample Size for Tests</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./05-04-t-inference.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">Inference for μ with σ Unknown: the t Distribution</span></a>
+  </div>
+</li>
+      </ul>
+</li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-5" role="navigation" aria-expanded="true">
+ <span class="menu-text">Chapter 6 · Comparing Two Means</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-5" role="navigation" aria-expanded="true" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-5" class="collapse list-unstyled sidebar-section depth1 show">
+<li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./06-01-two-sample-t.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">Comparing Two Means: Independent Samples</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./06-02-paired-t.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">Comparing Two Means: Paired Data</span></a>
+  </div>
+</li>
+      </ul>
+</li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-6" role="navigation" aria-expanded="true">
+ <span class="menu-text">Chapter 7 · Inference for Variances</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-6" role="navigation" aria-expanded="true" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-6" class="collapse list-unstyled sidebar-section depth1 show">
+<li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./07-01-variances.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">Inference for Variances</span></a>
+  </div>
+</li>
+      </ul>
+</li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-7" role="navigation" aria-expanded="true">
+ <span class="menu-text">Chapter 10 · Categorical Data</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-7" role="navigation" aria-expanded="true" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-7" class="collapse list-unstyled sidebar-section depth1 show">
+<li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./10-01-proportions.html" class="sidebar-item-text sidebar-link active"><span class="chapter-title">Inference for Proportions</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./10-02-goodness-of-fit.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">Several Proportions: the <span class="math inline">\(\chi^2\)</span> Goodness-of-Fit Test</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./10-03-contingency-tables.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">Two Categorical Variables: <span class="math inline">\(\chi^2\)</span> Tests of Independence and Homogeneity</span></a>
+  </div>
+</li>
+      </ul>
+</li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-8" role="navigation" aria-expanded="true">
+ <span class="menu-text">Chapters 8–9 · Comparing Several Means</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-8" role="navigation" aria-expanded="true" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-8" class="collapse list-unstyled sidebar-section depth1 show">
+<li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./08-01-anova.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">One-Way ANOVA: Comparing Several Means</span></a>
+  </div>
+</li>
+      </ul>
+</li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-9" role="navigation" aria-expanded="true">
+ <span class="menu-text">Chapter 11 · Regression</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-9" role="navigation" aria-expanded="true" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-9" class="collapse list-unstyled sidebar-section depth1 show">
+<li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./11-01-simple-regression.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">Simple Linear Regression</span></a>
+  </div>
+</li>
+      </ul>
+</li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-10" role="navigation" aria-expanded="true">
+ <span class="menu-text">Appendices</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-10" role="navigation" aria-expanded="true" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-10" class="collapse list-unstyled sidebar-section depth1 show">
+<li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./a-formula-sheet.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">Formula &amp; R Sheet</span></a>
+  </div>
+</li>
+      </ul>
+</li>
+    </ul>
+</div>
+</nav><div id="quarto-sidebar-glass" class="quarto-sidebar-collapse-item" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item"></div>
+<!-- margin-sidebar -->
+    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
+        <nav id="TOC" role="doc-toc" class="toc-active"><h2 id="toc-title">On this page</h2>
+   
+  <ul>
+<li>
+<a href="#inferences-about-one-proportion" id="toc-inferences-about-one-proportion" class="nav-link active" data-scroll-target="#inferences-about-one-proportion">Inferences about one proportion</a>
+  <ul class="collapse">
+<li><a href="#the-binomial-setup" id="toc-the-binomial-setup" class="nav-link" data-scroll-target="#the-binomial-setup">The binomial setup</a></li>
+  <li><a href="#confidence-interval-for-pi" id="toc-confidence-interval-for-pi" class="nav-link" data-scroll-target="#confidence-interval-for-pi">Confidence interval for <span class="math inline">\(\pi\)</span></a></li>
+  <li><a href="#sample-size-for-estimating-pi" id="toc-sample-size-for-estimating-pi" class="nav-link" data-scroll-target="#sample-size-for-estimating-pi">Sample size for estimating <span class="math inline">\(\pi\)</span></a></li>
+  <li><a href="#extreme-cases-when-hatpi-is-near-0-or-1" id="toc-extreme-cases-when-hatpi-is-near-0-or-1" class="nav-link" data-scroll-target="#extreme-cases-when-hatpi-is-near-0-or-1">Extreme cases: when <span class="math inline">\(\hat\pi\)</span> is near 0 or 1</a></li>
+  <li><a href="#hypothesis-test-for-pi" id="toc-hypothesis-test-for-pi" class="nav-link" data-scroll-target="#hypothesis-test-for-pi">Hypothesis test for <span class="math inline">\(\pi\)</span></a></li>
+  <li><a href="#using-a-confidence-interval-to-test" id="toc-using-a-confidence-interval-to-test" class="nav-link" data-scroll-target="#using-a-confidence-interval-to-test">Using a confidence interval to test</a></li>
+  </ul>
+</li>
+  <li>
+<a href="#comparing-two-proportions" id="toc-comparing-two-proportions" class="nav-link" data-scroll-target="#comparing-two-proportions">Comparing two proportions</a>
+  <ul class="collapse">
+<li><a href="#fishers-exact-test" id="toc-fishers-exact-test" class="nav-link" data-scroll-target="#fishers-exact-test">Fisher’s exact test</a></li>
+  </ul>
+</li>
+  <li><a href="#practice-problems" id="toc-practice-problems" class="nav-link" data-scroll-target="#practice-problems">Practice problems</a></li>
+  <li><a href="#hw6-proportion" id="toc-hw6-proportion" class="nav-link" data-scroll-target="#hw6-proportion">Homework 6: one population proportion</a></li>
+  <li>
+<a href="#hw7-proportions" id="toc-hw7-proportions" class="nav-link" data-scroll-target="#hw7-proportions">Homework 7: one and two proportions</a>
+  <ul class="collapse">
+<li><a href="#problem-5-drilling-in-national-parks-one-proportion" id="toc-problem-5-drilling-in-national-parks-one-proportion" class="nav-link" data-scroll-target="#problem-5-drilling-in-national-parks-one-proportion">Problem 5: drilling in national parks (one proportion)</a></li>
+  <li><a href="#problem-6-bank-ad-awareness-in-two-magazines-two-proportions" id="toc-problem-6-bank-ad-awareness-in-two-magazines-two-proportions" class="nav-link" data-scroll-target="#problem-6-bank-ad-awareness-in-two-magazines-two-proportions">Problem 6: bank ad awareness in two magazines (two proportions)</a></li>
+  </ul>
+</li>
+  <li><a href="#further-practice" id="toc-further-practice" class="nav-link" data-scroll-target="#further-practice">Further practice</a></li>
+  </ul></nav>
+    </div>
+<!-- main -->
+<main class="content" id="quarto-document-content"><header id="title-block-header" class="quarto-title-block default"><nav class="quarto-page-breadcrumbs quarto-title-breadcrumbs d-none d-lg-block" aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="./10-01-proportions.html">Chapter 10 · Categorical Data</a></li><li class="breadcrumb-item"><a href="./10-01-proportions.html"><span class="chapter-title">Inference for Proportions</span></a></li></ol></nav><div class="quarto-title">
+<h1 class="title"><span class="chapter-title">Inference for Proportions</span></h1>
+</div>
+
+
+
+<div class="quarto-title-meta">
+
+    
+  
+    
+  </div>
+  
+
+
+</header><p>Everything so far has been about <strong>quantitative</strong> variables, summarized by means and variances. Chapter 10 turns to <strong>categorical</strong> variables: each individual falls into one of a few groups, and we describe the data with <strong>counts and proportions</strong>.</p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 50%">
+<col style="width: 50%">
+</colgroup>
+<thead><tr class="header">
+<th style="text-align: left;">Quantitative</th>
+<th style="text-align: left;">Categorical</th>
+</tr></thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">a numerical measurement or count</td>
+<td style="text-align: left;">a group or category</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">summarized by means/averages</td>
+<td style="text-align: left;">summarized by proportions or counts</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">height of a student; age of a tree</td>
+<td style="text-align: left;">whether a PA resident makes &gt; $100K; favorite color</td>
+</tr>
+</tbody>
+</table>
+<p>This page covers Ott &amp; Longnecker §10.2–10.3:</p>
+<ul>
+<li>
+<strong>one proportion <span class="math inline">\(\pi\)</span>:</strong> a confidence interval (normal approximation), extreme cases, sample size, and a hypothesis test (normal approximation or <strong>exact binomial test</strong>);</li>
+<li>
+<strong>two proportions <span class="math inline">\(\pi_1 - \pi_2\)</span>:</strong> a confidence interval, and a hypothesis test (normal approximation or <strong>Fisher’s exact test</strong>).</li>
+</ul>
+<p>Several proportions (the multinomial distribution and the <span class="math inline">\(\chi^2\)</span> goodness-of-fit test) are on the <a href="./10-02-goodness-of-fit.html">next page</a>; contingency tables with <span class="math inline">\(\chi^2\)</span> tests of independence and homogeneity come after that.</p>
+<section id="inferences-about-one-proportion" class="level2"><h2 class="anchored" data-anchor-id="inferences-about-one-proportion">Inferences about one proportion</h2>
+<section id="the-binomial-setup" class="level3"><h3 class="anchored" data-anchor-id="the-binomial-setup">The binomial setup</h3>
+<p>Recall the <strong>binomial</strong> experiment: <span class="math inline">\(n\)</span> independent trials, each a success with the same probability <span class="math inline">\(\pi\)</span>. The number of successes <span class="math inline">\(Y\)</span> has <span class="math display">\[P(Y = y) = \frac{n!}{y!\,(n-y)!}\,\pi^y(1-\pi)^{n-y},\qquad y = 0, 1, \dots, n.\]</span> Think of <span class="math inline">\(\pi\)</span> as the <strong>proportion of successes in the population</strong>. The natural estimate is the <strong>sample proportion</strong> <span class="math display">\[\hat\pi = \frac{y}{n}.\]</span></p>
+<div class="thm">
+<p><span class="box-title">Theorem · Sampling distribution of <span class="math inline">\(\hat\pi\)</span></span></p>
+<p>If <span class="math inline">\(n\pi\ge5\)</span> and <span class="math inline">\(n(1-\pi)\ge5\)</span>, the normal approximation to the binomial gives <span class="math display">\[Y\;\dot\sim\;N\!\left(n\pi,\ \sqrt{n\pi(1-\pi)}\right)\quad\Longrightarrow\quad\hat\pi\;\dot\sim\;N\!\left(\pi,\ \sqrt{\frac{\pi(1-\pi)}{n}}\right).\]</span> <span class="math inline">\(\hat\pi\)</span> is unbiased for <span class="math inline">\(\pi\)</span>, and its standard error shrinks like <span class="math inline">\(1/\sqrt n\)</span>.</p>
+</div>
+<p>This is the CLT in disguise: <span class="math inline">\(\hat\pi\)</span> is the sample <em>mean</em> of <span class="math inline">\(n\)</span> zeros and ones.</p>
+</section><section id="confidence-interval-for-pi" class="level3"><h3 class="anchored" data-anchor-id="confidence-interval-for-pi">Confidence interval for <span class="math inline">\(\pi\)</span>
+</h3>
+<div class="thm">
+<p><span class="box-title">Procedure · CI for a population proportion (normal approximation)</span></p>
+<p><strong>Step 1. Check conditions.</strong></p>
+<ul>
+<li>A random sample from a binomial setting (independent trials, same <span class="math inline">\(\pi\)</span>).</li>
+<li>Enough successes <strong>and</strong> failures: <span class="math inline">\(n\hat\pi\ge5\)</span> and <span class="math inline">\(n(1-\hat\pi)\ge5\)</span>.</li>
+</ul>
+<p><strong>Step 2. Construct the CI:</strong> <span class="math display">\[\hat\pi\pm z_{\alpha/2}\sqrt{\frac{\hat\pi(1-\hat\pi)}{n}}\]</span> (point estimate ± critical value × standard error).</p>
+<p><strong>Step 3. Interpret</strong> in context.</p>
+</div>
+<p>For a CI we don’t know <span class="math inline">\(\pi\)</span>, so both the conditions and the standard error use <span class="math inline">\(\hat\pi\)</span>.</p>
+<div class="example">
+<p><span class="box-title">Example 1 · Ch 10 slides: pay satisfaction</span></p>
+<p>A poll of a simple random sample of 1,500 US employees found 30% satisfied with their pay. Find a 99% CI for the true proportion of US employees who are satisfied with their pay.</p>
+<p><span class="solution-label">Solution</span></p>
+<p><strong>Step 1.</strong> SRS ✓. <span class="math inline">\(n\hat\pi = 1500(0.30) = 450\ge5\)</span> ✓ and <span class="math inline">\(n(1-\hat\pi) = 1500(0.70) = 1050\ge5\)</span> ✓. (The slide shows “26 ∗ 0.81” here, a leftover from the Mac example; <span class="math inline">\(1500\times0.7\)</span> is the right check.)</p>
+<p><strong>Step 2.</strong> <span class="math inline">\(z_{0.005} = 2.576\)</span> (the table gives 2.575; either is fine): <span class="math display">\[0.30\pm2.576\sqrt{\frac{0.3(0.7)}{1500}} = 0.30\pm2.576(0.01183) = 0.30\pm0.0305 = (0.270,\ 0.330).\]</span></p>
+<p><strong>Step 3.</strong> We are 99% confident that the true proportion of US employees who are satisfied with their pay is between 0.27 and 0.33.</p>
+</div>
+<div class="cell">
+<div class="sourceCode" id="cb1"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="va">n</span> <span class="op">&lt;-</span> <span class="fl">1500</span>; <span class="va">pi_hat</span> <span class="op">&lt;-</span> <span class="fl">0.3</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span><span class="va">n</span> <span class="op">*</span> <span class="va">pi_hat</span>, <span class="va">n</span> <span class="op">*</span> <span class="op">(</span><span class="fl">1</span> <span class="op">-</span> <span class="va">pi_hat</span><span class="op">)</span><span class="op">)</span>                    <span class="co"># conditions</span></span>
+<span><span class="co">#&gt; [1]  450 1050</span></span>
+<span><span class="va">alpha</span>  <span class="op">&lt;-</span> <span class="fl">1</span> <span class="op">-</span> <span class="fl">0.99</span></span>
+<span><span class="va">z_crit</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/Normal.html">qnorm</a></span><span class="op">(</span><span class="va">alpha</span><span class="op">/</span><span class="fl">2</span>, lower.tail <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span>
+<span><span class="va">ME</span>     <span class="op">&lt;-</span> <span class="va">z_crit</span> <span class="op">*</span> <span class="fu"><a href="https://rdrr.io/r/base/MathFun.html">sqrt</a></span><span class="op">(</span><span class="va">pi_hat</span> <span class="op">*</span> <span class="op">(</span><span class="fl">1</span> <span class="op">-</span> <span class="va">pi_hat</span><span class="op">)</span> <span class="op">/</span> <span class="va">n</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span>lower <span class="op">=</span> <span class="va">pi_hat</span> <span class="op">-</span> <span class="va">ME</span>, upper <span class="op">=</span> <span class="va">pi_hat</span> <span class="op">+</span> <span class="va">ME</span><span class="op">)</span></span>
+<span><span class="co">#&gt;     lower     upper </span></span>
+<span><span class="co">#&gt; 0.2695224 0.3304776</span></span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+</div>
+</section><section id="sample-size-for-estimating-pi" class="level3"><h3 class="anchored" data-anchor-id="sample-size-for-estimating-pi">Sample size for estimating <span class="math inline">\(\pi\)</span>
+</h3>
+<p>Setting the margin of error <span class="math inline">\(E = z_{\alpha/2}\sqrt{\pi(1-\pi)/n}\)</span> and solving for <span class="math inline">\(n\)</span>:</p>
+<div class="keyidea">
+<p><span class="box-title">Sample size for a proportion</span></p>
+<p><span class="math display">\[n = \frac{z_{\alpha/2}^2\,\pi(1-\pi)}{E^2},\quad\text{always rounded **up**.}\]</span></p>
+<ul>
+<li>Use a prior estimate of <span class="math inline">\(\pi\)</span> (pilot study, earlier poll) if you have one.</li>
+<li>With <strong>no</strong> information, use <span class="math inline">\(\pi = 0.5\)</span>. Since <span class="math inline">\(\pi(1-\pi)\)</span> is largest at 0.5, this is the <strong>conservative</strong> (largest) choice.</li>
+<li>If you only know <span class="math inline">\(\pi\)</span> is at most (or at least) some value, use the value <strong>closest to 0.5</strong>.</li>
+</ul>
+</div>
+<p>For the pay poll (day 2 slides), a 99% CI of width at most 0.04, i.e.&nbsp;a margin of error of 0.02, using <span class="math inline">\(\hat\pi = 0.3\)</span>, needs <span class="math display">\[n = \frac{2.576^2(0.3)(0.7)}{0.02^2} = 3483.3\ \Rightarrow\ n = 3484.\]</span></p>
+<div class="cell">
+<div class="sourceCode" id="cb2"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="va">z_crit</span><span class="op">^</span><span class="fl">2</span> <span class="op">*</span> <span class="va">pi_hat</span> <span class="op">*</span> <span class="op">(</span><span class="fl">1</span> <span class="op">-</span> <span class="va">pi_hat</span><span class="op">)</span> <span class="op">/</span> <span class="fl">0.02</span><span class="op">^</span><span class="fl">2</span></span>
+<span><span class="co">#&gt; [1] 3483.321</span></span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+</div>
+<div class="example">
+<p><span class="box-title">Example 2 · Ch 10 slides / course R script: Mac users on campus</span></p>
+<p>What proportion of people on campus use a Mac? A professor surveys her class: <span class="math inline">\(y = 5\)</span> of <span class="math inline">\(n = 26\)</span> students use a Mac. (a) Check the conditions and give a 95% CI. (b) How many people would she need to survey for a margin of error of 0.01?</p>
+<p><span class="solution-label">Solution</span></p>
+<p><span class="math inline">\(\hat\pi = 5/26 = 0.192\)</span> (the script rounds to 0.19).</p>
+<p><strong>(a)</strong> Conditions: <span class="math inline">\(n\hat\pi = 26(0.192) = 5.0\)</span>, right on the boundary (with the rounded 0.19 it’s 4.94, which fails); <span class="math inline">\(n(1-\hat\pi) = 21\ge5\)</span>. The <strong>bigger</strong> problem is the sample: one class isn’t a random sample of campus, so the interval describes <em>a population like this class</em> at best. With that caveat: <span class="math display">\[0.192\pm1.96\sqrt{\frac{0.192(0.808)}{26}} = 0.192\pm0.151 = (0.041,\ 0.344).\]</span></p>
+<p><strong>(b)</strong> With no reliable prior estimate, use <span class="math inline">\(\pi = 0.5\)</span>: <span class="math display">\[n = \frac{1.96^2(0.5)(0.5)}{0.01^2} = 9603.6\ \Rightarrow\ 9604.\]</span> A margin of error of one percentage point is expensive.</p>
+</div>
+<div class="cell">
+<div class="sourceCode" id="cb3"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="va">n</span> <span class="op">&lt;-</span> <span class="fl">26</span>; <span class="va">y</span> <span class="op">&lt;-</span> <span class="fl">5</span>; <span class="va">pi_hat</span> <span class="op">&lt;-</span> <span class="va">y</span> <span class="op">/</span> <span class="va">n</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span><span class="va">n</span> <span class="op">*</span> <span class="va">pi_hat</span>, <span class="va">n</span> <span class="op">*</span> <span class="op">(</span><span class="fl">1</span> <span class="op">-</span> <span class="va">pi_hat</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="co">#&gt; [1]  5 21</span></span>
+<span><span class="va">z_crit</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/Normal.html">qnorm</a></span><span class="op">(</span><span class="fl">0.025</span>, lower.tail <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span>
+<span><span class="va">ME</span> <span class="op">&lt;-</span> <span class="va">z_crit</span> <span class="op">*</span> <span class="fu"><a href="https://rdrr.io/r/base/MathFun.html">sqrt</a></span><span class="op">(</span><span class="va">pi_hat</span> <span class="op">*</span> <span class="op">(</span><span class="fl">1</span> <span class="op">-</span> <span class="va">pi_hat</span><span class="op">)</span> <span class="op">/</span> <span class="va">n</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span>lower <span class="op">=</span> <span class="va">pi_hat</span> <span class="op">-</span> <span class="va">ME</span>, upper <span class="op">=</span> <span class="va">pi_hat</span> <span class="op">+</span> <span class="va">ME</span><span class="op">)</span></span>
+<span><span class="co">#&gt;      lower      upper </span></span>
+<span><span class="co">#&gt; 0.04081813 0.34379726</span></span>
+<span><span class="va">z_crit</span><span class="op">^</span><span class="fl">2</span> <span class="op">*</span> <span class="fl">0.5</span> <span class="op">*</span> <span class="fl">0.5</span> <span class="op">/</span> <span class="fl">0.01</span><span class="op">^</span><span class="fl">2</span>          <span class="co"># sample size for ME = 0.01</span></span>
+<span><span class="co">#&gt; [1] 9603.647</span></span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+</div>
+</section><section id="extreme-cases-when-hatpi-is-near-0-or-1" class="level3"><h3 class="anchored" data-anchor-id="extreme-cases-when-hatpi-is-near-0-or-1">Extreme cases: when <span class="math inline">\(\hat\pi\)</span> is near 0 or 1</h3>
+<p>When successes (or failures) are rare, the normal-approximation interval behaves badly. With <span class="math inline">\(y = 0\)</span> it gives <span class="math inline">\(0\pm0\)</span>, an interval of width zero, which is absurd. Ott offers two fixes.</p>
+<div class="keyidea">
+<p><span class="box-title">Better intervals for small counts (Ott §10.2)</span></p>
+<p><strong><span class="math inline">\(y = 0\)</span> or <span class="math inline">\(y = n\)</span> (exact one-sided bounds).</strong> For <span class="math inline">\(y = 0\)</span>, a <span class="math inline">\(100(1-\alpha)\%\)</span> CI is <span class="math display">\[\left(0,\ 1 - (\alpha/2)^{1/n}\right),\]</span> and for <span class="math inline">\(y = n\)</span> it’s <span class="math inline">\(\left((\alpha/2)^{1/n},\ 1\right)\)</span>.</p>
+<p><strong>Small <span class="math inline">\(y\)</span> or <span class="math inline">\(n\)</span>: the WAC (Wilson–Agresti–Coull) interval.</strong> Add <span class="math inline">\(z_{\alpha/2}^2/2\)</span> successes and <span class="math inline">\(z_{\alpha/2}^2/2\)</span> failures (about 2 of each at 95%), then use the usual formula: <span class="math display">\[\tilde\pi = \frac{y + 0.5z_{\alpha/2}^2}{n + z_{\alpha/2}^2},\qquad\tilde\pi\pm z_{\alpha/2}\sqrt{\frac{\tilde\pi(1-\tilde\pi)}{n + z_{\alpha/2}^2}}.\]</span> It pulls the center toward 0.5 and has coverage much closer to the stated level.</p>
+</div>
+<p>For the Mac survey, <span class="math inline">\(\tilde\pi = (5 + 1.92)/(26 + 3.84) = 0.232\)</span>, and the WAC 95% CI is <span class="math inline">\((0.080,\ 0.383)\)</span>: shifted right of the plain interval <span class="math inline">\((0.041, 0.344)\)</span>, since the plain interval is centered too close to 0.</p>
+<div class="cell">
+<div class="sourceCode" id="cb4"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="va">z</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/Normal.html">qnorm</a></span><span class="op">(</span><span class="fl">0.975</span><span class="op">)</span></span>
+<span><span class="va">pi_tilde</span> <span class="op">&lt;-</span> <span class="op">(</span><span class="va">y</span> <span class="op">+</span> <span class="va">z</span><span class="op">^</span><span class="fl">2</span><span class="op">/</span><span class="fl">2</span><span class="op">)</span> <span class="op">/</span> <span class="op">(</span><span class="va">n</span> <span class="op">+</span> <span class="va">z</span><span class="op">^</span><span class="fl">2</span><span class="op">)</span></span>
+<span><span class="va">pi_tilde</span> <span class="op">+</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span><span class="op">-</span><span class="fl">1</span>, <span class="fl">1</span><span class="op">)</span> <span class="op">*</span> <span class="va">z</span> <span class="op">*</span> <span class="fu"><a href="https://rdrr.io/r/base/MathFun.html">sqrt</a></span><span class="op">(</span><span class="va">pi_tilde</span> <span class="op">*</span> <span class="op">(</span><span class="fl">1</span> <span class="op">-</span> <span class="va">pi_tilde</span><span class="op">)</span> <span class="op">/</span> <span class="op">(</span><span class="va">n</span> <span class="op">+</span> <span class="va">z</span><span class="op">^</span><span class="fl">2</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="co">#&gt; [1] 0.0804879 0.3833453</span></span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+</div>
+</section><section id="hypothesis-test-for-pi" class="level3"><h3 class="anchored" data-anchor-id="hypothesis-test-for-pi">Hypothesis test for <span class="math inline">\(\pi\)</span>
+</h3>
+<div class="thm">
+<p><span class="box-title">Procedure · Test for a population proportion</span></p>
+<p><strong>Step 1. Hypotheses.</strong> <span class="math inline">\(H_0: \pi = \pi_0\)</span> (or <span class="math inline">\(\le\)</span>, <span class="math inline">\(\ge\)</span>) vs <span class="math inline">\(H_a: \pi &gt; \pi_0\)</span>, <span class="math inline">\(\pi &lt; \pi_0\)</span>, or <span class="math inline">\(\pi\ne\pi_0\)</span>.</p>
+<p><strong>Step 2. Conditions.</strong> Random sample; <span class="math inline">\(n\pi_0\ge5\)</span> and <span class="math inline">\(n(1-\pi_0)\ge5\)</span>, using the <strong>null value</strong> <span class="math inline">\(\pi_0\)</span>, because the test assumes <span class="math inline">\(H_0\)</span> is true.</p>
+<p><strong>Step 3. Test statistic:</strong> <span class="math display">\[z = \frac{\hat\pi - \pi_0}{\sqrt{\pi_0(1-\pi_0)/n}}.\]</span></p>
+<p><strong>Step 4. Rejection region / p-value.</strong> As for any z-test: <span class="math inline">\(z &gt; z_\alpha\)</span>, <span class="math inline">\(z &lt; -z_\alpha\)</span>, or <span class="math inline">\(|z| &gt; z_{\alpha/2}\)</span>.</p>
+<p><strong>Step 5. Conclude</strong> in context.</p>
+<p><strong>If the conditions fail,</strong> use the <strong>exact binomial test</strong>: compute the p-value directly from the Binomial<span class="math inline">\((n, \pi_0)\)</span> distribution, e.g.&nbsp;<span class="math inline">\(P(Y\le y\mid\pi = \pi_0)\)</span> for <span class="math inline">\(H_a: \pi &lt; \pi_0\)</span>. In R: <code>binom.test(y, n, p = pi0, alternative = ...)</code>.</p>
+</div>
+<div class="callout callout-style-default callout-important callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+CI uses <span class="math inline">\(\hat\pi\)</span>; the test uses <span class="math inline">\(\pi_0\)</span>
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>The <strong>standard error</strong> and the <strong>conditions</strong> differ: a CI estimates the unknown <span class="math inline">\(\pi\)</span>, so it plugs in <span class="math inline">\(\hat\pi\)</span>; a test computes probabilities <em>assuming</em> <span class="math inline">\(H_0\)</span>, so it plugs in <span class="math inline">\(\pi_0\)</span>.</p>
+</div>
+</div>
+<div class="example">
+<p><span class="box-title">Example 3 · Course R script: are half of students Mac users?</span></p>
+<p>Using the class survey (<span class="math inline">\(y = 5\)</span>, <span class="math inline">\(n = 26\)</span>), test <span class="math inline">\(H_0: \pi = 0.5\)</span> vs <span class="math inline">\(H_a: \pi\ne0.5\)</span> at <span class="math inline">\(\alpha = 0.05\)</span>.</p>
+<p><span class="solution-label">Solution</span></p>
+<p><strong>Conditions:</strong> <span class="math inline">\(n\pi_0 = 26(0.5) = 13\ge5\)</span> and <span class="math inline">\(n(1-\pi_0) = 13\ge5\)</span> ✓ (the CI’s condition was the shaky one, not the test’s).</p>
+<p><strong>Test statistic:</strong> <span class="math display">\[z = \frac{0.192 - 0.5}{\sqrt{0.5(0.5)/26}} = \frac{-0.308}{0.0981} = -3.14.\]</span></p>
+<p><strong>RR:</strong> <span class="math inline">\(|z| &gt; 1.96\)</span>. Since <span class="math inline">\(3.14 &gt; 1.96\)</span>, reject. The p-value is <span class="math inline">\(2P(Z &gt; 3.14) = 0.0017\)</span>.</p>
+<p><strong>Conclusion:</strong> there’s strong evidence that the proportion of Mac users (in the population this class represents) is not 0.5; it appears to be lower.</p>
+<p>R’s two built-in versions agree:</p>
+<ul>
+<li>
+<code><a href="https://rdrr.io/r/stats/prop.test.html">prop.test()</a></code> uses a continuity correction by default: <span class="math inline">\(p = 0.0033\)</span>.</li>
+<li>
+<code><a href="https://rdrr.io/r/stats/binom.test.html">binom.test()</a></code> is the exact binomial test, which needs no normal approximation: <span class="math inline">\(p = 0.0025\)</span>.</li>
+</ul>
+</div>
+<div class="cell">
+<div class="sourceCode" id="cb5"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="va">ts</span> <span class="op">&lt;-</span> <span class="op">(</span><span class="va">pi_hat</span> <span class="op">-</span> <span class="fl">0.5</span><span class="op">)</span> <span class="op">/</span> <span class="fu"><a href="https://rdrr.io/r/base/MathFun.html">sqrt</a></span><span class="op">(</span><span class="fl">0.5</span> <span class="op">*</span> <span class="fl">0.5</span> <span class="op">/</span> <span class="va">n</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span>z <span class="op">=</span> <span class="va">ts</span>, p <span class="op">=</span> <span class="fl">2</span> <span class="op">*</span> <span class="fu"><a href="https://rdrr.io/r/stats/Normal.html">pnorm</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/MathFun.html">abs</a></span><span class="op">(</span><span class="va">ts</span><span class="op">)</span>, lower.tail <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="co">#&gt;            z            p </span></span>
+<span><span class="co">#&gt; -3.137858162  0.001701872</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/stats/prop.test.html">prop.test</a></span><span class="op">(</span><span class="va">y</span>, <span class="va">n</span>, p <span class="op">=</span> <span class="fl">0.5</span>, alternative <span class="op">=</span> <span class="st">"two.sided"</span>, conf.level <span class="op">=</span> <span class="fl">0.95</span><span class="op">)</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt;  1-sample proportions test with continuity correction</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt; data:  y out of n, null probability 0.5</span></span>
+<span><span class="co">#&gt; X-squared = 8.6538, df = 1, p-value = 0.003264</span></span>
+<span><span class="co">#&gt; alternative hypothesis: true p is not equal to 0.5</span></span>
+<span><span class="co">#&gt; 95 percent confidence interval:</span></span>
+<span><span class="co">#&gt;  0.07305243 0.39983256</span></span>
+<span><span class="co">#&gt; sample estimates:</span></span>
+<span><span class="co">#&gt;         p </span></span>
+<span><span class="co">#&gt; 0.1923077</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/stats/binom.test.html">binom.test</a></span><span class="op">(</span><span class="va">y</span>, <span class="va">n</span>, p <span class="op">=</span> <span class="fl">0.5</span>, alternative <span class="op">=</span> <span class="st">"two.sided"</span><span class="op">)</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt;  Exact binomial test</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt; data:  y and n</span></span>
+<span><span class="co">#&gt; number of successes = 5, number of trials = 26, p-value = 0.002494</span></span>
+<span><span class="co">#&gt; alternative hypothesis: true probability of success is not equal to 0.5</span></span>
+<span><span class="co">#&gt; 95 percent confidence interval:</span></span>
+<span><span class="co">#&gt;  0.06554811 0.39350553</span></span>
+<span><span class="co">#&gt; sample estimates:</span></span>
+<span><span class="co">#&gt; probability of success </span></span>
+<span><span class="co">#&gt;              0.1923077</span></span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+</div>
+<div class="callout callout-style-default callout-note callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+The numbers from class (day 2 slides): <span class="math inline">\(y = 4\)</span>, <span class="math inline">\(n = 24\)</span>
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>The script says to “fill in” the class survey; the day-2 slides show the class’s actual result, <strong>4 Mac users out of 24</strong> (<span class="math inline">\(\hat\pi = 0.167\)</span>). Redoing the work with those numbers:</p>
+<ul>
+<li>
+<strong>CI conditions fail:</strong> <span class="math inline">\(n\hat\pi = 4 &lt; 5\)</span>. The plain 95% interval would be <span class="math inline">\(0.167\pm0.149 = (0.018,\ 0.316)\)</span>, but it can’t be trusted. This is the “sample size assumption failed!” that the slide’s comment refers to.</li>
+<li>
+<strong>Test conditions hold:</strong> <span class="math inline">\(n\pi_0 = 12\ge5\)</span>. <span class="math inline">\(z = (0.167 - 0.5)/\sqrt{0.25/24} = -3.27\)</span>, two-sided <span class="math inline">\(p = 0.0011\)</span>. Reject <span class="math inline">\(H_0\)</span>.</li>
+<li>
+<strong>Exact binomial test</strong> (slide 14): <code>binom.test(4, 24, p = 0.5)</code> gives <span class="math inline">\(p = 0.0015\)</span> and an exact 95% CI of <span class="math inline">\((0.047,\ 0.374)\)</span>. Same conclusion: the proportion of Mac users is not 0.5.</li>
+</ul>
+<p>The exact test and its interval are the safe choice whenever <span class="math inline">\(n\hat\pi\)</span> or <span class="math inline">\(n\pi_0\)</span> is small.</p>
+</div>
+</div>
+<div class="cell">
+<div class="sourceCode" id="cb6"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/stats/binom.test.html">binom.test</a></span><span class="op">(</span><span class="fl">4</span>, <span class="fl">24</span>, p <span class="op">=</span> <span class="fl">0.5</span>, alternative <span class="op">=</span> <span class="st">"two.sided"</span><span class="op">)</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt;  Exact binomial test</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt; data:  4 and 24</span></span>
+<span><span class="co">#&gt; number of successes = 4, number of trials = 24, p-value = 0.001544</span></span>
+<span><span class="co">#&gt; alternative hypothesis: true probability of success is not equal to 0.5</span></span>
+<span><span class="co">#&gt; 95 percent confidence interval:</span></span>
+<span><span class="co">#&gt;  0.04735363 0.37384171</span></span>
+<span><span class="co">#&gt; sample estimates:</span></span>
+<span><span class="co">#&gt; probability of success </span></span>
+<span><span class="co">#&gt;              0.1666667</span></span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+</div>
+<p><code><a href="https://rdrr.io/r/stats/prop.test.html">prop.test()</a></code> and <code><a href="https://rdrr.io/r/stats/binom.test.html">binom.test()</a></code> both take the <strong>count</strong> of successes <span class="math inline">\(y\)</span>, not <span class="math inline">\(\hat\pi\)</span>. Each also reports a CI: <code>binom.test</code> gives the exact (Clopper–Pearson) interval, and <code>prop.test</code> gives a Wilson-type interval. Neither matches the hand formula exactly, and both are better behaved for small samples.</p>
+<div class="keyidea">
+<p><span class="box-title">R syntax · <code><a href="https://rdrr.io/r/stats/prop.test.html">prop.test()</a></code> and <code><a href="https://rdrr.io/r/stats/binom.test.html">binom.test()</a></code> for one proportion</span></p>
+<div class="sourceCode" id="cb7"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/stats/prop.test.html">prop.test</a></span><span class="op">(</span>x <span class="op">=</span> <span class="va">num_successes</span>, n <span class="op">=</span> <span class="va">sample_size</span>, p <span class="op">=</span> <span class="va">pi0</span>,</span>
+<span>          conf.level <span class="op">=</span> <span class="fl">1</span> <span class="op">-</span> <span class="va">alpha</span>, alternative <span class="op">=</span> <span class="st">"two.sided"</span><span class="op">)</span>   <span class="co"># or "less", "greater"</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/stats/binom.test.html">binom.test</a></span><span class="op">(</span>x <span class="op">=</span> <span class="va">num_successes</span>, n <span class="op">=</span> <span class="va">sample_size</span>, p <span class="op">=</span> <span class="va">pi0</span>,</span>
+<span>           alternative <span class="op">=</span> <span class="st">"two.sided"</span><span class="op">)</span></span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<p><code>p</code> is the value of <span class="math inline">\(\pi\)</span> under <span class="math inline">\(H_0\)</span> (default 0.5); <code>alternative</code> matches <span class="math inline">\(H_a\)</span>.</p>
+</div>
+</section><section id="using-a-confidence-interval-to-test" class="level3"><h3 class="anchored" data-anchor-id="using-a-confidence-interval-to-test">Using a confidence interval to test</h3>
+<p>A <span class="math inline">\(100(1-\alpha)\%\)</span> CI for <span class="math inline">\(\pi\)</span> (or for <span class="math inline">\(\pi_1 - \pi_2\)</span>) can carry out a <strong>two-sided</strong> test at level <span class="math inline">\(\alpha\)</span>: check whether the <strong>null value</strong> (<span class="math inline">\(\pi_0\)</span>, or <span class="math inline">\(\Delta_0\)</span>) is in the interval.</p>
+<ul>
+<li>If it <strong>is</strong> in the interval, <strong>fail to reject</strong> <span class="math inline">\(H_0\)</span>.</li>
+<li>If it <strong>isn’t</strong>, <strong>reject</strong> <span class="math inline">\(H_0\)</span>.</li>
+</ul>
+<p>For one proportion this is only <strong>approximate</strong>, because the two use different standard errors:</p>
+<ul>
+<li>
+<strong>CI:</strong> <span class="math inline">\(\sqrt{\hat\pi(1-\hat\pi)/n}\)</span> (no hypothesized value, so estimate with <span class="math inline">\(\hat\pi\)</span>).</li>
+<li>
+<strong>Test:</strong> <span class="math inline">\(\sqrt{\pi_0(1-\pi_0)/n}\)</span> (computed assuming <span class="math inline">\(H_0\)</span> is true).</li>
+</ul>
+<p>With the class data, the null value 0.5 is far outside <span class="math inline">\((0.018, 0.316)\)</span>, and the test rejects: they agree. In a borderline case they can disagree. (For two proportions, the course uses the same unpooled SE in both, so the correspondence is exact.)</p>
+</section></section><section id="comparing-two-proportions" class="level2"><h2 class="anchored" data-anchor-id="comparing-two-proportions">Comparing two proportions</h2>
+<p>Now take independent random samples from two populations with success proportions <span class="math inline">\(\pi_1\)</span> and <span class="math inline">\(\pi_2\)</span>. The parameter is <span class="math inline">\(\pi_1 - \pi_2\)</span> and the point estimate is <span class="math inline">\(\hat\pi_1 - \hat\pi_2\)</span>.</p>
+<div class="thm">
+<p><span class="box-title">Theorem · Sampling distribution of <span class="math inline">\(\hat\pi_1 - \hat\pi_2\)</span></span></p>
+<p>For independent samples, each large enough for the normal approximation, <span class="math display">\[\hat\pi_1 - \hat\pi_2\;\dot\sim\;N\!\left(\pi_1 - \pi_2,\ \sqrt{\frac{\pi_1(1-\pi_1)}{n_1} + \frac{\pi_2(1-\pi_2)}{n_2}}\right).\]</span> Variances add for a difference of independent quantities, just as for <span class="math inline">\(\bar y_1 - \bar y_2\)</span>.</p>
+</div>
+<div class="thm">
+<p><span class="box-title">Procedure · CI and test for <span class="math inline">\(\pi_1 - \pi_2\)</span></span></p>
+<p><strong>Conditions.</strong> Independent random samples; at least 5 successes <strong>and</strong> 5 failures in <strong>each</strong> sample: <span class="math inline">\(n_1\hat\pi_1,\ n_1(1-\hat\pi_1),\ n_2\hat\pi_2,\ n_2(1-\hat\pi_2)\ge5\)</span>.</p>
+<p><strong>CI:</strong> <span class="math display">\[(\hat\pi_1 - \hat\pi_2)\pm z_{\alpha/2}\sqrt{\frac{\hat\pi_1(1-\hat\pi_1)}{n_1} + \frac{\hat\pi_2(1-\hat\pi_2)}{n_2}}.\]</span></p>
+<p><strong>Test</strong> of <span class="math inline">\(H_0: \pi_1 - \pi_2 = 0\)</span>: <span class="math display">\[z = \frac{\hat\pi_1 - \hat\pi_2}{\sqrt{\dfrac{\hat\pi_1(1-\hat\pi_1)}{n_1} + \dfrac{\hat\pi_2(1-\hat\pi_2)}{n_2}}},\]</span> with the usual z rejection regions.</p>
+<p><strong>If the conditions fail,</strong> use <strong>Fisher’s exact test</strong> on the <span class="math inline">\(2\times2\)</span> table of counts: <code><a href="https://rdrr.io/r/stats/fisher.test.html">fisher.test()</a></code>.</p>
+</div>
+<div class="callout callout-style-default callout-note callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+Pooled or unpooled standard error?
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>Ott and the course script use the <strong>unpooled</strong> SE above in the test statistic. Many texts instead pool, since <span class="math inline">\(H_0\)</span> says <span class="math inline">\(\pi_1 = \pi_2\)</span>: they use <span class="math inline">\(\bar\pi = (y_1 + y_2)/(n_1 + n_2)\)</span> in both terms. R’s <code><a href="https://rdrr.io/r/stats/prop.test.html">prop.test()</a></code> pools. The two usually differ only slightly. Follow the course (unpooled) when working by hand, and expect <code><a href="https://rdrr.io/r/stats/prop.test.html">prop.test()</a></code> to differ a little.</p>
+</div>
+</div>
+<div class="example">
+<p><span class="box-title">Example 4 · Course R script: full stops at a stop sign</span></p>
+<p>In a study in rural PA, 45% of 60 women came to a complete stop at a particular stop sign, compared with 32% of 50 men. (a) Give a 90% CI for <span class="math inline">\(\pi_1 - \pi_2\)</span> (women − men). (b) Can we conclude at the 0.05 level that a higher proportion of women than men come to a full stop? (The day-2 slides use <span class="math inline">\(\alpha = 0.05\)</span> for (b); the R script uses <span class="math inline">\(\alpha = 0.10\)</span>. Both are worked below.)</p>
+<p><span class="solution-label">Solution</span></p>
+<p>Counts: women <span class="math inline">\(y_1 = 27\)</span> of 60; men <span class="math inline">\(y_2 = 16\)</span> of 50.</p>
+<p><strong>Conditions.</strong> <span class="math inline">\(27, 33, 16, 34\)</span> are all <span class="math inline">\(\ge5\)</span> ✓; independent random samples (assumed).</p>
+<p><strong>(a)</strong> PE <span class="math inline">\(= 0.45 - 0.32 = 0.13\)</span>. <span class="math display">\[SE = \sqrt{\frac{0.45(0.55)}{60} + \frac{0.32(0.68)}{50}} = \sqrt{0.004125 + 0.004352} = 0.0921.\]</span> With <span class="math inline">\(z_{0.05} = 1.645\)</span>: <span class="math inline">\(ME = 1.645(0.0921) = 0.151\)</span>, so the 90% CI is <span class="math inline">\(0.13\pm0.151 = (-0.021,\ 0.281)\)</span>.</p>
+<p>We are 90% confident that the proportion of women who come to a full stop is between 2.1 points lower and 28.1 points higher than for men. The interval contains 0, so the data are consistent with no difference (<em>two-sided</em>, at the 10% level).</p>
+<p><strong>(b)</strong> <span class="math inline">\(H_0: \pi_1 - \pi_2\le0\)</span> vs <span class="math inline">\(H_a: \pi_1 - \pi_2 &gt; 0\)</span>. <span class="math display">\[z = \frac{0.13}{0.0921} = 1.41,\qquad p = P(Z &gt; 1.41) = 0.079.\]</span></p>
+<p><strong>At <span class="math inline">\(\alpha = 0.05\)</span> (slides).</strong> One-tailed, so use <span class="math inline">\(\alpha\)</span>, not <span class="math inline">\(\alpha/2\)</span>: RR is <span class="math inline">\(z &gt; z_{0.05} = 1.645\)</span>. Since <span class="math inline">\(1.41 &lt; 1.645\)</span> (equivalently <span class="math inline">\(p = 0.079 &gt; 0.05\)</span>), <strong>fail to reject <span class="math inline">\(H_0\)</span></strong>. We do not have enough evidence at the 0.05 level to conclude that a higher proportion of women than men come to a full stop at that stop sign.</p>
+<p><strong>Interpreting the p-value.</strong> If the proportion of women who stop were no larger than the proportion of men (if <span class="math inline">\(H_0\)</span> were true), the probability of observing a test statistic <strong>as large as or larger than</strong> 1.41, that is, a difference in sample proportions at least as far in favor of women as 0.13, would be 0.079.</p>
+<p><strong>At <span class="math inline">\(\alpha = 0.10\)</span> (R script).</strong> RR is <span class="math inline">\(z &gt; z_{0.10} = 1.282\)</span>. Since <span class="math inline">\(1.41 &gt; 1.282\)</span> (<span class="math inline">\(p = 0.079 &lt; 0.10\)</span>), <strong>reject <span class="math inline">\(H_0\)</span></strong>. The same data, with a more lenient <span class="math inline">\(\alpha\)</span>, give the opposite decision: the evidence is moderate, not strong.</p>
+<p><strong>Why does the 90% CI contain 0 when the <span class="math inline">\(\alpha = 0.10\)</span> test rejects?</strong> The 90% CI corresponds to a <em>two-sided</em> test at <span class="math inline">\(\alpha = 0.10\)</span>, whose cutoff is 1.645, and <span class="math inline">\(z = 1.41\)</span> doesn’t clear it. The one-sided test puts all 10% in the upper tail, so its cutoff is lower. The answers are consistent: enough evidence for a one-sided test at 0.10, but not for a two-sided one.</p>
+</div>
+<div class="callout callout-style-default callout-warning callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+A slip in the course script
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>The script reuses <code>z_crit &lt;- qnorm(alpha/2, lower.tail = FALSE)</code> = 1.645 for the one-sided test’s rejection region, so <code>ts &gt; z_crit</code> returns <code>FALSE</code> while the one-sided p-value (0.079) is below <span class="math inline">\(\alpha = 0.10\)</span>. For <span class="math inline">\(H_a: \pi_1 &gt; \pi_2\)</span> the critical value should be <code>qnorm(alpha, lower.tail = FALSE)</code> = 1.282, and then the RR and the p-value agree: reject.</p>
+</div>
+</div>
+<div class="cell">
+<div class="sourceCode" id="cb8"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="va">pi_hat1</span> <span class="op">&lt;-</span> <span class="fl">0.45</span>; <span class="va">n1</span> <span class="op">&lt;-</span> <span class="fl">60</span></span>
+<span><span class="va">pi_hat2</span> <span class="op">&lt;-</span> <span class="fl">0.32</span>; <span class="va">n2</span> <span class="op">&lt;-</span> <span class="fl">50</span></span>
+<span><span class="va">alpha</span> <span class="op">&lt;-</span> <span class="fl">0.10</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span><span class="va">n1</span><span class="op">*</span><span class="va">pi_hat1</span>, <span class="va">n1</span><span class="op">*</span><span class="op">(</span><span class="fl">1</span> <span class="op">-</span> <span class="va">pi_hat1</span><span class="op">)</span>, <span class="va">n2</span><span class="op">*</span><span class="va">pi_hat2</span>, <span class="va">n2</span><span class="op">*</span><span class="op">(</span><span class="fl">1</span> <span class="op">-</span> <span class="va">pi_hat2</span><span class="op">)</span><span class="op">)</span>   <span class="co"># conditions</span></span>
+<span><span class="co">#&gt; [1] 27 33 16 34</span></span>
+<span><span class="va">PE</span> <span class="op">&lt;-</span> <span class="va">pi_hat1</span> <span class="op">-</span> <span class="va">pi_hat2</span></span>
+<span><span class="va">SE</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/MathFun.html">sqrt</a></span><span class="op">(</span><span class="va">pi_hat1</span><span class="op">*</span><span class="op">(</span><span class="fl">1</span> <span class="op">-</span> <span class="va">pi_hat1</span><span class="op">)</span><span class="op">/</span><span class="va">n1</span> <span class="op">+</span> <span class="va">pi_hat2</span><span class="op">*</span><span class="op">(</span><span class="fl">1</span> <span class="op">-</span> <span class="va">pi_hat2</span><span class="op">)</span><span class="op">/</span><span class="va">n2</span><span class="op">)</span></span>
+<span><span class="va">PE</span> <span class="op">+</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span><span class="op">-</span><span class="fl">1</span>, <span class="fl">1</span><span class="op">)</span> <span class="op">*</span> <span class="fu"><a href="https://rdrr.io/r/stats/Normal.html">qnorm</a></span><span class="op">(</span><span class="va">alpha</span><span class="op">/</span><span class="fl">2</span>, lower.tail <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span> <span class="op">*</span> <span class="va">SE</span>          <span class="co"># 90% CI</span></span>
+<span><span class="co">#&gt; [1] -0.0214427  0.2814427</span></span>
+<span><span class="va">ts</span> <span class="op">&lt;-</span> <span class="va">PE</span> <span class="op">/</span> <span class="va">SE</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span>z <span class="op">=</span> <span class="va">ts</span>,</span>
+<span>  z_crit_one_sided <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/stats/Normal.html">qnorm</a></span><span class="op">(</span><span class="va">alpha</span>, lower.tail <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span>,</span>
+<span>  p <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/stats/Normal.html">pnorm</a></span><span class="op">(</span><span class="va">ts</span>, lower.tail <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="co">#&gt;                z z_crit_one_sided                p </span></span>
+<span><span class="co">#&gt;       1.41195957       1.28155157       0.07898093</span></span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+</div>
+<p>With R’s functions, give <strong>vectors</strong> of counts: <code>x = c(y1, y2)</code> (successes in each group) and <code>n = c(n1, n2)</code> (sample sizes).</p>
+<div class="cell">
+<div class="sourceCode" id="cb9"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="va">numstop</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span><span class="va">n1</span> <span class="op">*</span> <span class="va">pi_hat1</span>, <span class="va">n2</span> <span class="op">*</span> <span class="va">pi_hat2</span><span class="op">)</span>    <span class="co"># 27 women, 16 men stopped</span></span>
+<span><span class="va">trials</span>  <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span><span class="va">n1</span>, <span class="va">n2</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/stats/prop.test.html">prop.test</a></span><span class="op">(</span><span class="va">numstop</span>, <span class="va">trials</span>, alternative <span class="op">=</span> <span class="st">"greater"</span>, correct <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt;  2-sample test for equality of proportions without continuity correction</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt; data:  numstop out of trials</span></span>
+<span><span class="co">#&gt; X-squared = 1.9358, df = 1, p-value = 0.08206</span></span>
+<span><span class="co">#&gt; alternative hypothesis: greater</span></span>
+<span><span class="co">#&gt; 95 percent confidence interval:</span></span>
+<span><span class="co">#&gt;  -0.0214427  1.0000000</span></span>
+<span><span class="co">#&gt; sample estimates:</span></span>
+<span><span class="co">#&gt; prop 1 prop 2 </span></span>
+<span><span class="co">#&gt;   0.45   0.32</span></span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+</div>
+<p><code><a href="https://rdrr.io/r/stats/prop.test.html">prop.test()</a></code> gives <span class="math inline">\(p = 0.082\)</span> (it pools: <span class="math inline">\(\bar\pi = 43/110\)</span>), close to our 0.079. (The script passes <code>correct = "FALSE"</code> as a string; use the logical <code>FALSE</code>.)</p>
+<section id="fishers-exact-test" class="level3"><h3 class="anchored" data-anchor-id="fishers-exact-test">Fisher’s exact test</h3>
+<p>When some expected count is below 5, the normal approximation is unreliable. <strong>Fisher’s exact test</strong> conditions on the table’s row and column totals; the count in the top-left cell then follows a <strong>hypergeometric</strong> distribution under <span class="math inline">\(H_0\)</span>, which gives an exact p-value.</p>
+<div class="cell">
+<div class="sourceCode" id="cb10"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="va">stop_mat</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/matrix.html">matrix</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span><span class="va">numstop</span>, <span class="va">trials</span> <span class="op">-</span> <span class="va">numstop</span><span class="op">)</span>, ncol <span class="op">=</span> <span class="fl">2</span>,</span>
+<span>                   dimnames <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html">list</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span><span class="st">"women"</span>, <span class="st">"men"</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span><span class="st">"stop"</span>, <span class="st">"no stop"</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="va">stop_mat</span></span>
+<span><span class="co">#&gt;       stop no stop</span></span>
+<span><span class="co">#&gt; women   27      33</span></span>
+<span><span class="co">#&gt; men     16      34</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/stats/fisher.test.html">fisher.test</a></span><span class="op">(</span><span class="va">stop_mat</span>, alternative <span class="op">=</span> <span class="st">"greater"</span><span class="op">)</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt;  Fisher's Exact Test for Count Data</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt; data:  stop_mat</span></span>
+<span><span class="co">#&gt; p-value = 0.1158</span></span>
+<span><span class="co">#&gt; alternative hypothesis: true odds ratio is greater than 1</span></span>
+<span><span class="co">#&gt; 95 percent confidence interval:</span></span>
+<span><span class="co">#&gt;  0.839979      Inf</span></span>
+<span><span class="co">#&gt; sample estimates:</span></span>
+<span><span class="co">#&gt; odds ratio </span></span>
+<span><span class="co">#&gt;   1.729906</span></span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+</div>
+<p>Here <span class="math inline">\(p = 0.116\)</span>, which is larger than the z-test’s p-value, so Fisher does <strong>not</strong> reject at either <span class="math inline">\(\alpha = 0.05\)</span> or <span class="math inline">\(0.10\)</span>. Exact tests are conservative. With every count at least 16, the z-test’s conditions hold here, so it is the appropriate test; Fisher is the tool for when they don’t.</p>
+<div class="callout callout-style-default callout-tip callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+Which tool when?
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<table class="caption-top table">
+<colgroup>
+<col style="width: 33%">
+<col style="width: 33%">
+<col style="width: 33%">
+</colgroup>
+<thead><tr class="header">
+<th style="text-align: left;">Situation</th>
+<th style="text-align: left;">Procedure</th>
+<th style="text-align: left;">R</th>
+</tr></thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">CI for <span class="math inline">\(\pi\)</span>, <span class="math inline">\(n\hat\pi\)</span> and <span class="math inline">\(n(1-\hat\pi)\ge5\)</span>
+</td>
+<td style="text-align: left;"><span class="math inline">\(\hat\pi\pm z\sqrt{\hat\pi(1-\hat\pi)/n}\)</span></td>
+<td style="text-align: left;">by hand</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">CI for <span class="math inline">\(\pi\)</span>, few successes/failures</td>
+<td style="text-align: left;">WAC; or <span class="math inline">\((0, 1-(\alpha/2)^{1/n})\)</span> if <span class="math inline">\(y = 0\)</span>
+</td>
+<td style="text-align: left;">by hand, <code><a href="https://rdrr.io/r/stats/binom.test.html">binom.test()</a></code>
+</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Test for <span class="math inline">\(\pi\)</span>, <span class="math inline">\(n\pi_0\)</span> and <span class="math inline">\(n(1-\pi_0)\ge5\)</span>
+</td>
+<td style="text-align: left;">
+<span class="math inline">\(z\)</span>-test</td>
+<td style="text-align: left;">by hand, <code><a href="https://rdrr.io/r/stats/prop.test.html">prop.test()</a></code>
+</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Test for <span class="math inline">\(\pi\)</span>, small <span class="math inline">\(n\pi_0\)</span>
+</td>
+<td style="text-align: left;">exact binomial test</td>
+<td style="text-align: left;"><code><a href="https://rdrr.io/r/stats/binom.test.html">binom.test()</a></code></td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">CI / test for <span class="math inline">\(\pi_1 - \pi_2\)</span>, all counts <span class="math inline">\(\ge5\)</span>
+</td>
+<td style="text-align: left;">two-sample <span class="math inline">\(z\)</span>
+</td>
+<td style="text-align: left;">by hand, <code><a href="https://rdrr.io/r/stats/prop.test.html">prop.test()</a></code>
+</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Test for <span class="math inline">\(\pi_1 - \pi_2\)</span>, some count <span class="math inline">\(&lt; 5\)</span>
+</td>
+<td style="text-align: left;">Fisher’s exact test</td>
+<td style="text-align: left;"><code><a href="https://rdrr.io/r/stats/fisher.test.html">fisher.test()</a></code></td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+</section></section><section id="practice-problems" class="level2"><h2 class="anchored" data-anchor-id="practice-problems">Practice problems</h2>
+<p><strong>Ott 10.4.</strong> In a random sample of 1,200 units, there are 732 successes. (a) Construct a 95% CI for <span class="math inline">\(\pi\)</span>. (b) A 99% CI. (c) Explain the difference in interpretation.</p>
+<div class="callout callout-style-default callout-tip callout-titled">
+<div class="callout-header d-flex align-content-center" data-bs-toggle="collapse" data-bs-target=".callout-6-contents" aria-controls="callout-6" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+Solution
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-6" class="callout-6-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<p><span class="math inline">\(\hat\pi = 732/1200 = 0.61\)</span>; <span class="math inline">\(SE = \sqrt{0.61(0.39)/1200} = 0.01408\)</span>. Conditions: 732 and 468 are both <span class="math inline">\(\ge5\)</span> ✓.</p>
+<p><strong>(a)</strong> <span class="math inline">\(0.61\pm1.96(0.01408) = 0.61\pm0.0276 = (0.582,\ 0.638)\)</span>.</p>
+<p><strong>(b)</strong> <span class="math inline">\(0.61\pm2.576(0.01408) = 0.61\pm0.0363 = (0.574,\ 0.646)\)</span>.</p>
+<p><strong>(c)</strong> Both describe the same <span class="math inline">\(\pi\)</span>. The 99% interval is wider because the <em>method</em> captures <span class="math inline">\(\pi\)</span> in 99% of repeated samples instead of 95%. Higher confidence costs precision.</p>
+</div>
+</div>
+</div>
+<p><strong>Ott 10.5.</strong> How many people must be polled to estimate <span class="math inline">\(\pi\)</span> within 0.04 with 95% confidence, if (a) nothing is known about <span class="math inline">\(\pi\)</span>; (b) the agency is fairly sure <span class="math inline">\(\pi &lt; 0.30\)</span>? (c) Why do these differ?</p>
+<div class="callout callout-style-default callout-tip callout-titled">
+<div class="callout-header d-flex align-content-center" data-bs-toggle="collapse" data-bs-target=".callout-7-contents" aria-controls="callout-7" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+Solution
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-7" class="callout-7-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<p><strong>(a)</strong> <span class="math inline">\(\pi = 0.5\)</span>: <span class="math inline">\(n = 1.96^2(0.25)/0.04^2 = 600.25\Rightarrow601\)</span>.</p>
+<p><strong>(b)</strong> Use the value closest to 0.5 that’s still plausible, <span class="math inline">\(\pi = 0.30\)</span>: <span class="math inline">\(n = 1.96^2(0.3)(0.7)/0.04^2 = 504.2\Rightarrow505\)</span>.</p>
+<p><strong>(c)</strong> <span class="math inline">\(\pi(1-\pi)\)</span> is largest at <span class="math inline">\(\pi = 0.5\)</span>. Knowing <span class="math inline">\(\pi\le0.3\)</span> caps the variability of <span class="math inline">\(\hat\pi\)</span>, so fewer people are needed.</p>
+</div>
+</div>
+</div>
+<p><strong>Ott 10.12.</strong> None of 100 randomly selected ticks carries the pathogen. (a) Estimate <span class="math inline">\(\pi\)</span>. (b) Give a 95% CI. (c) The prevalence in black-legged ticks is 2%. Is the new species’ prevalence lower? Use <span class="math inline">\(\alpha = 0.01\)</span>.</p>
+<div class="callout callout-style-default callout-tip callout-titled">
+<div class="callout-header d-flex align-content-center" data-bs-toggle="collapse" data-bs-target=".callout-8-contents" aria-controls="callout-8" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+Solution
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-8" class="callout-8-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<p><strong>(a)</strong> <span class="math inline">\(\hat\pi = 0/100 = 0\)</span>. (Reporting exactly 0 overstates our certainty; Ott suggests the adjusted estimate <span class="math inline">\((3/8)/(n + 3/4) = 0.0037\)</span>.)</p>
+<p><strong>(b)</strong> The usual interval collapses to <span class="math inline">\(0\pm0\)</span>. Use the <span class="math inline">\(y = 0\)</span> interval: <span class="math display">\[\left(0,\ 1 - (0.025)^{1/100}\right) = (0,\ 0.0362).\]</span></p>
+<p><strong>(c)</strong> <span class="math inline">\(H_0: \pi\ge0.02\)</span> vs <span class="math inline">\(H_a: \pi &lt; 0.02\)</span>. Here <span class="math inline">\(n\pi_0 = 2 &lt; 5\)</span>, so use the exact binomial test: <span class="math display">\[p = P(Y\le0\mid\pi = 0.02) = 0.98^{100} = 0.133 &gt; 0.01.\]</span> Fail to reject. Even with zero infected ticks, 100 ticks aren’t enough to show the prevalence is below 2%, since a 2% rate would produce zero infections 13% of the time. (<code>binom.test(0, 100, p = 0.02, alternative = "less")</code>.)</p>
+</div>
+</div>
+</div>
+<p><strong>Ott 10.13.</strong> A sales manager claims fewer than 10% of clients are dissatisfied. In a random sample of 40 customers, 5 were dissatisfied. (a) Is the claim supported at <span class="math inline">\(\alpha = 0.05\)</span>? (b) Give a 95% CI for the dissatisfied proportion.</p>
+<div class="callout callout-style-default callout-tip callout-titled">
+<div class="callout-header d-flex align-content-center" data-bs-toggle="collapse" data-bs-target=".callout-9-contents" aria-controls="callout-9" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+Solution
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-9" class="callout-9-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<p><span class="math inline">\(\hat\pi = 5/40 = 0.125\)</span>.</p>
+<p><strong>(a)</strong> <span class="math inline">\(H_0: \pi\ge0.10\)</span> vs <span class="math inline">\(H_a: \pi &lt; 0.10\)</span>. Conditions: <span class="math inline">\(n\pi_0 = 4 &lt; 5\)</span>, so the normal approximation is shaky; use the exact binomial test: <span class="math display">\[p = P(Y\le5\mid n = 40,\ \pi = 0.1) = 0.794.\]</span> Fail to reject. The sample proportion (12.5%) is actually <em>above</em> 10%, so it can’t support a claim that <span class="math inline">\(\pi &lt; 0.10\)</span>. (The z-test gives <span class="math inline">\(z = 0.53\)</span>, <span class="math inline">\(p = 0.70\)</span>: the same verdict.)</p>
+<p><strong>(b)</strong> <span class="math inline">\(0.125\pm1.96\sqrt{0.125(0.875)/40} = 0.125\pm0.102 = (0.023,\ 0.227)\)</span>. With only 5 successes, the exact interval from <code>binom.test(5, 40)</code>, <span class="math inline">\((0.042,\ 0.268)\)</span>, is more trustworthy.</p>
+</div>
+</div>
+</div>
+<p><strong>Ott 10.14.</strong> Of 800 randomly sampled chronic-pain sufferers, 424 were over 50. (a) Is the normal approximation appropriate? (b) Is there evidence (<span class="math inline">\(\alpha = 0.05\)</span>) that more than half are over 50? (c) Give a 95% CI.</p>
+<div class="callout callout-style-default callout-tip callout-titled">
+<div class="callout-header d-flex align-content-center" data-bs-toggle="collapse" data-bs-target=".callout-10-contents" aria-controls="callout-10" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+Solution
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-10" class="callout-10-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<p><span class="math inline">\(\hat\pi = 424/800 = 0.53\)</span>.</p>
+<p><strong>(a)</strong> <span class="math inline">\(n\pi_0 = n(1-\pi_0) = 400\ge5\)</span> ✓. Yes.</p>
+<p><strong>(b)</strong> <span class="math inline">\(H_0: \pi\le0.5\)</span> vs <span class="math inline">\(H_a: \pi &gt; 0.5\)</span>. <span class="math display">\[z = \frac{0.53 - 0.5}{\sqrt{0.5(0.5)/800}} = \frac{0.03}{0.01768} = 1.70 &gt; z_{0.05} = 1.645,\qquad p = 0.045.\]</span> Reject: there’s evidence that more than half of chronic-pain sufferers are over 50 (though the margin is thin).</p>
+<p><strong>(c)</strong> <span class="math inline">\(0.53\pm1.96\sqrt{0.53(0.47)/800} = 0.53\pm0.0346 = (0.495,\ 0.565)\)</span>. This includes 0.5, which looks like it contradicts (b), but the CI matches a <em>two-sided</em> test, while (b) was one-sided.</p>
+</div>
+</div>
+</div>
+<p><strong>Ott 10.18.</strong> A dealer randomly decides whether to offer a warranty to each of the next 50 customers. Of 25 offered the warranty, 10 bought a mower; of 25 not offered it, 4 bought one. (a) Give a 95% CI for <span class="math inline">\(\pi_1 - \pi_2\)</span>. (b) Test whether the warranty increases purchases (<span class="math inline">\(\alpha = 0.05\)</span>). (c) Are the large-sample conditions met? If not, use an exact test. (d) Should the dealer offer the warranty?</p>
+<div class="callout callout-style-default callout-tip callout-titled">
+<div class="callout-header d-flex align-content-center" data-bs-toggle="collapse" data-bs-target=".callout-11-contents" aria-controls="callout-11" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+Solution
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-11" class="callout-11-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<p><span class="math inline">\(\hat\pi_1 = 10/25 = 0.40\)</span> (warranty), <span class="math inline">\(\hat\pi_2 = 4/25 = 0.16\)</span> (none).</p>
+<p><strong>(a)</strong> <span class="math inline">\(SE = \sqrt{0.4(0.6)/25 + 0.16(0.84)/25} = 0.1224\)</span>, so the CI is <span class="math inline">\(0.24\pm1.96(0.1224) = 0.24\pm0.240 = (0.0001,\ 0.480)\)</span>.</p>
+<p><strong>(b)</strong> <span class="math inline">\(H_0: \pi_1\le\pi_2\)</span> vs <span class="math inline">\(H_a: \pi_1 &gt; \pi_2\)</span>. <span class="math inline">\(z = 0.24/0.1224 = 1.96 &gt; 1.645\)</span>, <span class="math inline">\(p = 0.025\)</span>: reject, if the approximation can be trusted.</p>
+<p><strong>(c)</strong> No: <span class="math inline">\(n_2\hat\pi_2 = 4 &lt; 5\)</span>. Fisher’s exact test on the table (10, 15 / 4, 21) gives a one-sided <span class="math inline">\(p = 0.057\)</span>, so we <strong>fail to reject</strong> at <span class="math inline">\(\alpha = 0.05\)</span>.</p>
+<p><strong>(d)</strong> The evidence is suggestive (purchases went from 16% to 40%) but not conclusive at the 5% level once small counts are handled properly. The CI’s lower end sits essentially at 0. A larger trial would be wise before committing. The dealer should also weigh the cost of the warranty against the extra sales.</p>
+</div>
+</div>
+</div>
+<p><strong>Ott 10.21.</strong> Tomato plants in sludge processed by a new method: 5 of 50 had toxic nickel levels; old method: 9 of 50. (a) 95% CIs for each method’s proportion. (b) Is the new method’s toxic proportion lower (<span class="math inline">\(\alpha = 0.05\)</span>)? (c) Repeat with Fisher’s exact test. (d) Give a 95% CI for the difference.</p>
+<div class="callout callout-style-default callout-tip callout-titled">
+<div class="callout-header d-flex align-content-center" data-bs-toggle="collapse" data-bs-target=".callout-12-contents" aria-controls="callout-12" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+Solution
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-12" class="callout-12-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<p><span class="math inline">\(\hat\pi_N = 0.10\)</span>, <span class="math inline">\(\hat\pi_O = 0.18\)</span>.</p>
+<p><strong>(a)</strong> New: <span class="math inline">\(0.10\pm1.96\sqrt{0.1(0.9)/50} = (0.017,\ 0.183)\)</span>. Old: <span class="math inline">\(0.18\pm1.96\sqrt{0.18(0.82)/50} = (0.074,\ 0.286)\)</span>. (Counts 5 and 9 are small, so WAC intervals would be better.)</p>
+<p><strong>(b)</strong> <span class="math inline">\(H_0: \pi_N\ge\pi_O\)</span> vs <span class="math inline">\(H_a: \pi_N &lt; \pi_O\)</span>. <span class="math inline">\(SE = \sqrt{0.1(0.9)/50 + 0.18(0.82)/50} = 0.0690\)</span>, <span class="math inline">\(z = -0.08/0.069 = -1.16\)</span>, <span class="math inline">\(p = 0.123\)</span>. Fail to reject.</p>
+<p><strong>(c)</strong> <code>fisher.test(matrix(c(5, 9, 45, 41), 2), alternative = "less")</code> gives <span class="math inline">\(p = 0.194\)</span>. Same conclusion; the exact test is more conservative.</p>
+<p><strong>(d)</strong> <span class="math inline">\(-0.08\pm1.96(0.069) = (-0.215,\ 0.055)\)</span>. It contains 0: no significant difference. The new method <em>might</em> help, but this experiment can’t show it.</p>
+</div>
+</div>
+</div>
+</section><section id="hw6-proportion" class="level2"><h2 class="anchored" data-anchor-id="hw6-proportion">Homework 6: one population proportion</h2>
+<p>STAT 7404 Homework 6, <strong>Problem 5</strong>. The variance problems are on the <a href="./07-01-variances.html#hw6-variances">variances page</a>.</p>
+<p><strong>5.</strong> A random sample of 100 US college students were asked whether they travel home for Thanksgiving; 56 said they do. (a) Construct a 90% CI for the true proportion who travel home, completing all steps. (b) Does this interval provide evidence at <span class="math inline">\(\alpha = 0.1\)</span> that the true proportion differs from 0.5? From 0.75?</p>
+<div class="callout callout-style-default callout-tip callout-titled">
+<div class="callout-header d-flex align-content-center" data-bs-toggle="collapse" data-bs-target=".callout-13-contents" aria-controls="callout-13" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+Solution (a): 90% CI for <span class="math inline">\(\pi\)</span>
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-13" class="callout-13-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<p><span class="math inline">\(\hat\pi = 56/100 = 0.56\)</span>.</p>
+<p><strong>Step 1. Conditions.</strong></p>
+<ul>
+<li>Random sample of US college students ✓. (Assume the answers are honest and that students respond independently.)</li>
+<li>
+<span class="math inline">\(n\hat\pi = 100(0.56) = 56\ge5\)</span> ✓ and <span class="math inline">\(n(1-\hat\pi) = 100(0.44) = 44\ge5\)</span> ✓.</li>
+</ul>
+<p><strong>Step 2. Construct the CI.</strong> For 90% confidence, <span class="math inline">\(\alpha = 0.10\)</span> and <span class="math inline">\(z_{\alpha/2} = z_{0.05} = 1.645\)</span>. <span class="math display">\[SE = \sqrt{\frac{\hat\pi(1-\hat\pi)}{n}} = \sqrt{\frac{0.56(0.44)}{100}} = \sqrt{0.002464} = 0.0496.\]</span> <span class="math display">\[\hat\pi\pm z_{0.05}SE = 0.56\pm1.645(0.0496) = 0.56\pm0.0816 = (0.478,\ 0.642).\]</span></p>
+<p><strong>Step 3. Interpret.</strong> We are 90% confident that the true proportion of US college students who travel home for Thanksgiving is between 0.478 and 0.642.</p>
+<div class="cell">
+<div class="sourceCode" id="cb11"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="va">y</span> <span class="op">&lt;-</span> <span class="fl">56</span>; <span class="va">n</span> <span class="op">&lt;-</span> <span class="fl">100</span>; <span class="va">pi_hat</span> <span class="op">&lt;-</span> <span class="va">y</span> <span class="op">/</span> <span class="va">n</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span><span class="va">n</span> <span class="op">*</span> <span class="va">pi_hat</span>, <span class="va">n</span> <span class="op">*</span> <span class="op">(</span><span class="fl">1</span> <span class="op">-</span> <span class="va">pi_hat</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="co">#&gt; [1] 56 44</span></span>
+<span><span class="va">ME</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/Normal.html">qnorm</a></span><span class="op">(</span><span class="fl">0.05</span>, lower.tail <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span> <span class="op">*</span> <span class="fu"><a href="https://rdrr.io/r/base/MathFun.html">sqrt</a></span><span class="op">(</span><span class="va">pi_hat</span> <span class="op">*</span> <span class="op">(</span><span class="fl">1</span> <span class="op">-</span> <span class="va">pi_hat</span><span class="op">)</span> <span class="op">/</span> <span class="va">n</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span>lower <span class="op">=</span> <span class="va">pi_hat</span> <span class="op">-</span> <span class="va">ME</span>, upper <span class="op">=</span> <span class="va">pi_hat</span> <span class="op">+</span> <span class="va">ME</span><span class="op">)</span></span>
+<span><span class="co">#&gt;     lower     upper </span></span>
+<span><span class="co">#&gt; 0.4783516 0.6416484</span></span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+</div>
+</div>
+</div>
+</div>
+<div class="callout callout-style-default callout-tip callout-titled">
+<div class="callout-header d-flex align-content-center" data-bs-toggle="collapse" data-bs-target=".callout-14-contents" aria-controls="callout-14" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+Solution (b): using the CI to test
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-14" class="callout-14-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<p>A 90% CI corresponds to a <strong>two-sided</strong> test at <span class="math inline">\(\alpha = 0.10\)</span>: reject <span class="math inline">\(H_0: \pi = \pi_0\)</span> exactly when <span class="math inline">\(\pi_0\)</span> falls outside the interval.</p>
+<ul>
+<li>
+<strong><span class="math inline">\(\pi_0 = 0.5\)</span>:</strong> 0.5 <strong>is</strong> inside <span class="math inline">\((0.478,\ 0.642)\)</span>, so we fail to reject <span class="math inline">\(H_0: \pi = 0.5\)</span>. The interval does <strong>not</strong> provide evidence at the 0.1 level that the true proportion differs from 0.5.</li>
+<li>
+<strong><span class="math inline">\(\pi_0 = 0.75\)</span>:</strong> 0.75 is <strong>not</strong> inside <span class="math inline">\((0.478,\ 0.642)\)</span>, so we reject <span class="math inline">\(H_0: \pi = 0.75\)</span>. The interval <strong>does</strong> provide evidence at the 0.1 level that the true proportion differs from 0.75; it appears to be lower.</li>
+</ul>
+<p><strong>Caveat.</strong> For one proportion this correspondence is only approximate, because the CI uses <span class="math inline">\(\sqrt{\hat\pi(1-\hat\pi)/n}\)</span> while the test uses <span class="math inline">\(\sqrt{\pi_0(1-\pi_0)/n}\)</span>. Here the z-tests agree with the CI anyway:</p>
+<ul>
+<li>For 0.5: <span class="math inline">\(z = (0.56 - 0.5)/\sqrt{0.25/100} = 1.20\)</span>, and <span class="math inline">\(|z| &lt; 1.645\)</span>, so fail to reject.</li>
+<li>For 0.75: <span class="math inline">\(z = (0.56 - 0.75)/\sqrt{0.1875/100} = -4.39\)</span>, and <span class="math inline">\(|z| &gt; 1.645\)</span>, so reject.</li>
+</ul>
+</div>
+</div>
+</div>
+</section><section id="hw7-proportions" class="level2"><h2 class="anchored" data-anchor-id="hw7-proportions">Homework 7: one and two proportions</h2>
+<p>STAT 7404 Homework 7, <strong>Problems 5 and 6</strong>. Problem 7, the <span class="math inline">\(\chi^2\)</span> goodness-of-fit test, is on the <a href="./10-02-goodness-of-fit.html#hw7-gof">goodness-of-fit page</a>. Per the assignment, step 0 is skipped, and each test shows at least one of steps 4a/4b. The suggested book practice is already worked on this site: Ott 10.5 and 10.14 in <a href="#practice-problems">Practice problems</a>; 10.19 and 10.32 under Further practice here and on the <a href="./10-02-goodness-of-fit.html">goodness-of-fit page</a>.</p>
+<section id="problem-5-drilling-in-national-parks-one-proportion" class="level3"><h3 class="anchored" data-anchor-id="problem-5-drilling-in-national-parks-one-proportion">Problem 5: drilling in national parks (one proportion)</h3>
+<p><strong>5.</strong> A random sample of 1,500 registered voters were asked whether they favor drilling for oil in national parks; 230 said yes. (a) Give a 95% CI for the proportion who favor drilling. (b) How many people must be surveyed to estimate <span class="math inline">\(\pi\)</span> within 0.01 with 95% confidence? (c) A congressman claims that <strong>at least half</strong> of all registered voters support drilling. Test this at <span class="math inline">\(\alpha = 0.05\)</span>.</p>
+<div class="callout callout-style-default callout-tip callout-titled">
+<div class="callout-header d-flex align-content-center" data-bs-toggle="collapse" data-bs-target=".callout-15-contents" aria-controls="callout-15" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+Solution (a): 95% CI for <span class="math inline">\(\pi\)</span> (9 pts)
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-15" class="callout-15-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<p><span class="math inline">\(\hat\pi = 230/1500 = 0.1533\)</span>.</p>
+<p><strong>Step 1. Conditions.</strong></p>
+<ul>
+<li>Random sample of registered voters ✓.</li>
+<li>
+<span class="math inline">\(n\hat\pi = 230\ge5\)</span> ✓ and <span class="math inline">\(n(1 - \hat\pi) = 1270\ge5\)</span> ✓.</li>
+</ul>
+<p><strong>Step 2. Construct the CI.</strong> <span class="math inline">\(z_{0.025} = 1.96\)</span>. <span class="math display">\[SE = \sqrt{\frac{0.1533(0.8467)}{1500}} = 0.00930,\qquad0.1533\pm1.96(0.00930) = 0.1533\pm0.0182 = (0.135,\ 0.172).\]</span></p>
+<p><strong>Step 3. Interpret.</strong> We are 95% confident that the true proportion of registered voters who favor drilling for oil in national parks is between 0.135 and 0.172.</p>
+</div>
+</div>
+</div>
+<div class="callout callout-style-default callout-tip callout-titled">
+<div class="callout-header d-flex align-content-center" data-bs-toggle="collapse" data-bs-target=".callout-16-contents" aria-controls="callout-16" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+Solution (b): sample size (4 pts)
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-16" class="callout-16-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<p><span class="math inline">\(E = 0.01\)</span> and <span class="math inline">\(z_{0.025} = 1.96\)</span>.</p>
+<p><strong>Using the survey’s estimate</strong> <span class="math inline">\(\hat\pi = 0.1533\)</span> as the planning value: <span class="math display">\[n = \frac{z_{\alpha/2}^2\,\hat\pi(1 - \hat\pi)}{E^2} = \frac{1.96^2(0.1533)(0.8467)}{0.01^2} = 4987.2\ \Rightarrow\ \mathbf{n = 4988}.\]</span></p>
+<p><strong>Conservative alternative</strong> (<span class="math inline">\(\pi = 0.5\)</span>, if you don’t want to rely on this survey): <span class="math inline">\(n = \dfrac{1.96^2(0.25)}{0.0001} = 9603.6\Rightarrow9604\)</span>.</p>
+<p>We have a good estimate from 1,500 voters, so 4,988 is the efficient answer; the conservative answer guarantees the margin of error whatever <span class="math inline">\(\pi\)</span> is. Always round <strong>up</strong>.</p>
+</div>
+</div>
+</div>
+<div class="callout callout-style-default callout-tip callout-titled">
+<div class="callout-header d-flex align-content-center" data-bs-toggle="collapse" data-bs-target=".callout-17-contents" aria-controls="callout-17" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+Solution (c): testing the congressman’s claim (12 pts)
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-17" class="callout-17-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<p><strong>Step 1. Hypotheses.</strong> The claim “at least half” (<span class="math inline">\(\pi\ge0.5\)</span>) contains the equality, so it goes in <span class="math inline">\(H_0\)</span>, and we test whether the data contradict it: <span class="math display">\[H_0: \pi\ge0.5\quad\text{vs}\quad H_a: \pi &lt; 0.5.\]</span></p>
+<p><strong>Step 2. Conditions.</strong> Random sample ✓. Under <span class="math inline">\(H_0\)</span>, <span class="math inline">\(n\pi_0 = 1500(0.5) = 750\ge5\)</span> ✓ and <span class="math inline">\(n(1 - \pi_0) = 750\ge5\)</span> ✓.</p>
+<p><strong>Step 3. Test statistic.</strong> Use <span class="math inline">\(\pi_0\)</span> in the SE: <span class="math display">\[z = \frac{\hat\pi - \pi_0}{\sqrt{\pi_0(1 - \pi_0)/n}} = \frac{0.1533 - 0.5}{\sqrt{0.25/1500}} = \frac{-0.3467}{0.01291} = -26.85.\]</span></p>
+<p><strong>Step 4a. Rejection region.</strong> Lower-tailed, <span class="math inline">\(\alpha = 0.05\)</span>: reject if <span class="math inline">\(z &lt; -1.645\)</span>. Since <span class="math inline">\(-26.85 &lt; -1.645\)</span>, reject.</p>
+<p><strong>Step 4b. p-value.</strong> <span class="math inline">\(P(Z &lt; -26.85)\approx0\)</span>, far below 0.05.</p>
+<p><strong>Step 5. Conclusion.</strong> Reject <span class="math inline">\(H_0\)</span>. We have overwhelming evidence at the 0.05 level that <strong>less than half</strong> of registered voters support drilling in national parks. The congressman’s claim is not supported; only about 15% favor it.</p>
+<p><em>If you framed it the other way</em>, trying to <strong>support</strong> the claim with <span class="math inline">\(H_a: \pi &gt; 0.5\)</span>, then <span class="math inline">\(\hat\pi = 0.153\)</span> points the wrong way: <span class="math inline">\(z = -26.85\)</span> and <span class="math inline">\(p\approx1\)</span>, so there’s no evidence for the claim. Either framing leads to the same practical conclusion.</p>
+</div>
+</div>
+</div>
+<div class="cell">
+<div class="sourceCode" id="cb12"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="va">y</span> <span class="op">&lt;-</span> <span class="fl">230</span>; <span class="va">n</span> <span class="op">&lt;-</span> <span class="fl">1500</span>; <span class="va">pi_hat</span> <span class="op">&lt;-</span> <span class="va">y</span> <span class="op">/</span> <span class="va">n</span></span>
+<span><span class="va">pi_hat</span> <span class="op">+</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span><span class="op">-</span><span class="fl">1</span>, <span class="fl">1</span><span class="op">)</span> <span class="op">*</span> <span class="fu"><a href="https://rdrr.io/r/stats/Normal.html">qnorm</a></span><span class="op">(</span><span class="fl">0.975</span><span class="op">)</span> <span class="op">*</span> <span class="fu"><a href="https://rdrr.io/r/base/MathFun.html">sqrt</a></span><span class="op">(</span><span class="va">pi_hat</span> <span class="op">*</span> <span class="op">(</span><span class="fl">1</span> <span class="op">-</span> <span class="va">pi_hat</span><span class="op">)</span> <span class="op">/</span> <span class="va">n</span><span class="op">)</span>   <span class="co"># (a)</span></span>
+<span><span class="co">#&gt; [1] 0.1350995 0.1715671</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/Round.html">ceiling</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/stats/Normal.html">qnorm</a></span><span class="op">(</span><span class="fl">0.975</span><span class="op">)</span><span class="op">^</span><span class="fl">2</span> <span class="op">*</span> <span class="va">pi_hat</span> <span class="op">*</span> <span class="op">(</span><span class="fl">1</span> <span class="op">-</span> <span class="va">pi_hat</span><span class="op">)</span> <span class="op">/</span> <span class="fl">0.01</span><span class="op">^</span><span class="fl">2</span><span class="op">)</span>              <span class="co"># (b)</span></span>
+<span><span class="co">#&gt; [1] 4988</span></span>
+<span><span class="va">z</span> <span class="op">&lt;-</span> <span class="op">(</span><span class="va">pi_hat</span> <span class="op">-</span> <span class="fl">0.5</span><span class="op">)</span> <span class="op">/</span> <span class="fu"><a href="https://rdrr.io/r/base/MathFun.html">sqrt</a></span><span class="op">(</span><span class="fl">0.5</span> <span class="op">*</span> <span class="fl">0.5</span> <span class="op">/</span> <span class="va">n</span><span class="op">)</span>                              <span class="co"># (c)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span>z <span class="op">=</span> <span class="va">z</span>, p <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/stats/Normal.html">pnorm</a></span><span class="op">(</span><span class="va">z</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="co">#&gt;              z              p </span></span>
+<span><span class="co">#&gt;  -2.685268e+01  3.923602e-159</span></span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+</div>
+</section><section id="problem-6-bank-ad-awareness-in-two-magazines-two-proportions" class="level3"><h3 class="anchored" data-anchor-id="problem-6-bank-ad-awareness-in-two-magazines-two-proportions">Problem 6: bank ad awareness in two magazines (two proportions)</h3>
+<p><strong>6.</strong> One month after the same ad ran in two magazines, 226 of 473 readers of magazine 1 and 165 of 439 readers of magazine 2 were aware of the bank’s services. (a) Give a 95% CI for <span class="math inline">\(\pi_1 - \pi_2\)</span>. (b) Does the CI show a significant difference at the 0.05 level? (c) Test formally for a difference at <span class="math inline">\(\alpha = 0.05\)</span>. (d) Find the CI and p-value in R.</p>
+<div class="callout callout-style-default callout-tip callout-titled">
+<div class="callout-header d-flex align-content-center" data-bs-toggle="collapse" data-bs-target=".callout-18-contents" aria-controls="callout-18" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+Solution (a): 95% CI for <span class="math inline">\(\pi_1 - \pi_2\)</span> (9 pts)
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-18" class="callout-18-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<p><span class="math inline">\(\hat\pi_1 = 226/473 = 0.4778\)</span> and <span class="math inline">\(\hat\pi_2 = 165/439 = 0.3759\)</span>.</p>
+<p><strong>Step 1. Conditions.</strong></p>
+<ul>
+<li>Independent random samples of readers ✓. Readers of both magazines were excluded, which keeps the samples independent.</li>
+<li>Successes and failures in each sample: 226, 247, 165, 274, all <span class="math inline">\(\ge5\)</span> ✓.</li>
+</ul>
+<p><strong>Step 2. Construct the CI.</strong> <span class="math display">\[SE = \sqrt{\frac{0.4778(0.5222)}{473} + \frac{0.3759(0.6241)}{439}} = \sqrt{0.000527 + 0.000534} = 0.03259.\]</span> <span class="math display">\[(0.4778 - 0.3759)\pm1.96(0.03259) = 0.1019\pm0.0639 = (0.038,\ 0.166).\]</span></p>
+<p><strong>Step 3. Interpret.</strong> We are 95% confident that the proportion of readers aware of the bank’s services is between 3.8 and 16.6 percentage points higher for magazine 1 than for magazine 2.</p>
+</div>
+</div>
+</div>
+<div class="callout callout-style-default callout-tip callout-titled">
+<div class="callout-header d-flex align-content-center" data-bs-toggle="collapse" data-bs-target=".callout-19-contents" aria-controls="callout-19" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+Solution (b): what the CI says (2 pts)
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-19" class="callout-19-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<p><strong>Yes.</strong> The 95% CI <span class="math inline">\((0.038,\ 0.166)\)</span> does <strong>not</strong> contain 0, and a 95% CI corresponds to a two-sided test at <span class="math inline">\(\alpha = 0.05\)</span>. So there is a statistically significant difference: magazine 1’s readers are more aware.</p>
+</div>
+</div>
+</div>
+<div class="callout callout-style-default callout-tip callout-titled">
+<div class="callout-header d-flex align-content-center" data-bs-toggle="collapse" data-bs-target=".callout-20-contents" aria-controls="callout-20" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+Solution (c): formal hypothesis test (12 pts)
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-20" class="callout-20-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<p><strong>Step 1. Hypotheses.</strong> <span class="math inline">\(H_0: \pi_1 - \pi_2 = 0\)</span> vs <span class="math inline">\(H_a: \pi_1 - \pi_2\ne0\)</span>.</p>
+<p><strong>Step 2. Conditions.</strong> As in (a): independent random samples, and all four counts <span class="math inline">\(\ge5\)</span> ✓.</p>
+<p><strong>Step 3. Test statistic.</strong> With the course’s (unpooled) SE: <span class="math display">\[z = \frac{(\hat\pi_1 - \hat\pi_2) - 0}{SE} = \frac{0.1019}{0.03259} = 3.13.\]</span></p>
+<p><strong>Step 4a. Rejection region.</strong> Two-tailed: reject if <span class="math inline">\(|z| &gt; 1.96\)</span>. Since <span class="math inline">\(3.13 &gt; 1.96\)</span>, reject.</p>
+<p><strong>Step 4b. p-value.</strong> <span class="math inline">\(2P(Z &gt; 3.13) = 2(0.0009) = 0.0018\)</span>.</p>
+<p><strong>Step 5. Conclusion.</strong> Reject <span class="math inline">\(H_0\)</span>. There is sufficient evidence at the 0.05 level that the proportions of readers aware of the bank’s services differ between the two magazines; magazine 1’s readers are more aware.</p>
+<p>This matches (b), as it should: the CI and the test use the same SE.</p>
+</div>
+</div>
+</div>
+<div class="callout callout-style-default callout-tip callout-titled">
+<div class="callout-header d-flex align-content-center" data-bs-toggle="collapse" data-bs-target=".callout-21-contents" aria-controls="callout-21" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+Solution (d): in R (6 pts)
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-21" class="callout-21-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<div class="cell">
+<div class="sourceCode" id="cb13"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/stats/prop.test.html">prop.test</a></span><span class="op">(</span>x <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span><span class="fl">226</span>, <span class="fl">165</span><span class="op">)</span>, n <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span><span class="fl">473</span>, <span class="fl">439</span><span class="op">)</span>, alternative <span class="op">=</span> <span class="st">"two.sided"</span>,</span>
+<span>          conf.level <span class="op">=</span> <span class="fl">0.95</span>, correct <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt;  2-sample test for equality of proportions without continuity correction</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt; data:  c(226, 165) out of c(473, 439)</span></span>
+<span><span class="co">#&gt; X-squared = 9.6617, df = 1, p-value = 0.001881</span></span>
+<span><span class="co">#&gt; alternative hypothesis: two.sided</span></span>
+<span><span class="co">#&gt; 95 percent confidence interval:</span></span>
+<span><span class="co">#&gt;  0.03807905 0.16581506</span></span>
+<span><span class="co">#&gt; sample estimates:</span></span>
+<span><span class="co">#&gt;    prop 1    prop 2 </span></span>
+<span><span class="co">#&gt; 0.4778013 0.3758542</span></span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+</div>
+<ul>
+<li>
+<strong>CI:</strong> <span class="math inline">\((0.038,\ 0.166)\)</span>, identical to part (a). With <code>correct = FALSE</code>, R’s interval is the same unpooled interval as the hand formula.</li>
+<li>
+<strong>p-value:</strong> <span class="math inline">\(0.0019\)</span>, essentially the same as our 0.0018. The tiny difference arises because <code><a href="https://rdrr.io/r/stats/prop.test.html">prop.test()</a></code> <strong>pools</strong> the proportions for the test (<span class="math inline">\(\bar\pi = 391/912\)</span>) while the course uses the unpooled SE. Its statistic is <span class="math inline">\(X^2 = 9.66\)</span>, which is <span class="math inline">\(z^2\)</span> for the pooled <span class="math inline">\(z\)</span> (<span class="math inline">\(3.11^2\)</span>).</li>
+</ul>
+<p>With the default continuity correction (<code>correct = TRUE</code>), the p-value is 0.0024. Same conclusion.</p>
+</div>
+</div>
+</div>
+</section></section><section id="further-practice" class="level2"><h2 class="anchored" data-anchor-id="further-practice">Further practice</h2>
+<div class="further">
+<ol>
+<li>
+<strong>Ott 10.15.</strong> Of 1,500 registered voters, 230 favor drilling for oil in national parks. (a) 95% CI for <span class="math inline">\(\pi\)</span>. (b) <span class="math inline">\(n\)</span> for a margin of error of 0.01. (c) Evaluate a congressman’s claim that over half of voters support drilling.</li>
+<li>
+<strong>Ott 10.17.</strong> Equal samples from populations with <span class="math inline">\(\pi_A\approx0.3\)</span> and <span class="math inline">\(\pi_B\approx0.15\)</span>: how large must each be for a 99% CI on <span class="math inline">\(\pi_A - \pi_B\)</span> of width at most 0.02?</li>
+<li>
+<strong>Ott 10.19.</strong> 39 of 50 males and 46 of 50 females prefer a color ad. 95% CI for the difference; check the conditions; if needed, run Fisher’s test.</li>
+<li>
+<strong>Ott 10.20.</strong> Biofeedback (560 of 1,000) vs NSAID (680 of 1,000) significantly reduced pain. CIs for each, a test of difference, and a CI for the difference.</li>
+<li>Explain why the test for <span class="math inline">\(\pi\)</span> checks <span class="math inline">\(n\pi_0\ge5\)</span> but the CI checks <span class="math inline">\(n\hat\pi\ge5\)</span>.</li>
+</ol>
+<div class="callout callout-style-default callout-note callout-titled">
+<div class="callout-header d-flex align-content-center" data-bs-toggle="collapse" data-bs-target=".callout-22-contents" aria-controls="callout-22" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+Answers
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-22" class="callout-22-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<ol>
+<li>(a) <span class="math inline">\(\hat\pi = 0.153\)</span>; <span class="math inline">\((0.135,\ 0.172)\)</span>. (b) With <span class="math inline">\(\hat\pi = 0.153\)</span>: <span class="math inline">\(n = 4988\)</span> (or 9604 with <span class="math inline">\(\pi = 0.5\)</span>). (c) <span class="math inline">\(z = -26.9\)</span>: overwhelming evidence <em>against</em> the claim; well under half support drilling.</li>
+<li>
+<span class="math inline">\(n = 2.576^2[0.3(0.7) + 0.15(0.85)]/0.01^2 = 2.576^2(0.3375)/0.0001\approx22{,}396\)</span> per group (the margin of error is 0.01, half the width).</li>
+<li>
+<span class="math inline">\(\hat\pi_M = 0.78\)</span>, <span class="math inline">\(\hat\pi_F = 0.92\)</span>; 95% CI for <span class="math inline">\(\pi_M - \pi_F\)</span>: <span class="math inline">\(-0.14\pm0.137 = (-0.277,\ -0.003)\)</span>, just excluding 0. But the females’ failures number <span class="math inline">\(4 &lt; 5\)</span>, so the approximation is suspect; Fisher’s two-sided <span class="math inline">\(p = 0.09\)</span> does not reject at 0.05. The evidence of a difference is weak.</li>
+<li>Biofeedback <span class="math inline">\((0.529,\ 0.591)\)</span>; NSAID <span class="math inline">\((0.651,\ 0.709)\)</span>; <span class="math inline">\(z\approx-5.6\)</span>, <span class="math inline">\(p &lt; 0.0001\)</span>; CI for the difference <span class="math inline">\(\approx(-0.162,\ -0.078)\)</span>. NSAID is significantly more effective.</li>
+<li>A test computes the null distribution assuming <span class="math inline">\(\pi = \pi_0\)</span>, so the approximation must hold at <span class="math inline">\(\pi_0\)</span>. A CI has no hypothesized value, so the best stand-in for <span class="math inline">\(\pi\)</span> is <span class="math inline">\(\hat\pi\)</span>.</li>
+</ol>
+</div>
+</div>
+</div>
+</div>
+
+
+</section></main><!-- /main --><script id="quarto-html-after-body" type="application/javascript">
+window.document.addEventListener("DOMContentLoaded", function (event) {
+  const toggleBodyColorMode = (bsSheetEl) => {
+    const mode = bsSheetEl.getAttribute("data-mode");
+    const bodyEl = window.document.querySelector("body");
+    if (mode === "dark") {
+      bodyEl.classList.add("quarto-dark");
+      bodyEl.classList.remove("quarto-light");
+    } else {
+      bodyEl.classList.add("quarto-light");
+      bodyEl.classList.remove("quarto-dark");
+    }
+  }
+  const toggleBodyColorPrimary = () => {
+    const bsSheetEl = window.document.querySelector("link#quarto-bootstrap");
+    if (bsSheetEl) {
+      toggleBodyColorMode(bsSheetEl);
+    }
+  }
+  toggleBodyColorPrimary();  
+  const disableStylesheet = (stylesheets) => {
+    for (let i=0; i < stylesheets.length; i++) {
+      const stylesheet = stylesheets[i];
+      stylesheet.rel = 'prefetch';
+    }
+  }
+  const enableStylesheet = (stylesheets) => {
+    for (let i=0; i < stylesheets.length; i++) {
+      const stylesheet = stylesheets[i];
+      stylesheet.rel = 'stylesheet';
+    }
+  }
+  const manageTransitions = (selector, allowTransitions) => {
+    const els = window.document.querySelectorAll(selector);
+    for (let i=0; i < els.length; i++) {
+      const el = els[i];
+      if (allowTransitions) {
+        el.classList.remove('notransition');
+      } else {
+        el.classList.add('notransition');
+      }
+    }
+  }
+  const toggleGiscusIfUsed = (isAlternate, darkModeDefault) => {
+    const baseTheme = document.querySelector('#giscus-base-theme')?.value ?? 'light';
+    const alternateTheme = document.querySelector('#giscus-alt-theme')?.value ?? 'dark';
+    let newTheme = '';
+    if(darkModeDefault) {
+      newTheme = isAlternate ? baseTheme : alternateTheme;
+    } else {
+      newTheme = isAlternate ? alternateTheme : baseTheme;
+    }
+    const changeGiscusTheme = () => {
+      // From: https://github.com/giscus/giscus/issues/336
+      const sendMessage = (message) => {
+        const iframe = document.querySelector('iframe.giscus-frame');
+        if (!iframe) return;
+        iframe.contentWindow.postMessage({ giscus: message }, 'https://giscus.app');
+      }
+      sendMessage({
+        setConfig: {
+          theme: newTheme
+        }
+      });
+    }
+    const isGiscussLoaded = window.document.querySelector('iframe.giscus-frame') !== null;
+    if (isGiscussLoaded) {
+      changeGiscusTheme();
+    }
+  }
+  const toggleColorMode = (alternate) => {
+    // Switch the stylesheets
+    const alternateStylesheets = window.document.querySelectorAll('link.quarto-color-scheme.quarto-color-alternate');
+    manageTransitions('#quarto-margin-sidebar .nav-link', false);
+    if (alternate) {
+      enableStylesheet(alternateStylesheets);
+      for (const sheetNode of alternateStylesheets) {
+        if (sheetNode.id === "quarto-bootstrap") {
+          toggleBodyColorMode(sheetNode);
+        }
+      }
+    } else {
+      disableStylesheet(alternateStylesheets);
+      toggleBodyColorPrimary();
+    }
+    manageTransitions('#quarto-margin-sidebar .nav-link', true);
+    // Switch the toggles
+    const toggles = window.document.querySelectorAll('.quarto-color-scheme-toggle');
+    for (let i=0; i < toggles.length; i++) {
+      const toggle = toggles[i];
+      if (toggle) {
+        if (alternate) {
+          toggle.classList.add("alternate");     
+        } else {
+          toggle.classList.remove("alternate");
+        }
+      }
+    }
+    // Hack to workaround the fact that safari doesn't
+    // properly recolor the scrollbar when toggling (#1455)
+    if (navigator.userAgent.indexOf('Safari') > 0 && navigator.userAgent.indexOf('Chrome') == -1) {
+      manageTransitions("body", false);
+      window.scrollTo(0, 1);
+      setTimeout(() => {
+        window.scrollTo(0, 0);
+        manageTransitions("body", true);
+      }, 40);  
+    }
+  }
+  const isFileUrl = () => { 
+    return window.location.protocol === 'file:';
+  }
+  const hasAlternateSentinel = () => {  
+    let styleSentinel = getColorSchemeSentinel();
+    if (styleSentinel !== null) {
+      return styleSentinel === "alternate";
+    } else {
+      return false;
+    }
+  }
+  const setStyleSentinel = (alternate) => {
+    const value = alternate ? "alternate" : "default";
+    if (!isFileUrl()) {
+      window.localStorage.setItem("quarto-color-scheme", value);
+    } else {
+      localAlternateSentinel = value;
+    }
+  }
+  const getColorSchemeSentinel = () => {
+    if (!isFileUrl()) {
+      const storageValue = window.localStorage.getItem("quarto-color-scheme");
+      return storageValue != null ? storageValue : localAlternateSentinel;
+    } else {
+      return localAlternateSentinel;
+    }
+  }
+  const darkModeDefault = true;
+  let localAlternateSentinel = darkModeDefault ? 'alternate' : 'default';
+  // Dark / light mode switch
+  window.quartoToggleColorScheme = () => {
+    // Read the current dark / light value 
+    let toAlternate = !hasAlternateSentinel();
+    toggleColorMode(toAlternate);
+    setStyleSentinel(toAlternate);
+    toggleGiscusIfUsed(toAlternate, darkModeDefault);
+  };
+  // Ensure there is a toggle, if there isn't float one in the top right
+  if (window.document.querySelector('.quarto-color-scheme-toggle') === null) {
+    const a = window.document.createElement('a');
+    a.classList.add('top-right');
+    a.classList.add('quarto-color-scheme-toggle');
+    a.href = "";
+    a.onclick = function() { try { window.quartoToggleColorScheme(); } catch {} return false; };
+    const i = window.document.createElement("i");
+    i.classList.add('bi');
+    a.appendChild(i);
+    window.document.body.appendChild(a);
+  }
+  // Switch to dark mode if need be
+  if (hasAlternateSentinel()) {
+    toggleColorMode(true);
+  } else {
+    toggleColorMode(false);
+  }
+  const icon = "";
+  const anchorJS = new window.AnchorJS();
+  anchorJS.options = {
+    placement: 'right',
+    icon: icon
+  };
+  anchorJS.add('.anchored');
+  const isCodeAnnotation = (el) => {
+    for (const clz of el.classList) {
+      if (clz.startsWith('code-annotation-')) {                     
+        return true;
+      }
+    }
+    return false;
+  }
+  const onCopySuccess = function(e) {
+    // button target
+    const button = e.trigger;
+    // don't keep focus
+    button.blur();
+    // flash "checked"
+    button.classList.add('code-copy-button-checked');
+    var currentTitle = button.getAttribute("title");
+    button.setAttribute("title", "Copied!");
+    let tooltip;
+    if (window.bootstrap) {
+      button.setAttribute("data-bs-toggle", "tooltip");
+      button.setAttribute("data-bs-placement", "left");
+      button.setAttribute("data-bs-title", "Copied!");
+      tooltip = new bootstrap.Tooltip(button, 
+        { trigger: "manual", 
+          customClass: "code-copy-button-tooltip",
+          offset: [0, -8]});
+      tooltip.show();    
+    }
+    setTimeout(function() {
+      if (tooltip) {
+        tooltip.hide();
+        button.removeAttribute("data-bs-title");
+        button.removeAttribute("data-bs-toggle");
+        button.removeAttribute("data-bs-placement");
+      }
+      button.setAttribute("title", currentTitle);
+      button.classList.remove('code-copy-button-checked');
+    }, 1000);
+    // clear code selection
+    e.clearSelection();
+  }
+  const getTextToCopy = function(trigger) {
+      const codeEl = trigger.previousElementSibling.cloneNode(true);
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
+        }
+      }
+      return codeEl.innerText;
+  }
+  const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+    text: getTextToCopy
+  });
+  clipboard.on('success', onCopySuccess);
+  if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+    const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+      text: getTextToCopy,
+      container: window.document.getElementById('quarto-embedded-source-code-modal')
+    });
+    clipboardModal.on('success', onCopySuccess);
+  }
+    var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+    var mailtoRegex = new RegExp(/^mailto:/);
+      var filterRegex = new RegExp('/' + window.location.host + '/');
+    var isInternal = (href) => {
+        return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+    }
+    // Inspect non-navigation links and adorn them if external
+ 	var links = window.document.querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+    for (var i=0; i<links.length; i++) {
+      const link = links[i];
+      if (!isInternal(link.href)) {
+        // undo the damage that might have been done by quarto-nav.js in the case of
+        // links that we want to consider external
+        if (link.dataset.originalHref !== undefined) {
+          link.href = link.dataset.originalHref;
+        }
+          // target, if specified
+          link.setAttribute("target", "_blank");
+          if (link.getAttribute("rel") === null) {
+            link.setAttribute("rel", "noopener");
+          }
+      }
+    }
+  function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+    const config = {
+      allowHTML: true,
+      maxWidth: 500,
+      delay: 100,
+      arrow: false,
+      appendTo: function(el) {
+          return el.parentElement;
+      },
+      interactive: true,
+      interactiveBorder: 10,
+      theme: 'quarto',
+      placement: 'bottom-start',
+    };
+    if (contentFn) {
+      config.content = contentFn;
+    }
+    if (onTriggerFn) {
+      config.onTrigger = onTriggerFn;
+    }
+    if (onUntriggerFn) {
+      config.onUntrigger = onUntriggerFn;
+    }
+    window.tippy(el, config); 
+  }
+  const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+  for (var i=0; i<noterefs.length; i++) {
+    const ref = noterefs[i];
+    tippyHover(ref, function() {
+      // use id or data attribute instead here
+      let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+      try { href = new URL(href).hash; } catch {}
+      const id = href.replace(/^#\/?/, "");
+      const note = window.document.getElementById(id);
+      if (note) {
+        return note.innerHTML;
+      } else {
+        return "";
+      }
+    });
+  }
+  const xrefs = window.document.querySelectorAll('a.quarto-xref');
+  const processXRef = (id, note) => {
+    // Strip column container classes
+    const stripColumnClz = (el) => {
+      el.classList.remove("page-full", "page-columns");
+      if (el.children) {
+        for (const child of el.children) {
+          stripColumnClz(child);
+        }
+      }
+    }
+    stripColumnClz(note)
+    if (id === null || id.startsWith('sec-')) {
+      // Special case sections, only their first couple elements
+      const container = document.createElement("div");
+      if (note.children && note.children.length > 2) {
+        container.appendChild(note.children[0].cloneNode(true));
+        for (let i = 1; i < note.children.length; i++) {
+          const child = note.children[i];
+          if (child.tagName === "P" && child.innerText === "") {
+            continue;
+          } else {
+            container.appendChild(child.cloneNode(true));
+            break;
+          }
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(container);
+        }
+        return container.innerHTML
+      } else {
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        return note.innerHTML;
+      }
+    } else {
+      // Remove any anchor links if they are present
+      const anchorLink = note.querySelector('a.anchorjs-link');
+      if (anchorLink) {
+        anchorLink.remove();
+      }
+      if (window.Quarto?.typesetMath) {
+        window.Quarto.typesetMath(note);
+      }
+      if (note.classList.contains("callout")) {
+        return note.outerHTML;
+      } else {
+        return note.innerHTML;
+      }
+    }
+  }
+  for (var i=0; i<xrefs.length; i++) {
+    const xref = xrefs[i];
+    tippyHover(xref, undefined, function(instance) {
+      instance.disable();
+      let url = xref.getAttribute('href');
+      let hash = undefined; 
+      if (url.startsWith('#')) {
+        hash = url;
+      } else {
+        try { hash = new URL(url).hash; } catch {}
+      }
+      if (hash) {
+        const id = hash.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note !== null) {
+          try {
+            const html = processXRef(id, note.cloneNode(true));
+            instance.setContent(html);
+          } finally {
+            instance.enable();
+            instance.show();
+          }
+        } else {
+          // See if we can fetch this
+          fetch(url.split('#')[0])
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.getElementById(id);
+            if (note !== null) {
+              const html = processXRef(id, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      } else {
+        // See if we can fetch a full url (with no hash to target)
+        // This is a special case and we should probably do some content thinning / targeting
+        fetch(url)
+        .then(res => res.text())
+        .then(html => {
+          const parser = new DOMParser();
+          const htmlDoc = parser.parseFromString(html, "text/html");
+          const note = htmlDoc.querySelector('main.content');
+          if (note !== null) {
+            // This should only happen for chapter cross references
+            // (since there is no id in the URL)
+            // remove the first header
+            if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+              note.children[0].remove();
+            }
+            const html = processXRef(null, note);
+            instance.setContent(html);
+          } 
+        }).finally(() => {
+          instance.enable();
+          instance.show();
+        });
+      }
+    }, function(instance) {
+    });
+  }
+      let selectedAnnoteEl;
+      const selectorForAnnotation = ( cell, annotation) => {
+        let cellAttr = 'data-code-cell="' + cell + '"';
+        let lineAttr = 'data-code-annotation="' +  annotation + '"';
+        const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+        return selector;
+      }
+      const selectCodeLines = (annoteEl) => {
+        const doc = window.document;
+        const targetCell = annoteEl.getAttribute("data-target-cell");
+        const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+        const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+        const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+        const lineIds = lines.map((line) => {
+          return targetCell + "-" + line;
+        })
+        let top = null;
+        let height = null;
+        let parent = null;
+        if (lineIds.length > 0) {
+            //compute the position of the single el (top and bottom and make a div)
+            const el = window.document.getElementById(lineIds[0]);
+            top = el.offsetTop;
+            height = el.offsetHeight;
+            parent = el.parentElement.parentElement;
+          if (lineIds.length > 1) {
+            const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+            const bottom = lastEl.offsetTop + lastEl.offsetHeight;
+            height = bottom - top;
+          }
+          if (top !== null && height !== null && parent !== null) {
+            // cook up a div (if necessary) and position it 
+            let div = window.document.getElementById("code-annotation-line-highlight");
+            if (div === null) {
+              div = window.document.createElement("div");
+              div.setAttribute("id", "code-annotation-line-highlight");
+              div.style.position = 'absolute';
+              parent.appendChild(div);
+            }
+            div.style.top = top - 2 + "px";
+            div.style.height = height + 4 + "px";
+            div.style.left = 0;
+            let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+            if (gutterDiv === null) {
+              gutterDiv = window.document.createElement("div");
+              gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+              gutterDiv.style.position = 'absolute';
+              const codeCell = window.document.getElementById(targetCell);
+              const gutter = codeCell.querySelector('.code-annotation-gutter');
+              gutter.appendChild(gutterDiv);
+            }
+            gutterDiv.style.top = top - 2 + "px";
+            gutterDiv.style.height = height + 4 + "px";
+          }
+          selectedAnnoteEl = annoteEl;
+        }
+      };
+      const unselectCodeLines = () => {
+        const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+        elementsIds.forEach((elId) => {
+          const div = window.document.getElementById(elId);
+          if (div) {
+            div.remove();
+          }
+        });
+        selectedAnnoteEl = undefined;
+      };
+        // Handle positioning of the toggle
+    window.addEventListener(
+      "resize",
+      throttle(() => {
+        elRect = undefined;
+        if (selectedAnnoteEl) {
+          selectCodeLines(selectedAnnoteEl);
+        }
+      }, 10)
+    );
+    function throttle(fn, ms) {
+    let throttle = false;
+    let timer;
+      return (...args) => {
+        if(!throttle) { // first call gets through
+            fn.apply(this, args);
+            throttle = true;
+        } else { // all the others get throttled
+            if(timer) clearTimeout(timer); // cancel #2
+            timer = setTimeout(() => {
+              fn.apply(this, args);
+              timer = throttle = false;
+            }, ms);
+        }
+      };
+    }
+      // Attach click handler to the DT
+      const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+      for (const annoteDlNode of annoteDls) {
+        annoteDlNode.addEventListener('click', (event) => {
+          const clickedEl = event.target;
+          if (clickedEl !== selectedAnnoteEl) {
+            unselectCodeLines();
+            const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+            if (activeEl) {
+              activeEl.classList.remove('code-annotation-active');
+            }
+            selectCodeLines(clickedEl);
+            clickedEl.classList.add('code-annotation-active');
+          } else {
+            // Unselect the line
+            unselectCodeLines();
+            clickedEl.classList.remove('code-annotation-active');
+          }
+        });
+      }
+  const findCites = (el) => {
+    const parentEl = el.parentElement;
+    if (parentEl) {
+      const cites = parentEl.dataset.cites;
+      if (cites) {
+        return {
+          el,
+          cites: cites.split(' ')
+        };
+      } else {
+        return findCites(el.parentElement)
+      }
+    } else {
+      return undefined;
+    }
+  };
+  var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+  for (var i=0; i<bibliorefs.length; i++) {
+    const ref = bibliorefs[i];
+    const citeInfo = findCites(ref);
+    if (citeInfo) {
+      tippyHover(citeInfo.el, function() {
+        var popup = window.document.createElement('div');
+        citeInfo.cites.forEach(function(cite) {
+          var citeDiv = window.document.createElement('div');
+          citeDiv.classList.add('hanging-indent');
+          citeDiv.classList.add('csl-entry');
+          var biblioDiv = window.document.getElementById('ref-' + cite);
+          if (biblioDiv) {
+            citeDiv.innerHTML = biblioDiv.innerHTML;
+          }
+          popup.appendChild(citeDiv);
+        });
+        return popup.innerHTML;
+      });
+    }
+  }
+});
+</script><nav class="page-navigation"><div class="nav-page nav-page-previous">
+      <a href="./07-01-variances.html" class="pagination-link" aria-label="Inference for Variances">
+        <i class="bi bi-arrow-left-short"></i> <span class="nav-page-text"><span class="chapter-title">Inference for Variances</span></span>
+      </a>          
+  </div>
+  <div class="nav-page nav-page-next">
+      <a href="./10-02-goodness-of-fit.html" class="pagination-link" aria-label="Several Proportions: the $\chi^2$ Goodness-of-Fit Test">
+        <span class="nav-page-text"><span class="chapter-title">Several Proportions: the <span class="math inline">\(\chi^2\)</span> Goodness-of-Fit Test</span></span> <i class="bi bi-arrow-right-short"></i>
+      </a>
+  </div>
+</nav>
+</div> <!-- /content -->
+
+
+
+<script src="site_libs/quarto-html/zenscroll-min.js"></script>
+</body></html>

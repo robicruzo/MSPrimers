@@ -1,0 +1,323 @@
+# Several Proportions: the $\chi^2$ Goodness-of-Fit Test
+
+```{r}
+#| include: false
+source("_common.R")
+```
+
+A binomial experiment has **two** outcomes. Many categorical variables have more: a coffee order, a car color, the number of defects on a motorcycle. This page extends inference to **several proportions at once** (Ott & Longnecker §10.4, pp. 501–508; Ch 10 day 2 slides).
+
+## The multinomial experiment
+
+::: {.defn}
+[Definition · Multinomial experiment]{.box-title}
+
+- $n$ **identical, independent** trials.
+- Each trial results in one of **$k$** outcomes.
+- $\pi_i$ is the probability of outcome $i$, $i = 1, \dots, k$, with $\sum_{i=1}^k\pi_i = 1$.
+- $n_i$ is the number of trials resulting in outcome $i$, with $\sum_{i=1}^k n_i = n$.
+
+With $k = 2$ this is exactly the binomial experiment.
+:::
+
+::: {.thm}
+[Theorem · Multinomial distribution]{.box-title}
+
+The probability of observing $n_1$ outcomes of type 1, $n_2$ of type 2, …, $n_k$ of type $k$ is
+$$P(n_1, n_2, \dots, n_k) = \frac{n!}{n_1!\,n_2!\cdots n_k!}\;\pi_1^{n_1}\pi_2^{n_2}\cdots\pi_k^{n_k}.$$
+The coefficient counts the orderings of the outcomes; the product of powers is the probability of any one ordering.
+:::
+
+::: {.example}
+[Example 1 · Ch 10 day 2 slides: orders at Rosie's]{.box-title}
+
+A barista at Rosie's has observed these outcome probabilities for each order:
+
+| Outcome | Iced coffee | Hot coffee | Tea | Hot chocolate |
+|:---|:---:|:---:|:---:|:---:|
+| Probability | 0.40 | 0.30 | 0.25 | 0.05 |
+
+Assuming independence, what is the probability that the next 5 orders are 3 iced coffees, 1 hot coffee and 1 tea?
+
+[Solution]{.solution-label}
+
+$n = 5$, $(n_1, n_2, n_3, n_4) = (3, 1, 1, 0)$ for (iced, hot coffee, tea, hot chocolate):
+$$P(3, 1, 1, 0) = \frac{5!}{3!\,1!\,1!\,0!}(0.4)^3(0.3)^1(0.25)^1(0.05)^0 = 20(0.064)(0.3)(0.25) = 0.096.$$
+
+Remember $0! = 1$ and $x^0 = 1$: a category with no observations contributes nothing.
+
+The slides also write this as $P(1, 0, 1, 3)$. That's the same event with the categories listed in a different order (tea, hot chocolate, hot coffee, iced coffee). The answer doesn't change; just keep each $n_i$ matched with its own $\pi_i$.
+:::
+
+```{r}
+#| echo: true
+dmultinom(c(3, 1, 1, 0), prob = c(0.40, 0.30, 0.25, 0.05))
+```
+
+### Expected counts
+
+Each $n_i$ on its own is binomial$(n, \pi_i)$ (outcome $i$ vs everything else), so
+$$E_i = E(n_i) = n\pi_i.$$
+For the next 5 orders at Rosie's, we expect $5(0.4) = 2$ iced coffees, $5(0.3) = 1.5$ hot coffees, $5(0.25) = 1.25$ teas, and $5(0.05) = 0.25$ hot chocolates. Expected counts need not be whole numbers: they're long-run averages.
+
+## Raw vs tabulated data
+
+The $\chi^2$ methods work with **tabulated data**: counts already summarized by category.
+
+| Form | Looks like | Example |
+|:---|:---|:---|
+| **raw data** | one row per individual | ID 001: Math/Stat, not a commuter; ID 002: Engineering, … |
+| **tabulated data**, one variable | a count (or proportion) per category | flu cases by month; car colors |
+| **tabulated data**, two variables | a contingency table of counts | major × commuter status; education × housing |
+
+In R, `table()` converts raw data to tabulated counts:
+
+```{r}
+#| echo: true
+major <- c("Math/Stat", "Engineering", "Math/Stat", "Finance", "Engineering", "Other")
+table(major)
+```
+
+## The $\chi^2$ test statistic
+
+Karl Pearson's idea: compare the **observed counts** (from the data) with the **expected counts** (from a hypothesis):
+$$X^2 = \sum_{i=1}^k\frac{(n_i - E_i)^2}{E_i},$$
+where $n_i$ is the observed count and $E_i$ the expected count for group $i$.
+
+::: {.keyidea}
+[Reading $X^2$]{.box-title}
+
+- Each term is a squared discrepancy, **scaled** by what was expected: being off by 4 matters more when you expected 1 than when you expected 100.
+- When observed and expected **agree**, $X^2$ is **small**.
+- When they **disagree**, $X^2$ is **large**, and we're more likely to **reject** $H_0$.
+- All $\chi^2$ tests are **upper-tailed**: only large $X^2$ is evidence against $H_0$.
+:::
+
+The same statistic drives three tests. Only the way the expected counts (and df) are computed changes:
+
+1. **Goodness of fit**: one categorical variable vs a hypothesized distribution (this page).
+2. **Independence**: are two categorical variables related? (next)
+3. **Homogeneity**: do several populations share the same distribution? (next)
+
+## The goodness-of-fit test
+
+::: {.thm}
+[Procedure · $\chi^2$ goodness-of-fit test]{.box-title}
+
+**Step 1. Hypotheses.**
+
+- $H_0: \pi_i = \pi_{i0}$ for all $i = 1, \dots, k$: the counts follow the hypothesized distribution.
+- $H_a: \pi_i\ne\pi_{i0}$ for at least one $i$: the distribution differs from the hypothesized one.
+
+**Step 2. Conditions.**
+
+- A random sample from a multinomial population.
+- Expected counts $E_i = n\pi_{i0}$: **at least 80% of them $\ge5$, and none $< 1$**.
+
+**Step 3. Test statistic.**
+$$X^2 = \sum_{i=1}^k\frac{(n_i - E_i)^2}{E_i}\;\sim\;\chi^2_{k-1}\text{ under }H_0.$$
+
+**Step 4a. Rejection region:** $X^2 > \chi^2_{k-1,\,\alpha}$.
+
+**Step 4b. p-value:** $P(\chi^2_{k-1} > X^2)$.
+
+**Step 5. Conclude** in context.
+:::
+
+Why $k - 1$ degrees of freedom? The $k$ counts must sum to $n$, so once $k - 1$ are known the last is determined. Only $k - 1$ counts are free to vary.
+
+::: {.callout-important}
+## Expected counts, not observed, in the conditions
+The 80%/no-zero rule is about the $E_i$, which come from $H_0$. A small *observed* count is fine. If a category's $E_i$ is too small, combine it with a neighboring category (if that makes sense) or collect more data.
+:::
+
+::: {.example}
+[Example 2 · Ch 10 day 2 slides: is the barista's distribution wrong?]{.box-title}
+
+The barista tracks the next 20 orders (assume a representative sample): 4 teas, 5 hot chocolates, 8 hot coffees and 3 iced coffees. At $\alpha = 0.05$, can we conclude that her declared distribution (25% tea, 5% hot chocolate, 30% hot coffee, 40% iced coffee) is wrong?
+
+[Solution]{.solution-label}
+
+**Step 1.** $H_0: \pi_1 = 0.40,\ \pi_2 = 0.30,\ \pi_3 = 0.25,\ \pi_4 = 0.05$ (iced, hot coffee, tea, hot chocolate) vs $H_a$: at least one $\pi_i$ differs from its value in the table.
+
+**Step 2.** Expected counts $E_i = n\pi_i$ with $n = 20$:
+
+| Outcome | $\pi_{i0}$ | Expected $E_i$ | Observed $n_i$ | $(n_i - E_i)^2/E_i$ |
+|:---|:---:|:---:|:---:|:---:|
+| Iced coffee | 0.40 | 8 | 3 | $25/8 = 3.125$ |
+| Hot coffee | 0.30 | 6 | 8 | $4/6 = 0.667$ |
+| Tea | 0.25 | 5 | 4 | $1/5 = 0.200$ |
+| Hot chocolate | 0.05 | 1 | 5 | $16/1 = 16.000$ |
+| **Total** | 1 | 20 | 20 | $X^2 = 19.99$ |
+
+- Representative sample: assumed ✓.
+- No $E_i < 1$ ✓ (hot chocolate is exactly 1; with $n < 20$ it would drop below 1).
+- But only **3 of 4 (75%)** expected counts are $\ge5$, short of the 80% rule ✗. The approximation is borderline; we proceed, with that caveat.
+
+**Step 3.** $X^2 = 3.125 + 0.667 + 0.200 + 16.000 = 19.99$, with $df = k - 1 = 3$.
+
+**Step 4a.** RR: $X^2 > \chi^2_{3,\,0.05} = 7.815$. Since $19.99 > 7.815$, reject.
+
+**Step 4b.** $p = P(\chi^2_3 > 19.99) = 0.00017$.
+
+**Step 5.** We have enough evidence at the 0.05 level to conclude that the barista's declared distribution of orders is wrong. Almost all of $X^2$ comes from **hot chocolate** (16 of the 19.99): she expected 1 and saw 5. Iced coffee was also less popular than she claimed.
+
+**Is the conclusion fragile?** Since the 80% rule fails, check with a simulated p-value, which doesn't rely on the $\chi^2$ approximation: `chisq.test(..., simulate.p.value = TRUE)` gives $p\approx0.001$. Still overwhelming, so the conclusion stands.
+:::
+
+::: {.callout-warning}
+## Rejecting $H_0$ isn't the end
+$X^2$ only measures **how much** observed and expected differ overall. Whether that's *big enough* to be significant is what the $\chi^2_{k-1}$ distribution decides (Step 4). And after rejecting, look at the individual terms $(n_i - E_i)^2/E_i$, or the residuals $n_i - E_i$, to see **where** the hypothesized distribution fails.
+:::
+
+### Computing it in R
+
+The slides build the statistic step by step:
+
+```{r}
+#| echo: true
+observed_counts    <- c(3, 8, 4, 5)                 # iced, hot coffee, tea, hot chocolate
+n <- sum(observed_counts)                           # total sample size
+k <- length(observed_counts)                        # number of categories
+expected_frequency <- c(0.40, 0.30, 0.25, 0.05)     # hypothesized proportions
+expected_counts    <- expected_frequency * n
+x2 <- sum((observed_counts - expected_counts)^2 / expected_counts)
+x2
+pvalue <- pchisq(x2, df = k - 1, lower.tail = FALSE)   # same for all three chi-square tests
+pvalue
+qchisq(0.05, df = k - 1, lower.tail = FALSE)            # critical value
+```
+
+Or use the built-in function, with **observed counts** in `x` and the hypothesized **proportions** in `p`:
+
+```{r}
+#| echo: true
+#| warning: true
+chisq.test(x = observed_counts, p = expected_frequency)
+chisq.test(x = observed_counts, p = expected_frequency)$expected   # check the conditions
+```
+
+The warning "Chi-squared approximation may be incorrect" is R's version of the expected-count check. Here it's triggered by $E_4 = 1$.
+
+```{r}
+#| echo: true
+set.seed(7404)
+chisq.test(observed_counts, p = expected_frequency, simulate.p.value = TRUE, B = 1e5)$p.value
+```
+
+## Practice problems
+
+**Ott 10.29.** Historically, motorcycles have 0, 1, 2, 3, or ≥4 defects with probabilities .80, .10, .05, .03, .02. After a process improvement, 300 motorcycles show 238, 32, 12, 13, 5. At $\alpha = .05$, has the distribution changed?
+
+::: {.callout-tip collapse="true"}
+## Solution
+$H_0: \pi = (.80, .10, .05, .03, .02)$ vs $H_a$: at least one differs.
+
+Expected counts: $300\pi_{i0} = 240, 30, 15, 9, 6$. All $\ge5$ ✓.
+$$X^2 = \frac{(238-240)^2}{240} + \frac{(32-30)^2}{30} + \frac{(12-15)^2}{15} + \frac{(13-9)^2}{9} + \frac{(5-6)^2}{6} = 0.017 + 0.133 + 0.600 + 1.778 + 0.167 = 2.69.$$
+$df = 4$; RR: $X^2 > 9.488$. Fail to reject ($p = 0.61$). There's no evidence that the improvement changed the defect distribution. "Fail to reject" doesn't show the distribution is *unchanged*: a small change might be undetectable with $n = 300$.
+:::
+
+**Ott 10.31.** Winners in 144 races by starting position 1–8 (1 = closest to the rail): 29, 19, 18, 25, 17, 10, 15, 11. (a) What is the population? (b) Do the data support the officials' claim that position has no effect?
+
+::: {.callout-tip collapse="true"}
+## Solution
+**(a)** All races run under similar conditions (track, field of 8 horses): the starting positions of winners in such races.
+
+**(b)** "No effect" means each position wins with probability $1/8$: $H_0: \pi_i = 0.125$ for all $i$. Each $E_i = 144/8 = 18\ge5$ ✓.
+$$X^2 = \frac{(29-18)^2 + (19-18)^2 + \cdots + (11-18)^2}{18} = \frac{294}{18} = 16.33,\qquad df = 7.$$
+RR: $X^2 > \chi^2_{7,\,.05} = 14.07$. Reject ($p = 0.022$). The data contradict the officials: starting position appears to matter, with the inside positions (especially 1 and 4) winning more than expected.
+:::
+
+**Ott 10.33.** Ages of 1,000 jurors: 399, 231, 158, 212 (21–40, 41–50, 51–60, over 60). Countywide: 42.1%, 22.9%, 15.7%, 19.3%. Is the jurors' age distribution different from the county's?
+
+::: {.callout-tip collapse="true"}
+## Solution
+$E_i = 1000\pi_{i0} = 421, 229, 157, 193$, all $\ge5$ ✓.
+$$X^2 = \frac{22^2}{421} + \frac{2^2}{229} + \frac{1^2}{157} + \frac{19^2}{193} = 1.150 + 0.017 + 0.006 + 1.870 = 3.04,\qquad df = 3.$$
+RR: $X^2 > 7.815$; $p = 0.38$. Fail to reject: there's no significant evidence of an age bias in juror selection.
+:::
+
+**Ott 10.34.** Education of the same 1,000 jurors: 278, 523, 98, 101 (elementary, secondary, some college, college degree). Countywide: 39.2%, 40.5%, 9.1%, 11.2%. Is there evidence of bias?
+
+::: {.callout-tip collapse="true"}
+## Solution
+$E_i = 392, 405, 91, 112$, all $\ge5$ ✓.
+
+| | Elementary | Secondary | Some college | Degree |
+|:---|:---:|:---:|:---:|:---:|
+| $(n_i - E_i)^2/E_i$ | 33.15 | 34.38 | 0.54 | 1.08 |
+
+$X^2 = 69.15$, $df = 3$, $p < 0.0001$. Reject. The terms show where: jurors with only an **elementary** education are underrepresented (278 vs 392 expected), and those with a **secondary** education are overrepresented (523 vs 405). The college categories match the county closely. There's evidence of education bias in juror selection.
+:::
+
+**Ott 10.35.** 125 analysts each picked 4 stocks; the number that beat the S&P was 0, 1, 2, 3, 4 for 3, 23, 51, 39, 9 analysts. If analysts do no better than chance, the counts are binomial($n = 4$, $\pi = .5$): probabilities .0625, .25, .375, .25, .0625. Is their performance different from chance?
+
+::: {.callout-tip collapse="true"}
+## Solution
+$E_i = 125\pi_{i0} = 7.8125, 31.25, 46.875, 31.25, 7.8125$, all $\ge5$ ✓.
+
+Terms: 2.96, 2.18, 0.36, 1.92, 0.18, so $X^2 = 7.61$, $df = 4$. RR: $X^2 > 9.488$; $p = 0.107$. Fail to reject at .05: the data aren't significantly different from random stock picking. The pattern (fewer 0s and 1s, more 3s than chance predicts) hints at some skill, but not significantly.
+:::
+
+## Homework 7: goodness of fit {#hw7-gof}
+
+STAT 7404 Homework 7, **Problem 7**. Problems 5 and 6 are on the [proportions page](10-01-proportions.qmd#hw7-proportions). (This is the same data as Ott 10.29 in the practice problems above, written out with every step for submission.)
+
+**7.** Historically, motorcycles have 0, 1, 2, 3 or 4+ defective components with probabilities 0.80, 0.10, 0.05, 0.03 and 0.02. After a process improvement, a random sample of 300 motorcycles gave the counts below. At $\alpha = 0.05$, has the distribution changed?
+
+| Defectives | 0 | 1 | 2 | 3 | 4+ | Total |
+|:---|:---:|:---:|:---:|:---:|:---:|:---:|
+| Motorcycles | 238 | 32 | 12 | 13 | 5 | 300 |
+
+::: {.callout-tip collapse="true"}
+## Solution (12 pts)
+**Step 1. Hypotheses.**
+
+- $H_0: \pi_1 = 0.80,\ \pi_2 = 0.10,\ \pi_3 = 0.05,\ \pi_4 = 0.03,\ \pi_5 = 0.02$: the historical distribution still holds.
+- $H_a$: at least one $\pi_i$ differs from its historical value.
+
+**Step 2. Conditions.** Expected counts $E_i = n\pi_{i0} = 300\pi_{i0}$:
+
+| Defectives | 0 | 1 | 2 | 3 | 4+ |
+|:---|:---:|:---:|:---:|:---:|:---:|
+| $\pi_{i0}$ | 0.80 | 0.10 | 0.05 | 0.03 | 0.02 |
+| Expected $E_i$ | 240 | 30 | 15 | 9 | 6 |
+| Observed $n_i$ | 238 | 32 | 12 | 13 | 5 |
+| $(n_i - E_i)^2/E_i$ | 0.017 | 0.133 | 0.600 | 1.778 | 0.167 |
+
+- Random sample of motorcycles from the new process ✓.
+- All expected counts are $\ge5$ (100% of them, so the 80% rule is met), and none is below 1 ✓.
+
+**Step 3. Test statistic.**
+$$X^2 = \sum\frac{(n_i - E_i)^2}{E_i} = 0.017 + 0.133 + 0.600 + 1.778 + 0.167 = 2.69,\qquad df = k - 1 = 4.$$
+
+**Step 4a. Rejection region.** Reject if $X^2 > \chi^2_{4,\,0.05} = 9.488$. Since $2.69 < 9.488$, do **not** reject.
+
+**Step 4b. p-value.** $P(\chi^2_4 > 2.69) = 0.61$: in the table, 2.69 falls below the 0.10 cutoff ($7.779$), so $p > 0.10$.
+
+**Step 5. Conclusion.** Fail to reject $H_0$. We do not have sufficient evidence at the 0.05 level that the distribution of defective components has changed from the historical proportions. (That doesn't prove the improvement had no effect; a small change may be undetectable with 300 motorcycles.)
+
+```{r}
+#| echo: true
+observed <- c(238, 32, 12, 13, 5)
+chisq.test(x = observed, p = c(0.80, 0.10, 0.05, 0.03, 0.02))
+```
+:::
+
+## Further practice
+
+::: {.further}
+1. For the Rosie's distribution, find the probability that the next 4 orders are 2 iced coffees and 2 teas. How many hot chocolates do you expect in 40 orders?
+2. **Ott 10.32.** 1,229 caregivers' responses to "Caregiving enabled me to develop a more positive attitude toward life": 166, 116, 171, 234, 542 (disagree a lot … agree a lot). Are the responses equally spread over the five options?
+3. **Ott 10.28.** What restriction does the goodness-of-fit test place on $n$? For the barista's distribution, what is the smallest $n$ that keeps every $E_i\ge1$? Every $E_i\ge5$?
+4. Why is a goodness-of-fit test with $k = 2$ categories the same as a two-sided z-test for one proportion? (Hint: show $X^2 = z^2$, and that $\chi^2_{1,\,\alpha} = z_{\alpha/2}^2$.)
+
+::: {.callout-note collapse="true"}
+## Answers
+1. $\frac{4!}{2!\,0!\,2!\,0!}(0.4)^2(0.25)^2 = 6(0.16)(0.0625) = 0.06$. Expected hot chocolates: $40(0.05) = 2$.
+2. $H_0$: each $\pi_i = 0.2$, so each $E_i = 245.8$. $X^2 = 474.7$, $df = 4$, $p\approx0$. Reject: the responses are far from equally spread, with 44% agreeing a lot. Caregiving appears to have a generally positive impact on caregivers' outlook.
+3. The expected counts must satisfy the 80%-$\ge5$ / none-$<1$ rule. For $E_4 = 0.05n\ge1$ we need $n\ge20$. For every $E_i\ge5$ we need $0.05n\ge5$, so $n\ge100$.
+4. With $k = 2$, $n_1 = y$ and $n_2 = n - y$; expanding, $X^2 = \dfrac{(y - n\pi_0)^2}{n\pi_0(1-\pi_0)} = z^2$, with $z$ the one-proportion test statistic. And $P(\chi^2_1 > c) = P(|Z| > \sqrt c)$, so $\chi^2_{1,\,\alpha} = z_{\alpha/2}^2$ (e.g. $3.841 = 1.96^2$). The two tests always agree.
+:::
+:::

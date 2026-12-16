@@ -1,0 +1,748 @@
+---
+reference-location: margin
+---
+
+# Final Exam Practice Problems Bank
+
+::: {.callout-note}
+## How to use this page
+Every problem here is **new**: none comes from Exam 1, the practice sheets, the quizzes or the homework (those are all worked in the [Final Exam Primer](05-final-primer.qmd)). The bank follows the primer's numbering, section by section, so when a problem stumps you, the **Review** link sends you to the place that teaches it.
+
+Try each problem on paper first, then open the folded **Solution** box under it. The style copies your instructor's: say what the sample space or support is, write the bounds of every sum or integral, and check validity when you can.
+:::
+
+## Chapter 2 · Probability
+
+### 1. Sample spaces and assigning probabilities
+
+[Review: [primer §1](05-final-primer.qmd#samplespace)]{.small}
+
+**1.1** Two customers each order a latte (L), a mocha (M) or a tea (T), independently and with each drink equally likely. (a) List the sample space. (b) List the event $A$ = "at least one tea". (c) Find $P(A)$.
+
+::: {.callout-tip collapse="true"}
+## Solution
+**(a)** Ordered pairs (first customer, second customer), $3\times3 = 9$ points: LL, LM, LT, ML, MM, MT, TL, TM, TT.
+
+**(b)** $A = \{LT, MT, TL, TM, TT\}$.
+
+**(c)** Equally likely points, so $P(A) = \frac59$. Check with the complement: no tea means both pick from {L, M}: $\frac49$, and $1 - \frac49 = \frac59$ ✓.
+:::
+
+**1.2** A die is loaded so that faces 2, 3, 4 and 5 each have probability $\frac16$, and face 6 is twice as likely as face 1. (a) Find $P(1)$ and $P(6)$. (b) Find $P(\text{even})$.
+
+::: {.callout-tip collapse="true"}
+## Solution
+**(a)** The total must be 1: $4\cdot\frac16 + p + 2p = 1$ → $3p = \frac13$ → $P(1) = \frac19$, $P(6) = \frac29$.
+
+**(b)** $P(2) + P(4) + P(6) = \frac16 + \frac16 + \frac29 = \frac{3 + 3 + 4}{18} = \frac59$.
+:::
+
+**1.3** A student claims that for a single basketball game, $P(\text{win}) = 0.55$, $P(\text{lose}) = 0.40$ and $P(\text{win by more than 10}) = 0.20$. Is this assignment possible? What about $P(\text{win}) = 0.55$, $P(\text{lose}) = 0.50$?
+
+::: {.callout-tip collapse="true"}
+## Solution
+The first assignment is **possible**: "win" and "lose" are the disjoint simple events (0.55 + 0.40 = 0.95, leaving 0.05 for a tie or other outcome), and "win by more than 10" is a **subset** of "win", so it only needs $0.20\le0.55$ ✓.
+
+The second is **impossible**: win and lose are disjoint, so $P(\text{win or lose}) = 0.55 + 0.50 = 1.05 > 1$.
+:::
+
+### 2. Set operations and Venn diagrams
+
+[Review: [primer §2](05-final-primer.qmd#sets)]{.small}
+
+**2.1** 60% of households stream Netflix ($N$), 45% stream Hulu ($H$), and 25% stream neither. Find (a) $P(N\cap H)$, (b) $P$(exactly one), (c) $P(N\cap\bar H)$.
+
+::: {.callout-tip collapse="true"}
+## Solution
+$P(N\cup H) = 1 - 0.25 = 0.75$.
+
+**(a)** Additive law backwards: $P(N\cap H) = 0.60 + 0.45 - 0.75 = 0.30$.
+
+**(b)** At least one minus both: $0.75 - 0.30 = 0.45$.
+
+**(c)** $P(N) - P(N\cap H) = 0.60 - 0.30 = 0.30$.
+
+| | $H$ | $\bar H$ | Total |
+|:---|:---:|:---:|:---:|
+| $N$ | 0.30 | 0.30 | 0.60 |
+| $\bar N$ | 0.15 | 0.25 | 0.40 |
+| Total | 0.45 | 0.55 | 1 |
+:::
+
+**2.2** $P(A) = 0.5$, $P(B) = 0.4$, $P(A\cup B) = 0.7$. (a) Are $A$ and $B$ mutually exclusive? (b) Find $P(\bar A\cap\bar B)$ and $P(\bar A\cup\bar B)$. (c) Are $A$ and $B$ independent?
+
+::: {.callout-tip collapse="true"}
+## Solution
+**(a)** $P(A\cap B) = 0.5 + 0.4 - 0.7 = 0.2\ne0$ → **not** mutually exclusive.
+
+**(b)** De Morgan: $P(\bar A\cap\bar B) = 1 - P(A\cup B) = 0.3$; $P(\bar A\cup\bar B) = 1 - P(A\cap B) = 0.8$.
+
+**(c)** $P(A)P(B) = 0.2 = P(A\cap B)$ → **independent**. (Mutually exclusive ≠ independent: these are independent *because* they overlap by exactly the right amount.)
+:::
+
+### 3. Counting
+
+[Review: [primer §3](05-final-primer.qmd#counting)]{.small}
+
+**3.1** In how many distinct ways can the letters of STATISTICS be arranged?
+
+::: {.callout-tip collapse="true"}
+## Solution
+10 letters: S × 3, T × 3, I × 2, A × 1, C × 1. Divide out the repeats (partition formula):
+$$\frac{10!}{3!\,3!\,2!\,1!\,1!} = \frac{3{,}628{,}800}{72} = 50{,}400.$$
+:::
+
+**3.2** A committee of 4 is chosen at random from 5 mathematicians and 7 statisticians. (a) How many committees have at least one mathematician? (b) What is the probability the committee has exactly 2 of each?
+
+::: {.callout-tip collapse="true"}
+## Solution
+**(a)** Complement: all committees minus all-statistician committees: $\binom{12}4 - \binom74 = 495 - 35 = 460$.
+
+**(b)** $\dfrac{\binom52\binom72}{\binom{12}4} = \dfrac{10\cdot21}{495} = \dfrac{210}{495} = \dfrac{14}{33}\approx0.424$.
+:::
+
+**3.3** Eight runners race. (a) How many ways can gold, silver and bronze be awarded? (b) Five cards are dealt from a standard deck. Probability of exactly two hearts?
+
+::: {.callout-tip collapse="true"}
+## Solution
+**(a)** Order matters, no repeats: $P^8_3 = 8\cdot7\cdot6 = 336$.
+
+**(b)** Choose 2 of the 13 hearts and 3 of the 39 non-hearts:
+$$\frac{\binom{13}2\binom{39}3}{\binom{52}5} = \frac{78\cdot9139}{2{,}598{,}960}\approx0.274.$$
+:::
+
+**3.4** Fifteen students are split at random into three labelled project groups (A, B, C) of 5. (a) How many splits are there? (b) Ana and Ben are two of the students. What is the probability they land in the same group?
+
+::: {.callout-tip collapse="true"}
+## Solution
+**(a)** $\dfrac{15!}{5!\,5!\,5!} = 756{,}756$.
+
+**(b)** Shortcut: wherever Ana lands, there are 4 open spots in her group among the 14 spots left for Ben: $\frac4{14} = \frac27$.
+
+Full count: choose the group (3 ways), put both in it and pick its other 3 members from 13, then split the remaining 10 into two groups of 5: $\dfrac{3\binom{13}3\frac{10!}{5!5!}}{756{,}756} = \dfrac{3\cdot286\cdot252}{756{,}756} = \dfrac27$ ✓.
+:::
+
+### 4. The sample-point method
+
+[Review: [primer §4](05-final-primer.qmd#samplepoint)]{.small}
+
+**4.1** A drawer holds 3 red and 2 blue socks. Two are drawn without replacement. Probability they match?
+
+::: {.callout-tip collapse="true"}
+## Solution
+Sample points: the $\binom52 = 10$ equally likely pairs. Matching pairs: two reds $\binom32 = 3$ or two blues $\binom22 = 1$. $P = \frac4{10} = 0.4$.
+:::
+
+**4.2** Three letters are put into their three addressed envelopes at random. (a) List the sample space. (b) Probability that no letter is in its own envelope? (c) Probability that exactly one is?
+
+::: {.callout-tip collapse="true"}
+## Solution
+**(a)** Write the envelope each letter (1, 2, 3) goes to: 123, 132, 213, 231, 312, 321 (6 points, equally likely).
+
+**(b)** No fixed position: 231 and 312 → $\frac26 = \frac13$.
+
+**(c)** Exactly one in place: 132, 213, 321 → $\frac36 = \frac12$. (Exactly two in place is impossible: the third would also be right.)
+:::
+
+### 5. Conditional probability and independence
+
+[Review: [primer §5](05-final-primer.qmd#conditional)]{.small}
+
+**5.1** A survey of 200 students:
+
+| | Coffee | No coffee | Total |
+|:---|:---:|:---:|:---:|
+| Statistics major | 48 | 32 | 80 |
+| Computer science major | 54 | 66 | 120 |
+| Total | 102 | 98 | 200 |
+
+(a) $P$(coffee | statistics)? (b) $P$(statistics | coffee)? (c) Are "coffee" and "statistics major" independent?
+
+::: {.callout-tip collapse="true"}
+## Solution
+**(a)** Restrict to the statistics row: $\frac{48}{80} = 0.6$. **(b)** Restrict to the coffee column: $\frac{48}{102} = 0.471$.
+
+**(c)** $P(\text{coffee}) = \frac{102}{200} = 0.51\ne0.6$ → **not independent**.
+:::
+
+**5.2** $A$ and $B$ are independent with $P(A) = 0.4$, $P(B) = 0.5$. Find (a) $P(A\cup B)$, (b) $P(A\mid B)$, (c) $P(\bar A\cap\bar B)$.
+
+::: {.callout-tip collapse="true"}
+## Solution
+**(a)** $0.4 + 0.5 - 0.4(0.5) = 0.7$. **(b)** Independence: $P(A\mid B) = P(A) = 0.4$. **(c)** Complements of independent events are independent: $0.6(0.5) = 0.3$ (= $1 - 0.7$ ✓).
+:::
+
+**5.3** Two cards are drawn without replacement. (a) Probability both are aces? (b) Probability the second is an ace?
+
+::: {.callout-tip collapse="true"}
+## Solution
+**(a)** Multiplication law: $\frac4{52}\cdot\frac3{51} = \frac1{221}$.
+
+**(b)** Split on the first card: $\frac4{52}\cdot\frac3{51} + \frac{48}{52}\cdot\frac4{51} = \frac{12 + 192}{2652} = \frac4{52} = \frac1{13}$. By symmetry, any single position is equally likely to hold an ace.
+:::
+
+### 6. Total probability and Bayes' rule
+
+[Review: [primer §6](05-final-primer.qmd#bayes)]{.small}
+
+**6.1** 2% of people have a disease. A test is positive for 95% of people with it and for 8% of people without it. (a) $P$(positive)? (b) $P$(disease | positive)?
+
+::: {.callout-tip collapse="true"}
+## Solution
+**(a)** $P(+) = 0.95(0.02) + 0.08(0.98) = 0.019 + 0.0784 = 0.0974$.
+
+**(b)** $P(D\mid+) = \frac{0.019}{0.0974} = 0.195$. Only about 1 in 5 positives is sick, because the healthy group is so much larger.
+:::
+
+**6.2** Machines A, B, C make 50%, 30% and 20% of a factory's output, with defect rates 1%, 2% and 3%. (a) $P$(defective)? (b) A defective item is found. Which machine most likely made it?
+
+::: {.callout-tip collapse="true"}
+## Solution
+**(a)** $0.5(0.01) + 0.3(0.02) + 0.2(0.03) = 0.005 + 0.006 + 0.006 = 0.017$.
+
+**(b)** $P(A\mid D) = \frac{0.005}{0.017} = 0.294$, $P(B\mid D) = \frac{0.006}{0.017} = 0.353$, $P(C\mid D) = 0.353$: **B and C tie**, each more likely than A even though A makes the most items.
+:::
+
+## Chapter 3 · Discrete random variables
+
+### 7. PMFs and CDFs
+
+[Review: [primer §7](05-final-primer.qmd#pmf)]{.small}
+
+**7.1** $p(y) = c(y^2 + 1)$ for $y = 0, 1, 2, 3$. (a) Find $c$. (b) $P(Y\ge2)$. (c) Write the CDF for all real $y$.
+
+::: {.callout-tip collapse="true"}
+## Solution
+**(a)** $c(1 + 2 + 5 + 10) = 18c = 1$ → $c = \frac1{18}$.
+
+**(b)** $\frac{5 + 10}{18} = \frac56$.
+
+**(c)** $F(y) = 0$ for $y < 0$; $\frac1{18}$ on $[0, 1)$; $\frac3{18}$ on $[1, 2)$; $\frac8{18}$ on $[2, 3)$; $1$ for $y\ge3$.
+:::
+
+**7.2** An urn has 4 red and 2 white balls; two are drawn without replacement. $Y$ = number of red. Find the PMF of $Y$.
+
+::: {.callout-tip collapse="true"}
+## Solution
+$\binom62 = 15$ pairs. $p(0) = \frac{\binom22}{15} = \frac1{15}$, $p(1) = \frac{4\cdot2}{15} = \frac8{15}$, $p(2) = \frac{\binom42}{15} = \frac6{15}$ (sum 1 ✓). This is hypergeometric$(N = 6, r = 4, n = 2)$.
+:::
+
+**7.3** Two fair dice are rolled; $Y$ = the larger of the two faces. Find $p(y)$ and $F(3)$.
+
+::: {.callout-tip collapse="true"}
+## Solution
+$P(Y\le y) = P(\text{both}\le y) = \frac{y^2}{36}$, so $F(3) = \frac9{36} = \frac14$. Then $p(y) = F(y) - F(y - 1) = \frac{y^2 - (y - 1)^2}{36} = \frac{2y - 1}{36}$, $y = 1, \dots, 6$. **CDF first, then differences** is a classic trick for maxima.
+:::
+
+### 8. Expected value and variance
+
+[Review: [primer §8](05-final-primer.qmd#ev)]{.small}
+
+**8.1** For $p(y) = \frac{y^2 + 1}{18}$, $y = 0, 1, 2, 3$ (problem 7.1): find $E(Y)$, $V(Y)$, $E(3Y - 2)$ and $V(3Y - 2)$.
+
+::: {.callout-tip collapse="true"}
+## Solution
+[Step 1: write the PMF out.]{.step} $p(0) = \frac1{18}$, $p(1) = \frac2{18}$, $p(2) = \frac5{18}$, $p(3) = \frac{10}{18}$. Having the four numbers in front of you avoids plugging into the formula four times.
+
+[Step 2: the mean.]{.step} Multiply each value by its probability and add:
+$$E(Y) = \frac{0(1) + 1(2) + 2(5) + 3(10)}{18} = \frac{42}{18} = \frac73.$$
+
+[Step 3: the second moment.]{.step} Square each **value**, keep the same probabilities:
+$$E(Y^2) = \frac{0(1) + 1(2) + 4(5) + 9(10)}{18} = \frac{112}{18} = \frac{56}9.$$
+
+[Step 4: the variance.]{.step} $V(Y) = E(Y^2) - [E(Y)]^2 = \frac{56}9 - \frac{49}9 = \frac79$.
+
+[Step 5: the linear function.]{.step} $3Y - 2$ has $a = 3$, $b = -2$, so we don't need a new table. $E(3Y - 2) = 3\cdot\frac73 - 2 = 5$. $V(3Y - 2) = 3^2\cdot\frac79 = 7$. The $-2$ doesn't enter the variance: shifting every value by 2 doesn't change the spread.
+:::
+
+**8.2** A game costs \$5 to play. You roll a die; on an even face you win twice the face in dollars, on an odd face nothing. Expected net gain?
+
+::: {.callout-tip collapse="true"}
+## Solution
+[Step 1: define the winnings.]{.step} Let $W$ = amount won. Faces 2, 4, 6 pay \$4, \$8, \$12; faces 1, 3, 5 pay \$0. Each face has probability $\frac16$.
+
+[Step 2: expected winnings.]{.step} $E(W) = \frac16(0 + 4 + 0 + 8 + 0 + 12) = \frac{24}6 = \$4$. The odd faces contribute 0 to the sum, but they still count in the probabilities (each is $\frac16$ of the time).
+
+[Step 3: subtract the cost.]{.step} The net gain is $W - 5$, a linear function, so $E(W - 5) = E(W) - 5 = -\$1$. On average you lose a dollar per play.
+:::
+
+### 9. The common discrete distributions
+
+[Review: [primer §9](05-final-primer.qmd#discrete)]{.small}
+
+**9.1** Name the distribution (with parameters): (a) number of heads in 20 tosses of a fair coin; (b) number of emails in an hour when they arrive at 12 per hour; (c) number of cards drawn until the first ace, drawing **with** replacement; (d) number of women on a 5-person committee chosen at random from 8 women and 7 men; (e) number of at-bats until a 0.300 hitter gets his 3rd hit.
+
+::: {.callout-tip collapse="true"}
+## Solution
+For each story ask: is the number of trials **fixed**? Are we waiting **until** something happens? Is it a **rate**? Are we drawing **without replacement**?
+
+- **(a)** Fixed number of trials (20), independent, same $p = 0.5$, counting successes → **binomial$(20, 0.5)$**.
+- **(b)** A rate per unit of time, no fixed number of trials, and the window (one hour) matches the rate's unit → **Poisson$(\lambda = 12)$**.
+- **(c)** Waiting **until the first** ace. Drawing **with** replacement keeps $p = \frac4{52} = \frac1{13}$ the same on every draw → **geometric$(p = \frac1{13})$**. (Without replacement it would not be geometric.)
+- **(d)** Fixed number of draws (5) **without replacement** from a small group (15 people, 8 "successes") → **hypergeometric$(N = 15, r = 8, n = 5)$**.
+- **(e)** Waiting **until the 3rd** hit → **negative binomial$(r = 3, p = 0.3)$**.
+:::
+
+**9.2** A 10-question multiple-choice quiz has 4 options per question; a student guesses on every question. (a) Expected number correct? (b) $P$(at least 3 correct)?
+
+::: {.callout-tip collapse="true"}
+## Solution
+[Step 1: name it.]{.step} 10 independent questions, each correct with probability $\frac14$: $Y\sim$ binomial$(n = 10, p = 0.25)$, $q = 0.75$.
+
+**(a)** [Table mean.]{.step} $E(Y) = np = 10(0.25) = 2.5$.
+
+**(b)** [Step 2: complement.]{.step} "At least 3" is 3, 4, …, 10 (eight terms); its complement "at most 2" is only three terms: $P(Y\ge3) = 1 - [p(0) + p(1) + p(2)]$.
+
+[Step 3: the three terms.]{.step}
+
+- $p(0) = 0.75^{10} = 0.0563$
+- $p(1) = \binom{10}1(0.25)(0.75)^9 = 10(0.25)(0.0751) = 0.1877$
+- $p(2) = \binom{10}2(0.25)^2(0.75)^8 = 45(0.0625)(0.1001) = 0.2816$
+
+[Step 4: answer.]{.step} $1 - (0.0563 + 0.1877 + 0.2816) = 1 - 0.5256 = 0.474$.
+:::
+
+**9.3** Typos occur at a mean rate of 3 per page. (a) $P$(a page has no typos)? (b) $P$(at most 2 typos in two pages)?
+
+::: {.callout-tip collapse="true"}
+## Solution
+**(a)** [Name it.]{.step} A rate per page with no fixed number of trials: Poisson, with $\lambda = 3$ for one page. [Compute.]{.step} $P(Y = 0) = \frac{3^0e^{-3}}{0!} = e^{-3} = 0.0498$.
+
+**(b)** [Step 1: rescale.]{.step} The window is now two pages, so $\lambda = 3\times2 = 6$. Using $\lambda = 3$ here is the classic mistake.
+
+[Step 2: add three terms.]{.step} "At most 2" is $P(0) + P(1) + P(2) = e^{-6}\left(1 + 6 + \frac{6^2}{2}\right) = e^{-6}(1 + 6 + 18) = 25e^{-6} = 0.0620$.
+:::
+
+**9.4** 10% of items are defective. (a) $P$(the first defective is the 3rd item inspected)? (b) $P$(the 2nd defective is the 6th item)? (c) Expected number inspected to find 2 defectives?
+
+::: {.callout-tip collapse="true"}
+## Solution
+Call "defective" the success: $p = 0.1$, $q = 0.9$.
+
+**(a)** [Name it.]{.step} "First defective" → geometric. [Translate.]{.step} Item 3 is the first defective means good, good, defective. [Compute.]{.step} $0.9^2(0.1) = 0.081$.
+
+**(b)** [Name it.]{.step} "2nd defective" → negative binomial$(r = 2, p = 0.1)$. [Translate.]{.step} Item 6 is defective, and exactly 1 of items 1–5 is defective; that one can be in any of $\binom51 = 5$ positions. [Compute.]{.step} $\binom51(0.1)^2(0.9)^4 = 5(0.01)(0.6561) = 0.0328$.
+
+**(c)** [Table mean.]{.step} Negative binomial mean $\frac rp = \frac2{0.1} = 20$ items.
+:::
+
+**9.5** A box has 20 batteries, 6 of them dead. Five are chosen at random. (a) $P$(exactly one dead)? (b) Mean and variance of the number dead.
+
+::: {.callout-tip collapse="true"}
+## Solution
+[Step 1: name it.]{.step} 5 chosen **without replacement** from a small box: hypergeometric$(N = 20, r = 6, n = 5)$, with $N - r = 14$ good batteries.
+
+**(a)** [Step 2: count.]{.step} 1 of the 6 dead and 4 of the 14 good, over all ways to pick 5 of 20:
+$$\frac{\binom61\binom{14}4}{\binom{20}5} = \frac{6\cdot1001}{15504} = 0.387.$$
+
+**(b)** [Step 3: table formulas.]{.step} $E = \frac{nr}{N} = \frac{5\cdot6}{20} = 1.5$.
+
+$V = n\cdot\frac rN\cdot\frac{N - r}{N}\cdot\frac{N - n}{N - 1} = 5\cdot\frac6{20}\cdot\frac{14}{20}\cdot\frac{15}{19} = 1.05\cdot\frac{15}{19} = 0.829$. The last factor is the without-replacement correction; without it you'd get the binomial variance 1.05.
+:::
+
+### 10. Moment-generating functions
+
+[Review: [primer §10](05-final-primer.qmd#mgf)]{.small}
+
+**10.1** Identify each distribution, then give its mean and variance: (a) $m(t) = (0.25 + 0.75e^t)^8$; (b) $m(t) = e^{3(e^t - 1)}$, and find $P(Y = 2)$; (c) $m(t) = \frac{0.4e^t}{1 - 0.6e^t}$.
+
+::: {.callout-tip collapse="true"}
+## Solution
+**(a)** [Match the shape.]{.step} The binomial MGF is $(q + pe^t)^n$. The number multiplying $e^t$ is $p = 0.75$; the other is $q = 0.25$ (they add to 1 ✓); the power is $n = 8$. [Table.]{.step} Binomial$(8, 0.75)$: mean $np = 6$, variance $npq = 8(0.75)(0.25) = 1.5$.
+
+**(b)** [Match the shape.]{.step} The Poisson MGF is $e^{\lambda(e^t - 1)}$, so $\lambda = 3$. [Table.]{.step} Mean and variance are both $\lambda = 3$. [PMF.]{.step} $P(Y = 2) = \frac{3^2e^{-3}}{2!} = 4.5e^{-3} = 0.224$.
+
+**(c)** [Match the shape.]{.step} The geometric MGF is $\frac{pe^t}{1 - qe^t}$ (denominator starts with 1 ✓): $p = 0.4$, $q = 0.6$. [Table.]{.step} Mean $\frac1p = 2.5$; variance $\frac{q}{p^2} = \frac{0.6}{0.16} = 3.75$.
+:::
+
+**10.2** $m(t) = 0.2e^{-t} + 0.5 + 0.3e^{2t}$. (a) Give the PMF. (b) Use the MGF to find $E(Y)$ and $V(Y)$.
+
+::: {.callout-tip collapse="true"}
+## Solution
+**(a)** [Read each term.]{.step} A term $c\,e^{at}$ means $P(Y = a) = c$. The constant 0.5 is $0.5e^{0t}$, so it belongs to $Y = 0$: $p(-1) = 0.2$, $p(0) = 0.5$, $p(2) = 0.3$ (sum 1 ✓).
+
+**(b)** [Step 1: first derivative.]{.step} $\frac{d}{dt}e^{at} = ae^{at}$, and the constant's derivative is 0: $m'(t) = -0.2e^{-t} + 0.6e^{2t}$. At $t = 0$: $E(Y) = -0.2 + 0.6 = 0.4$.
+
+[Step 2: second derivative.]{.step} $m''(t) = 0.2e^{-t} + 1.2e^{2t}$ (the minus sign squares away). At $t = 0$: $E(Y^2) = 1.4$.
+
+[Step 3: variance.]{.step} $V(Y) = 1.4 - 0.4^2 = 1.24$. Check from the PMF: $E(Y) = -0.2 + 0 + 0.6 = 0.4$ ✓.
+:::
+
+**10.3** $f(y) = 3e^{-3y}$, $y > 0$. Find the MGF by integration and use it to get the mean.
+
+::: {.callout-tip collapse="true"}
+## Solution
+[Step 1: set up.]{.step} $m(t) = E(e^{tY}) = \int_0^\infty e^{ty}\cdot3e^{-3y}\,dy$; the bounds are the support $y > 0$.
+
+[Step 2: combine exponents.]{.step} $e^{ty}e^{-3y} = e^{-(3 - t)y}$, so $m(t) = 3\int_0^\infty e^{-(3 - t)y}\,dy$.
+
+[Step 3: integrate.]{.step} $\int_0^\infty e^{-cy}dy = \frac1c$ when $c > 0$. With $c = 3 - t$ this needs $t < 3$, and $m(t) = \frac3{3 - t}$.
+
+[Step 4: mean.]{.step} $m'(t) = \frac{3}{(3 - t)^2}$, so $E(Y) = m'(0) = \frac39 = \frac13$. Check: this is the exponential with $\beta = \frac13$, whose mean is $\beta$ ✓.
+:::
+
+### 11. Tchebysheff's theorem
+
+[Review: [primer §11](05-final-primer.qmd#tcheb)]{.small}
+
+**11.1** $Y$ has mean 50 and standard deviation 5 (shape unknown). (a) At least what fraction lies between 40 and 60? (b) Give an interval containing at least $\frac89$ of the distribution. (c) Bound $P(|Y - 50|\ge12.5)$.
+
+::: {.callout-tip collapse="true"}
+## Solution
+Why Tchebysheff: "shape unknown" rules out every table distribution; the mean and SD are all we have.
+
+**(a)** [Centre.]{.step} 40 and 60 are both 10 from the mean. [Find $k$.]{.step} $k = \frac{10}{5} = 2$. [Bound.]{.step} At least $1 - \frac1{2^2} = 0.75$.
+
+**(b)** [Solve for $k$.]{.step} $1 - \frac1{k^2} = \frac89$ → $\frac1{k^2} = \frac19$ → $k = 3$. [Build the interval.]{.step} $50\pm3(5) = (35, 65)$.
+
+**(c)** [Find $k$.]{.step} $k = \frac{12.5}{5} = 2.5$. [Outside bound.]{.step} For "at least $k\sigma$ away" use the upper bound: $P\le\frac1{k^2} = \frac1{6.25} = 0.16$.
+:::
+
+## Chapter 4 · Continuous random variables
+
+### 12. Densities and distribution functions
+
+[Review: [primer §12](05-final-primer.qmd#pdf)]{.small}
+
+**12.1** $f(y) = cy^2$ on $[0, 2]$. (a) Find $c$. (b) Find $F(y)$. (c) $P(Y > 1)$. (d) The median.
+
+::: {.callout-tip collapse="true"}
+## Solution
+**(a)** [Set the area to 1.]{.step} $\int_0^2cy^2dy = c\left[\frac{y^3}3\right]_0^2 = \frac{8c}3 = 1$ → $c = \frac38$.
+
+**(b)** [Step 1: on the support.]{.step} $F(y) = \int_0^y\frac38t^2dt = \frac38\cdot\frac{y^3}3 = \frac{y^3}8$ for $0\le y\le2$.
+
+[Step 2: outside.]{.step} $F(y) = 0$ for $y < 0$ and $1$ for $y > 2$. Check $F(2) = \frac88 = 1$ ✓.
+
+**(c)** [Complement.]{.step} $P(Y > 1) = 1 - F(1) = 1 - \frac18 = \frac78$.
+
+**(d)** [Set $F = \frac12$.]{.step} $\frac{\phi^3}8 = \frac12$ → $\phi^3 = 4$ → $\phi = 4^{1/3} = 1.587$.
+:::
+
+**12.2** $F(y) = 0$ for $y < -1$, $\frac{(y + 1)^2}4$ for $-1\le y < 1$, and 1 for $y\ge1$. (a) Find $f(y)$. (b) $P(Y > 0)$. (c) $P(-0.5 < Y\le0.5)$.
+
+::: {.callout-tip collapse="true"}
+## Solution
+**(a)** [Differentiate each piece.]{.step} The outer pieces are constants, so their derivative is 0. The middle piece: $\frac{d}{dy}\frac{(y + 1)^2}{4} = \frac{2(y + 1)}{4} = \frac{y + 1}2$. So $f(y) = \frac{y + 1}2$ on $[-1, 1]$, 0 elsewhere.
+
+**(b)** [Complement with the CDF.]{.step} $P(Y > 0) = 1 - F(0) = 1 - \frac{1^2}{4} = \frac34$. No integral needed once you have $F$.
+
+**(c)** [Subtract.]{.step} $F(0.5) - F(-0.5) = \frac{1.5^2}4 - \frac{0.5^2}4 = \frac{2.25 - 0.25}{4} = 0.5$.
+:::
+
+### 13. Expected value and variance (continuous)
+
+[Review: [primer §13](05-final-primer.qmd#cev)]{.small}
+
+**13.1** For $f(y) = \frac38y^2$ on $[0, 2]$ (problem 12.1): (a) $E(Y)$ and $V(Y)$. (b) $E(\frac1Y)$. (c) Cost $C = 10 + 4Y$: mean and variance.
+
+::: {.callout-tip collapse="true"}
+## Solution
+**(a)** [Step 1: mean.]{.step} Multiply the density by $y$: $E(Y) = \int_0^2y\cdot\frac38y^2dy = \frac38\left[\frac{y^4}4\right]_0^2 = \frac38\cdot4 = 1.5$.
+
+[Step 2: second moment.]{.step} Multiply by $y^2$: $E(Y^2) = \frac38\int_0^2y^4dy = \frac38\cdot\frac{32}5 = 2.4$.
+
+[Step 3: variance.]{.step} $V(Y) = 2.4 - 1.5^2 = 0.15$.
+
+**(b)** [Multiply by $\frac1y$.]{.step} $E(\frac1Y) = \int_0^2\frac1y\cdot\frac38y^2dy = \frac38\int_0^2y\,dy = \frac38\cdot2 = 0.75$. This is **not** $\frac1{E(Y)} = \frac1{1.5} = 0.667$: a nonlinear function needs its own integral.
+
+**(c)** [Linear rules.]{.step} $C = 4Y + 10$: $a = 4$, $b = 10$. $E(C) = 4(1.5) + 10 = 16$; $V(C) = 4^2(0.15) = 2.4$. The fixed 10 doesn't affect the variance.
+:::
+
+### 14. The common continuous distributions
+
+[Review: [primer §14](05-final-primer.qmd#continuous)]{.small}
+
+**14.1** A bus arrives at a uniformly random time in the next 15 minutes. (a) $P$(wait more than 10 minutes)? (b) Mean and variance of the wait.
+
+::: {.callout-tip collapse="true"}
+## Solution
+[Name it.]{.step} $Y\sim$ uniform$(0, 15)$.
+
+**(a)** [Length ratio.]{.step} Waiting more than 10 minutes is the interval $(10, 15]$, of length 5, out of 15: $\frac5{15} = \frac13$.
+
+**(b)** [Table.]{.step} Mean = midpoint $\frac{0 + 15}2 = 7.5$; variance $\frac{(15 - 0)^2}{12} = 18.75$.
+:::
+
+**14.2** A battery's life is exponential with mean 5 years. (a) $P$(lasts more than 8 years)? (b) Given it has lasted 3 years, $P$(lasts more than 8)?
+
+::: {.callout-tip collapse="true"}
+## Solution
+[Name it.]{.step} Exponential with $\beta = 5$ (the mean). Survival formula: $P(Y > a) = e^{-a/\beta}$.
+
+**(a)** [Survival.]{.step} $P(Y > 8) = e^{-8/5} = 0.202$.
+
+**(b)** [Step 1: conditional probability.]{.step} $P(Y > 8\mid Y > 3) = \frac{P(Y > 8\text{ and }Y > 3)}{P(Y > 3)}$. Lasting past 8 already means lasting past 3, so the numerator is $P(Y > 8)$.
+
+[Step 2: compute.]{.step} $\frac{e^{-8/5}}{e^{-3/5}} = e^{-5/5} = e^{-1} = 0.368$.
+
+[Step 3: interpret.]{.step} This equals $P(Y > 5)$: the battery "forgets" its first 3 years and needs 5 more. That is the memoryless property, so the 3 years already used don't change anything.
+:::
+
+**14.3** Exam scores are normal with mean 70 and standard deviation 8. (a) $P$(score > 82)? (b) The 90th percentile.
+
+::: {.callout-tip collapse="true"}
+## Solution
+**(a)** [Standardize.]{.step} $z = \frac{82 - 70}8 = 1.5$. [Table.]{.step} WMS Table 4 gives the right tail: $P(Z > 1.5) = 0.0668$.
+
+**(b)** [Step 1: the $z$ for 90%.]{.step} We need 10% to the **right**, so look up the area 0.10 in the table body: $z = 1.28$.
+
+[Step 2: unstandardize.]{.step} $y = \mu + z\sigma = 70 + 1.28(8) = 80.25$.
+:::
+
+**14.4** (a) $Y\sim$ gamma$(\alpha = 2, \beta = 3)$: mean and variance. (b) $f(y) = ky^2(1 - y)$ on $[0, 1]$: name it and find $k$.
+
+::: {.callout-tip collapse="true"}
+## Solution
+**(a)** [Table.]{.step} Mean $\alpha\beta = 2(3) = 6$; variance $\alpha\beta^2 = 2(9) = 18$.
+
+**(b)** [Step 1: match.]{.step} Beta is $y^{\alpha - 1}(1 - y)^{\beta - 1}$ on $[0, 1]$. Power of $y$: $\alpha - 1 = 2$ → $\alpha = 3$. Power of $(1 - y)$: $\beta - 1 = 1$ → $\beta = 2$.
+
+[Step 2: constant.]{.step} $k = \frac{\Gamma(\alpha + \beta)}{\Gamma(\alpha)\Gamma(\beta)} = \frac{\Gamma(5)}{\Gamma(3)\Gamma(2)} = \frac{4!}{2!\,1!} = \frac{24}{2} = 12$.
+:::
+
+## Chapter 5 · Multivariate distributions
+
+### 15. Joint probability mass functions
+
+[Review: [primer §15](05-final-primer.qmd#jointpmf)]{.small}
+
+**15.1** $p(x, y) = c(x + y)$ for $x\in\{0, 1\}$, $y\in\{0, 1, 2\}$. (a) Find $c$ and write the table. (b) $P(X + Y\le2)$. (c) $F(1, 1)$.
+
+::: {.callout-tip collapse="true"}
+## Solution
+**(a)** [Step 1: list every pair.]{.step} 2 values of $x$ times 3 values of $y$: six cells, with $x + y$ equal to 0, 1, 2 (for $x = 0$) and 1, 2, 3 (for $x = 1$).
+
+[Step 2: total must be 1.]{.step} $c(0 + 1 + 2 + 1 + 2 + 3) = 9c = 1$ → $c = \frac19$.
+
+[Step 3: table.]{.step}
+
+| | $y = 0$ | $y = 1$ | $y = 2$ |
+|:---|:---:|:---:|:---:|
+| $x = 0$ | 0 | $\frac19$ | $\frac29$ |
+| $x = 1$ | $\frac19$ | $\frac29$ | $\frac39$ |
+
+**(b)** [Complement.]{.step} Only the cell $(1, 2)$ has $x + y > 2$. So $P(X + Y\le2) = 1 - p(1, 2) = 1 - \frac39 = \frac23$.
+
+**(c)** [Translate.]{.step} $F(1, 1) = P(X\le1, Y\le1)$: every $x$ (both are ≤ 1) and $y\in\{0, 1\}$. [Add those cells.]{.step} $0 + \frac19 + \frac19 + \frac29 = \frac49$.
+:::
+
+**15.2** Two balls are drawn without replacement from an urn holding balls numbered 1, 2, 3. $X$ = first number, $Y$ = second. Give the joint PMF and $P(X < Y)$.
+
+::: {.callout-tip collapse="true"}
+## Solution
+[Step 1: possible pairs.]{.step} The second ball can't repeat the first, so $x\ne y$: (1,2), (1,3), (2,1), (2,3), (3,1), (3,2). That's $3\times2 = 6$ ordered pairs.
+
+[Step 2: probabilities.]{.step} Each pair has probability $\frac13\cdot\frac12 = \frac16$ (first ball, then one of the two left). So $p(x, y) = \frac16$ for $x\ne y$, and 0 on the diagonal ($x = y$).
+
+[Step 3: the event.]{.step} $X < Y$ in (1,2), (1,3), (2,3): $\frac36 = \frac12$. (By symmetry $X < Y$ and $X > Y$ are equally likely, and $X = Y$ is impossible.)
+:::
+
+### 16. Marginal and conditional PMFs
+
+[Review: [primer §16](05-final-primer.qmd#margpmf)]{.small}
+
+**16.1** For the table in 15.1: (a) both marginals; (b) $p(y\mid x = 1)$; (c) $E(Y\mid X = 1)$.
+
+::: {.callout-tip collapse="true"}
+## Solution
+**(a)** [Marginal of $X$.]{.step} Add across each row (over all $y$): $p_X(0) = 0 + \frac19 + \frac29 = \frac39$; $p_X(1) = \frac19 + \frac29 + \frac39 = \frac69$.
+
+[Marginal of $Y$.]{.step} Add down each column (over all $x$): $p_Y(0) = 0 + \frac19 = \frac19$; $p_Y(1) = \frac19 + \frac29 = \frac39$; $p_Y(2) = \frac29 + \frac39 = \frac59$. Each margin sums to 1 ✓.
+
+**(b)** [Restrict and rescale.]{.step} "Given $X = 1$" keeps only the $x = 1$ row: $\frac19, \frac29, \frac39$, whose total is $\frac69$. Divide each by $\frac69$: $p(0\mid1) = \frac16$, $p(1\mid1) = \frac26$, $p(2\mid1) = \frac36$ (sum 1 ✓).
+
+**(c)** [Weighted sum with the conditional PMF.]{.step} A conditional mean uses the conditional probabilities as weights: $E(Y\mid X = 1) = 0\cdot\frac16 + 1\cdot\frac26 + 2\cdot\frac36 = \frac86 = \frac43$.
+:::
+
+### 17. Joint density functions and their regions
+
+[Review: [primer §17](05-final-primer.qmd#jointpdf)]{.small}
+
+**17.1** $f(x, y) = k(x + 2y)$ on $0 < x < 1$, $0 < y < 1$. (a) Find $k$. (b) $P(X < Y)$.
+
+::: {.callout-tip collapse="true"}
+## Solution
+**(a)** [Step 1: volume = 1.]{.step} The square has constant bounds, so integrate $x$ first, then $y$:
+$$k\int_0^1\int_0^1(x + 2y)\,dx\,dy = k\int_0^1\left(\tfrac12 + 2y\right)dy = k\left(\tfrac12 + 1\right) = \tfrac32k.$$
+
+[Step 2: solve.]{.step} $\frac32k = 1$ → $k = \frac23$.
+
+**(b)** [Step 1: sketch.]{.step} $X < Y$ is the triangle above the diagonal $y = x$, with corners (0, 0), (0, 1), (1, 1).
+
+[Step 2: bounds.]{.step} Take $y$ outside, from 0 to 1. For a fixed $y$, a horizontal line through the triangle runs from $x = 0$ to the diagonal $x = y$.
+
+[Step 3: inner integral.]{.step} $\int_0^y\frac23(x + 2y)\,dx = \frac23\left[\frac{x^2}2 + 2yx\right]_0^y = \frac23\left(\frac{y^2}2 + 2y^2\right) = \frac23\cdot\frac52y^2 = \frac53y^2$.
+
+[Step 4: outer integral.]{.step} $\int_0^1\frac53y^2dy = \frac53\cdot\frac13 = \frac59$.
+:::
+
+**17.2** $f(x, y) = 6x$ on $0 < x < y < 1$. (a) Sketch the support and verify validity. (b) $P(Y < \frac12)$. (c) $P(X + Y < 1)$.
+
+::: {.callout-tip collapse="true"}
+## Solution
+**(a)** [Sketch.]{.step} $0 < x < y < 1$ is the triangle above the diagonal: corners (0, 0), (0, 1), (1, 1). For each $y$, $x$ runs from 0 to $y$.
+
+[Validity.]{.step} $6x\ge0$ ✓. Volume: $\int_0^1\int_0^y6x\,dx\,dy = \int_0^1\left[3x^2\right]_0^ydy = \int_0^13y^2dy = 1$ ✓.
+
+**(b)** [Region.]{.step} $Y < \frac12$ cuts the triangle off at height $\frac12$; $x$ still runs from 0 to $y$. [Integrate.]{.step} The inner integral is the same $3y^2$, now with $y$ up to $\frac12$: $\int_0^{1/2}3y^2dy = \left(\frac12\right)^3 = \frac18$.
+
+**(c)** [Step 1: sketch the event.]{.step} $X + Y < 1$ is below the line $y = 1 - x$. Inside the support we also need $y > x$, and the two lines cross at $x = \frac12$. So $x$ runs from 0 to $\frac12$, and for each $x$, $y$ runs from the diagonal $x$ up to the line $1 - x$.
+
+[Step 2: inner integral.]{.step} $6x$ has no $y$, so $\int_x^{1 - x}6x\,dy = 6x(1 - x - x) = 6x(1 - 2x)$.
+
+[Step 3: outer integral.]{.step} $\int_0^{1/2}(6x - 12x^2)\,dx = \left[3x^2 - 4x^3\right]_0^{1/2} = \frac34 - \frac12 = \frac14$.
+:::
+
+**17.3** $(X, Y)$ is uniform on the triangle $0 < y < x < 2$. (a) The constant density. (b) $P(X + Y < 2)$, using areas.
+
+::: {.callout-tip collapse="true"}
+## Solution
+**(a)** [Step 1: sketch.]{.step} $0 < y < x < 2$ is below the diagonal: corners (0, 0), (2, 0), (2, 2). [Step 2: area.]{.step} $\frac12(2)(2) = 2$. [Step 3: constant.]{.step} Density × area = 1, so $f = \frac12$.
+
+**(b)** [Step 1: sketch the event.]{.step} $X + Y < 2$ is below the line $y = 2 - x$. That line meets the diagonal $y = x$ at (1, 1) and the $x$-axis at (2, 0). The part of the triangle below it is the triangle (0, 0), (2, 0), (1, 1).
+
+[Step 2: area.]{.step} Base 2 (along the $x$-axis), height 1: $\frac12(2)(1) = 1$.
+
+[Step 3: area ratio.]{.step} For a uniform density, probability = event area ÷ support area $= \frac12$. No integral is needed because the density is constant.
+:::
+
+### 18. Marginal densities
+
+[Review: [primer §18](05-final-primer.qmd#margpdf)]{.small}
+
+**18.1** For $f(x, y) = 6x$ on $0 < x < y < 1$: find $f_X$ and $f_Y$, and name $f_X$.
+
+::: {.callout-tip collapse="true"}
+## Solution
+[Step 1: $f_X$, vertical line at $x$.]{.step} On the triangle, a vertical line at $x$ enters at the diagonal $y = x$ and leaves at the top $y = 1$. Integrate $y$ out between those:
+$$f_X(x) = \int_x^16x\,dy = 6x(1 - x),\quad0 < x < 1.$$
+
+[Step 2: name it.]{.step} $x^1(1 - x)^1$ is beta with $\alpha = \beta = 2$; its constant $\frac{\Gamma(4)}{\Gamma(2)\Gamma(2)} = 6$ matches ✓.
+
+[Step 3: $f_Y$, horizontal line at $y$.]{.step} It enters at $x = 0$ and leaves at the diagonal $x = y$. Integrate $x$ out:
+$$f_Y(y) = \int_0^y6x\,dx = 3y^2,\quad0 < y < 1.$$
+
+[Step 4: check.]{.step} $\int_0^16x(1 - x)\,dx = 3 - 2 = 1$ ✓ and $\int_0^13y^2dy = 1$ ✓.
+:::
+
+**18.2** For $f(x, y) = \frac23(x + 2y)$ on the unit square: find $f_X$ and $f_Y$.
+
+::: {.callout-tip collapse="true"}
+## Solution
+The support is a square, so every vertical or horizontal line runs from 0 to 1: no pieces.
+
+[$f_X$.]{.step} Integrate $y$ out: $f_X(x) = \frac23\int_0^1(x + 2y)\,dy = \frac23\left[xy + y^2\right]_0^1 = \frac23(x + 1)$, $0 < x < 1$.
+
+[$f_Y$.]{.step} Integrate $x$ out: $f_Y(y) = \frac23\int_0^1(x + 2y)\,dx = \frac23\left[\frac{x^2}2 + 2yx\right]_0^1 = \frac23\left(\frac12 + 2y\right) = \frac13 + \frac43y$, $0 < y < 1$.
+
+[Check.]{.step} $\frac23\left(\frac12 + 1\right) = 1$ ✓ and $\frac13 + \frac23 = 1$ ✓.
+:::
+
+### 19. Conditional densities
+
+[Review: [primer §19](05-final-primer.qmd#condpdf)]{.small}
+
+**19.1** For $f(x, y) = 6x$ on $0 < x < y < 1$: (a) $f(x\mid y)$; (b) $P(X < \frac14\mid Y = \frac12)$; (c) $f(y\mid x)$ and $P(Y > \frac34\mid X = \frac12)$.
+
+::: {.callout-tip collapse="true"}
+## Solution
+**(a)** [Divide by the marginal of the given variable.]{.step} We condition on $Y$, so divide by $f_Y(y) = 3y^2$ (from 18.1): $f(x\mid y) = \frac{6x}{3y^2} = \frac{2x}{y^2}$. [Support.]{.step} For a fixed $y$, $x$ runs over the horizontal slice $0 < x < y$.
+
+**(b)** [Step 1: plug in $y = \frac12$.]{.step} $f(x\mid\frac12) = \frac{2x}{1/4} = 8x$ on $0 < x < \frac12$. (Check: $\int_0^{1/2}8x\,dx = 1$ ✓.)
+
+[Step 2: integrate.]{.step} $\int_0^{1/4}8x\,dx = 4\left(\frac14\right)^2 = \frac14$.
+
+**(c)** [Step 1: divide by $f_X$.]{.step} $f(y\mid x) = \frac{6x}{6x(1 - x)} = \frac1{1 - x}$, on the vertical slice $x < y < 1$.
+
+[Step 2: name it.]{.step} The result has no $y$: it's constant on an interval of length $1 - x$, so $Y\mid X = x\sim$ uniform$(x, 1)$.
+
+[Step 3: probability as a length ratio.]{.step} At $x = \frac12$, $Y$ is uniform on $(\frac12, 1)$, of length $\frac12$. $Y > \frac34$ is the piece $(\frac34, 1)$, of length $\frac14$: $P = \frac{1/4}{1/2} = \frac12$.
+:::
+
+### 20. Independent random variables
+
+[Review: [primer §20](05-final-primer.qmd#indep)]{.small}
+
+**20.1** Independent or not? Justify. (a) $f(x, y) = 6xy^2$ on the unit square. (b) $f(x, y) = 6x$ on $0 < x < y < 1$. (c) The table in 15.1.
+
+::: {.callout-tip collapse="true"}
+## Solution
+**(a)** [Check the support.]{.step} The unit square has constant bounds ✓. [Check the formula.]{.step} $6xy^2 = (2x)(3y^2)$, a function of $x$ times a function of $y$ ✓. [Conclude.]{.step} Both conditions hold → **independent**. (And $2x$, $3y^2$ are the marginals, so e.g. $P(X < \frac12, Y < \frac12) = \int_0^{1/2}2x\,dx\cdot\int_0^{1/2}3y^2dy = \frac14\cdot\frac18 = \frac1{32}$.)
+
+**(b)** [Check the support.]{.step} $x < y$: the bounds of $x$ depend on $y$, so the support isn't a rectangle → **dependent**, even though $6x$ by itself looks like a function of $x$ only. [Confirm.]{.step} $f_Xf_Y = 6x(1 - x)\cdot3y^2\ne6x$.
+
+**(c)** [Find one failing cell.]{.step} $p(0, 0) = 0$, but $p_X(0)p_Y(0) = \frac39\cdot\frac19 = \frac1{27}\ne0$ → **dependent**. One cell is enough to show dependence.
+:::
+
+### 21. Expected values of functions of two variables
+
+[Review: [primer §21](05-final-primer.qmd#ef)]{.small}
+
+**21.1** For $f(x, y) = 6x$ on $0 < x < y < 1$: find $E(X)$, $E(Y)$, $E(XY)$ and $E(Y - X)$.
+
+::: {.callout-tip collapse="true"}
+## Solution
+[Step 1: $E(X)$ from the marginal.]{.step} It only involves $X$, so a single integral with $f_X = 6x(1 - x)$ is enough:
+$$E(X) = \int_0^1x\cdot6x(1 - x)\,dx = 6\left(\tfrac13 - \tfrac14\right) = \tfrac12.$$
+
+[Step 2: $E(Y)$ from the marginal.]{.step} With $f_Y = 3y^2$: $E(Y) = \int_0^1y\cdot3y^2dy = \frac34$.
+
+[Step 3: $E(XY)$ from the joint.]{.step} It involves both variables, so use the double integral with the support's bounds ($y$ from 0 to 1, $x$ from 0 to $y$). Inner: $\int_0^yxy\cdot6x\,dx = 6y\cdot\frac{y^3}3 = 2y^4$. Outer: $\int_0^12y^4dy = \frac25$.
+
+[Step 4: $E(Y - X)$ by linearity.]{.step} $E(Y - X) = E(Y) - E(X) = \frac34 - \frac12 = \frac14$. No integral needed, even though $X$ and $Y$ are dependent.
+:::
+
+**21.2** For $f(x, y) = 6xy^2$ on the unit square: $E(XY)$ and $E(X + Y)$.
+
+::: {.callout-tip collapse="true"}
+## Solution
+[Step 1: use independence.]{.step} From 20.1(a), $X$ and $Y$ are independent with marginals $2x$ and $3y^2$. Independence lets $E(XY)$ split into $E(X)E(Y)$, which saves the double integral.
+
+[Step 2: the means.]{.step} $E(X) = \int_0^1x\cdot2x\,dx = \frac23$; $E(Y) = \int_0^1y\cdot3y^2dy = \frac34$.
+
+[Step 3: answers.]{.step} $E(XY) = \frac23\cdot\frac34 = \frac12$. $E(X + Y) = \frac23 + \frac34 = \frac{17}{12}$ (linearity; this one doesn't need independence).
+:::
+
+### 22. Covariance and correlation
+
+[Review: [primer §22](05-final-primer.qmd#cov)]{.small}
+
+**22.1** For $f(x, y) = 6x$ on $0 < x < y < 1$ (use 21.1): (a) $\operatorname{Cov}(X, Y)$; (b) the correlation; (c) $V(X + Y)$.
+
+::: {.callout-tip collapse="true"}
+## Solution
+**(a)** [Reuse 21.1.]{.step} $\operatorname{Cov} = E(XY) - E(X)E(Y) = \frac25 - \frac12\cdot\frac34 = \frac25 - \frac38 = \frac{16 - 15}{40} = \frac1{40} = 0.025$. Positive: a large $X$ forces $Y$ to be even larger (since $Y > X$).
+
+**(b)** [Step 1: second moments from the marginals.]{.step} $E(X^2) = \int_0^1x^2\cdot6x(1 - x)\,dx = 6\left(\frac14 - \frac15\right) = \frac3{10}$. $E(Y^2) = \int_0^1y^2\cdot3y^2dy = \frac35$.
+
+[Step 2: variances.]{.step} $V(X) = \frac3{10} - \frac14 = \frac1{20}$; $V(Y) = \frac35 - \frac9{16} = \frac3{80}$.
+
+[Step 3: correlation.]{.step} $\rho = \dfrac{1/40}{\sqrt{(1/20)(3/80)}} = \dfrac{0.025}{0.0433} = 0.577$.
+
+**(c)** [Variance of a sum.]{.step} $V(X + Y) = V(X) + V(Y) + 2\operatorname{Cov}(X, Y) = \frac1{20} + \frac3{80} + \frac2{40} = \frac{4 + 3 + 4}{80} = \frac{11}{80} = 0.1375$. The covariance term is needed because $X$ and $Y$ are dependent.
+:::
+
+**22.2** For the table in 15.1: find $\operatorname{Cov}(X, Y)$.
+
+::: {.callout-tip collapse="true"}
+## Solution
+[Step 1: the means from the margins.]{.step} From 16.1: $E(X) = 0\cdot\frac39 + 1\cdot\frac69 = \frac23$; $E(Y) = 0\cdot\frac19 + 1\cdot\frac39 + 2\cdot\frac59 = \frac{13}9$.
+
+[Step 2: $E(XY)$ from the table.]{.step} Multiply $xy$ by each cell. The $x = 0$ row and the $y = 0$ column give $xy = 0$, so only $(1, 1)$ and $(1, 2)$ count: $1\cdot1\cdot\frac29 + 1\cdot2\cdot\frac39 = \frac89$.
+
+[Step 3: covariance.]{.step} $\operatorname{Cov} = \frac89 - \frac23\cdot\frac{13}9 = \frac{24}{27} - \frac{26}{27} = -\frac2{27}$.
+:::
+
+**22.3** $V(X) = 4$, $V(Y) = 9$, $\operatorname{Cov}(X, Y) = -2$. Find $V(2X - Y)$ and $\operatorname{Cov}(X + Y, X - Y)$.
+
+::: {.callout-tip collapse="true"}
+## Solution
+[Step 1: read off $a$ and $b$.]{.step} $2X - Y$ has $a = 2$, $b = -1$.
+
+[Step 2: the formula.]{.step} $V(aX + bY) = a^2V(X) + b^2V(Y) + 2ab\operatorname{Cov}(X, Y) = 4(4) + 1(9) + 2(2)(-1)(-2) = 16 + 9 + 8 = 33$. Watch the signs: $ab = -2$ and $\operatorname{Cov} = -2$, so the last term is **positive**.
+
+[Step 3: covariance of combinations.]{.step} Covariance distributes like multiplication:
+$$\operatorname{Cov}(X + Y, X - Y) = \operatorname{Cov}(X, X) - \operatorname{Cov}(X, Y) + \operatorname{Cov}(Y, X) - \operatorname{Cov}(Y, Y).$$
+The middle two cancel (covariance is symmetric), and $\operatorname{Cov}(X, X) = V(X)$, so the answer is $V(X) - V(Y) = 4 - 9 = -5$. The given $\operatorname{Cov}(X, Y) = -2$ isn't needed for this part because it cancels.
+:::

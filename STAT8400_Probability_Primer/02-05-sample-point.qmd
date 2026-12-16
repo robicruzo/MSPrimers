@@ -1,0 +1,209 @@
+# 2.5 The Sample-Point Method
+
+```{r}
+#| include: false
+source("_common.R")
+```
+
+For discrete sample spaces we only need to assign probabilities to the simple events; Axiom 3 does the rest. Turning that observation into a recipe gives the **sample-point method**: list everything that can happen, decide how likely each outcome is, and add up the ones you care about.
+
+::: {.thm}
+[The sample-point method]{.box-title}
+
+1. **Define the experiment** and clearly determine how to describe one simple event.
+2. **List the simple events** (check that none can be decomposed further). This defines $S$.
+3. **Assign probabilities** to the sample points, making certain $P(E_i)\ge 0$ and $\sum P(E_i) = 1$.
+4. **Define the event of interest** $A$ as a specific collection of sample points. (A sample point belongs to $A$ if $A$ occurs whenever that point occurs.)
+5. **Find $P(A)$** by summing the probabilities of the sample points in $A$.
+:::
+
+Steps 1 and 2 are where most errors happen: choosing a description of the outcome that is too coarse (so the points aren't equally likely) or forgetting some points.
+
+## The random babies
+
+::: {.example}
+[Example 1 · Worksheet pp. 12–13: random babies revisited]{.box-title}
+
+Four babies are returned to their four mothers completely at random. What is the probability that **at least one** mother receives her own baby? What is the probability that **no** mother does?
+
+[Solution]{.solution-label}
+
+[Step 1. Experiment and simple event.]{.step} The experiment is randomly assigning babies back to mothers. A simple event is the *sequence of babies returned* to mothers 1, 2, 3, 4. For example, $1243$ means mother 1 got baby 1, mother 2 got baby 2, mother 3 got baby 4 and mother 4 got baby 3.
+
+[Step 2. The sample space.]{.step} Every ordering of $1,2,3,4$ is possible:
+
+$$
+\begin{array}{cccccc}
+\mathbf{1234} & \mathbf{1243} & \mathbf{1324} & \mathbf{1342} & \mathbf{1423} & \mathbf{1432}\\
+\mathbf{2134} & 2143 & \mathbf{2314} & 2341 & 2413 & \mathbf{2431}\\
+\mathbf{3124} & 3142 & \mathbf{3214} & \mathbf{3241} & 3412 & 3421\\
+4123 & \mathbf{4132} & \mathbf{4213} & \mathbf{4231} & 4312 & 4321
+\end{array}
+$$
+
+There are 24 sample points. (In §2.6 we'll see why: $4! = 24$.)
+
+[Step 3. Probabilities.]{.step} "Completely at random" means each ordering is equally likely: $P(E_i) = 1/24$.
+
+[Step 4. The event.]{.step} $A$ = at least one match: some position $i$ holds the digit $i$. Those are the **bold** points above; scanning row by row there are $6 + 3 + 3 + 3 = 15$.
+
+[Step 5. Add.]{.step}
+$$P(A) = \frac{15}{24} = \frac58 = 0.625.$$
+
+**No mother** gets her baby is the complement: the 9 non-bold orderings, so
+$$P(\text{no match}) = \frac{9}{24} = \frac38 = 0.375 = 1 - P(A).$$
+The two answers must add to 1, and they do, because "none" and "at least one" are complementary events.
+:::
+
+The full distribution of the number of correct matches, read off the same list, is worth seeing because it's lopsided in a surprising way: exactly three matches is impossible (if three mothers have their babies, so does the fourth).
+
+```{r}
+#| label: f-babies
+#| fig-cap: "Number of mothers who receive their own baby, out of 4. Exactly 3 matches cannot happen."
+#| fig-asp: 0.45
+#| out-width: "65%"
+pmf_plot(0:4, c(9, 8, 6, 0, 1) / 24, xlab = "Number of correct matches", highlight = 1:4) +
+  geom_text(aes(label = c("9/24", "8/24", "6/24", "0", "1/24"), y = c(9, 8, 6, 0, 1) / 24 + 0.02), family = "serif", size = 3.6)
+```
+
+Let's verify the count by brute force in R:
+
+```{r}
+#| echo: true
+perms <- expand.grid(1:4, 1:4, 1:4, 1:4)
+perms <- perms[apply(perms, 1, function(r) length(unique(r)) == 4), ]   # the 24 orderings
+matches <- apply(perms, 1, function(r) sum(r == 1:4))
+table(matches)
+mean(matches >= 1)   # P(at least one match)
+```
+
+## Examples from the textbook
+
+::: {.example}
+[Example 2 · WMS Example 2.2]{.box-title}
+
+Two of five job applicants are selected at random. The applicants are ranked 1 (best) to 5 (worst), unknown to the employer. Let $A$ = the employer selects the best and one of the two poorest (applicants 1 and 4, or 1 and 5), and $B$ = at least one of the two best is selected. Find $P(A)$ and $P(B)$.
+
+[Solution]{.solution-label}
+
+[Steps 1–2.]{.step} A sample point is an unordered pair $\{i, j\}$. There are ten:
+$$\{1,2\},\{1,3\},\{1,4\},\{1,5\},\{2,3\},\{2,4\},\{2,5\},\{3,4\},\{3,5\},\{4,5\}.$$
+
+[Step 3.]{.step} Random selection: each pair has probability $1/10$.
+
+[Step 4.]{.step} $A = \{\{1,4\},\{1,5\}\}$. $B$ contains every pair with a 1 or a 2: the first seven pairs listed.
+
+[Step 5.]{.step} $P(A) = 2/10 =$ [0.2]{.answer}, $\quad P(B) = 7/10 =$ [0.7]{.answer}.
+:::
+
+::: {.example}
+[Example 3 · WMS Example 2.3]{.box-title}
+
+A balanced coin is tossed three times. Find the probability of exactly two heads.
+
+[Solution]{.solution-label}
+
+A simple event is a three-letter sequence of H's and T's (first letter = first toss):
+$$S = \{HHH, HHT, HTH, THH, HTT, THT, TTH, TTT\}.$$
+The coin is balanced, so each point has probability $1/8$. The event "exactly two heads" is $A = \{HHT, HTH, THH\}$, so $P(A) = 3/8$.
+:::
+
+::: {.example}
+[Example 4 · WMS Example 2.4: unequal probabilities]{.box-title}
+
+The odds are two to one that player A beats player B in tennis. They play two matches. What is the probability that A wins at least one?
+
+[Solution]{.solution-label}
+
+"Odds of two to one" means $P(\text{A wins a match}) = 2/3$. The sample points are $AA, AB, BA, BB$ (winner of match 1, then match 2). They are **not** equally likely. Assuming the matches are independent (justified in §2.7–2.8),
+$$P(AA) = \tfrac23\cdot\tfrac23 = \tfrac49,\quad P(AB) = P(BA) = \tfrac23\cdot\tfrac13 = \tfrac29,\quad P(BB) = \tfrac19.$$
+These are nonnegative and sum to $9/9 = 1$. ✓ "A wins at least one" $= \{AA, AB, BA\}$:
+$$P = \tfrac49 + \tfrac29 + \tfrac29 = \tfrac89.$$
+(Or by complement: $1 - P(BB) = 1 - 1/9$.)
+
+The lesson: the sample-point method does **not** require equally likely points, only a correct probability for each one.
+:::
+
+## When the method breaks down
+
+The sample-point method is direct and powerful, but it is a bulldozer. Listing outcomes becomes cumbersome (24 orderings for 4 babies; 3,628,800 for 10) and error-prone: it is easy to describe the simple event wrongly or to miss points. Three things reduce the effort and the errors:
+
+- **orderliness** in listing (notice how the babies were listed in numerical order),
+- **computers** for brute-force enumeration (as in the R check above), and
+- the mathematical theory of **counting** (combinatorics), which lets us count points without listing them. That's the next section.
+
+## Practice problems
+
+**WMS 2.26.** A "wine expert" ranks three wines from best to worst but actually assigns ranks at random. One wine is much better than the others. What is the probability that the expert ranks the best wine no worse than second?
+
+::: {.callout-tip collapse="true"}
+## Solution
+Label the wines $W_1$ (the good one), $W_2$, $W_3$. A sample point is an ordering from best to worst; there are 6:
+$$W_1W_2W_3,\; W_1W_3W_2,\; W_2W_1W_3,\; W_3W_1W_2,\; W_2W_3W_1,\; W_3W_2W_1,$$
+each with probability $1/6$. $W_1$ is ranked first or second in the first four, so $P = 4/6 = 2/3$.
+:::
+
+**WMS 2.27.** Two vehicles each turn right (R), turn left (L), or continue straight (C). (a) List the sample points. Assuming they are equally likely, find (b) P(at least one car turns left); (c) P(at most one vehicle turns).
+
+::: {.callout-tip collapse="true"}
+## Solution
+(a) $S = \{CC, CR, CL, RC, RR, RL, LC, LR, LL\}$: 9 points, each $1/9$.
+
+(b) Points containing an L: $CL, RL, LC, LR, LL$, so $P = 5/9$.
+
+(c) "At most one turns" = no turn or exactly one turn: $CC$ plus $CR, CL, RC, LC$, so $P = 5/9$.
+:::
+
+**WMS 2.29.** Two jurors are selected at random from six prospective jurors (two women, four men). What is the probability that both are women?
+
+::: {.callout-tip collapse="true"}
+## Solution
+Label the women $W_1, W_2$ and the men $M_1,\dots,M_4$. A sample point is an unordered pair; listing them systematically gives 15 pairs (5 containing $W_1$, then 4 more containing $W_2$, then the 6 pairs of men). Only $\{W_1, W_2\}$ has both women, so $P = 1/15$.
+:::
+
+**WMS 2.31.** Four families each report whether their income exceeded the median. Let $A$ = at least two exceeded, $B$ = exactly two exceeded, $C$ = exactly one had income at or below the median. Find $P(A)$, $P(B)$, $P(C)$.
+
+::: {.callout-tip collapse="true"}
+## Solution
+Write E (exceeded) or N (not) for each family, e.g. ENNE. By the definition of the median each family has a 50–50 chance, so all $2^4 = 16$ sequences are equally likely.
+
+- Count sequences by the number of E's: 0 E's: 1; 1: 4; 2: 6; 3: 4; 4: 1.
+- $P(A) = (6 + 4 + 1)/16 = 11/16$.
+- $P(B) = 6/16 = 3/8$.
+- "Exactly one N" means exactly three E's: $P(C) = 4/16 = 1/4$.
+:::
+
+**WMS 2.33.** Two of six electronic systems are selected at random for testing. (a) If two of the six are defective, find P(at least one tested system is defective) and P(both defective). (b) Repeat if four of the six are defective.
+
+::: {.callout-tip collapse="true"}
+## Solution
+There are 15 equally likely unordered pairs (list them, or use $\binom62 = 15$ from §2.6).
+
+(a) Two defectives, four good. Pairs with no defective: pairs of good systems, of which there are 6. So P(at least one defective) $= 1 - 6/15 = 9/15 = .6$, and P(both defective) $= 1/15$.
+
+(b) Four defectives, two good. Only 1 pair has no defective, so P(at least one) $= 14/15$. Pairs of two defectives: 6, so P(both) $= 6/15 = 2/5$.
+:::
+
+**WMS 2.34.** Two stereo styles are in equal demand, and four customers each order one. Find P(all four prefer the same style).
+
+::: {.callout-tip collapse="true"}
+## Solution
+Each customer picks style 1 or 2 with probability 1/2, giving $2^4 = 16$ equally likely sequences. Only $1111$ and $2222$ have all four the same, so $P = 2/16 = 1/8$.
+:::
+
+## Further practice
+
+::: {.further}
+1. **WMS 2.25.** "All cars are either Volkswagens or not, so P(Volkswagen) = 1/2." What's wrong with this claim?
+2. **WMS 2.28.** Two of four equally qualified applicants (one of them from a minority group) are chosen at random. Find P(the minority applicant is selected).
+3. **WMS 2.30.** A divining-rod "expert" must pick which 2 of 4 cans contain water. If he is guessing, find P(he identifies both correctly).
+4. **WMS 2.32.** Three patients each choose one of three stations at random. Find P(each station receives a patient).
+
+::: {.callout-note collapse="true"}
+## Answers
+1. The two simple events (VW, not VW) are not equally likely; Volkswagens are a small fraction of registered cars. Equal-probability assignments must be justified, not assumed.
+2. 6 equally likely pairs, 3 include the minority applicant: $1/2$.
+3. 6 equally likely pairs, 1 correct: $1/6$.
+4. $3^3 = 27$ equally likely points; $3! = 6$ have one patient per station: $6/27 = 2/9$.
+:::
+:::

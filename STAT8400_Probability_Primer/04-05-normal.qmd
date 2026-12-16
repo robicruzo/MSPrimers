@@ -1,0 +1,398 @@
+# 4.5 The Normal Distribution
+
+```{r}
+#| include: false
+source("_common.R")
+```
+
+The normal distribution is the most widely used continuous distribution, with its familiar bell shape. It models measurement error, heights, test scores and fill volumes. It is also where sums and averages of almost anything end up (the Central Limit Theorem, Chapter 7).
+
+## Definition
+
+::: {.defn}
+[Definition 4.8 · Normal distribution]{.box-title}
+
+A random variable $Y$ has a **normal** distribution with parameters $-\infty < \mu < \infty$ and $\sigma > 0$ if
+$$f(y) = \frac{1}{\sigma\sqrt{2\pi}}\,e^{-(y-\mu)^2/(2\sigma^2)},\qquad-\infty < y < \infty.$$
+Notation: $Y\sim N(\mu, \sigma)$ or $Y\sim N(\mu, \sigma^2)$: "$Y$ is normally distributed with mean $\mu$ and standard deviation $\sigma$ (variance $\sigma^2$)." (Books disagree on which second parameter to write, so always say which you mean. R uses the **standard deviation**.)
+
+- **Support:** the whole real line.
+- **Normalizing constant:** $\dfrac{1}{\sigma\sqrt{2\pi}}$. **Kernel:** $e^{-(y-\mu)^2/(2\sigma^2)}$.
+- $\mu$ controls the **center** (location); $\sigma^2$ controls the **spread** (scale).
+:::
+
+```{r}
+#| label: f-normals
+#| fig-cap: "Normal densities. Changing μ slides the curve; changing σ stretches it, lower and wider, keeping the area at 1."
+#| fig-asp: 0.45
+#| fig-width: 7.5
+#| out-width: "85%"
+y <- seq(-8, 10, length.out = 800)
+d <- bind_rows(
+  data.frame(y = y, f = dnorm(y, 0, 1), lab = "N(0, 1)"),
+  data.frame(y = y, f = dnorm(y, 3, 1), lab = "N(3, 1)"),
+  data.frame(y = y, f = dnorm(y, 0, 2), lab = "N(0, 2²)"),
+  data.frame(y = y, f = dnorm(y, 3, 3), lab = "N(3, 3²)"))
+d$lab <- factor(d$lab, levels = unique(d$lab))
+ggplot(d, aes(y, f, colour = lab)) + geom_line(linewidth = 0.9) +
+  scale_colour_manual(values = c(ink, rust, sage, gold)) +
+  labs(y = "f(y)", colour = NULL)
+```
+
+::: {.thm}
+[Theorem 4.7 · Mean and variance of the normal]{.box-title}
+
+If $Y\sim N(\mu, \sigma^2)$, then
+$$E(Y) = \mu,\qquad V(Y) = \sigma^2.$$
+:::
+
+The normal is unusual in that its **parameters are its mean and variance**. That isn't true for most distributions: for the uniform, the parameters are the endpoints $\theta_1, \theta_2$, and the mean is $(\theta_1 + \theta_2)/2$.
+
+## The moment-generating function
+
+::: {.thm}
+[Theorem · MGF of the normal]{.box-title}
+
+If $Y\sim N(\mu, \sigma^2)$, then
+$$m(t) = \exp\!\left(\mu t + \frac{\sigma^2t^2}{2}\right),\qquad-\infty < t < \infty.$$
+:::
+
+**Derivation (WMS Example 4.16 + Exercise 4.138).** Start with $Y - \mu$, then shift.
+
+[Step 1.]{.step} Substitute $x = y - \mu$:
+$$m_{Y-\mu}(t) = E\left[e^{t(Y-\mu)}\right] = \int_{-\infty}^\infty\frac{1}{\sigma\sqrt{2\pi}}e^{tx - x^2/(2\sigma^2)}\,dx.$$
+
+[Step 2. Complete the square.]{.step} In the exponent,
+$$tx - \frac{x^2}{2\sigma^2} = -\frac{1}{2\sigma^2}\left(x^2 - 2\sigma^2tx\right) = -\frac{(x - \sigma^2t)^2}{2\sigma^2} + \frac{\sigma^2t^2}{2}.$$
+
+[Step 3. Recognize a density.]{.step}
+$$m_{Y-\mu}(t) = e^{\sigma^2t^2/2}\underbrace{\int_{-\infty}^\infty\frac{1}{\sigma\sqrt{2\pi}}e^{-(x - \sigma^2t)^2/(2\sigma^2)}\,dx}_{=\,1:\ \text{the }N(\sigma^2t,\ \sigma^2)\text{ density}} = e^{\sigma^2t^2/2}.$$
+This is "integrating like a statistician": once the integrand is a known density's **kernel** times its **normalizing constant**, the integral is 1, with no calculus required.
+
+[Step 4. Shift back.]{.step} $Y = (Y - \mu) + \mu$, and adding a constant multiplies the MGF by $e^{\mu t}$:
+$$m_Y(t) = e^{\mu t}\,e^{\sigma^2t^2/2} = e^{\mu t + \sigma^2t^2/2}.$$
+
+**Moments from the MGF.** $m'(t) = (\mu + \sigma^2t)\,m(t)$, so $E(Y) = m'(0) = \mu$. Then $m''(t) = \left[\sigma^2 + (\mu + \sigma^2t)^2\right]m(t)$, so $E(Y^2) = \sigma^2 + \mu^2$ and $V(Y) = \sigma^2$. This proves Theorem 4.7.
+
+## Properties of the normal distribution
+
+::: {.keyidea}
+[Shape]{.box-title}
+
+- **Unimodal and symmetric** about $\mu$; mean = median = mode = $\mu$.
+- Highest point: $f(\mu) = \dfrac{1}{\sigma\sqrt{2\pi}}$ (WMS 4.78).
+- **Inflection points** at $\mu\pm\sigma$ (WMS 4.79): the curve switches from concave down to concave up exactly one SD from the center. That's where you can "see" $\sigma$ on a bell curve.
+- Tails extend forever, but thin out very fast.
+:::
+
+::: {.keyidea}
+[The empirical rule (68–95–99.7)]{.box-title}
+
+For any normal distribution:
+
+- about **68%** of the probability lies within $1\sigma$ of the mean;
+- about **95%** within $2\sigma$;
+- about **99.7%** within $3\sigma$.
+
+(Exactly: 0.6827, 0.9545, 0.9973.)
+:::
+
+::: {.example}
+[Example 1 · Class notes: SAT scores]{.box-title}
+
+SAT scores are approximately normal with mean 1000 and standard deviation 200. Fill in the blanks.
+
+[Solution]{.solution-label}
+
+- About 68% of students score between **800** and **1200** ($1000\pm200$).
+- About 95% score between **600** and **1400** ($1000\pm2\cdot200$).
+- About 99.7% score between **400** and **1600** ($1000\pm3\cdot200$).
+:::
+
+```{r}
+#| label: f-empirical
+#| fig-cap: "The empirical rule for SAT scores, N(1000, 200²): about 68%, 95% and 99.7% of the area lies within 1, 2 and 3 standard deviations of the mean."
+#| fig-asp: 0.42
+#| fig-width: 7.5
+#| out-width: "85%"
+y <- seq(300, 1700, length.out = 900); d <- data.frame(y = y, f = dnorm(y, 1000, 200))
+ggplot(d, aes(y, f)) +
+  geom_area(data = subset(d, abs(y - 1000) <= 600), fill = ink, alpha = .12) +
+  geom_area(data = subset(d, abs(y - 1000) <= 400), fill = ink, alpha = .18) +
+  geom_area(data = subset(d, abs(y - 1000) <= 200), fill = ink, alpha = .28) +
+  geom_line(colour = ink, linewidth = 1) +
+  annotate("text", x = 1000, y = 0.0009, label = "68%", colour = "white", fontface = "bold") +
+  annotate("text", x = 1310, y = 0.00042, label = "95%", colour = ink) +
+  annotate("text", x = 1560, y = 0.00022, label = "99.7%", colour = ink) +
+  scale_x_continuous(breaks = seq(400, 1600, 200)) + labs(x = "SAT score", y = "f(y)")
+```
+
+## Computing normal probabilities
+
+To find $P(a\le Y\le b)$ we'd need
+$$\int_a^b\frac{1}{\sigma\sqrt{2\pi}}e^{-(y-\mu)^2/(2\sigma^2)}\,dy = \;?$$
+This integral **has no closed form**: no combination of elementary functions has this derivative. So there are two options:
+
+1. **Standardize** and use a table of standard normal probabilities.
+2. Use **software** or a calculator (more accurate): `pnorm()` in R, `normalcdf` on a TI-84.
+
+### The standard normal $Z$
+
+::: {.defn}
+[Definition · Standard normal distribution]{.box-title}
+
+The normal distribution with $\mu = 0$ and $\sigma^2 = 1$ is the **standard normal**, written $Z\sim N(0, 1)$. Its density and CDF get special symbols:
+$$\phi(z) = \frac{1}{\sqrt{2\pi}}e^{-z^2/2},\qquad\Phi(z) = P(Z\le z) = \int_{-\infty}^z\phi(u)\,du.$$
+:::
+
+Every normal can be converted to $Z$ by **standardizing**: subtract the mean, divide by the SD.
+
+::: {.example}
+[Example 2 · Class notes: standardizing gives mean 0 and variance 1]{.box-title}
+
+Let $Y\sim N(\mu, \sigma^2)$ and $Z = \dfrac{Y - \mu}{\sigma}$. Show that (1) $E(Z) = 0$ and (2) $V(Z) = 1$.
+
+[Solution]{.solution-label}
+
+$Z = \frac1\sigma Y - \frac\mu\sigma$ is a linear function $aY + b$ with $a = 1/\sigma$, $b = -\mu/\sigma$.
+
+**(1)** $E(Z) = \dfrac1\sigma E(Y) - \dfrac\mu\sigma = \dfrac\mu\sigma - \dfrac\mu\sigma = 0.$
+
+**(2)** $V(Z) = \dfrac{1}{\sigma^2}V(Y) = \dfrac{\sigma^2}{\sigma^2} = 1.$
+
+This holds for **any** $\mu$ and $\sigma$, and in fact for any distribution with a mean and variance. What's special about the normal is that $Z$ is again **normal**. The MGF shows it: $m_Z(t) = e^{-\mu t/\sigma}m_Y(t/\sigma) = e^{-\mu t/\sigma}e^{\mu t/\sigma + \sigma^2t^2/(2\sigma^2)} = e^{t^2/2}$, the $N(0, 1)$ MGF.
+:::
+
+::: {.thm}
+[Theorem · Standardizing a normal]{.box-title}
+
+If $Y\sim N(\mu, \sigma^2)$, then
+$$Z = \frac{Y - \mu}{\sigma}\sim N(0, 1),\qquad\text{so}\qquad P(a\le Y\le b) = P\left(\frac{a - \mu}{\sigma}\le Z\le\frac{b - \mu}{\sigma}\right) = \Phi\!\left(\frac{b - \mu}{\sigma}\right) - \Phi\!\left(\frac{a - \mu}{\sigma}\right).$$
+More generally, any linear function $aY + b$ of a normal is normal: $N(a\mu + b,\ a^2\sigma^2)$.
+:::
+
+### Z-scores
+
+Values $z = (y - \mu)/\sigma$ are **z-scores**: distances from the mean in standard-deviation units.
+
+- Observations **below** the mean have a **negative** z-score; those **above** have a **positive** one.
+- $|z| > 2$ is usually considered **unusual** (outside the middle 95%).
+- Nearly all z-scores fall between **−3 and 3**, by the empirical rule.
+
+By symmetry of the normal:
+
+- Z is centered at **0**, and $P(Z > 0) = P(Z < 0) = 0.5$.
+- $P(Z > z) = P(Z < -z)$.
+
+Other useful identities for table work:
+
+- $P(Z < z) = 1 - P(Z > z)$ (complement rule).
+- $P(a < Z < b) = P(Z > a) - P(Z > b)$.
+
+### Using the table
+
+::: {.callout-important}
+## WMS's table gives right-tail areas
+Table 4 (Appendix 3, p. 848) gives $A(z) = P(Z > z)$ for $z\ge0$: the area in the **right tail**. (Many other books tabulate $\Phi(z) = P(Z\le z)$ instead. Check which kind of table you have before using it.) Find the row for the first decimal of $z$ and the column for the second: $A(1.73)$ is row 1.7, column .03, giving $0.0418$. For negative $z$ use symmetry, $P(Z < -z) = A(z)$.
+:::
+
+```{r}
+#| label: f-tail
+#| fig-cap: "The area the WMS table reports: A(z) = P(Z > z), the right tail. Shown for z = 1.73, where A = 0.0418."
+#| fig-asp: 0.38
+#| fig-width: 7
+#| out-width: "75%"
+z <- seq(-3.5, 3.5, length.out = 800); d <- data.frame(z = z, f = dnorm(z))
+ggplot(d, aes(z, f)) + geom_area(data = subset(d, z >= 1.73), fill = rust, alpha = .45) +
+  geom_line(colour = ink, linewidth = 1) +
+  annotate("text", x = 2.45, y = 0.07, label = "A(1.73) = .0418", colour = rust, hjust = 0) +
+  geom_vline(xintercept = 1.73, linetype = 2, colour = rust) + labs(y = "φ(z)")
+```
+
+::: {.example}
+[Example 3 · WMS Example 4.8: standard normal probabilities]{.box-title}
+
+Find (a) $P(Z > 2)$; (b) $P(-2\le Z\le2)$; (c) $P(0\le Z\le1.73)$.
+
+[Solution]{.solution-label}
+
+**(a)** Directly from the table: $A(2.00) = 0.0228$.
+
+**(b)** By symmetry the two tails are equal: $1 - 2(0.0228) = 0.9544$ (the "95%" of the empirical rule).
+
+**(c)** $P(Z > 0) - P(Z > 1.73) = 0.5 - 0.0418 = 0.4582$.
+:::
+
+::: {.example}
+[Example 4 · Class notes: fries at McDonald's]{.box-title}
+
+The number of fries in a medium order is approximately normal with $\mu = 50$ and $\sigma = 8$. (a) What's the probability an order contains between 55 and 65 fries? (b) Between 30 and 40? (c) The probability of at least $y_0$ fries is 0.4. Find $y_0$ (and its z-score $z_0$).
+
+[Solution]{.solution-label}
+
+**(a)** Standardize both endpoints:
+$$z_1 = \frac{55 - 50}{8} = 0.625\approx0.63,\qquad z_2 = \frac{65 - 50}{8} = 1.875\approx1.88.$$
+Both are above the mean, so subtract right tails:
+$$P(55 < Y < 65) = A(0.63) - A(1.88) = 0.2643 - 0.0301 = 0.2342.$$
+(R, without rounding $z$: $0.2356$.)
+
+**(b)** $z_1 = (30 - 50)/8 = -2.5$, $z_2 = (40 - 50)/8 = -1.25$. Both are below the mean; by symmetry this equals $P(1.25 < Z < 2.5)$:
+$$P(30 < Y < 40) = A(1.25) - A(2.50) = 0.1056 - 0.0062 = 0.0994.$$
+
+**(c)** This works the table **backwards**: find the $z_0$ whose right-tail area is $0.4$. Search the *body* of the table for 0.4000. The closest entry is $A(0.25) = 0.4013$, so $z_0\approx0.25$ (R: $0.2533$). Then un-standardize:
+$$y_0 = \mu + z_0\sigma = 50 + 0.25(8) = 52\text{ fries}.$$
+The top 40% of orders have at least about 52 fries.
+:::
+
+```{r}
+#| echo: true
+pnorm(65, mean = 50, sd = 8) - pnorm(55, mean = 50, sd = 8)   # (a)
+pnorm(40, 50, 8) - pnorm(30, 50, 8)                           # (b)
+qnorm(0.4, lower.tail = FALSE)                                # (c) z0
+qnorm(0.4, mean = 50, sd = 8, lower.tail = FALSE)             # (c) y0
+```
+
+| Task | R | TI-84 |
+|:---|:---|:---|
+| $P(a < Y < b)$ | `pnorm(b, mu, sigma) - pnorm(a, mu, sigma)` | `normalcdf(a, b, mu, sigma)` |
+| $P(Y > a)$ | `pnorm(a, mu, sigma, lower.tail = FALSE)` | `normalcdf(a, 1E99, mu, sigma)` |
+| value with area $p$ to the left | `qnorm(p, mu, sigma)` | `invNorm(p, mu, sigma)` |
+| density height $f(y)$ | `dnorm(y, mu, sigma)` | `normalpdf(y, mu, sigma)` |
+
+::: {.example}
+[Example 5 · WMS Example 4.9: entrance exam scores]{.box-title}
+
+Scores are normal with mean 75 and SD 10. What fraction lies between 80 and 90?
+
+[Solution]{.solution-label}
+
+$z_1 = (80 - 75)/10 = 0.5$, $z_2 = (90 - 75)/10 = 1.5$, so the fraction is $A(0.5) - A(1.5) = 0.3085 - 0.0668 = 0.2417$.
+:::
+
+## Practice problems
+
+**WMS 4.58.** Use the table to find: (a) $P(0\le Z\le1.2)$; (b) $P(-0.9\le Z\le0)$; (c) $P(0.3\le Z\le1.56)$; (d) $P(-0.2\le Z\le0.2)$; (e) $P(-1.56\le Z\le-0.2)$.
+
+::: {.callout-tip collapse="true"}
+## Solution
+**(a)** $0.5 - A(1.2) = 0.5 - 0.1151 = 0.3849$.
+
+**(b)** By symmetry, $P(0\le Z\le0.9) = 0.5 - 0.1841 = 0.3159$.
+
+**(c)** $A(0.3) - A(1.56) = 0.3821 - 0.0594 = 0.3227$.
+
+**(d)** $1 - 2A(0.2) = 1 - 2(0.4207) = 0.1586$.
+
+**(e)** By symmetry, $P(0.2\le Z\le1.56) = A(0.2) - A(1.56) = 0.4207 - 0.0594 = 0.3613$.
+
+Always sketch the curve and shade first; it tells you whether to add, subtract or double.
+:::
+
+**WMS 4.59.** Find $z_0$ such that (a) $P(Z > z_0) = 0.5$; (b) $P(Z < z_0) = 0.8643$; (c) $P(-z_0 < Z < z_0) = 0.90$; (d) $P(-z_0 < Z < z_0) = 0.99$.
+
+::: {.callout-tip collapse="true"}
+## Solution
+**(a)** $z_0 = 0$ (half the area is on each side).
+
+**(b)** The right tail is $1 - 0.8643 = 0.1357$. The table gives $A(1.10) = 0.1357$, so $z_0 = 1.10$.
+
+**(c)** Each tail has $0.05$: $A(z_0) = 0.05$ gives $z_0 = 1.645$ (between 1.64 and 1.65).
+
+**(d)** Each tail has $0.005$: $z_0 = 2.576$ (about 2.58 from the table). These are the familiar 90% and 99% critical values.
+:::
+
+**WMS 4.63.** Apple-juice fills are normal with mean 16 oz and SD 1 oz. What proportion of bottles get more than 17 oz?
+
+::: {.callout-tip collapse="true"}
+## Solution
+$z = (17 - 16)/1 = 1$, so $P(Y > 17) = A(1.00) = 0.1587$. About 16% of bottles are overfilled by more than an ounce.
+:::
+
+**WMS 4.64–4.65.** Weekly maintenance costs are normal with mean \$400 and SD \$20. (a) If \$450 is budgeted, what's the probability costs exceed the budget? (b) How much should be budgeted so the budget is exceeded with probability only 0.1?
+
+::: {.callout-tip collapse="true"}
+## Solution
+**(a)** $z = (450 - 400)/20 = 2.5$, so $P(Y > 450) = A(2.5) = 0.0062$.
+
+**(b)** We need $A(z_0) = 0.10$, so $z_0 = 1.28$ (table: $A(1.28) = 0.1003$). The budget should be $400 + 1.28(20) = \$425.60$.
+:::
+
+**WMS 4.66–4.67.** Bearing diameters are normal with mean 3.0005 in and SD 0.0010 in. Specifications are $3.000\pm0.0020$ in. (a) What fraction is scrap? (b) What mean minimizes scrap?
+
+::: {.callout-tip collapse="true"}
+## Solution
+**(a)** The limits are 2.998 and 3.002. Their z-scores are $(2.998 - 3.0005)/0.001 = -2.5$ and $(3.002 - 3.0005)/0.001 = 1.5$. Scrap is either tail:
+$$P(Z < -2.5) + P(Z > 1.5) = A(2.5) + A(1.5) = 0.0062 + 0.0668 = 0.0730.$$
+
+**(b)** Center the process: $\mu = 3.000$. Then both limits sit at $z = \pm2$, and scrap is $2A(2) = 0.0456$. By symmetry, any shift off-center loses more on the near side than it gains on the far side.
+:::
+
+**WMS 4.68–4.70.** GPAs are normal with mean 2.4 and SD 0.8. (a) What fraction exceed 3.0? (b) Students below 1.9 are dropped: what percentage is that? (c) If three students are chosen at random, what's the probability that all three exceed 3.0?
+
+::: {.callout-tip collapse="true"}
+## Solution
+**(a)** $z = (3.0 - 2.4)/0.8 = 0.75$; $A(0.75) = 0.2266$.
+
+**(b)** $z = (1.9 - 2.4)/0.8 = -0.625\approx-0.63$; $P(Z < -0.63) = A(0.63) = 0.2643$, about 26% (R: 26.6%).
+
+**(c)** Independent students: $0.2266^3 = 0.0116$.
+:::
+
+**WMS 4.71.** Wire resistances must be between 0.12 and 0.14 ohm. Company A's are normal with mean 0.13 and SD 0.005. (a) What's the probability a wire meets the specification? (b) What's the probability all four wires in a system do?
+
+::: {.callout-tip collapse="true"}
+## Solution
+**(a)** The limits are $z = \pm2$: $1 - 2(0.0228) = 0.9544$.
+
+**(b)** $0.9544^4 = 0.8297$. Even a 95% pass rate per wire leaves a 1-in-6 chance that a system has a bad wire.
+:::
+
+**WMS 4.74.** Exam scores are normal with mean 78 and **variance** 36 (so $\sigma = 6$). (a) $P(\text{score} > 72)$? (b) Minimum score for the top 10% (an A)? (c) Passing cutoff if only the top 28.1% pass? (d) What proportion score at least 5 points above the score that cuts off the lowest 25%? (f) Given a score above 72, what's the probability it's above 84?
+
+::: {.callout-tip collapse="true"}
+## Solution
+**(a)** $z = (72 - 78)/6 = -1$; $P(Z > -1) = 1 - A(1) = 0.8413$.
+
+**(b)** $A(z_0) = 0.10\Rightarrow z_0 = 1.28$: $78 + 1.28(6) = 85.68$.
+
+**(c)** $A(z_0) = 0.281\Rightarrow z_0 = 0.58$: $78 + 0.58(6) = 81.48$.
+
+**(d)** The 25th percentile has $z = -0.67$: $78 - 0.67(6) = 73.98$. Five points above is 78.98, with $z = 0.163$; $P(Z > 0.16) = 0.4364$ (R: 0.4369).
+
+**(f)** $\dfrac{P(Y > 84)}{P(Y > 72)} = \dfrac{A(1)}{1 - A(1)} = \dfrac{0.1587}{0.8413} = 0.1886$.
+
+Watch the wording "variance 36": using $\sigma = 36$ is the classic slip.
+:::
+
+**WMS 4.139.** $Y\sim N(\mu, \sigma^2)$ has MGF $m(t) = e^{\mu t + \sigma^2t^2/2}$. Use $m_{aY+b}(t) = e^{bt}m_Y(at)$ to find the MGF of $X = -3Y + 4$. What's the distribution of $X$, and why?
+
+::: {.callout-tip collapse="true"}
+## Solution
+$$m_X(t) = e^{4t}m_Y(-3t) = e^{4t}e^{-3\mu t + 9\sigma^2t^2/2} = e^{(4 - 3\mu)t + (9\sigma^2)t^2/2}.$$
+That's the MGF of a normal with mean $4 - 3\mu$ and variance $9\sigma^2$. By **uniqueness of MGFs**, $X\sim N(4 - 3\mu,\ 9\sigma^2)$.
+:::
+
+## Further practice
+
+::: {.further}
+1. **WMS 4.61.** What is the median of $N(\mu, \sigma^2)$?
+2. **WMS 4.62.** For $Z\sim N(0, 1)$, find $P(Z^2 < 1)$ and $P(Z^2 < 3.84146)$.
+3. **WMS 4.72.** Prime-rate forecasts are normal with mean 7% and SD 2.6%. P(a random analyst's forecast exceeds 11%)? P(it's below 9%)?
+4. **WMS 4.73.** Fabric bolt widths are normal with mean 950 mm and SD 10 mm. Find P(947 to 958 mm), and the $C$ with $P(\text{width} < C) = 0.8531$.
+5. **WMS 4.75–4.76.** Soft-drink fills have SD 0.3 oz. Set $\mu$ so 8-oz cups overflow only 1% of the time. Then find the largest $\sigma$ that keeps fills within 1 oz of the mean with probability at least 0.95.
+6. **WMS 4.77.** SAT math is $N(480, 100^2)$ and ACT math is $N(18, 6^2)$. What percentage score below 550 on the SAT? What's the comparable ACT score?
+7. **WMS 4.78–4.79.** Show that the normal density peaks at $y = \mu$ with height $1/(\sigma\sqrt{2\pi})$, and has inflection points at $\mu\pm\sigma$.
+8. **WMS 4.138.** Starting from $m_{Y-\mu}(t) = e^{\sigma^2t^2/2}$, find $m_Y(t)$ and differentiate it to show $E(Y) = \mu$ and $V(Y) = \sigma^2$.
+
+::: {.callout-note collapse="true"}
+## Answers
+1. $\mu$, by symmetry.
+2. $P(-1 < Z < 1) = 0.6827$; $P(|Z| < 1.96) = 0.95$ ($\sqrt{3.84146} = 1.96$). That's a preview: $Z^2$ has a $\chi^2_1$ distribution (§4.6).
+3. $z = 1.54$: $0.0618$. $z = 0.77$: $1 - 0.2206 = 0.7794$.
+4. $z = -0.3$ to $0.8$: $1 - 0.3821 - 0.2119 = 0.4060$. $A(z) = 0.1469\Rightarrow z = 1.05$, so $C = 960.5$ mm.
+5. $\mu = 8 - 2.33(0.3) = 7.30$ oz. $1/\sigma\ge1.96\Rightarrow\sigma\le0.510$ oz.
+6. $z = 0.7$: $1 - 0.2420 = 75.8\%$. ACT: $18 + 0.7(6) = 22.2$.
+7. $f'(y) = -\frac{y - \mu}{\sigma^2}f(y) = 0$ only at $y = \mu$, a maximum, with $f(\mu) = 1/(\sigma\sqrt{2\pi})$. $f''(y) = \left[\frac{(y-\mu)^2}{\sigma^4} - \frac{1}{\sigma^2}\right]f(y)$, which changes sign at $(y - \mu)^2 = \sigma^2$, i.e. $y = \mu\pm\sigma$.
+8. $m_Y(t) = e^{\mu t}e^{\sigma^2t^2/2}$; the moments are worked in [the MGF section above](#the-moment-generating-function).
+:::
+:::

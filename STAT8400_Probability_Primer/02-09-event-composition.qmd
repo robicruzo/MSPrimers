@@ -1,0 +1,190 @@
+# 2.9 The Event-Composition Method
+
+```{r}
+#| include: false
+source("_common.R")
+```
+
+The sample-point method builds an event *from the bottom up*, one point at a time. The **event-composition method** works *from the top down*: express the event of interest as unions, intersections, and complements of simpler events whose probabilities we already know, and then apply the laws of probability. It's the method you will use most often, frequently without noticing.
+
+::: {.thm}
+[The event-composition method (summary)]{.box-title}
+
+1. **Define the experiment.**
+2. **Visualize the nature of the sample points.** Write down a few to clarify your thinking.
+3. **Express the event of interest $A$ as a composition of other events** using unions, intersections and complements. Make certain the composition contains *exactly* the same sample points as $A$. (Be careful!)
+4. **Apply the identities and laws of probability** to find $P(A)$: set algebra, the complement and additive laws, and (from §2.7–2.10) the multiplicative law, the law of total probability and Bayes' rule.
+:::
+
+::: {.callout-warning}
+## The step that goes wrong
+Step 3 is where nearly all errors happen. Many compositions *look* equivalent to $A$ but aren't. Always test your composition on a couple of specific sample points: does each point in $A$ belong to the composition, and vice versa? The trick is to pick a composition for which every probability in step 4 is known; mutually exclusive pieces simplify the additive law, and independent pieces simplify the multiplicative law.
+:::
+
+You do **not** need to memorize these steps. Some students find the scaffold helpful, others don't. What matters is the habit of translating words into set operations before calculating.
+
+## Examples
+
+::: {.example}
+[Example 1 · Worksheet p. 22: at least one spade, revisited]{.box-title}
+
+What is the probability of at least one spade in a 5-card poker hand?
+
+[Solution]{.solution-label}
+
+[Steps 1–2.]{.step} The experiment is dealing 5 cards; a sample point is a set of 5 cards, e.g. {A♠, 7♥, 7♣, J♦, 2♠}.
+
+[Step 3. Compose.]{.step} $A$ = "at least one spade". Its complement is $\bar A$ = "no spades", a single, easy-to-count event.
+
+[Step 4. Apply the complement law.]{.step}
+$$P(A) = 1 - P(\bar A) = 1 - \frac{\binom{39}{5}}{\binom{52}{5}} = 1 - \frac{575{,}757}{2{,}598{,}960} \approx 1 - 0.2215 = 0.7785.$$
+
+Notice how much simpler this is than adding P(exactly 1 spade) + ... + P(exactly 5 spades). Phrases like "at least one" are a signal to compose with the complement.
+:::
+
+::: {.example}
+[Example 2 · Worksheet p. 22: physical therapist or chiropractor]{.box-title}
+
+Among a group of injured patients, 28% visit both a physical therapist and a chiropractor, and 8% visit neither. The probability of visiting a physical therapist exceeds the probability of visiting a chiropractor by 0.16. Find the probability that a randomly selected patient visits a physical therapist.
+
+[Solution]{.solution-label}
+
+[Step 1. Name the events.]{.step} Let $T$ = visits a physical therapist and $C$ = visits a chiropractor. We know
+$$P(T\cap C) = .28,\qquad P(\bar T\cap \bar C) = .08,\qquad P(T) = P(C) + .16.$$
+
+[Step 2. Compose.]{.step} "Neither" is the complement of "at least one" (DeMorgan): $\bar T\cap\bar C = \overline{T\cup C}$. So
+$$P(T\cup C) = 1 - .08 = .92.$$
+
+[Step 3. Apply the additive law.]{.step}
+$$P(T\cup C) = P(T) + P(C) - P(T\cap C) \;\Longrightarrow\; .92 = P(T) + P(C) - .28 \;\Longrightarrow\; P(T) + P(C) = 1.20.$$
+
+[Step 4. Solve the system.]{.step} With $P(T) - P(C) = .16$, adding the two equations gives $2P(T) = 1.36$, so
+$$P(T) = 0.68.$$
+(And $P(C) = 0.52$. Check: $.68 + .52 - .28 = .92$ ✓.)
+:::
+
+```{r}
+#| label: f-ptchiro
+#| fig-cap: "The completed Venn diagram for the patients: T only .40, both .28, C only .24, neither .08."
+#| fig-asp: 0.55
+#| out-width: "55%"
+venn2("none", NULL, "T", "C") +
+  annotate("text", x = c(-1, 0, 1, 1.9), y = c(0, 0, 0, -1.25), label = c(".40", ".28", ".24", "neither .08"),
+           family = "serif", size = 5)
+```
+
+::: {.example}
+[Example 3 · WMS Example 2.18: birthdays]{.box-title}
+
+For 20 randomly chosen people, P(all birthdays different) = .5886 (§2.6). Let $B$ = at least one pair shares a birthday. Find $P(B)$.
+
+[Solution]{.solution-label}
+
+$B$ is the set of all sample points *not* in $A$ = "all different", so $B = \bar A$ and $P(B) = 1 - .5886 = .4114$.
+:::
+
+::: {.example}
+[Example 4 · WMS Example 2.22: the color-blind monkey]{.box-title}
+
+A monkey tosses a red, a black and a white ball into boxes of the same three colors, one ball per box, at random. Find P(no color matches) and P(exactly one match).
+
+[Solution]{.solution-label}
+
+[Compose.]{.step} Let $A_1, A_2, A_3$ = a match occurs in the red, black, white box. "At least one match" is $A_1\cup A_2\cup A_3$, and "no match" is its complement.
+
+[Probabilities of the pieces.]{.step} There are $3! = 6$ equally likely ways to place the balls. If the red box is required to match, the other two balls can go in $2! = 2$ ways, so $P(A_i) = 2/6 = 1/3$. If two boxes match, the third must too, so $P(A_i\cap A_j) = P(A_1\cap A_2\cap A_3) = 1/6$.
+
+[Inclusion–exclusion.]{.step}
+$$P(A_1\cup A_2\cup A_3) = 3\cdot\tfrac13 - 3\cdot\tfrac16 + \tfrac16 = 1 - \tfrac12 + \tfrac16 = \tfrac23,$$
+so $P(\text{no match}) = 1 - \tfrac23 = \tfrac13$.
+
+[Exactly one match.]{.step} With 3 boxes, the number of matches is 0, 1 or 3 (two matches force the third). P(3 matches) $= 1/6$, so P(exactly one) $= 1 - \tfrac13 - \tfrac16 = \tfrac12$.
+
+This is the random-babies problem with 3 babies instead of 4.
+:::
+
+::: {.callout-note}
+## More event-composition examples
+WMS Examples 2.17, 2.19, 2.20 and 2.21 compose events with *intersections* and use the multiplicative law. They appear on the [next page](02-07-conditional.qmd), right after conditional probability.
+:::
+
+## Bounding probabilities
+
+The laws also tell us what is *possible*. Since $P(A\cup B)\le 1$, the additive law gives
+$$P(A\cap B) = P(A) + P(B) - P(A\cup B) \;\ge\; P(A) + P(B) - 1,$$
+and since $A\cap B\subset A$ and $A\cap B\subset B$, $P(A\cap B)\le\min\{P(A),P(B)\}$. Together:
+
+$$
+\max\{0,\; P(A)+P(B)-1\} \;\le\; P(A\cap B) \;\le\; \min\{P(A), P(B)\}.
+$$
+
+The lower bound is a simple form of the **Bonferroni inequality** (WMS 2.104).
+
+## Practice problems
+
+**WMS 2.93.** $P(A) = .2$, $P(B) = .3$, $P(A\cup B) = .4$. Find (a) $P(A\cap B)$; (b) $P(\bar A\cup\bar B)$; (c) $P(\bar A\cap\bar B)$.
+
+::: {.callout-tip collapse="true"}
+## Solution
+(a) Rearranging the additive law: $P(A\cap B) = .2 + .3 - .4 = .1$.
+(b) DeMorgan: $\bar A\cup\bar B = \overline{A\cap B}$, so $1 - .1 = .9$.
+(c) DeMorgan: $\bar A\cap\bar B = \overline{A\cup B}$, so $1 - .4 = .6$.
+:::
+
+**WMS 2.94.** A smoke detector system has devices A and B. If smoke is present, A detects it with probability .95, B with .90, and both with .88. Find P(smoke is detected) and P(smoke goes undetected).
+
+::: {.callout-tip collapse="true"}
+## Solution
+Detected means $A\cup B$: $.95 + .90 - .88 = .97$. Undetected is the complement: $1 - .97 = .03$.
+:::
+
+**WMS 2.86.** Suppose $P(A) = .8$ and $P(B) = .7$. (a) Is $P(A\cap B) = .1$ possible? (b) What is the smallest possible $P(A\cap B)$? (c) Is $P(A\cap B) = .77$ possible? (d) What is the largest possible $P(A\cap B)$?
+
+::: {.callout-tip collapse="true"}
+## Solution
+Using the bounds above: $\max\{0, .8 + .7 - 1\} = .5 \le P(A\cap B)\le \min\{.8, .7\} = .7$.
+
+(a) No: then $P(A\cup B) = .8 + .7 - .1 = 1.4 > 1$. (b) $.5$. (c) No: $A\cap B\subset B$ forces $P(A\cap B)\le .7$. (d) $.7$ (when $B\subset A$).
+:::
+
+**WMS 2.88.** Suppose $P(A) = .6$ and $P(B) = .3$. Answer the same four questions with $.1$ and $.7$ in place of $.1$ and $.77$.
+
+::: {.callout-tip collapse="true"}
+## Solution
+Now $\max\{0, .9 - 1\} = 0\le P(A\cap B)\le .3$.
+
+(a) Yes, $.1$ lies in $[0, .3]$. (b) $0$ (the events can be mutually exclusive). (c) No, $.7 > .3 = P(B)$. (d) $.3$.
+:::
+
+**WMS 2.91.** Can $A$ and $B$ be mutually exclusive if $P(A) = .4$ and $P(B) = .7$? If $P(A) = .4$ and $P(B) = .3$?
+
+::: {.callout-tip collapse="true"}
+## Solution
+If mutually exclusive, $P(A\cup B) = P(A) + P(B)$, which must be $\le 1$. With $.4 + .7 = 1.1 > 1$: **no**. With $.4 + .3 = .7\le 1$: **yes**, it's possible (though not guaranteed).
+:::
+
+**WMS 2.149(a, b).** In a group of people, 20% have symptom A alone, 30% symptom B alone, 10% both, and the rest neither. Find P(neither) and P(at least one symptom).
+
+::: {.callout-tip collapse="true"}
+## Solution
+The four Venn regions sum to 1: P(neither) $= 1 - .2 - .3 - .1 = .4$, and P(at least one) $= 1 - .4 = .6$. (Part (c), a conditional probability, is solved on the next page.)
+:::
+
+## Further practice
+
+::: {.further}
+1. **WMS 2.84.** If $P(A_1\cap A_2) = P(A_1\cap A_3) = 0$ but $P(A_2\cap A_3)\ne 0$, show that P(at least one $A_i$) $= P(A_1)+P(A_2)+P(A_3) - P(A_2\cap A_3)$.
+2. **WMS 2.87 & 2.89.** Find the smallest and largest possible $P(A\cap B)$ when $P(A)+P(B) > 1$, and when $P(A) + P(B) < 1$.
+3. **WMS 2.104–2.105.** Prove $P(A\cap B)\ge 1 - P(\bar A) - P(\bar B)$, and use it to bound P(landing safely on both of two jumps) when each jump has injury probability .05.
+4. **WMS 2.106.** If $A$ and $B$ are equally likely and $P(A\cap B)$ must be at least .98, how large must $P(A)$ be?
+5. **WMS 2.131.** Prove that $P(A\,\triangle\,B) = P(A) + P(B) - 2P(A\cap B)$, where $A\triangle B$ = exactly one of $A$, $B$ occurs.
+
+::: {.callout-note collapse="true"}
+## Answers
+1. Inclusion–exclusion for three events with the zero intersections (and hence a zero triple intersection) removed.
+2. If $P(A)+P(B)>1$: smallest $P(A)+P(B)-1$, largest $\min\{P(A),P(B)\}$. If $<1$: smallest $0$, largest $\min\{P(A),P(B)\}$.
+3. $\ge 1 - .05 - .05 = .90$.
+4. $2P(A) - 1 \ge .98$, so $P(A)\ge .99$.
+5. Write $A\triangle B = (A\cap\bar B)\cup(\bar A\cap B)$ (disjoint) and use $P(A\cap\bar B) = P(A) - P(A\cap B)$.
+:::
+:::

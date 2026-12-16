@@ -1,0 +1,2251 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en"><head>
+
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.6.42">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+
+<title>Final Exam Practice Problems Bank – Probability, Step by Step</title>
+<style>
+code{white-space: pre-wrap;}
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: min(4vw, 1.5em);}
+div.column{flex: auto; overflow-x: auto;}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+</style>
+
+
+<script src="site_libs/quarto-nav/quarto-nav.js"></script>
+<script src="site_libs/quarto-nav/headroom.min.js"></script>
+<script src="site_libs/clipboard/clipboard.min.js"></script>
+<script src="site_libs/quarto-search/autocomplete.umd.js"></script>
+<script src="site_libs/quarto-search/fuse.min.js"></script>
+<script src="site_libs/quarto-search/quarto-search.js"></script>
+<meta name="quarto:offset" content="./">
+<link href="./05-final-speedrun.html" rel="next">
+<link href="./05-final-primer.html" rel="prev">
+<script src="site_libs/quarto-html/quarto.js"></script>
+<script src="site_libs/quarto-html/popper.min.js"></script>
+<script src="site_libs/quarto-html/tippy.umd.min.js"></script>
+<script src="site_libs/quarto-html/anchor.min.js"></script>
+<link href="site_libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="site_libs/quarto-html/quarto-syntax-highlighting-38819cdb9cf6e2fcc9343c406aab1b58.css" rel="stylesheet" class="quarto-color-scheme" id="quarto-text-highlighting-styles">
+<link href="site_libs/quarto-html/quarto-syntax-highlighting-dark-373037fe2ef8dbcbedfb555a61f1fb86.css" rel="stylesheet" class="quarto-color-scheme quarto-color-alternate" id="quarto-text-highlighting-styles">
+<script src="site_libs/bootstrap/bootstrap.min.js"></script>
+<link href="site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="site_libs/bootstrap/bootstrap-b8bf24dda26c4a7c94b5df459d5a4a16.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
+<link href="site_libs/bootstrap/bootstrap-dark-01e5da97ad2eced8584ad17c0c7f0af3.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
+<script id="quarto-search-options" type="application/json">{
+  "location": "sidebar",
+  "copy-button": false,
+  "collapse-after": 3,
+  "panel-placement": "start",
+  "type": "textbox",
+  "limit": 50,
+  "keyboard-shortcut": [
+    "f",
+    "/",
+    "s"
+  ],
+  "language": {
+    "search-no-results-text": "No results",
+    "search-matching-documents-text": "matching documents",
+    "search-copy-link-title": "Copy link to search",
+    "search-hide-matches-text": "Hide additional matches",
+    "search-more-match-text": "more match in this document",
+    "search-more-matches-text": "more matches in this document",
+    "search-clear-button-title": "Clear",
+    "search-text-placeholder": "",
+    "search-detached-cancel-button-title": "Cancel",
+    "search-submit-button-title": "Submit",
+    "search-label": "Search"
+  }
+}</script>
+<style>html{ scroll-behavior: smooth; }</style>
+
+  <script src="https://cdnjs.cloudflare.com/polyfill/v3/polyfill.min.js?features=es6"></script>
+  <script src="mathjax/tex-svg-full.js" type="text/javascript"></script>
+
+<script type="text/javascript">
+const typesetMath = (el) => {
+  if (window.MathJax) {
+    // MathJax Typeset
+    window.MathJax.typeset([el]);
+  } else if (window.katex) {
+    // KaTeX Render
+    var mathElements = el.getElementsByClassName("math");
+    var macros = [];
+    for (var i = 0; i < mathElements.length; i++) {
+      var texText = mathElements[i].firstChild;
+      if (mathElements[i].tagName == "SPAN") {
+        window.katex.render(texText.data, mathElements[i], {
+          displayMode: mathElements[i].classList.contains('display'),
+          throwOnError: false,
+          macros: macros,
+          fleqn: false
+        });
+      }
+    }
+  }
+}
+window.Quarto = {
+  typesetMath
+};
+</script>
+
+<link rel="stylesheet" href="styles.css">
+</head>
+
+<body class="nav-sidebar docked">
+
+<div id="quarto-search-results"></div>
+  <header id="quarto-header" class="headroom fixed-top">
+  <nav class="quarto-secondary-nav">
+    <div class="container-fluid d-flex">
+      <button type="button" class="quarto-btn-toggle btn" data-bs-toggle="collapse" role="button" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Toggle sidebar navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+        <i class="bi bi-layout-text-sidebar-reverse"></i>
+      </button>
+        <nav class="quarto-page-breadcrumbs" aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="./05-final-primer.html">Exam Review</a></li><li class="breadcrumb-item"><a href="./05-final-qbank.html"><span class="chapter-title">Final Exam Practice Problems Bank</span></a></li></ol></nav>
+        <a class="flex-grow-1" role="navigation" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Toggle sidebar navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">      
+        </a>
+      <button type="button" class="btn quarto-search-button" aria-label="Search" onclick="window.quartoOpenSearch();">
+        <i class="bi bi-search"></i>
+      </button>
+    </div>
+  </nav>
+</header>
+<!-- content -->
+<div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article">
+<!-- sidebar -->
+  <nav id="quarto-sidebar" class="sidebar collapse collapse-horizontal quarto-sidebar-collapse-item sidebar-navigation docked overflow-auto">
+    <div class="pt-lg-2 mt-2 text-left sidebar-header">
+    <div class="sidebar-title mb-0 py-0">
+      <a href="./">Probability, Step by Step</a> 
+        <div class="sidebar-tools-main">
+  <a href="" class="quarto-color-scheme-toggle quarto-navigation-tool  px-1" onclick="window.quartoToggleColorScheme(); return false;" title="Toggle dark mode"><i class="bi"></i></a>
+  <a href="" class="quarto-reader-toggle quarto-navigation-tool px-1" onclick="window.quartoToggleReader(); return false;" title="Toggle reader mode">
+  <div class="quarto-reader-toggle-btn">
+  <i class="bi"></i>
+  </div>
+</a>
+</div>
+    </div>
+      </div>
+        <div class="mt-2 flex-shrink-0 align-items-center">
+        <div class="sidebar-search">
+        <div id="quarto-search" class="" title="Search"></div>
+        </div>
+        </div>
+    <div class="sidebar-menu-container"> 
+    <ul class="list-unstyled mt-1">
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./index.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Welcome</span></a>
+  </div>
+</li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-1" role="navigation" aria-expanded="true">
+ <span class="menu-text">Chapter 2 · Probability</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-1" role="navigation" aria-expanded="true" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-1" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./02-01-intro.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">2.1–2.2 What Is Probability?</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./02-03-sets.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">2.3 Set Notation</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./02-04-model.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">2.4 A Probabilistic Model for an Experiment: The Discrete Case</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./02-05-sample-point.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">2.5 The Sample-Point Method</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./02-06-counting.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">2.6 Tools for Counting Sample Points</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./02-09-event-composition.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">2.9 The Event-Composition Method</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./02-07-conditional.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">2.7–2.8 Conditional Probability, Independence &amp; the Multiplicative Law</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./02-10-bayes.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">2.10 The Law of Total Probability &amp; Bayes' Rule</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-2" role="navigation" aria-expanded="true">
+ <span class="menu-text">Chapter 3 · Discrete Random Variables</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-2" role="navigation" aria-expanded="true" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-2" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./03-01-random-variables.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">2.11 &amp; 3.1–3.2 Random Variables and Their Distributions</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./03-03-expectation.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">3.3 Expected Value &amp; Variance</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./03-04-binomial.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">3.4 Bernoulli &amp; Binomial Distributions</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./03-05-geometric.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">3.5 The Geometric Distribution</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./03-06-negative-binomial.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">3.6 The Negative Binomial Distribution</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./03-07-hypergeometric.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">3.7 The Hypergeometric Distribution</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./03-08-poisson.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">3.8 The Poisson Distribution</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./03-09-mgf.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">3.9 Moments &amp; Moment-Generating Functions</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./03-10-pgf.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">3.10 Probability-Generating Functions (Optional)</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./03-11-tchebysheff.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">3.11 Tchebysheff’s Theorem</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-3" role="navigation" aria-expanded="true">
+ <span class="menu-text">Chapter 4 · Continuous Random Variables</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-3" role="navigation" aria-expanded="true" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-3" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./04-02-continuous.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">4.2 Continuous Random Variables</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./04-03-expectation.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">4.3 &amp; 4.9 Expected Values for Continuous Random Variables</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./04-04-uniform.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">4.4 The Uniform Distribution</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./04-quiz-week10.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">Week 10 Quiz Primer: §4.2–4.4</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./04-05-normal.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">4.5 The Normal Distribution</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./04-quiz-week12.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">Quiz Primer: §4.5–4.7 and §5.2 (Joint Probability Functions)</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-4" role="navigation" aria-expanded="true">
+ <span class="menu-text">Chapter 5 · Multivariate Probability Distributions</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-4" role="navigation" aria-expanded="true" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-4" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./05-02-bivariate.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">5.2 Bivariate Probability Distributions</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./05-03-marginal-conditional.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">5.3 Marginal and Conditional Distributions</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-5" role="navigation" aria-expanded="true">
+ <span class="menu-text">Exam Review</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-5" role="navigation" aria-expanded="true" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-5" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./05-final-primer.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">Final Exam Primer: The Whole Course, From Scratch</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./05-final-qbank.html" class="sidebar-item-text sidebar-link active"><span class="chapter-title">Final Exam Practice Problems Bank</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./05-final-speedrun.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">Final Speedrun: Sections 10–22 in One Pass</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./05-exam2-primer.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">Exam 2 Primer: Every Concept, From Scratch</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./05-exam2-practice.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">Exam 2 Practice: Chapters 3 and 4</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-6" role="navigation" aria-expanded="true">
+ <span class="menu-text">Appendices</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-6" role="navigation" aria-expanded="true" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-6" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./a-formula-sheet.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">Formula Sheet</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+    </ul>
+    </div>
+</nav>
+<div id="quarto-sidebar-glass" class="quarto-sidebar-collapse-item" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item"></div>
+<!-- margin-sidebar -->
+    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
+        <nav id="TOC" role="doc-toc" class="toc-active">
+    <h2 id="toc-title">On this page</h2>
+   
+  <ul>
+  <li><a href="#chapter-2-probability" id="toc-chapter-2-probability" class="nav-link active" data-scroll-target="#chapter-2-probability">Chapter 2 · Probability</a>
+  <ul class="collapse">
+  <li><a href="#sample-spaces-and-assigning-probabilities" id="toc-sample-spaces-and-assigning-probabilities" class="nav-link" data-scroll-target="#sample-spaces-and-assigning-probabilities">1. Sample spaces and assigning probabilities</a></li>
+  <li><a href="#set-operations-and-venn-diagrams" id="toc-set-operations-and-venn-diagrams" class="nav-link" data-scroll-target="#set-operations-and-venn-diagrams">2. Set operations and Venn diagrams</a></li>
+  <li><a href="#counting" id="toc-counting" class="nav-link" data-scroll-target="#counting">3. Counting</a></li>
+  <li><a href="#the-sample-point-method" id="toc-the-sample-point-method" class="nav-link" data-scroll-target="#the-sample-point-method">4. The sample-point method</a></li>
+  <li><a href="#conditional-probability-and-independence" id="toc-conditional-probability-and-independence" class="nav-link" data-scroll-target="#conditional-probability-and-independence">5. Conditional probability and independence</a></li>
+  <li><a href="#total-probability-and-bayes-rule" id="toc-total-probability-and-bayes-rule" class="nav-link" data-scroll-target="#total-probability-and-bayes-rule">6. Total probability and Bayes’ rule</a></li>
+  </ul></li>
+  <li><a href="#chapter-3-discrete-random-variables" id="toc-chapter-3-discrete-random-variables" class="nav-link" data-scroll-target="#chapter-3-discrete-random-variables">Chapter 3 · Discrete random variables</a>
+  <ul class="collapse">
+  <li><a href="#pmfs-and-cdfs" id="toc-pmfs-and-cdfs" class="nav-link" data-scroll-target="#pmfs-and-cdfs">7. PMFs and CDFs</a></li>
+  <li><a href="#expected-value-and-variance" id="toc-expected-value-and-variance" class="nav-link" data-scroll-target="#expected-value-and-variance">8. Expected value and variance</a></li>
+  <li><a href="#the-common-discrete-distributions" id="toc-the-common-discrete-distributions" class="nav-link" data-scroll-target="#the-common-discrete-distributions">9. The common discrete distributions</a></li>
+  <li><a href="#moment-generating-functions" id="toc-moment-generating-functions" class="nav-link" data-scroll-target="#moment-generating-functions">10. Moment-generating functions</a></li>
+  <li><a href="#tchebysheffs-theorem" id="toc-tchebysheffs-theorem" class="nav-link" data-scroll-target="#tchebysheffs-theorem">11. Tchebysheff’s theorem</a></li>
+  </ul></li>
+  <li><a href="#chapter-4-continuous-random-variables" id="toc-chapter-4-continuous-random-variables" class="nav-link" data-scroll-target="#chapter-4-continuous-random-variables">Chapter 4 · Continuous random variables</a>
+  <ul class="collapse">
+  <li><a href="#densities-and-distribution-functions" id="toc-densities-and-distribution-functions" class="nav-link" data-scroll-target="#densities-and-distribution-functions">12. Densities and distribution functions</a></li>
+  <li><a href="#expected-value-and-variance-continuous" id="toc-expected-value-and-variance-continuous" class="nav-link" data-scroll-target="#expected-value-and-variance-continuous">13. Expected value and variance (continuous)</a></li>
+  <li><a href="#the-common-continuous-distributions" id="toc-the-common-continuous-distributions" class="nav-link" data-scroll-target="#the-common-continuous-distributions">14. The common continuous distributions</a></li>
+  </ul></li>
+  <li><a href="#chapter-5-multivariate-distributions" id="toc-chapter-5-multivariate-distributions" class="nav-link" data-scroll-target="#chapter-5-multivariate-distributions">Chapter 5 · Multivariate distributions</a>
+  <ul class="collapse">
+  <li><a href="#joint-probability-mass-functions" id="toc-joint-probability-mass-functions" class="nav-link" data-scroll-target="#joint-probability-mass-functions">15. Joint probability mass functions</a></li>
+  <li><a href="#marginal-and-conditional-pmfs" id="toc-marginal-and-conditional-pmfs" class="nav-link" data-scroll-target="#marginal-and-conditional-pmfs">16. Marginal and conditional PMFs</a></li>
+  <li><a href="#joint-density-functions-and-their-regions" id="toc-joint-density-functions-and-their-regions" class="nav-link" data-scroll-target="#joint-density-functions-and-their-regions">17. Joint density functions and their regions</a></li>
+  <li><a href="#marginal-densities" id="toc-marginal-densities" class="nav-link" data-scroll-target="#marginal-densities">18. Marginal densities</a></li>
+  <li><a href="#conditional-densities" id="toc-conditional-densities" class="nav-link" data-scroll-target="#conditional-densities">19. Conditional densities</a></li>
+  <li><a href="#independent-random-variables" id="toc-independent-random-variables" class="nav-link" data-scroll-target="#independent-random-variables">20. Independent random variables</a></li>
+  <li><a href="#expected-values-of-functions-of-two-variables" id="toc-expected-values-of-functions-of-two-variables" class="nav-link" data-scroll-target="#expected-values-of-functions-of-two-variables">21. Expected values of functions of two variables</a></li>
+  <li><a href="#covariance-and-correlation" id="toc-covariance-and-correlation" class="nav-link" data-scroll-target="#covariance-and-correlation">22. Covariance and correlation</a></li>
+  </ul></li>
+  </ul>
+</nav>
+    </div>
+<!-- main -->
+<main class="content" id="quarto-document-content">
+
+<header id="title-block-header" class="quarto-title-block default"><nav class="quarto-page-breadcrumbs quarto-title-breadcrumbs d-none d-lg-block" aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="./05-final-primer.html">Exam Review</a></li><li class="breadcrumb-item"><a href="./05-final-qbank.html"><span class="chapter-title">Final Exam Practice Problems Bank</span></a></li></ol></nav>
+<div class="quarto-title">
+<h1 class="title"><span class="chapter-title">Final Exam Practice Problems Bank</span></h1>
+</div>
+
+
+
+<div class="quarto-title-meta">
+
+    
+  
+    
+  </div>
+  
+
+
+</header>
+
+
+<div class="callout callout-style-default callout-note callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+How to use this page
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>Every problem here is <strong>new</strong>: none comes from Exam 1, the practice sheets, the quizzes or the homework (those are all worked in the <a href="./05-final-primer.html">Final Exam Primer</a>). The bank follows the primer’s numbering, section by section, so when a problem stumps you, the <strong>Review</strong> link sends you to the place that teaches it.</p>
+<p>Try each problem on paper first, then open the folded <strong>Solution</strong> box under it. The style copies your instructor’s: say what the sample space or support is, write the bounds of every sum or integral, and check validity when you can.</p>
+</div>
+</div>
+<section id="chapter-2-probability" class="level2">
+<h2 class="anchored" data-anchor-id="chapter-2-probability">Chapter 2 · Probability</h2>
+<section id="sample-spaces-and-assigning-probabilities" class="level3">
+<h3 class="anchored" data-anchor-id="sample-spaces-and-assigning-probabilities">1. Sample spaces and assigning probabilities</h3>
+<p><span class="small">Review: <a href="./05-final-primer.html#samplespace">primer §1</a></span></p>
+<p><strong>1.1</strong> Two customers each order a latte (L), a mocha (M) or a tea (T), independently and with each drink equally likely. (a) List the sample space. (b) List the event <span class="math inline">\(A\)</span> = “at least one tea”. (c) Find <span class="math inline">\(P(A)\)</span>.</p>
+<div class="callout callout-style-default callout-tip callout-titled">
+<div class="callout-header d-flex align-content-center" data-bs-toggle="collapse" data-bs-target=".callout-2-contents" aria-controls="callout-2" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+Solution
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-2" class="callout-2-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<p><strong>(a)</strong> Ordered pairs (first customer, second customer), <span class="math inline">\(3\times3 = 9\)</span> points: LL, LM, LT, ML, MM, MT, TL, TM, TT.</p>
+<p><strong>(b)</strong> <span class="math inline">\(A = \{LT, MT, TL, TM, TT\}\)</span>.</p>
+<p><strong>(c)</strong> Equally likely points, so <span class="math inline">\(P(A) = \frac59\)</span>. Check with the complement: no tea means both pick from {L, M}: <span class="math inline">\(\frac49\)</span>, and <span class="math inline">\(1 - \frac49 = \frac59\)</span> ✓.</p>
+</div>
+</div>
+</div>
+<p><strong>1.2</strong> A die is loaded so that faces 2, 3, 4 and 5 each have probability <span class="math inline">\(\frac16\)</span>, and face 6 is twice as likely as face 1. (a) Find <span class="math inline">\(P(1)\)</span> and <span class="math inline">\(P(6)\)</span>. (b) Find <span class="math inline">\(P(\text{even})\)</span>.</p>
+<div class="callout callout-style-default callout-tip callout-titled">
+<div class="callout-header d-flex align-content-center" data-bs-toggle="collapse" data-bs-target=".callout-3-contents" aria-controls="callout-3" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+Solution
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-3" class="callout-3-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<p><strong>(a)</strong> The total must be 1: <span class="math inline">\(4\cdot\frac16 + p + 2p = 1\)</span> → <span class="math inline">\(3p = \frac13\)</span> → <span class="math inline">\(P(1) = \frac19\)</span>, <span class="math inline">\(P(6) = \frac29\)</span>.</p>
+<p><strong>(b)</strong> <span class="math inline">\(P(2) + P(4) + P(6) = \frac16 + \frac16 + \frac29 = \frac{3 + 3 + 4}{18} = \frac59\)</span>.</p>
+</div>
+</div>
+</div>
+<p><strong>1.3</strong> A student claims that for a single basketball game, <span class="math inline">\(P(\text{win}) = 0.55\)</span>, <span class="math inline">\(P(\text{lose}) = 0.40\)</span> and <span class="math inline">\(P(\text{win by more than 10}) = 0.20\)</span>. Is this assignment possible? What about <span class="math inline">\(P(\text{win}) = 0.55\)</span>, <span class="math inline">\(P(\text{lose}) = 0.50\)</span>?</p>
+<div class="callout callout-style-default callout-tip callout-titled">
+<div class="callout-header d-flex align-content-center" data-bs-toggle="collapse" data-bs-target=".callout-4-contents" aria-controls="callout-4" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+Solution
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-4" class="callout-4-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<p>The first assignment is <strong>possible</strong>: “win” and “lose” are the disjoint simple events (0.55 + 0.40 = 0.95, leaving 0.05 for a tie or other outcome), and “win by more than 10” is a <strong>subset</strong> of “win”, so it only needs <span class="math inline">\(0.20\le0.55\)</span> ✓.</p>
+<p>The second is <strong>impossible</strong>: win and lose are disjoint, so <span class="math inline">\(P(\text{win or lose}) = 0.55 + 0.50 = 1.05 &gt; 1\)</span>.</p>
+</div>
+</div>
+</div>
+</section>
+<section id="set-operations-and-venn-diagrams" class="level3">
+<h3 class="anchored" data-anchor-id="set-operations-and-venn-diagrams">2. Set operations and Venn diagrams</h3>
+<p><span class="small">Review: <a href="./05-final-primer.html#sets">primer §2</a></span></p>
+<p><strong>2.1</strong> 60% of households stream Netflix (<span class="math inline">\(N\)</span>), 45% stream Hulu (<span class="math inline">\(H\)</span>), and 25% stream neither. Find (a) <span class="math inline">\(P(N\cap H)\)</span>, (b) <span class="math inline">\(P\)</span>(exactly one), (c) <span class="math inline">\(P(N\cap\bar H)\)</span>.</p>
+<div class="callout callout-style-default callout-tip callout-titled">
+<div class="callout-header d-flex align-content-center" data-bs-toggle="collapse" data-bs-target=".callout-5-contents" aria-controls="callout-5" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+Solution
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-5" class="callout-5-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<p><span class="math inline">\(P(N\cup H) = 1 - 0.25 = 0.75\)</span>.</p>
+<p><strong>(a)</strong> Additive law backwards: <span class="math inline">\(P(N\cap H) = 0.60 + 0.45 - 0.75 = 0.30\)</span>.</p>
+<p><strong>(b)</strong> At least one minus both: <span class="math inline">\(0.75 - 0.30 = 0.45\)</span>.</p>
+<p><strong>(c)</strong> <span class="math inline">\(P(N) - P(N\cap H) = 0.60 - 0.30 = 0.30\)</span>.</p>
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th style="text-align: left;"></th>
+<th style="text-align: center;"><span class="math inline">\(H\)</span></th>
+<th style="text-align: center;"><span class="math inline">\(\bar H\)</span></th>
+<th style="text-align: center;">Total</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;"><span class="math inline">\(N\)</span></td>
+<td style="text-align: center;">0.30</td>
+<td style="text-align: center;">0.30</td>
+<td style="text-align: center;">0.60</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><span class="math inline">\(\bar N\)</span></td>
+<td style="text-align: center;">0.15</td>
+<td style="text-align: center;">0.25</td>
+<td style="text-align: center;">0.40</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Total</td>
+<td style="text-align: center;">0.45</td>
+<td style="text-align: center;">0.55</td>
+<td style="text-align: center;">1</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+</div>
+<p><strong>2.2</strong> <span class="math inline">\(P(A) = 0.5\)</span>, <span class="math inline">\(P(B) = 0.4\)</span>, <span class="math inline">\(P(A\cup B) = 0.7\)</span>. (a) Are <span class="math inline">\(A\)</span> and <span class="math inline">\(B\)</span> mutually exclusive? (b) Find <span class="math inline">\(P(\bar A\cap\bar B)\)</span> and <span class="math inline">\(P(\bar A\cup\bar B)\)</span>. (c) Are <span class="math inline">\(A\)</span> and <span class="math inline">\(B\)</span> independent?</p>
+<div class="callout callout-style-default callout-tip callout-titled">
+<div class="callout-header d-flex align-content-center" data-bs-toggle="collapse" data-bs-target=".callout-6-contents" aria-controls="callout-6" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+Solution
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-6" class="callout-6-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<p><strong>(a)</strong> <span class="math inline">\(P(A\cap B) = 0.5 + 0.4 - 0.7 = 0.2\ne0\)</span> → <strong>not</strong> mutually exclusive.</p>
+<p><strong>(b)</strong> De Morgan: <span class="math inline">\(P(\bar A\cap\bar B) = 1 - P(A\cup B) = 0.3\)</span>; <span class="math inline">\(P(\bar A\cup\bar B) = 1 - P(A\cap B) = 0.8\)</span>.</p>
+<p><strong>(c)</strong> <span class="math inline">\(P(A)P(B) = 0.2 = P(A\cap B)\)</span> → <strong>independent</strong>. (Mutually exclusive ≠ independent: these are independent <em>because</em> they overlap by exactly the right amount.)</p>
+</div>
+</div>
+</div>
+</section>
+<section id="counting" class="level3">
+<h3 class="anchored" data-anchor-id="counting">3. Counting</h3>
+<p><span class="small">Review: <a href="./05-final-primer.html#counting">primer §3</a></span></p>
+<p><strong>3.1</strong> In how many distinct ways can the letters of STATISTICS be arranged?</p>
+<div class="callout callout-style-default callout-tip callout-titled">
+<div class="callout-header d-flex align-content-center" data-bs-toggle="collapse" data-bs-target=".callout-7-contents" aria-controls="callout-7" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+Solution
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-7" class="callout-7-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<p>10 letters: S × 3, T × 3, I × 2, A × 1, C × 1. Divide out the repeats (partition formula): <span class="math display">\[\frac{10!}{3!\,3!\,2!\,1!\,1!} = \frac{3{,}628{,}800}{72} = 50{,}400.\]</span></p>
+</div>
+</div>
+</div>
+<p><strong>3.2</strong> A committee of 4 is chosen at random from 5 mathematicians and 7 statisticians. (a) How many committees have at least one mathematician? (b) What is the probability the committee has exactly 2 of each?</p>
+<div class="callout callout-style-default callout-tip callout-titled">
+<div class="callout-header d-flex align-content-center" data-bs-toggle="collapse" data-bs-target=".callout-8-contents" aria-controls="callout-8" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+Solution
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-8" class="callout-8-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<p><strong>(a)</strong> Complement: all committees minus all-statistician committees: <span class="math inline">\(\binom{12}4 - \binom74 = 495 - 35 = 460\)</span>.</p>
+<p><strong>(b)</strong> <span class="math inline">\(\dfrac{\binom52\binom72}{\binom{12}4} = \dfrac{10\cdot21}{495} = \dfrac{210}{495} = \dfrac{14}{33}\approx0.424\)</span>.</p>
+</div>
+</div>
+</div>
+<p><strong>3.3</strong> Eight runners race. (a) How many ways can gold, silver and bronze be awarded? (b) Five cards are dealt from a standard deck. Probability of exactly two hearts?</p>
+<div class="callout callout-style-default callout-tip callout-titled">
+<div class="callout-header d-flex align-content-center" data-bs-toggle="collapse" data-bs-target=".callout-9-contents" aria-controls="callout-9" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+Solution
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-9" class="callout-9-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<p><strong>(a)</strong> Order matters, no repeats: <span class="math inline">\(P^8_3 = 8\cdot7\cdot6 = 336\)</span>.</p>
+<p><strong>(b)</strong> Choose 2 of the 13 hearts and 3 of the 39 non-hearts: <span class="math display">\[\frac{\binom{13}2\binom{39}3}{\binom{52}5} = \frac{78\cdot9139}{2{,}598{,}960}\approx0.274.\]</span></p>
+</div>
+</div>
+</div>
+<p><strong>3.4</strong> Fifteen students are split at random into three labelled project groups (A, B, C) of 5. (a) How many splits are there? (b) Ana and Ben are two of the students. What is the probability they land in the same group?</p>
+<div class="callout callout-style-default callout-tip callout-titled">
+<div class="callout-header d-flex align-content-center" data-bs-toggle="collapse" data-bs-target=".callout-10-contents" aria-controls="callout-10" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+Solution
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-10" class="callout-10-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<p><strong>(a)</strong> <span class="math inline">\(\dfrac{15!}{5!\,5!\,5!} = 756{,}756\)</span>.</p>
+<p><strong>(b)</strong> Shortcut: wherever Ana lands, there are 4 open spots in her group among the 14 spots left for Ben: <span class="math inline">\(\frac4{14} = \frac27\)</span>.</p>
+<p>Full count: choose the group (3 ways), put both in it and pick its other 3 members from 13, then split the remaining 10 into two groups of 5: <span class="math inline">\(\dfrac{3\binom{13}3\frac{10!}{5!5!}}{756{,}756} = \dfrac{3\cdot286\cdot252}{756{,}756} = \dfrac27\)</span> ✓.</p>
+</div>
+</div>
+</div>
+</section>
+<section id="the-sample-point-method" class="level3">
+<h3 class="anchored" data-anchor-id="the-sample-point-method">4. The sample-point method</h3>
+<p><span class="small">Review: <a href="./05-final-primer.html#samplepoint">primer §4</a></span></p>
+<p><strong>4.1</strong> A drawer holds 3 red and 2 blue socks. Two are drawn without replacement. Probability they match?</p>
+<div class="callout callout-style-default callout-tip callout-titled">
+<div class="callout-header d-flex align-content-center" data-bs-toggle="collapse" data-bs-target=".callout-11-contents" aria-controls="callout-11" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+Solution
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-11" class="callout-11-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<p>Sample points: the <span class="math inline">\(\binom52 = 10\)</span> equally likely pairs. Matching pairs: two reds <span class="math inline">\(\binom32 = 3\)</span> or two blues <span class="math inline">\(\binom22 = 1\)</span>. <span class="math inline">\(P = \frac4{10} = 0.4\)</span>.</p>
+</div>
+</div>
+</div>
+<p><strong>4.2</strong> Three letters are put into their three addressed envelopes at random. (a) List the sample space. (b) Probability that no letter is in its own envelope? (c) Probability that exactly one is?</p>
+<div class="callout callout-style-default callout-tip callout-titled">
+<div class="callout-header d-flex align-content-center" data-bs-toggle="collapse" data-bs-target=".callout-12-contents" aria-controls="callout-12" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+Solution
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-12" class="callout-12-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<p><strong>(a)</strong> Write the envelope each letter (1, 2, 3) goes to: 123, 132, 213, 231, 312, 321 (6 points, equally likely).</p>
+<p><strong>(b)</strong> No fixed position: 231 and 312 → <span class="math inline">\(\frac26 = \frac13\)</span>.</p>
+<p><strong>(c)</strong> Exactly one in place: 132, 213, 321 → <span class="math inline">\(\frac36 = \frac12\)</span>. (Exactly two in place is impossible: the third would also be right.)</p>
+</div>
+</div>
+</div>
+</section>
+<section id="conditional-probability-and-independence" class="level3">
+<h3 class="anchored" data-anchor-id="conditional-probability-and-independence">5. Conditional probability and independence</h3>
+<p><span class="small">Review: <a href="./05-final-primer.html#conditional">primer §5</a></span></p>
+<p><strong>5.1</strong> A survey of 200 students:</p>
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th style="text-align: left;"></th>
+<th style="text-align: center;">Coffee</th>
+<th style="text-align: center;">No coffee</th>
+<th style="text-align: center;">Total</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">Statistics major</td>
+<td style="text-align: center;">48</td>
+<td style="text-align: center;">32</td>
+<td style="text-align: center;">80</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Computer science major</td>
+<td style="text-align: center;">54</td>
+<td style="text-align: center;">66</td>
+<td style="text-align: center;">120</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Total</td>
+<td style="text-align: center;">102</td>
+<td style="text-align: center;">98</td>
+<td style="text-align: center;">200</td>
+</tr>
+</tbody>
+</table>
+<p>(a) <span class="math inline">\(P\)</span>(coffee | statistics)? (b) <span class="math inline">\(P\)</span>(statistics | coffee)? (c) Are “coffee” and “statistics major” independent?</p>
+<div class="callout callout-style-default callout-tip callout-titled">
+<div class="callout-header d-flex align-content-center" data-bs-toggle="collapse" data-bs-target=".callout-13-contents" aria-controls="callout-13" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+Solution
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-13" class="callout-13-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<p><strong>(a)</strong> Restrict to the statistics row: <span class="math inline">\(\frac{48}{80} = 0.6\)</span>. <strong>(b)</strong> Restrict to the coffee column: <span class="math inline">\(\frac{48}{102} = 0.471\)</span>.</p>
+<p><strong>(c)</strong> <span class="math inline">\(P(\text{coffee}) = \frac{102}{200} = 0.51\ne0.6\)</span> → <strong>not independent</strong>.</p>
+</div>
+</div>
+</div>
+<p><strong>5.2</strong> <span class="math inline">\(A\)</span> and <span class="math inline">\(B\)</span> are independent with <span class="math inline">\(P(A) = 0.4\)</span>, <span class="math inline">\(P(B) = 0.5\)</span>. Find (a) <span class="math inline">\(P(A\cup B)\)</span>, (b) <span class="math inline">\(P(A\mid B)\)</span>, (c) <span class="math inline">\(P(\bar A\cap\bar B)\)</span>.</p>
+<div class="callout callout-style-default callout-tip callout-titled">
+<div class="callout-header d-flex align-content-center" data-bs-toggle="collapse" data-bs-target=".callout-14-contents" aria-controls="callout-14" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+Solution
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-14" class="callout-14-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<p><strong>(a)</strong> <span class="math inline">\(0.4 + 0.5 - 0.4(0.5) = 0.7\)</span>. <strong>(b)</strong> Independence: <span class="math inline">\(P(A\mid B) = P(A) = 0.4\)</span>. <strong>(c)</strong> Complements of independent events are independent: <span class="math inline">\(0.6(0.5) = 0.3\)</span> (= <span class="math inline">\(1 - 0.7\)</span> ✓).</p>
+</div>
+</div>
+</div>
+<p><strong>5.3</strong> Two cards are drawn without replacement. (a) Probability both are aces? (b) Probability the second is an ace?</p>
+<div class="callout callout-style-default callout-tip callout-titled">
+<div class="callout-header d-flex align-content-center" data-bs-toggle="collapse" data-bs-target=".callout-15-contents" aria-controls="callout-15" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+Solution
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-15" class="callout-15-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<p><strong>(a)</strong> Multiplication law: <span class="math inline">\(\frac4{52}\cdot\frac3{51} = \frac1{221}\)</span>.</p>
+<p><strong>(b)</strong> Split on the first card: <span class="math inline">\(\frac4{52}\cdot\frac3{51} + \frac{48}{52}\cdot\frac4{51} = \frac{12 + 192}{2652} = \frac4{52} = \frac1{13}\)</span>. By symmetry, any single position is equally likely to hold an ace.</p>
+</div>
+</div>
+</div>
+</section>
+<section id="total-probability-and-bayes-rule" class="level3">
+<h3 class="anchored" data-anchor-id="total-probability-and-bayes-rule">6. Total probability and Bayes’ rule</h3>
+<p><span class="small">Review: <a href="./05-final-primer.html#bayes">primer §6</a></span></p>
+<p><strong>6.1</strong> 2% of people have a disease. A test is positive for 95% of people with it and for 8% of people without it. (a) <span class="math inline">\(P\)</span>(positive)? (b) <span class="math inline">\(P\)</span>(disease | positive)?</p>
+<div class="callout callout-style-default callout-tip callout-titled">
+<div class="callout-header d-flex align-content-center" data-bs-toggle="collapse" data-bs-target=".callout-16-contents" aria-controls="callout-16" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+Solution
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-16" class="callout-16-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<p><strong>(a)</strong> <span class="math inline">\(P(+) = 0.95(0.02) + 0.08(0.98) = 0.019 + 0.0784 = 0.0974\)</span>.</p>
+<p><strong>(b)</strong> <span class="math inline">\(P(D\mid+) = \frac{0.019}{0.0974} = 0.195\)</span>. Only about 1 in 5 positives is sick, because the healthy group is so much larger.</p>
+</div>
+</div>
+</div>
+<p><strong>6.2</strong> Machines A, B, C make 50%, 30% and 20% of a factory’s output, with defect rates 1%, 2% and 3%. (a) <span class="math inline">\(P\)</span>(defective)? (b) A defective item is found. Which machine most likely made it?</p>
+<div class="callout callout-style-default callout-tip callout-titled">
+<div class="callout-header d-flex align-content-center" data-bs-toggle="collapse" data-bs-target=".callout-17-contents" aria-controls="callout-17" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+Solution
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-17" class="callout-17-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<p><strong>(a)</strong> <span class="math inline">\(0.5(0.01) + 0.3(0.02) + 0.2(0.03) = 0.005 + 0.006 + 0.006 = 0.017\)</span>.</p>
+<p><strong>(b)</strong> <span class="math inline">\(P(A\mid D) = \frac{0.005}{0.017} = 0.294\)</span>, <span class="math inline">\(P(B\mid D) = \frac{0.006}{0.017} = 0.353\)</span>, <span class="math inline">\(P(C\mid D) = 0.353\)</span>: <strong>B and C tie</strong>, each more likely than A even though A makes the most items.</p>
+</div>
+</div>
+</div>
+</section>
+</section>
+<section id="chapter-3-discrete-random-variables" class="level2">
+<h2 class="anchored" data-anchor-id="chapter-3-discrete-random-variables">Chapter 3 · Discrete random variables</h2>
+<section id="pmfs-and-cdfs" class="level3">
+<h3 class="anchored" data-anchor-id="pmfs-and-cdfs">7. PMFs and CDFs</h3>
+<p><span class="small">Review: <a href="./05-final-primer.html#pmf">primer §7</a></span></p>
+<p><strong>7.1</strong> <span class="math inline">\(p(y) = c(y^2 + 1)\)</span> for <span class="math inline">\(y = 0, 1, 2, 3\)</span>. (a) Find <span class="math inline">\(c\)</span>. (b) <span class="math inline">\(P(Y\ge2)\)</span>. (c) Write the CDF for all real <span class="math inline">\(y\)</span>.</p>
+<div class="callout callout-style-default callout-tip callout-titled">
+<div class="callout-header d-flex align-content-center" data-bs-toggle="collapse" data-bs-target=".callout-18-contents" aria-controls="callout-18" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+Solution
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-18" class="callout-18-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<p><strong>(a)</strong> <span class="math inline">\(c(1 + 2 + 5 + 10) = 18c = 1\)</span> → <span class="math inline">\(c = \frac1{18}\)</span>.</p>
+<p><strong>(b)</strong> <span class="math inline">\(\frac{5 + 10}{18} = \frac56\)</span>.</p>
+<p><strong>(c)</strong> <span class="math inline">\(F(y) = 0\)</span> for <span class="math inline">\(y &lt; 0\)</span>; <span class="math inline">\(\frac1{18}\)</span> on <span class="math inline">\([0, 1)\)</span>; <span class="math inline">\(\frac3{18}\)</span> on <span class="math inline">\([1, 2)\)</span>; <span class="math inline">\(\frac8{18}\)</span> on <span class="math inline">\([2, 3)\)</span>; <span class="math inline">\(1\)</span> for <span class="math inline">\(y\ge3\)</span>.</p>
+</div>
+</div>
+</div>
+<p><strong>7.2</strong> An urn has 4 red and 2 white balls; two are drawn without replacement. <span class="math inline">\(Y\)</span> = number of red. Find the PMF of <span class="math inline">\(Y\)</span>.</p>
+<div class="callout callout-style-default callout-tip callout-titled">
+<div class="callout-header d-flex align-content-center" data-bs-toggle="collapse" data-bs-target=".callout-19-contents" aria-controls="callout-19" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+Solution
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-19" class="callout-19-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<p><span class="math inline">\(\binom62 = 15\)</span> pairs. <span class="math inline">\(p(0) = \frac{\binom22}{15} = \frac1{15}\)</span>, <span class="math inline">\(p(1) = \frac{4\cdot2}{15} = \frac8{15}\)</span>, <span class="math inline">\(p(2) = \frac{\binom42}{15} = \frac6{15}\)</span> (sum 1 ✓). This is hypergeometric<span class="math inline">\((N = 6, r = 4, n = 2)\)</span>.</p>
+</div>
+</div>
+</div>
+<p><strong>7.3</strong> Two fair dice are rolled; <span class="math inline">\(Y\)</span> = the larger of the two faces. Find <span class="math inline">\(p(y)\)</span> and <span class="math inline">\(F(3)\)</span>.</p>
+<div class="callout callout-style-default callout-tip callout-titled">
+<div class="callout-header d-flex align-content-center" data-bs-toggle="collapse" data-bs-target=".callout-20-contents" aria-controls="callout-20" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+Solution
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-20" class="callout-20-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<p><span class="math inline">\(P(Y\le y) = P(\text{both}\le y) = \frac{y^2}{36}\)</span>, so <span class="math inline">\(F(3) = \frac9{36} = \frac14\)</span>. Then <span class="math inline">\(p(y) = F(y) - F(y - 1) = \frac{y^2 - (y - 1)^2}{36} = \frac{2y - 1}{36}\)</span>, <span class="math inline">\(y = 1, \dots, 6\)</span>. <strong>CDF first, then differences</strong> is a classic trick for maxima.</p>
+</div>
+</div>
+</div>
+</section>
+<section id="expected-value-and-variance" class="level3">
+<h3 class="anchored" data-anchor-id="expected-value-and-variance">8. Expected value and variance</h3>
+<p><span class="small">Review: <a href="./05-final-primer.html#ev">primer §8</a></span></p>
+<p><strong>8.1</strong> For <span class="math inline">\(p(y) = \frac{y^2 + 1}{18}\)</span>, <span class="math inline">\(y = 0, 1, 2, 3\)</span> (problem 7.1): find <span class="math inline">\(E(Y)\)</span>, <span class="math inline">\(V(Y)\)</span>, <span class="math inline">\(E(3Y - 2)\)</span> and <span class="math inline">\(V(3Y - 2)\)</span>.</p>
+<div class="callout callout-style-default callout-tip callout-titled">
+<div class="callout-header d-flex align-content-center" data-bs-toggle="collapse" data-bs-target=".callout-21-contents" aria-controls="callout-21" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+Solution
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-21" class="callout-21-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<p><span class="step">Step 1: write the PMF out.</span> <span class="math inline">\(p(0) = \frac1{18}\)</span>, <span class="math inline">\(p(1) = \frac2{18}\)</span>, <span class="math inline">\(p(2) = \frac5{18}\)</span>, <span class="math inline">\(p(3) = \frac{10}{18}\)</span>. Having the four numbers in front of you avoids plugging into the formula four times.</p>
+<p><span class="step">Step 2: the mean.</span> Multiply each value by its probability and add: <span class="math display">\[E(Y) = \frac{0(1) + 1(2) + 2(5) + 3(10)}{18} = \frac{42}{18} = \frac73.\]</span></p>
+<p><span class="step">Step 3: the second moment.</span> Square each <strong>value</strong>, keep the same probabilities: <span class="math display">\[E(Y^2) = \frac{0(1) + 1(2) + 4(5) + 9(10)}{18} = \frac{112}{18} = \frac{56}9.\]</span></p>
+<p><span class="step">Step 4: the variance.</span> <span class="math inline">\(V(Y) = E(Y^2) - [E(Y)]^2 = \frac{56}9 - \frac{49}9 = \frac79\)</span>.</p>
+<p><span class="step">Step 5: the linear function.</span> <span class="math inline">\(3Y - 2\)</span> has <span class="math inline">\(a = 3\)</span>, <span class="math inline">\(b = -2\)</span>, so we don’t need a new table. <span class="math inline">\(E(3Y - 2) = 3\cdot\frac73 - 2 = 5\)</span>. <span class="math inline">\(V(3Y - 2) = 3^2\cdot\frac79 = 7\)</span>. The <span class="math inline">\(-2\)</span> doesn’t enter the variance: shifting every value by 2 doesn’t change the spread.</p>
+</div>
+</div>
+</div>
+<p><strong>8.2</strong> A game costs $5 to play. You roll a die; on an even face you win twice the face in dollars, on an odd face nothing. Expected net gain?</p>
+<div class="callout callout-style-default callout-tip callout-titled">
+<div class="callout-header d-flex align-content-center" data-bs-toggle="collapse" data-bs-target=".callout-22-contents" aria-controls="callout-22" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+Solution
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-22" class="callout-22-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<p><span class="step">Step 1: define the winnings.</span> Let <span class="math inline">\(W\)</span> = amount won. Faces 2, 4, 6 pay $4, $8, $12; faces 1, 3, 5 pay $0. Each face has probability <span class="math inline">\(\frac16\)</span>.</p>
+<p><span class="step">Step 2: expected winnings.</span> <span class="math inline">\(E(W) = \frac16(0 + 4 + 0 + 8 + 0 + 12) = \frac{24}6 = \$4\)</span>. The odd faces contribute 0 to the sum, but they still count in the probabilities (each is <span class="math inline">\(\frac16\)</span> of the time).</p>
+<p><span class="step">Step 3: subtract the cost.</span> The net gain is <span class="math inline">\(W - 5\)</span>, a linear function, so <span class="math inline">\(E(W - 5) = E(W) - 5 = -\$1\)</span>. On average you lose a dollar per play.</p>
+</div>
+</div>
+</div>
+</section>
+<section id="the-common-discrete-distributions" class="level3">
+<h3 class="anchored" data-anchor-id="the-common-discrete-distributions">9. The common discrete distributions</h3>
+<p><span class="small">Review: <a href="./05-final-primer.html#discrete">primer §9</a></span></p>
+<p><strong>9.1</strong> Name the distribution (with parameters): (a) number of heads in 20 tosses of a fair coin; (b) number of emails in an hour when they arrive at 12 per hour; (c) number of cards drawn until the first ace, drawing <strong>with</strong> replacement; (d) number of women on a 5-person committee chosen at random from 8 women and 7 men; (e) number of at-bats until a 0.300 hitter gets his 3rd hit.</p>
+<div class="callout callout-style-default callout-tip callout-titled">
+<div class="callout-header d-flex align-content-center" data-bs-toggle="collapse" data-bs-target=".callout-23-contents" aria-controls="callout-23" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+Solution
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-23" class="callout-23-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<p>For each story ask: is the number of trials <strong>fixed</strong>? Are we waiting <strong>until</strong> something happens? Is it a <strong>rate</strong>? Are we drawing <strong>without replacement</strong>?</p>
+<ul>
+<li><strong>(a)</strong> Fixed number of trials (20), independent, same <span class="math inline">\(p = 0.5\)</span>, counting successes → <strong>binomial<span class="math inline">\((20, 0.5)\)</span></strong>.</li>
+<li><strong>(b)</strong> A rate per unit of time, no fixed number of trials, and the window (one hour) matches the rate’s unit → <strong>Poisson<span class="math inline">\((\lambda = 12)\)</span></strong>.</li>
+<li><strong>(c)</strong> Waiting <strong>until the first</strong> ace. Drawing <strong>with</strong> replacement keeps <span class="math inline">\(p = \frac4{52} = \frac1{13}\)</span> the same on every draw → <strong>geometric<span class="math inline">\((p = \frac1{13})\)</span></strong>. (Without replacement it would not be geometric.)</li>
+<li><strong>(d)</strong> Fixed number of draws (5) <strong>without replacement</strong> from a small group (15 people, 8 “successes”) → <strong>hypergeometric<span class="math inline">\((N = 15, r = 8, n = 5)\)</span></strong>.</li>
+<li><strong>(e)</strong> Waiting <strong>until the 3rd</strong> hit → <strong>negative binomial<span class="math inline">\((r = 3, p = 0.3)\)</span></strong>.</li>
+</ul>
+</div>
+</div>
+</div>
+<p><strong>9.2</strong> A 10-question multiple-choice quiz has 4 options per question; a student guesses on every question. (a) Expected number correct? (b) <span class="math inline">\(P\)</span>(at least 3 correct)?</p>
+<div class="callout callout-style-default callout-tip callout-titled">
+<div class="callout-header d-flex align-content-center" data-bs-toggle="collapse" data-bs-target=".callout-24-contents" aria-controls="callout-24" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+Solution
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-24" class="callout-24-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<p><span class="step">Step 1: name it.</span> 10 independent questions, each correct with probability <span class="math inline">\(\frac14\)</span>: <span class="math inline">\(Y\sim\)</span> binomial<span class="math inline">\((n = 10, p = 0.25)\)</span>, <span class="math inline">\(q = 0.75\)</span>.</p>
+<p><strong>(a)</strong> <span class="step">Table mean.</span> <span class="math inline">\(E(Y) = np = 10(0.25) = 2.5\)</span>.</p>
+<p><strong>(b)</strong> <span class="step">Step 2: complement.</span> “At least 3” is 3, 4, …, 10 (eight terms); its complement “at most 2” is only three terms: <span class="math inline">\(P(Y\ge3) = 1 - [p(0) + p(1) + p(2)]\)</span>.</p>
+<p><span class="step">Step 3: the three terms.</span></p>
+<ul>
+<li><span class="math inline">\(p(0) = 0.75^{10} = 0.0563\)</span></li>
+<li><span class="math inline">\(p(1) = \binom{10}1(0.25)(0.75)^9 = 10(0.25)(0.0751) = 0.1877\)</span></li>
+<li><span class="math inline">\(p(2) = \binom{10}2(0.25)^2(0.75)^8 = 45(0.0625)(0.1001) = 0.2816\)</span></li>
+</ul>
+<p><span class="step">Step 4: answer.</span> <span class="math inline">\(1 - (0.0563 + 0.1877 + 0.2816) = 1 - 0.5256 = 0.474\)</span>.</p>
+</div>
+</div>
+</div>
+<p><strong>9.3</strong> Typos occur at a mean rate of 3 per page. (a) <span class="math inline">\(P\)</span>(a page has no typos)? (b) <span class="math inline">\(P\)</span>(at most 2 typos in two pages)?</p>
+<div class="callout callout-style-default callout-tip callout-titled">
+<div class="callout-header d-flex align-content-center" data-bs-toggle="collapse" data-bs-target=".callout-25-contents" aria-controls="callout-25" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+Solution
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-25" class="callout-25-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<p><strong>(a)</strong> <span class="step">Name it.</span> A rate per page with no fixed number of trials: Poisson, with <span class="math inline">\(\lambda = 3\)</span> for one page. <span class="step">Compute.</span> <span class="math inline">\(P(Y = 0) = \frac{3^0e^{-3}}{0!} = e^{-3} = 0.0498\)</span>.</p>
+<p><strong>(b)</strong> <span class="step">Step 1: rescale.</span> The window is now two pages, so <span class="math inline">\(\lambda = 3\times2 = 6\)</span>. Using <span class="math inline">\(\lambda = 3\)</span> here is the classic mistake.</p>
+<p><span class="step">Step 2: add three terms.</span> “At most 2” is <span class="math inline">\(P(0) + P(1) + P(2) = e^{-6}\left(1 + 6 + \frac{6^2}{2}\right) = e^{-6}(1 + 6 + 18) = 25e^{-6} = 0.0620\)</span>.</p>
+</div>
+</div>
+</div>
+<p><strong>9.4</strong> 10% of items are defective. (a) <span class="math inline">\(P\)</span>(the first defective is the 3rd item inspected)? (b) <span class="math inline">\(P\)</span>(the 2nd defective is the 6th item)? (c) Expected number inspected to find 2 defectives?</p>
+<div class="callout callout-style-default callout-tip callout-titled">
+<div class="callout-header d-flex align-content-center" data-bs-toggle="collapse" data-bs-target=".callout-26-contents" aria-controls="callout-26" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+Solution
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-26" class="callout-26-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<p>Call “defective” the success: <span class="math inline">\(p = 0.1\)</span>, <span class="math inline">\(q = 0.9\)</span>.</p>
+<p><strong>(a)</strong> <span class="step">Name it.</span> “First defective” → geometric. <span class="step">Translate.</span> Item 3 is the first defective means good, good, defective. <span class="step">Compute.</span> <span class="math inline">\(0.9^2(0.1) = 0.081\)</span>.</p>
+<p><strong>(b)</strong> <span class="step">Name it.</span> “2nd defective” → negative binomial<span class="math inline">\((r = 2, p = 0.1)\)</span>. <span class="step">Translate.</span> Item 6 is defective, and exactly 1 of items 1–5 is defective; that one can be in any of <span class="math inline">\(\binom51 = 5\)</span> positions. <span class="step">Compute.</span> <span class="math inline">\(\binom51(0.1)^2(0.9)^4 = 5(0.01)(0.6561) = 0.0328\)</span>.</p>
+<p><strong>(c)</strong> <span class="step">Table mean.</span> Negative binomial mean <span class="math inline">\(\frac rp = \frac2{0.1} = 20\)</span> items.</p>
+</div>
+</div>
+</div>
+<p><strong>9.5</strong> A box has 20 batteries, 6 of them dead. Five are chosen at random. (a) <span class="math inline">\(P\)</span>(exactly one dead)? (b) Mean and variance of the number dead.</p>
+<div class="callout callout-style-default callout-tip callout-titled">
+<div class="callout-header d-flex align-content-center" data-bs-toggle="collapse" data-bs-target=".callout-27-contents" aria-controls="callout-27" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+Solution
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-27" class="callout-27-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<p><span class="step">Step 1: name it.</span> 5 chosen <strong>without replacement</strong> from a small box: hypergeometric<span class="math inline">\((N = 20, r = 6, n = 5)\)</span>, with <span class="math inline">\(N - r = 14\)</span> good batteries.</p>
+<p><strong>(a)</strong> <span class="step">Step 2: count.</span> 1 of the 6 dead and 4 of the 14 good, over all ways to pick 5 of 20: <span class="math display">\[\frac{\binom61\binom{14}4}{\binom{20}5} = \frac{6\cdot1001}{15504} = 0.387.\]</span></p>
+<p><strong>(b)</strong> <span class="step">Step 3: table formulas.</span> <span class="math inline">\(E = \frac{nr}{N} = \frac{5\cdot6}{20} = 1.5\)</span>.</p>
+<p><span class="math inline">\(V = n\cdot\frac rN\cdot\frac{N - r}{N}\cdot\frac{N - n}{N - 1} = 5\cdot\frac6{20}\cdot\frac{14}{20}\cdot\frac{15}{19} = 1.05\cdot\frac{15}{19} = 0.829\)</span>. The last factor is the without-replacement correction; without it you’d get the binomial variance 1.05.</p>
+</div>
+</div>
+</div>
+</section>
+<section id="moment-generating-functions" class="level3">
+<h3 class="anchored" data-anchor-id="moment-generating-functions">10. Moment-generating functions</h3>
+<p><span class="small">Review: <a href="./05-final-primer.html#mgf">primer §10</a></span></p>
+<p><strong>10.1</strong> Identify each distribution, then give its mean and variance: (a) <span class="math inline">\(m(t) = (0.25 + 0.75e^t)^8\)</span>; (b) <span class="math inline">\(m(t) = e^{3(e^t - 1)}\)</span>, and find <span class="math inline">\(P(Y = 2)\)</span>; (c) <span class="math inline">\(m(t) = \frac{0.4e^t}{1 - 0.6e^t}\)</span>.</p>
+<div class="callout callout-style-default callout-tip callout-titled">
+<div class="callout-header d-flex align-content-center" data-bs-toggle="collapse" data-bs-target=".callout-28-contents" aria-controls="callout-28" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+Solution
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-28" class="callout-28-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<p><strong>(a)</strong> <span class="step">Match the shape.</span> The binomial MGF is <span class="math inline">\((q + pe^t)^n\)</span>. The number multiplying <span class="math inline">\(e^t\)</span> is <span class="math inline">\(p = 0.75\)</span>; the other is <span class="math inline">\(q = 0.25\)</span> (they add to 1 ✓); the power is <span class="math inline">\(n = 8\)</span>. <span class="step">Table.</span> Binomial<span class="math inline">\((8, 0.75)\)</span>: mean <span class="math inline">\(np = 6\)</span>, variance <span class="math inline">\(npq = 8(0.75)(0.25) = 1.5\)</span>.</p>
+<p><strong>(b)</strong> <span class="step">Match the shape.</span> The Poisson MGF is <span class="math inline">\(e^{\lambda(e^t - 1)}\)</span>, so <span class="math inline">\(\lambda = 3\)</span>. <span class="step">Table.</span> Mean and variance are both <span class="math inline">\(\lambda = 3\)</span>. <span class="step">PMF.</span> <span class="math inline">\(P(Y = 2) = \frac{3^2e^{-3}}{2!} = 4.5e^{-3} = 0.224\)</span>.</p>
+<p><strong>(c)</strong> <span class="step">Match the shape.</span> The geometric MGF is <span class="math inline">\(\frac{pe^t}{1 - qe^t}\)</span> (denominator starts with 1 ✓): <span class="math inline">\(p = 0.4\)</span>, <span class="math inline">\(q = 0.6\)</span>. <span class="step">Table.</span> Mean <span class="math inline">\(\frac1p = 2.5\)</span>; variance <span class="math inline">\(\frac{q}{p^2} = \frac{0.6}{0.16} = 3.75\)</span>.</p>
+</div>
+</div>
+</div>
+<p><strong>10.2</strong> <span class="math inline">\(m(t) = 0.2e^{-t} + 0.5 + 0.3e^{2t}\)</span>. (a) Give the PMF. (b) Use the MGF to find <span class="math inline">\(E(Y)\)</span> and <span class="math inline">\(V(Y)\)</span>.</p>
+<div class="callout callout-style-default callout-tip callout-titled">
+<div class="callout-header d-flex align-content-center" data-bs-toggle="collapse" data-bs-target=".callout-29-contents" aria-controls="callout-29" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+Solution
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-29" class="callout-29-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<p><strong>(a)</strong> <span class="step">Read each term.</span> A term <span class="math inline">\(c\,e^{at}\)</span> means <span class="math inline">\(P(Y = a) = c\)</span>. The constant 0.5 is <span class="math inline">\(0.5e^{0t}\)</span>, so it belongs to <span class="math inline">\(Y = 0\)</span>: <span class="math inline">\(p(-1) = 0.2\)</span>, <span class="math inline">\(p(0) = 0.5\)</span>, <span class="math inline">\(p(2) = 0.3\)</span> (sum 1 ✓).</p>
+<p><strong>(b)</strong> <span class="step">Step 1: first derivative.</span> <span class="math inline">\(\frac{d}{dt}e^{at} = ae^{at}\)</span>, and the constant’s derivative is 0: <span class="math inline">\(m'(t) = -0.2e^{-t} + 0.6e^{2t}\)</span>. At <span class="math inline">\(t = 0\)</span>: <span class="math inline">\(E(Y) = -0.2 + 0.6 = 0.4\)</span>.</p>
+<p><span class="step">Step 2: second derivative.</span> <span class="math inline">\(m''(t) = 0.2e^{-t} + 1.2e^{2t}\)</span> (the minus sign squares away). At <span class="math inline">\(t = 0\)</span>: <span class="math inline">\(E(Y^2) = 1.4\)</span>.</p>
+<p><span class="step">Step 3: variance.</span> <span class="math inline">\(V(Y) = 1.4 - 0.4^2 = 1.24\)</span>. Check from the PMF: <span class="math inline">\(E(Y) = -0.2 + 0 + 0.6 = 0.4\)</span> ✓.</p>
+</div>
+</div>
+</div>
+<p><strong>10.3</strong> <span class="math inline">\(f(y) = 3e^{-3y}\)</span>, <span class="math inline">\(y &gt; 0\)</span>. Find the MGF by integration and use it to get the mean.</p>
+<div class="callout callout-style-default callout-tip callout-titled">
+<div class="callout-header d-flex align-content-center" data-bs-toggle="collapse" data-bs-target=".callout-30-contents" aria-controls="callout-30" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+Solution
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-30" class="callout-30-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<p><span class="step">Step 1: set up.</span> <span class="math inline">\(m(t) = E(e^{tY}) = \int_0^\infty e^{ty}\cdot3e^{-3y}\,dy\)</span>; the bounds are the support <span class="math inline">\(y &gt; 0\)</span>.</p>
+<p><span class="step">Step 2: combine exponents.</span> <span class="math inline">\(e^{ty}e^{-3y} = e^{-(3 - t)y}\)</span>, so <span class="math inline">\(m(t) = 3\int_0^\infty e^{-(3 - t)y}\,dy\)</span>.</p>
+<p><span class="step">Step 3: integrate.</span> <span class="math inline">\(\int_0^\infty e^{-cy}dy = \frac1c\)</span> when <span class="math inline">\(c &gt; 0\)</span>. With <span class="math inline">\(c = 3 - t\)</span> this needs <span class="math inline">\(t &lt; 3\)</span>, and <span class="math inline">\(m(t) = \frac3{3 - t}\)</span>.</p>
+<p><span class="step">Step 4: mean.</span> <span class="math inline">\(m'(t) = \frac{3}{(3 - t)^2}\)</span>, so <span class="math inline">\(E(Y) = m'(0) = \frac39 = \frac13\)</span>. Check: this is the exponential with <span class="math inline">\(\beta = \frac13\)</span>, whose mean is <span class="math inline">\(\beta\)</span> ✓.</p>
+</div>
+</div>
+</div>
+</section>
+<section id="tchebysheffs-theorem" class="level3">
+<h3 class="anchored" data-anchor-id="tchebysheffs-theorem">11. Tchebysheff’s theorem</h3>
+<p><span class="small">Review: <a href="./05-final-primer.html#tcheb">primer §11</a></span></p>
+<p><strong>11.1</strong> <span class="math inline">\(Y\)</span> has mean 50 and standard deviation 5 (shape unknown). (a) At least what fraction lies between 40 and 60? (b) Give an interval containing at least <span class="math inline">\(\frac89\)</span> of the distribution. (c) Bound <span class="math inline">\(P(|Y - 50|\ge12.5)\)</span>.</p>
+<div class="callout callout-style-default callout-tip callout-titled">
+<div class="callout-header d-flex align-content-center" data-bs-toggle="collapse" data-bs-target=".callout-31-contents" aria-controls="callout-31" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+Solution
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-31" class="callout-31-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<p>Why Tchebysheff: “shape unknown” rules out every table distribution; the mean and SD are all we have.</p>
+<p><strong>(a)</strong> <span class="step">Centre.</span> 40 and 60 are both 10 from the mean. <span class="step">Find <span class="math inline">\(k\)</span>.</span> <span class="math inline">\(k = \frac{10}{5} = 2\)</span>. <span class="step">Bound.</span> At least <span class="math inline">\(1 - \frac1{2^2} = 0.75\)</span>.</p>
+<p><strong>(b)</strong> <span class="step">Solve for <span class="math inline">\(k\)</span>.</span> <span class="math inline">\(1 - \frac1{k^2} = \frac89\)</span> → <span class="math inline">\(\frac1{k^2} = \frac19\)</span> → <span class="math inline">\(k = 3\)</span>. <span class="step">Build the interval.</span> <span class="math inline">\(50\pm3(5) = (35, 65)\)</span>.</p>
+<p><strong>(c)</strong> <span class="step">Find <span class="math inline">\(k\)</span>.</span> <span class="math inline">\(k = \frac{12.5}{5} = 2.5\)</span>. <span class="step">Outside bound.</span> For “at least <span class="math inline">\(k\sigma\)</span> away” use the upper bound: <span class="math inline">\(P\le\frac1{k^2} = \frac1{6.25} = 0.16\)</span>.</p>
+</div>
+</div>
+</div>
+</section>
+</section>
+<section id="chapter-4-continuous-random-variables" class="level2">
+<h2 class="anchored" data-anchor-id="chapter-4-continuous-random-variables">Chapter 4 · Continuous random variables</h2>
+<section id="densities-and-distribution-functions" class="level3">
+<h3 class="anchored" data-anchor-id="densities-and-distribution-functions">12. Densities and distribution functions</h3>
+<p><span class="small">Review: <a href="./05-final-primer.html#pdf">primer §12</a></span></p>
+<p><strong>12.1</strong> <span class="math inline">\(f(y) = cy^2\)</span> on <span class="math inline">\([0, 2]\)</span>. (a) Find <span class="math inline">\(c\)</span>. (b) Find <span class="math inline">\(F(y)\)</span>. (c) <span class="math inline">\(P(Y &gt; 1)\)</span>. (d) The median.</p>
+<div class="callout callout-style-default callout-tip callout-titled">
+<div class="callout-header d-flex align-content-center" data-bs-toggle="collapse" data-bs-target=".callout-32-contents" aria-controls="callout-32" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+Solution
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-32" class="callout-32-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<p><strong>(a)</strong> <span class="step">Set the area to 1.</span> <span class="math inline">\(\int_0^2cy^2dy = c\left[\frac{y^3}3\right]_0^2 = \frac{8c}3 = 1\)</span> → <span class="math inline">\(c = \frac38\)</span>.</p>
+<p><strong>(b)</strong> <span class="step">Step 1: on the support.</span> <span class="math inline">\(F(y) = \int_0^y\frac38t^2dt = \frac38\cdot\frac{y^3}3 = \frac{y^3}8\)</span> for <span class="math inline">\(0\le y\le2\)</span>.</p>
+<p><span class="step">Step 2: outside.</span> <span class="math inline">\(F(y) = 0\)</span> for <span class="math inline">\(y &lt; 0\)</span> and <span class="math inline">\(1\)</span> for <span class="math inline">\(y &gt; 2\)</span>. Check <span class="math inline">\(F(2) = \frac88 = 1\)</span> ✓.</p>
+<p><strong>(c)</strong> <span class="step">Complement.</span> <span class="math inline">\(P(Y &gt; 1) = 1 - F(1) = 1 - \frac18 = \frac78\)</span>.</p>
+<p><strong>(d)</strong> <span class="step">Set <span class="math inline">\(F = \frac12\)</span>.</span> <span class="math inline">\(\frac{\phi^3}8 = \frac12\)</span> → <span class="math inline">\(\phi^3 = 4\)</span> → <span class="math inline">\(\phi = 4^{1/3} = 1.587\)</span>.</p>
+</div>
+</div>
+</div>
+<p><strong>12.2</strong> <span class="math inline">\(F(y) = 0\)</span> for <span class="math inline">\(y &lt; -1\)</span>, <span class="math inline">\(\frac{(y + 1)^2}4\)</span> for <span class="math inline">\(-1\le y &lt; 1\)</span>, and 1 for <span class="math inline">\(y\ge1\)</span>. (a) Find <span class="math inline">\(f(y)\)</span>. (b) <span class="math inline">\(P(Y &gt; 0)\)</span>. (c) <span class="math inline">\(P(-0.5 &lt; Y\le0.5)\)</span>.</p>
+<div class="callout callout-style-default callout-tip callout-titled">
+<div class="callout-header d-flex align-content-center" data-bs-toggle="collapse" data-bs-target=".callout-33-contents" aria-controls="callout-33" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+Solution
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-33" class="callout-33-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<p><strong>(a)</strong> <span class="step">Differentiate each piece.</span> The outer pieces are constants, so their derivative is 0. The middle piece: <span class="math inline">\(\frac{d}{dy}\frac{(y + 1)^2}{4} = \frac{2(y + 1)}{4} = \frac{y + 1}2\)</span>. So <span class="math inline">\(f(y) = \frac{y + 1}2\)</span> on <span class="math inline">\([-1, 1]\)</span>, 0 elsewhere.</p>
+<p><strong>(b)</strong> <span class="step">Complement with the CDF.</span> <span class="math inline">\(P(Y &gt; 0) = 1 - F(0) = 1 - \frac{1^2}{4} = \frac34\)</span>. No integral needed once you have <span class="math inline">\(F\)</span>.</p>
+<p><strong>(c)</strong> <span class="step">Subtract.</span> <span class="math inline">\(F(0.5) - F(-0.5) = \frac{1.5^2}4 - \frac{0.5^2}4 = \frac{2.25 - 0.25}{4} = 0.5\)</span>.</p>
+</div>
+</div>
+</div>
+</section>
+<section id="expected-value-and-variance-continuous" class="level3">
+<h3 class="anchored" data-anchor-id="expected-value-and-variance-continuous">13. Expected value and variance (continuous)</h3>
+<p><span class="small">Review: <a href="./05-final-primer.html#cev">primer §13</a></span></p>
+<p><strong>13.1</strong> For <span class="math inline">\(f(y) = \frac38y^2\)</span> on <span class="math inline">\([0, 2]\)</span> (problem 12.1): (a) <span class="math inline">\(E(Y)\)</span> and <span class="math inline">\(V(Y)\)</span>. (b) <span class="math inline">\(E(\frac1Y)\)</span>. (c) Cost <span class="math inline">\(C = 10 + 4Y\)</span>: mean and variance.</p>
+<div class="callout callout-style-default callout-tip callout-titled">
+<div class="callout-header d-flex align-content-center" data-bs-toggle="collapse" data-bs-target=".callout-34-contents" aria-controls="callout-34" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+Solution
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-34" class="callout-34-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<p><strong>(a)</strong> <span class="step">Step 1: mean.</span> Multiply the density by <span class="math inline">\(y\)</span>: <span class="math inline">\(E(Y) = \int_0^2y\cdot\frac38y^2dy = \frac38\left[\frac{y^4}4\right]_0^2 = \frac38\cdot4 = 1.5\)</span>.</p>
+<p><span class="step">Step 2: second moment.</span> Multiply by <span class="math inline">\(y^2\)</span>: <span class="math inline">\(E(Y^2) = \frac38\int_0^2y^4dy = \frac38\cdot\frac{32}5 = 2.4\)</span>.</p>
+<p><span class="step">Step 3: variance.</span> <span class="math inline">\(V(Y) = 2.4 - 1.5^2 = 0.15\)</span>.</p>
+<p><strong>(b)</strong> <span class="step">Multiply by <span class="math inline">\(\frac1y\)</span>.</span> <span class="math inline">\(E(\frac1Y) = \int_0^2\frac1y\cdot\frac38y^2dy = \frac38\int_0^2y\,dy = \frac38\cdot2 = 0.75\)</span>. This is <strong>not</strong> <span class="math inline">\(\frac1{E(Y)} = \frac1{1.5} = 0.667\)</span>: a nonlinear function needs its own integral.</p>
+<p><strong>(c)</strong> <span class="step">Linear rules.</span> <span class="math inline">\(C = 4Y + 10\)</span>: <span class="math inline">\(a = 4\)</span>, <span class="math inline">\(b = 10\)</span>. <span class="math inline">\(E(C) = 4(1.5) + 10 = 16\)</span>; <span class="math inline">\(V(C) = 4^2(0.15) = 2.4\)</span>. The fixed 10 doesn’t affect the variance.</p>
+</div>
+</div>
+</div>
+</section>
+<section id="the-common-continuous-distributions" class="level3">
+<h3 class="anchored" data-anchor-id="the-common-continuous-distributions">14. The common continuous distributions</h3>
+<p><span class="small">Review: <a href="./05-final-primer.html#continuous">primer §14</a></span></p>
+<p><strong>14.1</strong> A bus arrives at a uniformly random time in the next 15 minutes. (a) <span class="math inline">\(P\)</span>(wait more than 10 minutes)? (b) Mean and variance of the wait.</p>
+<div class="callout callout-style-default callout-tip callout-titled">
+<div class="callout-header d-flex align-content-center" data-bs-toggle="collapse" data-bs-target=".callout-35-contents" aria-controls="callout-35" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+Solution
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-35" class="callout-35-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<p><span class="step">Name it.</span> <span class="math inline">\(Y\sim\)</span> uniform<span class="math inline">\((0, 15)\)</span>.</p>
+<p><strong>(a)</strong> <span class="step">Length ratio.</span> Waiting more than 10 minutes is the interval <span class="math inline">\((10, 15]\)</span>, of length 5, out of 15: <span class="math inline">\(\frac5{15} = \frac13\)</span>.</p>
+<p><strong>(b)</strong> <span class="step">Table.</span> Mean = midpoint <span class="math inline">\(\frac{0 + 15}2 = 7.5\)</span>; variance <span class="math inline">\(\frac{(15 - 0)^2}{12} = 18.75\)</span>.</p>
+</div>
+</div>
+</div>
+<p><strong>14.2</strong> A battery’s life is exponential with mean 5 years. (a) <span class="math inline">\(P\)</span>(lasts more than 8 years)? (b) Given it has lasted 3 years, <span class="math inline">\(P\)</span>(lasts more than 8)?</p>
+<div class="callout callout-style-default callout-tip callout-titled">
+<div class="callout-header d-flex align-content-center" data-bs-toggle="collapse" data-bs-target=".callout-36-contents" aria-controls="callout-36" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+Solution
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-36" class="callout-36-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<p><span class="step">Name it.</span> Exponential with <span class="math inline">\(\beta = 5\)</span> (the mean). Survival formula: <span class="math inline">\(P(Y &gt; a) = e^{-a/\beta}\)</span>.</p>
+<p><strong>(a)</strong> <span class="step">Survival.</span> <span class="math inline">\(P(Y &gt; 8) = e^{-8/5} = 0.202\)</span>.</p>
+<p><strong>(b)</strong> <span class="step">Step 1: conditional probability.</span> <span class="math inline">\(P(Y &gt; 8\mid Y &gt; 3) = \frac{P(Y &gt; 8\text{ and }Y &gt; 3)}{P(Y &gt; 3)}\)</span>. Lasting past 8 already means lasting past 3, so the numerator is <span class="math inline">\(P(Y &gt; 8)\)</span>.</p>
+<p><span class="step">Step 2: compute.</span> <span class="math inline">\(\frac{e^{-8/5}}{e^{-3/5}} = e^{-5/5} = e^{-1} = 0.368\)</span>.</p>
+<p><span class="step">Step 3: interpret.</span> This equals <span class="math inline">\(P(Y &gt; 5)\)</span>: the battery “forgets” its first 3 years and needs 5 more. That is the memoryless property, so the 3 years already used don’t change anything.</p>
+</div>
+</div>
+</div>
+<p><strong>14.3</strong> Exam scores are normal with mean 70 and standard deviation 8. (a) <span class="math inline">\(P\)</span>(score &gt; 82)? (b) The 90th percentile.</p>
+<div class="callout callout-style-default callout-tip callout-titled">
+<div class="callout-header d-flex align-content-center" data-bs-toggle="collapse" data-bs-target=".callout-37-contents" aria-controls="callout-37" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+Solution
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-37" class="callout-37-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<p><strong>(a)</strong> <span class="step">Standardize.</span> <span class="math inline">\(z = \frac{82 - 70}8 = 1.5\)</span>. <span class="step">Table.</span> WMS Table 4 gives the right tail: <span class="math inline">\(P(Z &gt; 1.5) = 0.0668\)</span>.</p>
+<p><strong>(b)</strong> <span class="step">Step 1: the <span class="math inline">\(z\)</span> for 90%.</span> We need 10% to the <strong>right</strong>, so look up the area 0.10 in the table body: <span class="math inline">\(z = 1.28\)</span>.</p>
+<p><span class="step">Step 2: unstandardize.</span> <span class="math inline">\(y = \mu + z\sigma = 70 + 1.28(8) = 80.25\)</span>.</p>
+</div>
+</div>
+</div>
+<p><strong>14.4</strong> (a) <span class="math inline">\(Y\sim\)</span> gamma<span class="math inline">\((\alpha = 2, \beta = 3)\)</span>: mean and variance. (b) <span class="math inline">\(f(y) = ky^2(1 - y)\)</span> on <span class="math inline">\([0, 1]\)</span>: name it and find <span class="math inline">\(k\)</span>.</p>
+<div class="callout callout-style-default callout-tip callout-titled">
+<div class="callout-header d-flex align-content-center" data-bs-toggle="collapse" data-bs-target=".callout-38-contents" aria-controls="callout-38" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+Solution
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-38" class="callout-38-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<p><strong>(a)</strong> <span class="step">Table.</span> Mean <span class="math inline">\(\alpha\beta = 2(3) = 6\)</span>; variance <span class="math inline">\(\alpha\beta^2 = 2(9) = 18\)</span>.</p>
+<p><strong>(b)</strong> <span class="step">Step 1: match.</span> Beta is <span class="math inline">\(y^{\alpha - 1}(1 - y)^{\beta - 1}\)</span> on <span class="math inline">\([0, 1]\)</span>. Power of <span class="math inline">\(y\)</span>: <span class="math inline">\(\alpha - 1 = 2\)</span> → <span class="math inline">\(\alpha = 3\)</span>. Power of <span class="math inline">\((1 - y)\)</span>: <span class="math inline">\(\beta - 1 = 1\)</span> → <span class="math inline">\(\beta = 2\)</span>.</p>
+<p><span class="step">Step 2: constant.</span> <span class="math inline">\(k = \frac{\Gamma(\alpha + \beta)}{\Gamma(\alpha)\Gamma(\beta)} = \frac{\Gamma(5)}{\Gamma(3)\Gamma(2)} = \frac{4!}{2!\,1!} = \frac{24}{2} = 12\)</span>.</p>
+</div>
+</div>
+</div>
+</section>
+</section>
+<section id="chapter-5-multivariate-distributions" class="level2">
+<h2 class="anchored" data-anchor-id="chapter-5-multivariate-distributions">Chapter 5 · Multivariate distributions</h2>
+<section id="joint-probability-mass-functions" class="level3">
+<h3 class="anchored" data-anchor-id="joint-probability-mass-functions">15. Joint probability mass functions</h3>
+<p><span class="small">Review: <a href="./05-final-primer.html#jointpmf">primer §15</a></span></p>
+<p><strong>15.1</strong> <span class="math inline">\(p(x, y) = c(x + y)\)</span> for <span class="math inline">\(x\in\{0, 1\}\)</span>, <span class="math inline">\(y\in\{0, 1, 2\}\)</span>. (a) Find <span class="math inline">\(c\)</span> and write the table. (b) <span class="math inline">\(P(X + Y\le2)\)</span>. (c) <span class="math inline">\(F(1, 1)\)</span>.</p>
+<div class="callout callout-style-default callout-tip callout-titled">
+<div class="callout-header d-flex align-content-center" data-bs-toggle="collapse" data-bs-target=".callout-39-contents" aria-controls="callout-39" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+Solution
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-39" class="callout-39-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<p><strong>(a)</strong> <span class="step">Step 1: list every pair.</span> 2 values of <span class="math inline">\(x\)</span> times 3 values of <span class="math inline">\(y\)</span>: six cells, with <span class="math inline">\(x + y\)</span> equal to 0, 1, 2 (for <span class="math inline">\(x = 0\)</span>) and 1, 2, 3 (for <span class="math inline">\(x = 1\)</span>).</p>
+<p><span class="step">Step 2: total must be 1.</span> <span class="math inline">\(c(0 + 1 + 2 + 1 + 2 + 3) = 9c = 1\)</span> → <span class="math inline">\(c = \frac19\)</span>.</p>
+<p><span class="step">Step 3: table.</span></p>
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th style="text-align: left;"></th>
+<th style="text-align: center;"><span class="math inline">\(y = 0\)</span></th>
+<th style="text-align: center;"><span class="math inline">\(y = 1\)</span></th>
+<th style="text-align: center;"><span class="math inline">\(y = 2\)</span></th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;"><span class="math inline">\(x = 0\)</span></td>
+<td style="text-align: center;">0</td>
+<td style="text-align: center;"><span class="math inline">\(\frac19\)</span></td>
+<td style="text-align: center;"><span class="math inline">\(\frac29\)</span></td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><span class="math inline">\(x = 1\)</span></td>
+<td style="text-align: center;"><span class="math inline">\(\frac19\)</span></td>
+<td style="text-align: center;"><span class="math inline">\(\frac29\)</span></td>
+<td style="text-align: center;"><span class="math inline">\(\frac39\)</span></td>
+</tr>
+</tbody>
+</table>
+<p><strong>(b)</strong> <span class="step">Complement.</span> Only the cell <span class="math inline">\((1, 2)\)</span> has <span class="math inline">\(x + y &gt; 2\)</span>. So <span class="math inline">\(P(X + Y\le2) = 1 - p(1, 2) = 1 - \frac39 = \frac23\)</span>.</p>
+<p><strong>(c)</strong> <span class="step">Translate.</span> <span class="math inline">\(F(1, 1) = P(X\le1, Y\le1)\)</span>: every <span class="math inline">\(x\)</span> (both are ≤ 1) and <span class="math inline">\(y\in\{0, 1\}\)</span>. <span class="step">Add those cells.</span> <span class="math inline">\(0 + \frac19 + \frac19 + \frac29 = \frac49\)</span>.</p>
+</div>
+</div>
+</div>
+<p><strong>15.2</strong> Two balls are drawn without replacement from an urn holding balls numbered 1, 2, 3. <span class="math inline">\(X\)</span> = first number, <span class="math inline">\(Y\)</span> = second. Give the joint PMF and <span class="math inline">\(P(X &lt; Y)\)</span>.</p>
+<div class="callout callout-style-default callout-tip callout-titled">
+<div class="callout-header d-flex align-content-center" data-bs-toggle="collapse" data-bs-target=".callout-40-contents" aria-controls="callout-40" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+Solution
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-40" class="callout-40-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<p><span class="step">Step 1: possible pairs.</span> The second ball can’t repeat the first, so <span class="math inline">\(x\ne y\)</span>: (1,2), (1,3), (2,1), (2,3), (3,1), (3,2). That’s <span class="math inline">\(3\times2 = 6\)</span> ordered pairs.</p>
+<p><span class="step">Step 2: probabilities.</span> Each pair has probability <span class="math inline">\(\frac13\cdot\frac12 = \frac16\)</span> (first ball, then one of the two left). So <span class="math inline">\(p(x, y) = \frac16\)</span> for <span class="math inline">\(x\ne y\)</span>, and 0 on the diagonal (<span class="math inline">\(x = y\)</span>).</p>
+<p><span class="step">Step 3: the event.</span> <span class="math inline">\(X &lt; Y\)</span> in (1,2), (1,3), (2,3): <span class="math inline">\(\frac36 = \frac12\)</span>. (By symmetry <span class="math inline">\(X &lt; Y\)</span> and <span class="math inline">\(X &gt; Y\)</span> are equally likely, and <span class="math inline">\(X = Y\)</span> is impossible.)</p>
+</div>
+</div>
+</div>
+</section>
+<section id="marginal-and-conditional-pmfs" class="level3">
+<h3 class="anchored" data-anchor-id="marginal-and-conditional-pmfs">16. Marginal and conditional PMFs</h3>
+<p><span class="small">Review: <a href="./05-final-primer.html#margpmf">primer §16</a></span></p>
+<p><strong>16.1</strong> For the table in 15.1: (a) both marginals; (b) <span class="math inline">\(p(y\mid x = 1)\)</span>; (c) <span class="math inline">\(E(Y\mid X = 1)\)</span>.</p>
+<div class="callout callout-style-default callout-tip callout-titled">
+<div class="callout-header d-flex align-content-center" data-bs-toggle="collapse" data-bs-target=".callout-41-contents" aria-controls="callout-41" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+Solution
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-41" class="callout-41-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<p><strong>(a)</strong> <span class="step">Marginal of <span class="math inline">\(X\)</span>.</span> Add across each row (over all <span class="math inline">\(y\)</span>): <span class="math inline">\(p_X(0) = 0 + \frac19 + \frac29 = \frac39\)</span>; <span class="math inline">\(p_X(1) = \frac19 + \frac29 + \frac39 = \frac69\)</span>.</p>
+<p><span class="step">Marginal of <span class="math inline">\(Y\)</span>.</span> Add down each column (over all <span class="math inline">\(x\)</span>): <span class="math inline">\(p_Y(0) = 0 + \frac19 = \frac19\)</span>; <span class="math inline">\(p_Y(1) = \frac19 + \frac29 = \frac39\)</span>; <span class="math inline">\(p_Y(2) = \frac29 + \frac39 = \frac59\)</span>. Each margin sums to 1 ✓.</p>
+<p><strong>(b)</strong> <span class="step">Restrict and rescale.</span> “Given <span class="math inline">\(X = 1\)</span>” keeps only the <span class="math inline">\(x = 1\)</span> row: <span class="math inline">\(\frac19, \frac29, \frac39\)</span>, whose total is <span class="math inline">\(\frac69\)</span>. Divide each by <span class="math inline">\(\frac69\)</span>: <span class="math inline">\(p(0\mid1) = \frac16\)</span>, <span class="math inline">\(p(1\mid1) = \frac26\)</span>, <span class="math inline">\(p(2\mid1) = \frac36\)</span> (sum 1 ✓).</p>
+<p><strong>(c)</strong> <span class="step">Weighted sum with the conditional PMF.</span> A conditional mean uses the conditional probabilities as weights: <span class="math inline">\(E(Y\mid X = 1) = 0\cdot\frac16 + 1\cdot\frac26 + 2\cdot\frac36 = \frac86 = \frac43\)</span>.</p>
+</div>
+</div>
+</div>
+</section>
+<section id="joint-density-functions-and-their-regions" class="level3">
+<h3 class="anchored" data-anchor-id="joint-density-functions-and-their-regions">17. Joint density functions and their regions</h3>
+<p><span class="small">Review: <a href="./05-final-primer.html#jointpdf">primer §17</a></span></p>
+<p><strong>17.1</strong> <span class="math inline">\(f(x, y) = k(x + 2y)\)</span> on <span class="math inline">\(0 &lt; x &lt; 1\)</span>, <span class="math inline">\(0 &lt; y &lt; 1\)</span>. (a) Find <span class="math inline">\(k\)</span>. (b) <span class="math inline">\(P(X &lt; Y)\)</span>.</p>
+<div class="callout callout-style-default callout-tip callout-titled">
+<div class="callout-header d-flex align-content-center" data-bs-toggle="collapse" data-bs-target=".callout-42-contents" aria-controls="callout-42" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+Solution
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-42" class="callout-42-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<p><strong>(a)</strong> <span class="step">Step 1: volume = 1.</span> The square has constant bounds, so integrate <span class="math inline">\(x\)</span> first, then <span class="math inline">\(y\)</span>: <span class="math display">\[k\int_0^1\int_0^1(x + 2y)\,dx\,dy = k\int_0^1\left(\tfrac12 + 2y\right)dy = k\left(\tfrac12 + 1\right) = \tfrac32k.\]</span></p>
+<p><span class="step">Step 2: solve.</span> <span class="math inline">\(\frac32k = 1\)</span> → <span class="math inline">\(k = \frac23\)</span>.</p>
+<p><strong>(b)</strong> <span class="step">Step 1: sketch.</span> <span class="math inline">\(X &lt; Y\)</span> is the triangle above the diagonal <span class="math inline">\(y = x\)</span>, with corners (0, 0), (0, 1), (1, 1).</p>
+<p><span class="step">Step 2: bounds.</span> Take <span class="math inline">\(y\)</span> outside, from 0 to 1. For a fixed <span class="math inline">\(y\)</span>, a horizontal line through the triangle runs from <span class="math inline">\(x = 0\)</span> to the diagonal <span class="math inline">\(x = y\)</span>.</p>
+<p><span class="step">Step 3: inner integral.</span> <span class="math inline">\(\int_0^y\frac23(x + 2y)\,dx = \frac23\left[\frac{x^2}2 + 2yx\right]_0^y = \frac23\left(\frac{y^2}2 + 2y^2\right) = \frac23\cdot\frac52y^2 = \frac53y^2\)</span>.</p>
+<p><span class="step">Step 4: outer integral.</span> <span class="math inline">\(\int_0^1\frac53y^2dy = \frac53\cdot\frac13 = \frac59\)</span>.</p>
+</div>
+</div>
+</div>
+<p><strong>17.2</strong> <span class="math inline">\(f(x, y) = 6x\)</span> on <span class="math inline">\(0 &lt; x &lt; y &lt; 1\)</span>. (a) Sketch the support and verify validity. (b) <span class="math inline">\(P(Y &lt; \frac12)\)</span>. (c) <span class="math inline">\(P(X + Y &lt; 1)\)</span>.</p>
+<div class="callout callout-style-default callout-tip callout-titled">
+<div class="callout-header d-flex align-content-center" data-bs-toggle="collapse" data-bs-target=".callout-43-contents" aria-controls="callout-43" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+Solution
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-43" class="callout-43-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<p><strong>(a)</strong> <span class="step">Sketch.</span> <span class="math inline">\(0 &lt; x &lt; y &lt; 1\)</span> is the triangle above the diagonal: corners (0, 0), (0, 1), (1, 1). For each <span class="math inline">\(y\)</span>, <span class="math inline">\(x\)</span> runs from 0 to <span class="math inline">\(y\)</span>.</p>
+<p><span class="step">Validity.</span> <span class="math inline">\(6x\ge0\)</span> ✓. Volume: <span class="math inline">\(\int_0^1\int_0^y6x\,dx\,dy = \int_0^1\left[3x^2\right]_0^ydy = \int_0^13y^2dy = 1\)</span> ✓.</p>
+<p><strong>(b)</strong> <span class="step">Region.</span> <span class="math inline">\(Y &lt; \frac12\)</span> cuts the triangle off at height <span class="math inline">\(\frac12\)</span>; <span class="math inline">\(x\)</span> still runs from 0 to <span class="math inline">\(y\)</span>. <span class="step">Integrate.</span> The inner integral is the same <span class="math inline">\(3y^2\)</span>, now with <span class="math inline">\(y\)</span> up to <span class="math inline">\(\frac12\)</span>: <span class="math inline">\(\int_0^{1/2}3y^2dy = \left(\frac12\right)^3 = \frac18\)</span>.</p>
+<p><strong>(c)</strong> <span class="step">Step 1: sketch the event.</span> <span class="math inline">\(X + Y &lt; 1\)</span> is below the line <span class="math inline">\(y = 1 - x\)</span>. Inside the support we also need <span class="math inline">\(y &gt; x\)</span>, and the two lines cross at <span class="math inline">\(x = \frac12\)</span>. So <span class="math inline">\(x\)</span> runs from 0 to <span class="math inline">\(\frac12\)</span>, and for each <span class="math inline">\(x\)</span>, <span class="math inline">\(y\)</span> runs from the diagonal <span class="math inline">\(x\)</span> up to the line <span class="math inline">\(1 - x\)</span>.</p>
+<p><span class="step">Step 2: inner integral.</span> <span class="math inline">\(6x\)</span> has no <span class="math inline">\(y\)</span>, so <span class="math inline">\(\int_x^{1 - x}6x\,dy = 6x(1 - x - x) = 6x(1 - 2x)\)</span>.</p>
+<p><span class="step">Step 3: outer integral.</span> <span class="math inline">\(\int_0^{1/2}(6x - 12x^2)\,dx = \left[3x^2 - 4x^3\right]_0^{1/2} = \frac34 - \frac12 = \frac14\)</span>.</p>
+</div>
+</div>
+</div>
+<p><strong>17.3</strong> <span class="math inline">\((X, Y)\)</span> is uniform on the triangle <span class="math inline">\(0 &lt; y &lt; x &lt; 2\)</span>. (a) The constant density. (b) <span class="math inline">\(P(X + Y &lt; 2)\)</span>, using areas.</p>
+<div class="callout callout-style-default callout-tip callout-titled">
+<div class="callout-header d-flex align-content-center" data-bs-toggle="collapse" data-bs-target=".callout-44-contents" aria-controls="callout-44" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+Solution
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-44" class="callout-44-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<p><strong>(a)</strong> <span class="step">Step 1: sketch.</span> <span class="math inline">\(0 &lt; y &lt; x &lt; 2\)</span> is below the diagonal: corners (0, 0), (2, 0), (2, 2). <span class="step">Step 2: area.</span> <span class="math inline">\(\frac12(2)(2) = 2\)</span>. <span class="step">Step 3: constant.</span> Density × area = 1, so <span class="math inline">\(f = \frac12\)</span>.</p>
+<p><strong>(b)</strong> <span class="step">Step 1: sketch the event.</span> <span class="math inline">\(X + Y &lt; 2\)</span> is below the line <span class="math inline">\(y = 2 - x\)</span>. That line meets the diagonal <span class="math inline">\(y = x\)</span> at (1, 1) and the <span class="math inline">\(x\)</span>-axis at (2, 0). The part of the triangle below it is the triangle (0, 0), (2, 0), (1, 1).</p>
+<p><span class="step">Step 2: area.</span> Base 2 (along the <span class="math inline">\(x\)</span>-axis), height 1: <span class="math inline">\(\frac12(2)(1) = 1\)</span>.</p>
+<p><span class="step">Step 3: area ratio.</span> For a uniform density, probability = event area ÷ support area <span class="math inline">\(= \frac12\)</span>. No integral is needed because the density is constant.</p>
+</div>
+</div>
+</div>
+</section>
+<section id="marginal-densities" class="level3">
+<h3 class="anchored" data-anchor-id="marginal-densities">18. Marginal densities</h3>
+<p><span class="small">Review: <a href="./05-final-primer.html#margpdf">primer §18</a></span></p>
+<p><strong>18.1</strong> For <span class="math inline">\(f(x, y) = 6x\)</span> on <span class="math inline">\(0 &lt; x &lt; y &lt; 1\)</span>: find <span class="math inline">\(f_X\)</span> and <span class="math inline">\(f_Y\)</span>, and name <span class="math inline">\(f_X\)</span>.</p>
+<div class="callout callout-style-default callout-tip callout-titled">
+<div class="callout-header d-flex align-content-center" data-bs-toggle="collapse" data-bs-target=".callout-45-contents" aria-controls="callout-45" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+Solution
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-45" class="callout-45-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<p><span class="step">Step 1: <span class="math inline">\(f_X\)</span>, vertical line at <span class="math inline">\(x\)</span>.</span> On the triangle, a vertical line at <span class="math inline">\(x\)</span> enters at the diagonal <span class="math inline">\(y = x\)</span> and leaves at the top <span class="math inline">\(y = 1\)</span>. Integrate <span class="math inline">\(y\)</span> out between those: <span class="math display">\[f_X(x) = \int_x^16x\,dy = 6x(1 - x),\quad0 &lt; x &lt; 1.\]</span></p>
+<p><span class="step">Step 2: name it.</span> <span class="math inline">\(x^1(1 - x)^1\)</span> is beta with <span class="math inline">\(\alpha = \beta = 2\)</span>; its constant <span class="math inline">\(\frac{\Gamma(4)}{\Gamma(2)\Gamma(2)} = 6\)</span> matches ✓.</p>
+<p><span class="step">Step 3: <span class="math inline">\(f_Y\)</span>, horizontal line at <span class="math inline">\(y\)</span>.</span> It enters at <span class="math inline">\(x = 0\)</span> and leaves at the diagonal <span class="math inline">\(x = y\)</span>. Integrate <span class="math inline">\(x\)</span> out: <span class="math display">\[f_Y(y) = \int_0^y6x\,dx = 3y^2,\quad0 &lt; y &lt; 1.\]</span></p>
+<p><span class="step">Step 4: check.</span> <span class="math inline">\(\int_0^16x(1 - x)\,dx = 3 - 2 = 1\)</span> ✓ and <span class="math inline">\(\int_0^13y^2dy = 1\)</span> ✓.</p>
+</div>
+</div>
+</div>
+<p><strong>18.2</strong> For <span class="math inline">\(f(x, y) = \frac23(x + 2y)\)</span> on the unit square: find <span class="math inline">\(f_X\)</span> and <span class="math inline">\(f_Y\)</span>.</p>
+<div class="callout callout-style-default callout-tip callout-titled">
+<div class="callout-header d-flex align-content-center" data-bs-toggle="collapse" data-bs-target=".callout-46-contents" aria-controls="callout-46" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+Solution
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-46" class="callout-46-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<p>The support is a square, so every vertical or horizontal line runs from 0 to 1: no pieces.</p>
+<p><span class="step"><span class="math inline">\(f_X\)</span>.</span> Integrate <span class="math inline">\(y\)</span> out: <span class="math inline">\(f_X(x) = \frac23\int_0^1(x + 2y)\,dy = \frac23\left[xy + y^2\right]_0^1 = \frac23(x + 1)\)</span>, <span class="math inline">\(0 &lt; x &lt; 1\)</span>.</p>
+<p><span class="step"><span class="math inline">\(f_Y\)</span>.</span> Integrate <span class="math inline">\(x\)</span> out: <span class="math inline">\(f_Y(y) = \frac23\int_0^1(x + 2y)\,dx = \frac23\left[\frac{x^2}2 + 2yx\right]_0^1 = \frac23\left(\frac12 + 2y\right) = \frac13 + \frac43y\)</span>, <span class="math inline">\(0 &lt; y &lt; 1\)</span>.</p>
+<p><span class="step">Check.</span> <span class="math inline">\(\frac23\left(\frac12 + 1\right) = 1\)</span> ✓ and <span class="math inline">\(\frac13 + \frac23 = 1\)</span> ✓.</p>
+</div>
+</div>
+</div>
+</section>
+<section id="conditional-densities" class="level3">
+<h3 class="anchored" data-anchor-id="conditional-densities">19. Conditional densities</h3>
+<p><span class="small">Review: <a href="./05-final-primer.html#condpdf">primer §19</a></span></p>
+<p><strong>19.1</strong> For <span class="math inline">\(f(x, y) = 6x\)</span> on <span class="math inline">\(0 &lt; x &lt; y &lt; 1\)</span>: (a) <span class="math inline">\(f(x\mid y)\)</span>; (b) <span class="math inline">\(P(X &lt; \frac14\mid Y = \frac12)\)</span>; (c) <span class="math inline">\(f(y\mid x)\)</span> and <span class="math inline">\(P(Y &gt; \frac34\mid X = \frac12)\)</span>.</p>
+<div class="callout callout-style-default callout-tip callout-titled">
+<div class="callout-header d-flex align-content-center" data-bs-toggle="collapse" data-bs-target=".callout-47-contents" aria-controls="callout-47" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+Solution
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-47" class="callout-47-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<p><strong>(a)</strong> <span class="step">Divide by the marginal of the given variable.</span> We condition on <span class="math inline">\(Y\)</span>, so divide by <span class="math inline">\(f_Y(y) = 3y^2\)</span> (from 18.1): <span class="math inline">\(f(x\mid y) = \frac{6x}{3y^2} = \frac{2x}{y^2}\)</span>. <span class="step">Support.</span> For a fixed <span class="math inline">\(y\)</span>, <span class="math inline">\(x\)</span> runs over the horizontal slice <span class="math inline">\(0 &lt; x &lt; y\)</span>.</p>
+<p><strong>(b)</strong> <span class="step">Step 1: plug in <span class="math inline">\(y = \frac12\)</span>.</span> <span class="math inline">\(f(x\mid\frac12) = \frac{2x}{1/4} = 8x\)</span> on <span class="math inline">\(0 &lt; x &lt; \frac12\)</span>. (Check: <span class="math inline">\(\int_0^{1/2}8x\,dx = 1\)</span> ✓.)</p>
+<p><span class="step">Step 2: integrate.</span> <span class="math inline">\(\int_0^{1/4}8x\,dx = 4\left(\frac14\right)^2 = \frac14\)</span>.</p>
+<p><strong>(c)</strong> <span class="step">Step 1: divide by <span class="math inline">\(f_X\)</span>.</span> <span class="math inline">\(f(y\mid x) = \frac{6x}{6x(1 - x)} = \frac1{1 - x}\)</span>, on the vertical slice <span class="math inline">\(x &lt; y &lt; 1\)</span>.</p>
+<p><span class="step">Step 2: name it.</span> The result has no <span class="math inline">\(y\)</span>: it’s constant on an interval of length <span class="math inline">\(1 - x\)</span>, so <span class="math inline">\(Y\mid X = x\sim\)</span> uniform<span class="math inline">\((x, 1)\)</span>.</p>
+<p><span class="step">Step 3: probability as a length ratio.</span> At <span class="math inline">\(x = \frac12\)</span>, <span class="math inline">\(Y\)</span> is uniform on <span class="math inline">\((\frac12, 1)\)</span>, of length <span class="math inline">\(\frac12\)</span>. <span class="math inline">\(Y &gt; \frac34\)</span> is the piece <span class="math inline">\((\frac34, 1)\)</span>, of length <span class="math inline">\(\frac14\)</span>: <span class="math inline">\(P = \frac{1/4}{1/2} = \frac12\)</span>.</p>
+</div>
+</div>
+</div>
+</section>
+<section id="independent-random-variables" class="level3">
+<h3 class="anchored" data-anchor-id="independent-random-variables">20. Independent random variables</h3>
+<p><span class="small">Review: <a href="./05-final-primer.html#indep">primer §20</a></span></p>
+<p><strong>20.1</strong> Independent or not? Justify. (a) <span class="math inline">\(f(x, y) = 6xy^2\)</span> on the unit square. (b) <span class="math inline">\(f(x, y) = 6x\)</span> on <span class="math inline">\(0 &lt; x &lt; y &lt; 1\)</span>. (c) The table in 15.1.</p>
+<div class="callout callout-style-default callout-tip callout-titled">
+<div class="callout-header d-flex align-content-center" data-bs-toggle="collapse" data-bs-target=".callout-48-contents" aria-controls="callout-48" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+Solution
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-48" class="callout-48-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<p><strong>(a)</strong> <span class="step">Check the support.</span> The unit square has constant bounds ✓. <span class="step">Check the formula.</span> <span class="math inline">\(6xy^2 = (2x)(3y^2)\)</span>, a function of <span class="math inline">\(x\)</span> times a function of <span class="math inline">\(y\)</span> ✓. <span class="step">Conclude.</span> Both conditions hold → <strong>independent</strong>. (And <span class="math inline">\(2x\)</span>, <span class="math inline">\(3y^2\)</span> are the marginals, so e.g.&nbsp;<span class="math inline">\(P(X &lt; \frac12, Y &lt; \frac12) = \int_0^{1/2}2x\,dx\cdot\int_0^{1/2}3y^2dy = \frac14\cdot\frac18 = \frac1{32}\)</span>.)</p>
+<p><strong>(b)</strong> <span class="step">Check the support.</span> <span class="math inline">\(x &lt; y\)</span>: the bounds of <span class="math inline">\(x\)</span> depend on <span class="math inline">\(y\)</span>, so the support isn’t a rectangle → <strong>dependent</strong>, even though <span class="math inline">\(6x\)</span> by itself looks like a function of <span class="math inline">\(x\)</span> only. <span class="step">Confirm.</span> <span class="math inline">\(f_Xf_Y = 6x(1 - x)\cdot3y^2\ne6x\)</span>.</p>
+<p><strong>(c)</strong> <span class="step">Find one failing cell.</span> <span class="math inline">\(p(0, 0) = 0\)</span>, but <span class="math inline">\(p_X(0)p_Y(0) = \frac39\cdot\frac19 = \frac1{27}\ne0\)</span> → <strong>dependent</strong>. One cell is enough to show dependence.</p>
+</div>
+</div>
+</div>
+</section>
+<section id="expected-values-of-functions-of-two-variables" class="level3">
+<h3 class="anchored" data-anchor-id="expected-values-of-functions-of-two-variables">21. Expected values of functions of two variables</h3>
+<p><span class="small">Review: <a href="./05-final-primer.html#ef">primer §21</a></span></p>
+<p><strong>21.1</strong> For <span class="math inline">\(f(x, y) = 6x\)</span> on <span class="math inline">\(0 &lt; x &lt; y &lt; 1\)</span>: find <span class="math inline">\(E(X)\)</span>, <span class="math inline">\(E(Y)\)</span>, <span class="math inline">\(E(XY)\)</span> and <span class="math inline">\(E(Y - X)\)</span>.</p>
+<div class="callout callout-style-default callout-tip callout-titled">
+<div class="callout-header d-flex align-content-center" data-bs-toggle="collapse" data-bs-target=".callout-49-contents" aria-controls="callout-49" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+Solution
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-49" class="callout-49-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<p><span class="step">Step 1: <span class="math inline">\(E(X)\)</span> from the marginal.</span> It only involves <span class="math inline">\(X\)</span>, so a single integral with <span class="math inline">\(f_X = 6x(1 - x)\)</span> is enough: <span class="math display">\[E(X) = \int_0^1x\cdot6x(1 - x)\,dx = 6\left(\tfrac13 - \tfrac14\right) = \tfrac12.\]</span></p>
+<p><span class="step">Step 2: <span class="math inline">\(E(Y)\)</span> from the marginal.</span> With <span class="math inline">\(f_Y = 3y^2\)</span>: <span class="math inline">\(E(Y) = \int_0^1y\cdot3y^2dy = \frac34\)</span>.</p>
+<p><span class="step">Step 3: <span class="math inline">\(E(XY)\)</span> from the joint.</span> It involves both variables, so use the double integral with the support’s bounds (<span class="math inline">\(y\)</span> from 0 to 1, <span class="math inline">\(x\)</span> from 0 to <span class="math inline">\(y\)</span>). Inner: <span class="math inline">\(\int_0^yxy\cdot6x\,dx = 6y\cdot\frac{y^3}3 = 2y^4\)</span>. Outer: <span class="math inline">\(\int_0^12y^4dy = \frac25\)</span>.</p>
+<p><span class="step">Step 4: <span class="math inline">\(E(Y - X)\)</span> by linearity.</span> <span class="math inline">\(E(Y - X) = E(Y) - E(X) = \frac34 - \frac12 = \frac14\)</span>. No integral needed, even though <span class="math inline">\(X\)</span> and <span class="math inline">\(Y\)</span> are dependent.</p>
+</div>
+</div>
+</div>
+<p><strong>21.2</strong> For <span class="math inline">\(f(x, y) = 6xy^2\)</span> on the unit square: <span class="math inline">\(E(XY)\)</span> and <span class="math inline">\(E(X + Y)\)</span>.</p>
+<div class="callout callout-style-default callout-tip callout-titled">
+<div class="callout-header d-flex align-content-center" data-bs-toggle="collapse" data-bs-target=".callout-50-contents" aria-controls="callout-50" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+Solution
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-50" class="callout-50-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<p><span class="step">Step 1: use independence.</span> From 20.1(a), <span class="math inline">\(X\)</span> and <span class="math inline">\(Y\)</span> are independent with marginals <span class="math inline">\(2x\)</span> and <span class="math inline">\(3y^2\)</span>. Independence lets <span class="math inline">\(E(XY)\)</span> split into <span class="math inline">\(E(X)E(Y)\)</span>, which saves the double integral.</p>
+<p><span class="step">Step 2: the means.</span> <span class="math inline">\(E(X) = \int_0^1x\cdot2x\,dx = \frac23\)</span>; <span class="math inline">\(E(Y) = \int_0^1y\cdot3y^2dy = \frac34\)</span>.</p>
+<p><span class="step">Step 3: answers.</span> <span class="math inline">\(E(XY) = \frac23\cdot\frac34 = \frac12\)</span>. <span class="math inline">\(E(X + Y) = \frac23 + \frac34 = \frac{17}{12}\)</span> (linearity; this one doesn’t need independence).</p>
+</div>
+</div>
+</div>
+</section>
+<section id="covariance-and-correlation" class="level3">
+<h3 class="anchored" data-anchor-id="covariance-and-correlation">22. Covariance and correlation</h3>
+<p><span class="small">Review: <a href="./05-final-primer.html#cov">primer §22</a></span></p>
+<p><strong>22.1</strong> For <span class="math inline">\(f(x, y) = 6x\)</span> on <span class="math inline">\(0 &lt; x &lt; y &lt; 1\)</span> (use 21.1): (a) <span class="math inline">\(\operatorname{Cov}(X, Y)\)</span>; (b) the correlation; (c) <span class="math inline">\(V(X + Y)\)</span>.</p>
+<div class="callout callout-style-default callout-tip callout-titled">
+<div class="callout-header d-flex align-content-center" data-bs-toggle="collapse" data-bs-target=".callout-51-contents" aria-controls="callout-51" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+Solution
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-51" class="callout-51-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<p><strong>(a)</strong> <span class="step">Reuse 21.1.</span> <span class="math inline">\(\operatorname{Cov} = E(XY) - E(X)E(Y) = \frac25 - \frac12\cdot\frac34 = \frac25 - \frac38 = \frac{16 - 15}{40} = \frac1{40} = 0.025\)</span>. Positive: a large <span class="math inline">\(X\)</span> forces <span class="math inline">\(Y\)</span> to be even larger (since <span class="math inline">\(Y &gt; X\)</span>).</p>
+<p><strong>(b)</strong> <span class="step">Step 1: second moments from the marginals.</span> <span class="math inline">\(E(X^2) = \int_0^1x^2\cdot6x(1 - x)\,dx = 6\left(\frac14 - \frac15\right) = \frac3{10}\)</span>. <span class="math inline">\(E(Y^2) = \int_0^1y^2\cdot3y^2dy = \frac35\)</span>.</p>
+<p><span class="step">Step 2: variances.</span> <span class="math inline">\(V(X) = \frac3{10} - \frac14 = \frac1{20}\)</span>; <span class="math inline">\(V(Y) = \frac35 - \frac9{16} = \frac3{80}\)</span>.</p>
+<p><span class="step">Step 3: correlation.</span> <span class="math inline">\(\rho = \dfrac{1/40}{\sqrt{(1/20)(3/80)}} = \dfrac{0.025}{0.0433} = 0.577\)</span>.</p>
+<p><strong>(c)</strong> <span class="step">Variance of a sum.</span> <span class="math inline">\(V(X + Y) = V(X) + V(Y) + 2\operatorname{Cov}(X, Y) = \frac1{20} + \frac3{80} + \frac2{40} = \frac{4 + 3 + 4}{80} = \frac{11}{80} = 0.1375\)</span>. The covariance term is needed because <span class="math inline">\(X\)</span> and <span class="math inline">\(Y\)</span> are dependent.</p>
+</div>
+</div>
+</div>
+<p><strong>22.2</strong> For the table in 15.1: find <span class="math inline">\(\operatorname{Cov}(X, Y)\)</span>.</p>
+<div class="callout callout-style-default callout-tip callout-titled">
+<div class="callout-header d-flex align-content-center" data-bs-toggle="collapse" data-bs-target=".callout-52-contents" aria-controls="callout-52" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+Solution
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-52" class="callout-52-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<p><span class="step">Step 1: the means from the margins.</span> From 16.1: <span class="math inline">\(E(X) = 0\cdot\frac39 + 1\cdot\frac69 = \frac23\)</span>; <span class="math inline">\(E(Y) = 0\cdot\frac19 + 1\cdot\frac39 + 2\cdot\frac59 = \frac{13}9\)</span>.</p>
+<p><span class="step">Step 2: <span class="math inline">\(E(XY)\)</span> from the table.</span> Multiply <span class="math inline">\(xy\)</span> by each cell. The <span class="math inline">\(x = 0\)</span> row and the <span class="math inline">\(y = 0\)</span> column give <span class="math inline">\(xy = 0\)</span>, so only <span class="math inline">\((1, 1)\)</span> and <span class="math inline">\((1, 2)\)</span> count: <span class="math inline">\(1\cdot1\cdot\frac29 + 1\cdot2\cdot\frac39 = \frac89\)</span>.</p>
+<p><span class="step">Step 3: covariance.</span> <span class="math inline">\(\operatorname{Cov} = \frac89 - \frac23\cdot\frac{13}9 = \frac{24}{27} - \frac{26}{27} = -\frac2{27}\)</span>.</p>
+</div>
+</div>
+</div>
+<p><strong>22.3</strong> <span class="math inline">\(V(X) = 4\)</span>, <span class="math inline">\(V(Y) = 9\)</span>, <span class="math inline">\(\operatorname{Cov}(X, Y) = -2\)</span>. Find <span class="math inline">\(V(2X - Y)\)</span> and <span class="math inline">\(\operatorname{Cov}(X + Y, X - Y)\)</span>.</p>
+<div class="callout callout-style-default callout-tip callout-titled">
+<div class="callout-header d-flex align-content-center" data-bs-toggle="collapse" data-bs-target=".callout-53-contents" aria-controls="callout-53" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+Solution
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-53" class="callout-53-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<p><span class="step">Step 1: read off <span class="math inline">\(a\)</span> and <span class="math inline">\(b\)</span>.</span> <span class="math inline">\(2X - Y\)</span> has <span class="math inline">\(a = 2\)</span>, <span class="math inline">\(b = -1\)</span>.</p>
+<p><span class="step">Step 2: the formula.</span> <span class="math inline">\(V(aX + bY) = a^2V(X) + b^2V(Y) + 2ab\operatorname{Cov}(X, Y) = 4(4) + 1(9) + 2(2)(-1)(-2) = 16 + 9 + 8 = 33\)</span>. Watch the signs: <span class="math inline">\(ab = -2\)</span> and <span class="math inline">\(\operatorname{Cov} = -2\)</span>, so the last term is <strong>positive</strong>.</p>
+<p><span class="step">Step 3: covariance of combinations.</span> Covariance distributes like multiplication: <span class="math display">\[\operatorname{Cov}(X + Y, X - Y) = \operatorname{Cov}(X, X) - \operatorname{Cov}(X, Y) + \operatorname{Cov}(Y, X) - \operatorname{Cov}(Y, Y).\]</span> The middle two cancel (covariance is symmetric), and <span class="math inline">\(\operatorname{Cov}(X, X) = V(X)\)</span>, so the answer is <span class="math inline">\(V(X) - V(Y) = 4 - 9 = -5\)</span>. The given <span class="math inline">\(\operatorname{Cov}(X, Y) = -2\)</span> isn’t needed for this part because it cancels.</p>
+</div>
+</div>
+</div>
+
+
+</section>
+</section>
+
+</main> <!-- /main -->
+<script id="quarto-html-after-body" type="application/javascript">
+window.document.addEventListener("DOMContentLoaded", function (event) {
+  const toggleBodyColorMode = (bsSheetEl) => {
+    const mode = bsSheetEl.getAttribute("data-mode");
+    const bodyEl = window.document.querySelector("body");
+    if (mode === "dark") {
+      bodyEl.classList.add("quarto-dark");
+      bodyEl.classList.remove("quarto-light");
+    } else {
+      bodyEl.classList.add("quarto-light");
+      bodyEl.classList.remove("quarto-dark");
+    }
+  }
+  const toggleBodyColorPrimary = () => {
+    const bsSheetEl = window.document.querySelector("link#quarto-bootstrap");
+    if (bsSheetEl) {
+      toggleBodyColorMode(bsSheetEl);
+    }
+  }
+  toggleBodyColorPrimary();  
+  const disableStylesheet = (stylesheets) => {
+    for (let i=0; i < stylesheets.length; i++) {
+      const stylesheet = stylesheets[i];
+      stylesheet.rel = 'prefetch';
+    }
+  }
+  const enableStylesheet = (stylesheets) => {
+    for (let i=0; i < stylesheets.length; i++) {
+      const stylesheet = stylesheets[i];
+      stylesheet.rel = 'stylesheet';
+    }
+  }
+  const manageTransitions = (selector, allowTransitions) => {
+    const els = window.document.querySelectorAll(selector);
+    for (let i=0; i < els.length; i++) {
+      const el = els[i];
+      if (allowTransitions) {
+        el.classList.remove('notransition');
+      } else {
+        el.classList.add('notransition');
+      }
+    }
+  }
+  const toggleGiscusIfUsed = (isAlternate, darkModeDefault) => {
+    const baseTheme = document.querySelector('#giscus-base-theme')?.value ?? 'light';
+    const alternateTheme = document.querySelector('#giscus-alt-theme')?.value ?? 'dark';
+    let newTheme = '';
+    if(darkModeDefault) {
+      newTheme = isAlternate ? baseTheme : alternateTheme;
+    } else {
+      newTheme = isAlternate ? alternateTheme : baseTheme;
+    }
+    const changeGiscusTheme = () => {
+      // From: https://github.com/giscus/giscus/issues/336
+      const sendMessage = (message) => {
+        const iframe = document.querySelector('iframe.giscus-frame');
+        if (!iframe) return;
+        iframe.contentWindow.postMessage({ giscus: message }, 'https://giscus.app');
+      }
+      sendMessage({
+        setConfig: {
+          theme: newTheme
+        }
+      });
+    }
+    const isGiscussLoaded = window.document.querySelector('iframe.giscus-frame') !== null;
+    if (isGiscussLoaded) {
+      changeGiscusTheme();
+    }
+  }
+  const toggleColorMode = (alternate) => {
+    // Switch the stylesheets
+    const alternateStylesheets = window.document.querySelectorAll('link.quarto-color-scheme.quarto-color-alternate');
+    manageTransitions('#quarto-margin-sidebar .nav-link', false);
+    if (alternate) {
+      enableStylesheet(alternateStylesheets);
+      for (const sheetNode of alternateStylesheets) {
+        if (sheetNode.id === "quarto-bootstrap") {
+          toggleBodyColorMode(sheetNode);
+        }
+      }
+    } else {
+      disableStylesheet(alternateStylesheets);
+      toggleBodyColorPrimary();
+    }
+    manageTransitions('#quarto-margin-sidebar .nav-link', true);
+    // Switch the toggles
+    const toggles = window.document.querySelectorAll('.quarto-color-scheme-toggle');
+    for (let i=0; i < toggles.length; i++) {
+      const toggle = toggles[i];
+      if (toggle) {
+        if (alternate) {
+          toggle.classList.add("alternate");     
+        } else {
+          toggle.classList.remove("alternate");
+        }
+      }
+    }
+    // Hack to workaround the fact that safari doesn't
+    // properly recolor the scrollbar when toggling (#1455)
+    if (navigator.userAgent.indexOf('Safari') > 0 && navigator.userAgent.indexOf('Chrome') == -1) {
+      manageTransitions("body", false);
+      window.scrollTo(0, 1);
+      setTimeout(() => {
+        window.scrollTo(0, 0);
+        manageTransitions("body", true);
+      }, 40);  
+    }
+  }
+  const isFileUrl = () => { 
+    return window.location.protocol === 'file:';
+  }
+  const hasAlternateSentinel = () => {  
+    let styleSentinel = getColorSchemeSentinel();
+    if (styleSentinel !== null) {
+      return styleSentinel === "alternate";
+    } else {
+      return false;
+    }
+  }
+  const setStyleSentinel = (alternate) => {
+    const value = alternate ? "alternate" : "default";
+    if (!isFileUrl()) {
+      window.localStorage.setItem("quarto-color-scheme", value);
+    } else {
+      localAlternateSentinel = value;
+    }
+  }
+  const getColorSchemeSentinel = () => {
+    if (!isFileUrl()) {
+      const storageValue = window.localStorage.getItem("quarto-color-scheme");
+      return storageValue != null ? storageValue : localAlternateSentinel;
+    } else {
+      return localAlternateSentinel;
+    }
+  }
+  const darkModeDefault = true;
+  let localAlternateSentinel = darkModeDefault ? 'alternate' : 'default';
+  // Dark / light mode switch
+  window.quartoToggleColorScheme = () => {
+    // Read the current dark / light value 
+    let toAlternate = !hasAlternateSentinel();
+    toggleColorMode(toAlternate);
+    setStyleSentinel(toAlternate);
+    toggleGiscusIfUsed(toAlternate, darkModeDefault);
+  };
+  // Ensure there is a toggle, if there isn't float one in the top right
+  if (window.document.querySelector('.quarto-color-scheme-toggle') === null) {
+    const a = window.document.createElement('a');
+    a.classList.add('top-right');
+    a.classList.add('quarto-color-scheme-toggle');
+    a.href = "";
+    a.onclick = function() { try { window.quartoToggleColorScheme(); } catch {} return false; };
+    const i = window.document.createElement("i");
+    i.classList.add('bi');
+    a.appendChild(i);
+    window.document.body.appendChild(a);
+  }
+  // Switch to dark mode if need be
+  if (hasAlternateSentinel()) {
+    toggleColorMode(true);
+  } else {
+    toggleColorMode(false);
+  }
+  const icon = "";
+  const anchorJS = new window.AnchorJS();
+  anchorJS.options = {
+    placement: 'right',
+    icon: icon
+  };
+  anchorJS.add('.anchored');
+  const isCodeAnnotation = (el) => {
+    for (const clz of el.classList) {
+      if (clz.startsWith('code-annotation-')) {                     
+        return true;
+      }
+    }
+    return false;
+  }
+  const onCopySuccess = function(e) {
+    // button target
+    const button = e.trigger;
+    // don't keep focus
+    button.blur();
+    // flash "checked"
+    button.classList.add('code-copy-button-checked');
+    var currentTitle = button.getAttribute("title");
+    button.setAttribute("title", "Copied!");
+    let tooltip;
+    if (window.bootstrap) {
+      button.setAttribute("data-bs-toggle", "tooltip");
+      button.setAttribute("data-bs-placement", "left");
+      button.setAttribute("data-bs-title", "Copied!");
+      tooltip = new bootstrap.Tooltip(button, 
+        { trigger: "manual", 
+          customClass: "code-copy-button-tooltip",
+          offset: [0, -8]});
+      tooltip.show();    
+    }
+    setTimeout(function() {
+      if (tooltip) {
+        tooltip.hide();
+        button.removeAttribute("data-bs-title");
+        button.removeAttribute("data-bs-toggle");
+        button.removeAttribute("data-bs-placement");
+      }
+      button.setAttribute("title", currentTitle);
+      button.classList.remove('code-copy-button-checked');
+    }, 1000);
+    // clear code selection
+    e.clearSelection();
+  }
+  const getTextToCopy = function(trigger) {
+      const codeEl = trigger.previousElementSibling.cloneNode(true);
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
+        }
+      }
+      return codeEl.innerText;
+  }
+  const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+    text: getTextToCopy
+  });
+  clipboard.on('success', onCopySuccess);
+  if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+    const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+      text: getTextToCopy,
+      container: window.document.getElementById('quarto-embedded-source-code-modal')
+    });
+    clipboardModal.on('success', onCopySuccess);
+  }
+    var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+    var mailtoRegex = new RegExp(/^mailto:/);
+      var filterRegex = new RegExp('/' + window.location.host + '/');
+    var isInternal = (href) => {
+        return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+    }
+    // Inspect non-navigation links and adorn them if external
+ 	var links = window.document.querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+    for (var i=0; i<links.length; i++) {
+      const link = links[i];
+      if (!isInternal(link.href)) {
+        // undo the damage that might have been done by quarto-nav.js in the case of
+        // links that we want to consider external
+        if (link.dataset.originalHref !== undefined) {
+          link.href = link.dataset.originalHref;
+        }
+          // target, if specified
+          link.setAttribute("target", "_blank");
+          if (link.getAttribute("rel") === null) {
+            link.setAttribute("rel", "noopener");
+          }
+      }
+    }
+  function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+    const config = {
+      allowHTML: true,
+      maxWidth: 500,
+      delay: 100,
+      arrow: false,
+      appendTo: function(el) {
+          return el.parentElement;
+      },
+      interactive: true,
+      interactiveBorder: 10,
+      theme: 'quarto',
+      placement: 'bottom-start',
+    };
+    if (contentFn) {
+      config.content = contentFn;
+    }
+    if (onTriggerFn) {
+      config.onTrigger = onTriggerFn;
+    }
+    if (onUntriggerFn) {
+      config.onUntrigger = onUntriggerFn;
+    }
+    window.tippy(el, config); 
+  }
+  const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+  for (var i=0; i<noterefs.length; i++) {
+    const ref = noterefs[i];
+    tippyHover(ref, function() {
+      // use id or data attribute instead here
+      let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+      try { href = new URL(href).hash; } catch {}
+      const id = href.replace(/^#\/?/, "");
+      const note = window.document.getElementById(id);
+      if (note) {
+        return note.innerHTML;
+      } else {
+        return "";
+      }
+    });
+  }
+  const xrefs = window.document.querySelectorAll('a.quarto-xref');
+  const processXRef = (id, note) => {
+    // Strip column container classes
+    const stripColumnClz = (el) => {
+      el.classList.remove("page-full", "page-columns");
+      if (el.children) {
+        for (const child of el.children) {
+          stripColumnClz(child);
+        }
+      }
+    }
+    stripColumnClz(note)
+    if (id === null || id.startsWith('sec-')) {
+      // Special case sections, only their first couple elements
+      const container = document.createElement("div");
+      if (note.children && note.children.length > 2) {
+        container.appendChild(note.children[0].cloneNode(true));
+        for (let i = 1; i < note.children.length; i++) {
+          const child = note.children[i];
+          if (child.tagName === "P" && child.innerText === "") {
+            continue;
+          } else {
+            container.appendChild(child.cloneNode(true));
+            break;
+          }
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(container);
+        }
+        return container.innerHTML
+      } else {
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        return note.innerHTML;
+      }
+    } else {
+      // Remove any anchor links if they are present
+      const anchorLink = note.querySelector('a.anchorjs-link');
+      if (anchorLink) {
+        anchorLink.remove();
+      }
+      if (window.Quarto?.typesetMath) {
+        window.Quarto.typesetMath(note);
+      }
+      if (note.classList.contains("callout")) {
+        return note.outerHTML;
+      } else {
+        return note.innerHTML;
+      }
+    }
+  }
+  for (var i=0; i<xrefs.length; i++) {
+    const xref = xrefs[i];
+    tippyHover(xref, undefined, function(instance) {
+      instance.disable();
+      let url = xref.getAttribute('href');
+      let hash = undefined; 
+      if (url.startsWith('#')) {
+        hash = url;
+      } else {
+        try { hash = new URL(url).hash; } catch {}
+      }
+      if (hash) {
+        const id = hash.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note !== null) {
+          try {
+            const html = processXRef(id, note.cloneNode(true));
+            instance.setContent(html);
+          } finally {
+            instance.enable();
+            instance.show();
+          }
+        } else {
+          // See if we can fetch this
+          fetch(url.split('#')[0])
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.getElementById(id);
+            if (note !== null) {
+              const html = processXRef(id, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      } else {
+        // See if we can fetch a full url (with no hash to target)
+        // This is a special case and we should probably do some content thinning / targeting
+        fetch(url)
+        .then(res => res.text())
+        .then(html => {
+          const parser = new DOMParser();
+          const htmlDoc = parser.parseFromString(html, "text/html");
+          const note = htmlDoc.querySelector('main.content');
+          if (note !== null) {
+            // This should only happen for chapter cross references
+            // (since there is no id in the URL)
+            // remove the first header
+            if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+              note.children[0].remove();
+            }
+            const html = processXRef(null, note);
+            instance.setContent(html);
+          } 
+        }).finally(() => {
+          instance.enable();
+          instance.show();
+        });
+      }
+    }, function(instance) {
+    });
+  }
+      let selectedAnnoteEl;
+      const selectorForAnnotation = ( cell, annotation) => {
+        let cellAttr = 'data-code-cell="' + cell + '"';
+        let lineAttr = 'data-code-annotation="' +  annotation + '"';
+        const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+        return selector;
+      }
+      const selectCodeLines = (annoteEl) => {
+        const doc = window.document;
+        const targetCell = annoteEl.getAttribute("data-target-cell");
+        const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+        const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+        const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+        const lineIds = lines.map((line) => {
+          return targetCell + "-" + line;
+        })
+        let top = null;
+        let height = null;
+        let parent = null;
+        if (lineIds.length > 0) {
+            //compute the position of the single el (top and bottom and make a div)
+            const el = window.document.getElementById(lineIds[0]);
+            top = el.offsetTop;
+            height = el.offsetHeight;
+            parent = el.parentElement.parentElement;
+          if (lineIds.length > 1) {
+            const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+            const bottom = lastEl.offsetTop + lastEl.offsetHeight;
+            height = bottom - top;
+          }
+          if (top !== null && height !== null && parent !== null) {
+            // cook up a div (if necessary) and position it 
+            let div = window.document.getElementById("code-annotation-line-highlight");
+            if (div === null) {
+              div = window.document.createElement("div");
+              div.setAttribute("id", "code-annotation-line-highlight");
+              div.style.position = 'absolute';
+              parent.appendChild(div);
+            }
+            div.style.top = top - 2 + "px";
+            div.style.height = height + 4 + "px";
+            div.style.left = 0;
+            let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+            if (gutterDiv === null) {
+              gutterDiv = window.document.createElement("div");
+              gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+              gutterDiv.style.position = 'absolute';
+              const codeCell = window.document.getElementById(targetCell);
+              const gutter = codeCell.querySelector('.code-annotation-gutter');
+              gutter.appendChild(gutterDiv);
+            }
+            gutterDiv.style.top = top - 2 + "px";
+            gutterDiv.style.height = height + 4 + "px";
+          }
+          selectedAnnoteEl = annoteEl;
+        }
+      };
+      const unselectCodeLines = () => {
+        const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+        elementsIds.forEach((elId) => {
+          const div = window.document.getElementById(elId);
+          if (div) {
+            div.remove();
+          }
+        });
+        selectedAnnoteEl = undefined;
+      };
+        // Handle positioning of the toggle
+    window.addEventListener(
+      "resize",
+      throttle(() => {
+        elRect = undefined;
+        if (selectedAnnoteEl) {
+          selectCodeLines(selectedAnnoteEl);
+        }
+      }, 10)
+    );
+    function throttle(fn, ms) {
+    let throttle = false;
+    let timer;
+      return (...args) => {
+        if(!throttle) { // first call gets through
+            fn.apply(this, args);
+            throttle = true;
+        } else { // all the others get throttled
+            if(timer) clearTimeout(timer); // cancel #2
+            timer = setTimeout(() => {
+              fn.apply(this, args);
+              timer = throttle = false;
+            }, ms);
+        }
+      };
+    }
+      // Attach click handler to the DT
+      const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+      for (const annoteDlNode of annoteDls) {
+        annoteDlNode.addEventListener('click', (event) => {
+          const clickedEl = event.target;
+          if (clickedEl !== selectedAnnoteEl) {
+            unselectCodeLines();
+            const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+            if (activeEl) {
+              activeEl.classList.remove('code-annotation-active');
+            }
+            selectCodeLines(clickedEl);
+            clickedEl.classList.add('code-annotation-active');
+          } else {
+            // Unselect the line
+            unselectCodeLines();
+            clickedEl.classList.remove('code-annotation-active');
+          }
+        });
+      }
+  const findCites = (el) => {
+    const parentEl = el.parentElement;
+    if (parentEl) {
+      const cites = parentEl.dataset.cites;
+      if (cites) {
+        return {
+          el,
+          cites: cites.split(' ')
+        };
+      } else {
+        return findCites(el.parentElement)
+      }
+    } else {
+      return undefined;
+    }
+  };
+  var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+  for (var i=0; i<bibliorefs.length; i++) {
+    const ref = bibliorefs[i];
+    const citeInfo = findCites(ref);
+    if (citeInfo) {
+      tippyHover(citeInfo.el, function() {
+        var popup = window.document.createElement('div');
+        citeInfo.cites.forEach(function(cite) {
+          var citeDiv = window.document.createElement('div');
+          citeDiv.classList.add('hanging-indent');
+          citeDiv.classList.add('csl-entry');
+          var biblioDiv = window.document.getElementById('ref-' + cite);
+          if (biblioDiv) {
+            citeDiv.innerHTML = biblioDiv.innerHTML;
+          }
+          popup.appendChild(citeDiv);
+        });
+        return popup.innerHTML;
+      });
+    }
+  }
+});
+</script>
+<nav class="page-navigation">
+  <div class="nav-page nav-page-previous">
+      <a href="./05-final-primer.html" class="pagination-link" aria-label="Final Exam Primer: The Whole Course, From Scratch">
+        <i class="bi bi-arrow-left-short"></i> <span class="nav-page-text"><span class="chapter-title">Final Exam Primer: The Whole Course, From Scratch</span></span>
+      </a>          
+  </div>
+  <div class="nav-page nav-page-next">
+      <a href="./05-final-speedrun.html" class="pagination-link" aria-label="Final Speedrun: Sections 10–22 in One Pass">
+        <span class="nav-page-text"><span class="chapter-title">Final Speedrun: Sections 10–22 in One Pass</span></span> <i class="bi bi-arrow-right-short"></i>
+      </a>
+  </div>
+</nav>
+</div> <!-- /content -->
+
+
+
+
+<script src="site_libs/quarto-html/zenscroll-min.js"></script>
+</body></html>

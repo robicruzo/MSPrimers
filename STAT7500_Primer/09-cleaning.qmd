@@ -1,0 +1,1079 @@
+# Data types, importing & cleaning {#sec-cleaning}
+
+::: {.lesson-overview}
+## Lesson overview {.unnumbered}
+
+By the end of this lesson you should be able to:
+
+- Diagnose why a column won't behave (inspect values *and* types before fixing anything).
+- Name R's four common atomic types, and predict the result of explicit and implicit **coercion**.
+- Distinguish an object's **type** (how it's stored) from its **class** (how R treats it), for factors, dates, data frames and lists.
+- Control the order of categories with **forcats**: `fct_relevel()`, `fct_infreq()`, `fct_rev()`.
+- Parse dates and date-times with **lubridate** (`ymd()`, `mdy()`, `dmy()`, `mdy_hms()`), and explain why a text "date" plots in the wrong order.
+- Repair awkward column names with `col_names =`/`skip =`, `janitor::clean_names()`, or `names() <-`.
+- Declare column types at import with `col_types =`, and investigate `problems()`.
+- Choose between CSV and RDS when saving cleaned data.
+:::
+
+```{r}
+#| include: false
+library(tidyverse)
+library(lubridate)
+library(readxl)
+options(tibble.print_min = 6, tibble.print_max = 10, pillar.width = 80)
+```
+
+@sec-import taught the *import* half of the story: read a file, glimpse it, and use `na =` to declare missing-value codes. This chapter is about what comes after: the column imported, but it has the wrong **type**, its categories are in the wrong **order**, its dates are really **text**, or its names are unusable. Cleaning is not a chore before the analysis. Every decision here (what "three" means, which order "Low/Middle/High" go in) *is* part of the analysis.
+
+## Why data types matter: the cat lovers
+
+A survey asked respondents for their name and number of cats, with the instruction to "enter the number of cats as a numerical value."
+
+```{r}
+cat_lovers <- read_csv("data/cat-lovers.csv")
+cat_lovers
+```
+
+The average number of cats should be one line of code:
+
+```{r}
+#| warning: true
+cat_lovers |>
+  summarise(mean_cats = mean(number_of_cats))
+```
+
+`NA`, with a warning: *argument is not numeric or logical*. `?mean` says it expects "an R object... numeric/logical vectors". The reflexive fix, `na.rm = TRUE`, doesn't help:
+
+```{r}
+#| warning: true
+cat_lovers |>
+  summarise(mean_cats = mean(number_of_cats, na.rm = TRUE))
+```
+
+Same result, because missing values were never the problem. **Take a breath and look at the data:**
+
+```{r}
+glimpse(cat_lovers)
+```
+
+`number_of_cats` is `<chr>`. As in @sec-import, one non-numeric entry demotes the whole column to character, and `mean()` of text is undefined.
+
+### Diagnose before you fix
+
+::: {.callout-note}
+## Practice 1 (in class)
+1. Inspect the distinct responses and their frequencies.
+2. Find the original responses from Ginger Clark and Doug Bass.
+3. Propose a cleaning rule. Which changes are unambiguous, and which require an assumption?
+4. Explain why `na.rm = TRUE` doesn't solve the problem.
+:::
+
+::: {.callout-tip collapse="true"}
+## Solution
+```{r}
+cat_lovers |> count(number_of_cats, sort = TRUE)
+cat_lovers |> filter(name %in% c("Ginger Clark", "Doug Bass"))
+```
+
+`distinct(number_of_cats)` lists the unique values without counts; `count()` adds frequencies. Two responses aren't numerals:
+
+- **Doug Bass: `"three"`.** Unambiguous: it's the number 3 written out.
+- **Ginger Clark: `"1.5 - honestly I think one of my cats is half human"`.** This one requires an *assumption*. A literal reading is 1.5, but cats come in whole numbers, so she most likely has 2 cats (one of which is "half human"). The slides recode it as 2; that's a judgment call, and you should say so wherever you report the result.
+
+`na.rm = TRUE` removes `NA`s before computing. The column has no `NA`s; it has *text*. Removing nothing from a character vector still leaves a character vector, so `mean()` still fails. The fix is to change the **type**, and that requires deciding what the text values mean.
+:::
+
+### Recoding: respect the types
+
+A natural first attempt uses `case_when()` to overwrite the two problem rows:
+
+```{r}
+#| error: true
+cat_lovers |>
+  mutate(number_of_cats = case_when(
+    name == "Ginger Clark" ~ 2,
+    name == "Doug Bass"    ~ 3,
+    TRUE                   ~ number_of_cats
+  ))
+```
+
+**Every result inside `case_when()` must have a compatible type.** `2` and `3` are numbers, but the fallback `number_of_cats` is character. The fix: recode in the column's *current* type (character), then convert the whole column at once.
+
+```{r}
+cat_lovers |>
+  mutate(
+    number_of_cats = case_when(
+      name == "Ginger Clark" ~ "2",   # assumption: half-human cat counts as a cat
+      name == "Doug Bass"    ~ "3",   # unambiguous: "three"
+      TRUE                   ~ number_of_cats
+    ),
+    number_of_cats = as.numeric(number_of_cats)
+  ) |>
+  summarise(mean_cats = mean(number_of_cats))
+```
+
+`TRUE ~ number_of_cats` is the "else" branch: every row not matched above keeps its value.
+
+### Save the result, keep the original
+
+Having worked out the fix, store it in an object, and keep the raw data around so you can revisit your decisions:
+
+```{r}
+cat_lovers_raw <- cat_lovers
+cat_lovers <- cat_lovers |>
+  mutate(
+    number_of_cats = case_when(
+      name == "Ginger Clark" ~ "2",
+      name == "Doug Bass"    ~ "3",
+      TRUE                   ~ number_of_cats
+    ),
+    number_of_cats = as.numeric(number_of_cats)
+  )
+```
+
+Then **check the conversion**. `as.numeric()` turns anything it can't parse into `NA` (with a warning, but warnings are easy to miss). Did it create new missing values?
+
+```{r}
+cat_lovers |> filter(is.na(number_of_cats))
+```
+
+Zero rows: every response was successfully converted. If rows had appeared, you'd go back to `cat_lovers_raw` to see what they originally said.
+
+::: {.callout-important}
+## Moral of the story
+- If your data don't behave as expected, inspect the **values** and their **types**.
+- Apply a *justified* fix in code (never by hand-editing the file), and save the result to an object.
+- Check whether conversion introduced new missing values.
+- Keep the original data so you can revisit your decisions.
+
+`na.rm = TRUE` removes missing values; it does not fix a character column.
+:::
+
+## Data types
+
+You've been reading these labels in `glimpse()` since @sec-basics. They describe how values are **stored**:
+
+| Type | Shown as | Example | Common use |
+|:---|:---|:---|:---|
+| logical | `<lgl>` | `TRUE`, `FALSE` | conditions, indicators |
+| double | `<dbl>` | `1.335`, `7` | measurements (R's default number) |
+| integer | `<int>` | `7L` | whole numbers (the `L` forces integer) |
+| character | `<chr>` | `"hello"`, `"7"` | text |
+
+The type determines which operations make sense: `"7"` is not the number `7`, and `"7" + 1` is an error.
+
+### Explicit coercion: converting on purpose
+
+**Explicit coercion** is when *you* call a conversion function: `as.logical()`, `as.numeric()` (= `as.double()`), `as.integer()`, `as.character()`.
+
+```{r}
+x <- 1:3
+typeof(x)
+y <- as.character(x)
+y
+typeof(y)
+
+as.numeric(c(TRUE, FALSE))     # TRUE -> 1, FALSE -> 0
+```
+
+That `TRUE = 1` rule is why `sum(condition)` counts and `mean(condition)` gives a proportion (@sec-dplyr). Conversion that can't succeed yields `NA` with a warning:
+
+```{r}
+#| warning: true
+as.numeric(c("4", "five", "6"))
+```
+
+### Implicit coercion: R converting behind your back
+
+**Implicit coercion** happens automatically, most often when you combine different types in one vector. A vector can hold only one type, so R promotes everything to the most flexible type present:
+
+$$\text{logical} \;\to\; \text{integer} \;\to\; \text{double} \;\to\; \text{character}$$
+
+```{r}
+c(1, "Hello")     # double + character -> character
+c(FALSE, 3L)      # logical + integer  -> integer
+c(1.2, 3L)        # integer + double   -> double
+c(2L, "two")      # integer + character -> character
+```
+
+This is exactly what happened in `cat_lovers`: a column is a vector, so one `"three"` made every value character. R does this "without complaint," which is why you have to look.
+
+### Special values
+
+| Value | Meaning | Arises from |
+|:---|:---|:---|
+| `NA` | not available (missing) | missing data; failed coercion |
+| `NaN` | not a number | `0 / 0`, `Inf - Inf` |
+| `Inf`, `-Inf` | positive / negative infinity | `1 / 0`, `-1 / 0` |
+
+```{r}
+pi / 0
+0 / 0
+1/0 - 1/0
+1/0 + 1/0
+```
+
+`is.na()` is `TRUE` for both `NA` and `NaN`; `is.nan()` picks out only `NaN`.
+
+## Data classes
+
+A **type** describes the underlying storage. A **class** is a label that tells R how to *treat* the object: how to print it, sort it, and plot it. The same stored integers can be a quantity, a category code, or a date, depending on the class.
+
+| Object | `typeof()` | `class()` |
+|:---|:---|:---|
+| `factor(c("BS", "MS"))` | `"integer"` | `"factor"` |
+| `as.Date("2020-01-01")` | `"double"` | `"Date"` |
+| `data.frame(x = 1:2)` | `"list"` | `"data.frame"` |
+| `tibble(x = 1:2)` | `"list"` | `"tbl_df" "tbl" "data.frame"` |
+
+### Factors
+
+Factors are R's representation of **categorical** variables with a fixed, known set of values.
+
+```{r}
+x <- factor(c("BS", "MS", "PhD", "MS"))
+x
+typeof(x)
+class(x)
+```
+
+Under the hood, a factor stores **integer codes** plus a list of labels called **levels**:
+
+```{r}
+levels(x)
+as.integer(x)
+```
+
+The codes are *positions in the level list*, not measurements. That's why level order matters: it's the order categories appear in tables, legends and axes.
+
+::: {.callout-warning}
+## Converting a numeric-looking factor
+If a factor's labels are numbers, `as.numeric(f)` returns the **codes**, not the labels:
+
+```{r}
+f <- factor(c("10", "20", "10", "50"))
+as.numeric(f)                  # codes 1, 2, 1, 3. Wrong!
+as.numeric(as.character(f))    # 10, 20, 10, 50. Right
+```
+:::
+
+### Dates
+
+```{r}
+y <- as.Date("2020-01-01")
+y
+typeof(y)
+class(y)
+```
+
+A `Date` stores the **number of days since 1 January 1970** (the "Unix epoch"), with a class that tells R to display it as a calendar date:
+
+```{r}
+as.numeric(y)
+as.numeric(y) / 365     # roughly 50 years
+```
+
+Because a date is a number underneath, R can sort dates chronologically, subtract them (`as.Date("2020-03-01") - y` is 60 days), and space them correctly on a plot axis. Text that *looks* like a date has none of those abilities.
+
+### Data frames and lists
+
+A **list** is a generic container: each element can be any type or length.
+
+```{r}
+l <- list(
+  x = 1:4,
+  y = c("hi", "hello", "jello"),
+  z = c(TRUE, FALSE)
+)
+l
+```
+
+A **data frame** is a special list whose elements are vectors of *equal length* (the columns), glued side by side. That's why `typeof(df)` is `"list"`.
+
+```{r}
+df <- data.frame(x = 1:2, y = 3:4)
+typeof(df)
+class(df)
+```
+
+`pull()` extracts one column as a plain vector (the tidyverse version of `df$y`):
+
+```{r}
+df |> pull(y)
+```
+
+The distinction matters: `df |> select(y)` returns a one-column *data frame*; `df |> pull(y)` returns a *vector*. Functions like `mean()` need the vector.
+
+## Working with factors: forcats
+
+A column can be stored as character even when its values represent categories:
+
+```{r}
+cat_lovers |> count(handedness)
+```
+
+When ggplot2 plots a character variable, it converts it to a factor with levels in **alphabetical** order:
+
+```{r}
+#| fig-asp: 0.45
+ggplot(cat_lovers, aes(x = handedness)) +
+  geom_bar()
+```
+
+Alphabetical is rarely the order you want. The **forcats** package (part of the tidyverse; every function starts with `fct_`) changes level order:
+
+| Function | Orders levels by | Use when |
+|:---|:---|:---|
+| `fct_infreq(f)` | frequency, most common first | nominal categories in a bar chart |
+| `fct_relevel(f, "a", "b", ...)` | the order you list | ordinal categories (Low < Middle < High), or moving one level to the front |
+| `fct_rev(f)` | reverse of the current order | flipping a horizontal chart so the first level is on top |
+| `fct_reorder(f, x)` | another variable's values (median by default) | ordering groups by a summary, e.g. boxplots |
+
+```{r}
+#| fig-asp: 0.45
+cat_lovers |>
+  mutate(handedness = fct_infreq(handedness)) |>
+  ggplot(aes(x = handedness)) +
+  geom_bar()
+```
+
+::: {.callout-warning}
+## `arrange()` doesn't change level order
+`arrange()` reorders **rows**; it does nothing to a factor's **levels**, so the plot is unchanged. To control plot order, change the levels.
+:::
+
+::: {.callout-note}
+## Practice 2 (in class)
+Make a **horizontal** bar chart of handedness with the most common category at the top. Plan the ordering before writing code, and check that the counts haven't changed. What changed about the data's presentation? What stayed the same?
+:::
+
+::: {.callout-tip collapse="true"}
+## Solution
+Map the variable to `y` for horizontal bars. On a discrete `y` axis, the **first level is drawn at the bottom**, so `fct_infreq()` alone would put the most common category at the bottom. Reverse it:
+
+```{r}
+#| fig-asp: 0.45
+ggplot(cat_lovers, aes(y = fct_rev(fct_infreq(handedness)))) +
+  geom_bar() +
+  labs(y = "Handedness", x = "Count")
+```
+
+Read the nesting inside out: order by frequency (most common first), then reverse (most common last, i.e. on top). The bar *lengths* are identical to the alphabetical plot: we changed the presentation (level order), not the data (the counts). Verify with `cat_lovers |> count(handedness)` before and after.
+:::
+
+## Working with dates: lubridate
+
+**lubridate** (attached by `library(tidyverse)` since tidyverse 2.0) parses text into dates. The function name spells out the order of the components **in the input**:
+
+```{r}
+ymd("2020-01-31")
+mdy("01/31/2020")
+dmy("31/01/2020")
+```
+
+All three return the same `Date`. The parsers are forgiving about separators and month names: `ymd("2020 January 31")` works too. What they can't do is read your mind: `"01/02/2020"` is January 2 under `mdy()` and February 1 under `dmy()`. **You need the documentation (or the data's context) to choose the parser.**
+
+### Case study: hotel bookings by arrival date
+
+Each row of `hotels` is one booking. The arrival date is split across three columns:
+
+```{r}
+hotels <- read_csv("data/hotels.csv")
+hotels |>
+  select(hotel, starts_with("arrival_")) |>
+  glimpse()
+```
+
+**Goal:** count and visualize bookings per arrival date.
+
+**Step 1: construct dates.** `unite()` (tidyr) pastes columns together into one, separated by `sep`, and drops the originals.
+
+```{r}
+hotels |>
+  unite(col = arrival_date,
+        arrival_date_year, arrival_date_month, arrival_date_day_of_month,
+        sep = " ") |>
+  relocate(arrival_date) |>
+  select(arrival_date) |>
+  head(3)
+```
+
+**Step 2: count per date, and step 3: plot.**
+
+```{r}
+#| fig-asp: 0.4
+hotels |>
+  unite(col = arrival_date,
+        arrival_date_year, arrival_date_month, arrival_date_day_of_month,
+        sep = " ") |>
+  count(arrival_date) |>
+  slice(1:7) |>
+  ggplot(aes(x = arrival_date, y = n, group = 1)) +
+  geom_line()
+```
+
+(Only the first seven "dates" are shown, so you can read the labels.) Something is wrong: the data start in **July 2015**, but the plot starts in **August**, and "2015 August 10" comes right after "2015 August 1".
+
+::: {.callout-note}
+## Your turn: repair the date pipeline
+1. Where does the pipeline create **text** rather than a date?
+2. Insert a conversion and recreate the plot.
+3. How can you check that the new order is chronological?
+
+*Predict first:* will converting dates change the counts, the order, or both?
+:::
+
+::: {.callout-tip collapse="true"}
+## Solution
+`unite()` pastes the pieces into a **character** string such as `"2015 July 1"`. `count()` and ggplot then sort that text **alphabetically**: "August" < "July" (A before J), and "10" < "2" (comparing character by character, "1" < "2"). The fix is to parse the string as a date immediately after building it. Its pieces are year, month, day, so use `ymd()`:
+
+```{r}
+hotels_daily <- hotels |>
+  unite(col = arrival_date,
+        arrival_date_year, arrival_date_month, arrival_date_day_of_month,
+        sep = " ") |>
+  mutate(arrival_date = ymd(arrival_date)) |>
+  count(arrival_date)
+
+hotels_daily
+```
+
+```{r}
+#| fig-asp: 0.4
+ggplot(hotels_daily, aes(x = arrival_date, y = n)) +
+  geom_line()
+```
+
+**Checking:** the column is now `<date>`; the first row is 2015-07-01; `arrival_date` should be increasing (`all(diff(hotels_daily$arrival_date) > 0)` is `TRUE`); and there are no new `NA`s (`sum(is.na(hotels_daily$arrival_date))` is 0). **Prediction:** only the *order* (and representation) changes. The same bookings share a date before and after, so the counts are identical (`sum(hotels_daily$n)` is still `r nrow(hotels)`). With a real date axis, `group = 1` is no longer needed either.
+
+A smoother shows the seasonal pattern more clearly than the jagged daily line:
+
+```{r}
+#| fig-asp: 0.4
+ggplot(hotels_daily, aes(x = arrival_date, y = n)) +
+  geom_smooth()
+```
+:::
+
+### Date-times and date components
+
+Some variables include a time of day. Add `_hms` (hours, minutes, seconds), `_hm` or `_h` to the parser:
+
+```{r}
+mdy_hms("01/31/2020 14:30:00", tz = "UTC")
+```
+
+Use the **source's** time zone (`tz =`); this example assumes UTC. Once you have a real date or date-time, lubridate's accessors pull out its pieces. These are handy for grouping (e.g. which semester a timestamp falls in):
+
+```{r}
+d <- ymd("2025-09-14")
+year(d); month(d); month(d, label = TRUE); day(d); wday(d, label = TRUE)
+```
+
+As always: after parsing, **check that non-missing inputs didn't become `NA`**. lubridate warns "*n failed to parse*" when they do.
+
+## Variable names
+
+Names with spaces or symbols are legal in R, but you must wrap them in backticks every time:
+
+```{r}
+edibnb_badnames <- read_csv("data/edibnb-badnames.csv")
+names(edibnb_badnames)
+```
+
+```{r}
+#| eval: false
+ggplot(edibnb_badnames, aes(x = `Number of bathrooms`, y = Price)) +
+  geom_point()
+```
+
+Three ways to fix them:
+
+**Option 1: supply names at import.** `col_names =` gives the new names; `skip = 1` skips the file's existing header row (otherwise it would be read as a row of data). The names must match the columns' **number and order**.
+
+```{r}
+edibnb_col_names <- read_csv(
+  "data/edibnb-badnames.csv",
+  skip = 1,
+  col_names = c("id", "price", "neighbourhood", "accommodates",
+                "bathroom", "bedroom", "bed", "review_scores_rating",
+                "n_reviews", "url")
+)
+names(edibnb_col_names)
+```
+
+**Option 2: convert automatically to snake_case** with `janitor::clean_names()`: lower case, spaces and symbols become `_`, duplicates get numbered. (Install **janitor** once in the Console.)
+
+```{r}
+edibnb_clean_names <- read_csv("data/edibnb-badnames.csv") |>
+  janitor::clean_names()
+names(edibnb_clean_names)
+```
+
+**Option 3: assign a vector of names** to an existing data frame, which is what R HW 07 asks for. It has the same number-and-order requirement as option 1:
+
+```{r}
+#| eval: false
+names(df) <- c("id", "price", ...)       # base R, replaces all names
+df <- df |> rename(price = Price)        # dplyr, renames selected columns: new = old
+```
+
+`clean_names()` is fast; hand-chosen names are shorter and more informative (a 40-word survey question should become something like `anxious_130`, not `on_a_scale_from_1_to_10_how_anxious_...`).
+
+## Declaring column types at import
+
+@sec-import used `na =` to name the documented missing-value codes. You can also tell `read_csv()` the types you **expect** instead of letting it guess:
+
+```{r}
+df_na <- read_csv(
+  "data/df-na.csv",
+  na = c("", "NA", ".", "9999", "Not applicable"),
+  col_types = cols(
+    x = col_double(),
+    y = col_character(),
+    z = col_character()
+  )
+)
+df_na
+```
+
+Declaring a type does **not** clean the values. If a value can't be parsed as the requested type, it becomes `NA`, and readr records a parsing problem:
+
+```{r}
+problems(df_na)
+```
+
+Zero problems here, because `na =` already handled the codes. Had we asked for `x = col_double()` *without* declaring `"."` missing, `"."` would silently become `NA` and show up in `problems()`. The lesson:
+
+- Investigate warnings and unexpected missing values (`problems()`).
+- Specify missing-value codes from the **documentation**.
+- Recode meaningful text responses separately. Forcing a numeric type would not tell you what a response like `"two or three"` means; it would just erase it.
+
+| Function | Expected values |
+|:---|:---|
+| `col_character()` | text, including IDs with leading zeros (`"00123"`) and zip codes |
+| `col_double()` | numbers |
+| `col_integer()` | whole numbers |
+| `col_logical()` | `TRUE`/`FALSE` |
+| `col_factor(levels = ...)` | categories with a known set of levels |
+| `col_date(format = "")`, `col_datetime()` | dates, date-times |
+| `col_skip()` | don't import this column |
+
+Choose types based on what a variable **represents**, not just how its values look. A zip code looks numeric, but `col_double()` would drop the leading zero from `"02134"`, and nobody averages zip codes.
+
+## Case study: favourite foods
+
+This small Excel file packs most of the chapter's problems into five rows.
+
+::: {.figure-card}
+![The raw spreadsheet](images/fav-food/fav-food.png){width=80%}
+:::
+
+```{r}
+fav_food <- read_excel("data/favourite-food.xlsx")
+fav_food
+```
+
+**Names.** `Student ID`, `Full Name`, `favourite.food`, `mealPlan`, `AGE`, `SES`: four naming conventions in six columns. `clean_names()` makes them consistent:
+
+```{r}
+fav_food <- read_excel("data/favourite-food.xlsx") |>
+  janitor::clean_names()
+names(fav_food)
+```
+
+**Missing values.** According to the documentation, `N/A` and `99999` mean "missing" in this file (it's not a guess). Declare them at import:
+
+```{r}
+fav_food <- read_excel("data/favourite-food.xlsx", na = c("N/A", "99999")) |>
+  janitor::clean_names()
+fav_food
+```
+
+**Make `age` numeric.** It's still `<chr>` because of `"five"`. That's an unambiguous recode, so fix the text in its current (character) type, then convert:
+
+```{r}
+fav_food <- fav_food |>
+  mutate(
+    age = if_else(age == "five", "5", age),
+    age = as.numeric(age)
+  )
+glimpse(fav_food)
+```
+
+`if_else(condition, true, false)` is the two-outcome version of `case_when()`, and it is just as strict about types: both outcomes must be character here.
+
+**Order `ses` meaningfully.** As text, its categories print alphabetically: High, Low, Middle.
+
+```{r}
+fav_food |> count(ses)
+```
+
+Socio-economic status is **ordinal**, so its order should reflect meaning, not the alphabet or frequency:
+
+```{r}
+fav_food <- fav_food |>
+  mutate(ses = fct_relevel(ses, "Low", "Middle", "High"))
+fav_food |> count(ses)
+```
+
+**Putting it all together:** one reproducible pipeline from raw file to clean data.
+
+```{r}
+fav_food <- read_excel("data/favourite-food.xlsx", na = c("N/A", "99999")) |>
+  janitor::clean_names() |>
+  mutate(
+    age = if_else(age == "five", "5", age),
+    age = as.numeric(age),
+    ses = fct_relevel(ses, "Low", "Middle", "High")
+  )
+fav_food
+```
+
+## Out and back in: CSV vs RDS
+
+Save the clean data and read it back:
+
+```{r}
+write_csv(fav_food, file = "data/fav-food-clean.csv")
+fav_food_clean <- read_csv("data/fav-food-clean.csv")
+fav_food_clean |> count(ses)
+```
+
+The `ses` order is gone: back to alphabetical. **A CSV stores a rectangle of text.** It has no way to record that `ses` is a factor, let alone its level order, so `read_csv()` reads it back as character.
+
+**RDS preserves an R object exactly**, including classes and factor levels:
+
+```{r}
+write_rds(fav_food, file = "data/fav-food-clean.rds")
+fav_food_clean <- read_rds("data/fav-food-clean.rds")
+fav_food_clean |> count(ses)
+```
+
+```{r}
+#| include: false
+file.remove("data/fav-food-clean.csv", "data/fav-food-clean.rds")
+```
+
+| | CSV (`write_csv` / `read_csv`) | RDS (`write_rds` / `read_rds`) |
+|:---|:---|:---|
+| Stores | plain text table | one R object, byte for byte |
+| Keeps factor levels, dates, list columns | no (re-parsed on import) | yes |
+| Opens in Excel, Python, SAS, ... | yes | R only |
+| Use for | sharing / exchange | caching your own cleaned objects |
+
+(`write_rds()`/`read_rds()` are readr's versions of base `saveRDS()`/`readRDS()` from @sec-import.)
+
+## Cleaning is part of the analysis
+
+Before moving on, ask:
+
+- Do the variable **types** match what the values represent?
+- Are category **labels** and their **order** meaningful?
+- Did a cleaning step **introduce missing values** or **discard information**?
+- Can someone **reproduce** every change from the original data?
+
+A pipeline that runs is not necessarily a pipeline that preserves the meaning of the data.
+
+::: {.assignment}
+## Assignment {.unnumbered}
+
+### R HW 07: Data importing & cleaning (intro survey) {.unnumbered}
+
+The data are raw Google Form responses from an Intro Stats (MATH 130) survey, read from a URL:
+
+```{r}
+#| eval: false
+library(tidyverse)
+library(viridis)
+library(lubridate)
+
+survey <- read_csv("https://docs.google.com/spreadsheets/d/e/2PACX-1vSWWS4oNf69Rhx9COxKH445CXPl2xq7FpyabaMFpib8f9bFBFDuznskYfWIi97e8lQYl-q1M6zZ62RR/pub?output=csv")
+```
+
+::: {.callout-note}
+## About these solutions
+The survey lives in a Google Sheet, so the code below is shown but **not run** in this primer. Run it in your own `R_HW_07.qmd`. The column names assume the order the form produces (timestamp, year, major, anxiety, three agree/disagree statements, extra circumstances, laptop, age, gender, race); confirm with `names(survey)` first. For the open-ended questions, **your own `count()` output decides the recodes**. The value lists here are examples of the kinds of variants you'll find.
+:::
+
+**Exercise 1.** Replace the column names with concise, informative names using `names(survey) <- new_names`, then check.
+
+::: {.callout-tip collapse="true"}
+## Solution
+```{r}
+#| eval: false
+names(survey)    # the full question text: long, with spaces and punctuation
+
+new_names <- c("timestamp", "sch_lvl", "major", "anxious_130",
+               "relevant_career", "relevant_life", "anxious_code",
+               "extra_circumstances", "laptop", "age", "gender", "race")
+names(survey) <- new_names
+
+glimpse(survey)
+```
+
+`new_names` must have exactly one name per column, **in the same order** as the existing columns. If the lengths differ, R errors (or, with too few names, leaves the remaining columns named `NA`). Each name should tell a reader what the variable is without reading the question: `anxious_130` (the 1–10 anxiety about MATH 130) and `anxious_code` (agree/disagree with "the thought of learning to code makes me anxious") are clearly different variables.
+:::
+
+**Exercise 2.** Convert the timestamp with `mdy_hms()` inside `mutate()`, make a histogram, and say what it reveals.
+
+::: {.callout-tip collapse="true"}
+## Solution
+Google Forms writes timestamps like `"8/28/2023 10:15:32"` (month/day/year, then hours:minutes:seconds), so the parser is `mdy_hms()`:
+
+```{r}
+#| eval: false
+survey <- survey |>
+  mutate(timestamp = mdy_hms(timestamp))
+
+ggplot(survey, aes(x = timestamp)) +
+  geom_histogram() +
+  labs(x = "Response time", y = "Count")
+```
+
+Check that the column is now `<dttm>` and that no timestamps became `NA`. The histogram shows **two separate clusters** of responses with a long empty gap between them: the survey was given at the start of **two different semesters** (a fall section and a spring section), not to one class. So we are pooling two cohorts, and differences between them (e.g. in anxiety) are worth checking. That's exactly BONUS 1.
+:::
+
+**Exercise 3.** Reproduce the year-in-school chart (re-order the levels; `theme_light()`, `navyblue`).
+
+::: {.figure-card}
+![Target plot](images/year.png){width=75%}
+:::
+
+::: {.callout-tip collapse="true"}
+## Solution
+Year in school is **ordinal**, so the levels should follow meaning (Freshman → Senior), not the alphabet:
+
+```{r}
+#| eval: false
+survey <- survey |>
+  mutate(sch_lvl = fct_relevel(sch_lvl, "Freshman", "Sophomore", "Junior", "Senior"))
+
+survey |>
+  drop_na(sch_lvl) |>
+  ggplot(aes(y = fct_rev(sch_lvl))) +
+  geom_bar(fill = "navyblue") +
+  theme_light() +
+  labs(x = "Count", y = NULL, title = "What year are you in school?")
+```
+
+Three details produce the target:
+
+- **`fct_rev()`**: on a horizontal chart the *first* level is drawn at the *bottom*. Reversing puts Freshman on top.
+- **`fill = "navyblue"`** is a constant, so it goes *outside* `aes()` (inside, it would create a legend and a default colour).
+- **`drop_na(sch_lvl)`** removes any blank responses that would otherwise appear as an `NA` bar.
+
+`factor(sch_lvl, levels = c(...))` works too. With `fct_relevel()`, any level you forget is kept at the end; with `factor()`, a value not in `levels` silently becomes `NA`. Check with `count(survey, sch_lvl)` either way.
+:::
+
+**Exercise 4.** Gender: visualize the distribution, clean up and combine levels (`case_when()`), and discuss multiple-choice vs open-ended questions.
+
+::: {.callout-tip collapse="true"}
+## Solution
+Always look at the raw responses first:
+
+```{r}
+#| eval: false
+survey |> count(gender, sort = TRUE)
+```
+
+Gender was an **open-ended** question, so the same answer appears in several spellings, e.g. `"female"`, `"Female"`, `"Female (she/her)"` and `"woman"`, and `"male"` / `"Male"`. Collapse the variants that clearly mean the same thing. Matching on lower case makes the rule shorter and catches capitalization variants automatically:
+
+```{r}
+#| eval: false
+survey <- survey |>
+  mutate(gender_clean = case_when(
+    str_to_lower(gender) %in% c("female", "female (she/her)", "woman") ~ "Female",
+    str_to_lower(gender) %in% c("male", "man")                          ~ "Male",
+    is.na(gender)                                                         ~ NA,
+    TRUE                                                                  ~ "Another identity / other"
+  ))
+
+survey |> count(gender, gender_clean)     # audit: every raw value -> its recode
+
+survey |>
+  drop_na(gender_clean) |>
+  ggplot(aes(y = fct_rev(fct_infreq(gender_clean)))) +
+  geom_bar(fill = "navyblue") +
+  theme_light() +
+  labs(x = "Count", y = NULL, title = "What is your gender?")
+```
+
+The `TRUE ~ ...` branch makes sure no response silently disappears; the `count(gender, gender_clean)` audit shows exactly what each raw answer became. Only collapse responses that unambiguously mean the same thing. If someone wrote "non-binary", recoding it as "Female" or "Male" would erase their answer.
+
+**Multiple choice vs open-ended.**
+
+- *Open-ended* pros: respondents describe themselves in their own words, nobody is forced into a category that doesn't fit, and you can discover categories you didn't anticipate. Cons: messy data (spelling, capitalization, extra text like pronouns) that the analyst must recode, and every recode is a judgment that could misrepresent someone.
+- *Multiple choice* pros: clean, consistent, immediately analyzable. Cons: the analyst's categories may not fit everyone, so include options like "Prefer to self-describe: ___" and "Prefer not to say."
+- A common compromise is multiple choice **plus** a self-describe write-in.
+:::
+
+**Exercise 5.** Explore the 1–10 anxiety-about-MATH-130 question.
+
+::: {.callout-tip collapse="true"}
+## Solution
+The question is on a numeric 1–10 scale with only ten possible values, so a bar chart (one bar per value) shows the full distribution with no binning decisions. A count table and a numerical summary complement it:
+
+```{r}
+#| eval: false
+survey |> count(anxious_130)
+
+survey |>
+  summarise(mean = mean(anxious_130, na.rm = TRUE),
+            median = median(anxious_130, na.rm = TRUE),
+            sd = sd(anxious_130, na.rm = TRUE),
+            n = sum(!is.na(anxious_130)))
+
+ggplot(survey, aes(x = anxious_130)) +
+  geom_bar(fill = "navyblue") +
+  scale_x_continuous(breaks = 1:10) +
+  theme_light() +
+  labs(x = "Anxiety (1 = not at all, 10 = extremely)", y = "Count",
+       title = "How anxious are you about taking MATH 130?")
+```
+
+`scale_x_continuous(breaks = 1:10)` labels every scale point (by default ggplot shows only 2.5, 5, 7.5, 10). If `glimpse()` shows `anxious_130` as `<chr>`, something non-numeric is lurking: find it with `count()` and fix it the cat-lovers way before plotting. In your write-up, describe the shape (where responses pile up, whether it's skewed toward high anxiety), center, and spread.
+:::
+
+**Exercise 6.** Reproduce the "Statistics seems relevant to my major or career interests" chart.
+
+::: {.figure-card}
+![Target plot](images/stats_relevant_career.png){width=85%}
+:::
+
+::: {.callout-tip collapse="true"}
+## Solution
+This is one stacked bar showing *proportions* (`position = "fill"`), so map a constant (`y = 1`) to make a single bar and fill by response. The Likert scale is ordinal, so set the levels in their natural order:
+
+```{r}
+#| eval: false
+likert_levels <- c("Strongly disagree", "Somewhat disagree",
+                   "Neither agree nor disagree",
+                   "Somewhat agree", "Strongly agree")
+
+survey <- survey |>
+  mutate(relevant_career = factor(relevant_career, levels = likert_levels))
+
+survey |>
+  drop_na(relevant_career) |>
+  ggplot(aes(y = 1, fill = relevant_career)) +
+  geom_bar(position = "fill") +
+  scale_fill_viridis_d() +
+  theme_minimal() +
+  theme(axis.text.y = element_blank(),
+        axis.ticks.y = element_blank()) +
+  labs(x = "Proportion", y = NULL, fill = NULL,
+       title = "Statistics seems relevant to my major or career interests")
+```
+
+Why the target looks the way it does: viridis assigns colours in level order (first level = dark purple, last = yellow). `position = "fill"` stacks the first level at the far end of the bar, so "Strongly agree" (last level, yellow) sits at 0 on the left, and the legend lists the levels top to bottom. The `theme()` call removes the meaningless "1" label and tick on the y axis. Check your spelling of each level against `count(survey, relevant_career)`: a typo in `likert_levels` turns that response into `NA`.
+:::
+
+**Exercise 7.** Majors: visualize, clean and combine levels with `case_when()`, and comment on your decisions.
+
+::: {.callout-tip collapse="true"}
+## Solution
+Start with every distinct answer:
+
+```{r}
+#| eval: false
+survey |> count(major, sort = TRUE) |> print(n = Inf)
+```
+
+You'll find the same major written several ways (capitalization, "I am majoring in ...", added concentrations, double majors). Group the variants that clearly mean the same thing, and leave everything else as it was (`TRUE ~ major`):
+
+```{r}
+#| eval: false
+survey <- survey |>
+  mutate(major_clean = case_when(
+    str_detect(str_to_lower(major), "kinesiology")         ~ "Kinesiology",
+    str_detect(str_to_lower(major), "political science")   ~ "Political Science",
+    str_detect(str_to_lower(major), "criminal justice")    ~ "Criminal Justice",
+    str_detect(str_to_lower(major), "business")            ~ "Business",
+    str_detect(str_to_lower(major), "marketing")           ~ "Marketing",
+    TRUE                                                   ~ major
+  ))
+
+survey |> count(major, major_clean) |> print(n = Inf)   # audit the recode
+
+survey |>
+  drop_na(major_clean) |>
+  ggplot(aes(y = fct_rev(fct_infreq(major_clean)))) +
+  geom_bar(fill = "navyblue") +
+  theme_light() +
+  labs(x = "Count", y = NULL, title = "What are you majoring in?")
+```
+
+`str_detect(text, pattern)` is `TRUE` when `pattern` appears anywhere in `text`, which catches "Kinesiology focus: health professions" and "I am majoring in Political Science" with one rule each. `case_when()` uses the **first** matching rule, so order matters for double majors: "Business management and communication" goes to Business because that rule fires first. Decisions to document: how you treated double majors (first-listed, a "Double major" category, or count in both), whether to fold related fields together (marketing into business?), and whether rare majors should be lumped into "Other" for readability (`fct_lump_n(major_clean, n = 8)` keeps the 8 most common).
+
+As the assignment notes, AI tools can draft a long recode like this, but you are the analyst: read every line of the audit table.
+:::
+
+**Exercise 8.** Pivot the `Mac:PC` indicator columns longer and recreate the laptop chart.
+
+::: {.figure-card}
+![Target plot](images/laptop.png){width=80%}
+:::
+
+::: {.callout-tip collapse="true"}
+## Solution
+"Select all that apply" stores every checked option in one cell (`"Mac laptop, iPad"`). The provided code makes one Yes/No column per device, using `grepl(pattern, x)` (base R's `str_detect()`):
+
+```{r}
+#| eval: false
+survey <- survey |>
+  mutate(Mac  = if_else(grepl("Mac laptop", laptop), "Yes", "No"),
+         iPad = if_else(grepl("iPad", laptop), "Yes", "No"),
+         PC   = if_else(grepl("PC/Windows laptop", laptop), "Yes", "No"))
+```
+
+To compare devices in one plot, device type has to be a *variable*, not three column names. That's a `pivot_longer()` (@sec-pivot):
+
+```{r}
+#| eval: false
+survey_long <- survey |>
+  pivot_longer(cols = Mac:PC,
+               names_to = "laptop_type",
+               values_to = "laptop_access")
+
+ggplot(survey_long, aes(y = laptop_type, fill = laptop_access)) +
+  geom_bar(position = "fill") +
+  scale_fill_viridis_d() +
+  theme_minimal() +
+  labs(x = "Proportion", y = NULL, fill = "Access?",
+       title = "Which of the following personal laptops or tablets do you have access to?")
+```
+
+Each student now contributes three rows (one per device), so `survey_long` has 3 × as many rows as `survey`. Each bar is the share of *students* with or without that device. The bars don't need to sum to 1 across devices, because a student can have several. The y order (iPad, Mac, PC from bottom to top) is alphabetical, which matches the target. ("iPad" sorts before "Mac" because R sorts text case-insensitively in most locales.)
+:::
+
+**BONUS 1.** Create `semester` from the timestamp and compare mean anxiety in Fall vs Spring.
+
+::: {.callout-tip collapse="true"}
+## Solution
+`month()` extracts the month number from the parsed date-time. At most US schools, responses from August–December belong to a fall semester and January–May to a spring semester:
+
+```{r}
+#| eval: false
+survey <- survey |>
+  mutate(semester = if_else(month(timestamp) >= 8, "Fall", "Spring"),
+         term = paste(semester, year(timestamp)))   # e.g. "Fall 2023", useful if several years
+
+survey |> count(term)                                # confirm the two clusters from Ex 2
+
+survey |>
+  group_by(semester) |>
+  summarise(mean_anxiety = mean(anxious_130, na.rm = TRUE),
+            sd = sd(anxious_130, na.rm = TRUE),
+            n = n())
+```
+
+Report the two means *with* their sample sizes and spreads. A difference of a few tenths of a point between two small classes is well within what you'd expect from sample-to-sample variation, so describe it as a difference in these samples, not proof that fall students are more anxious. A side-by-side plot (`ggplot(survey, aes(x = anxious_130, fill = semester)) + geom_bar(position = "dodge")`) lets readers see the whole distributions.
+:::
+
+**BONUS 2.** Recreate the three-statement Likert chart.
+
+::: {.figure-card}
+![Target plot](images/likert_three.png){width=90%}
+:::
+
+::: {.callout-tip collapse="true"}
+## Solution
+The three agree/disagree columns sit next to each other (`relevant_career`, `relevant_life`, `anxious_code`). Pivot them longer so the *statement* becomes a variable, recode the column names to the full statements, and order both the statements and the responses:
+
+```{r}
+#| eval: false
+likert_levels <- c("Strongly agree", "Somewhat agree",
+                   "Neither agree nor disagree",
+                   "Somewhat disagree", "Strongly disagree")
+
+survey |>
+  pivot_longer(cols = relevant_career:anxious_code,
+               names_to = "statement", values_to = "response") |>
+  drop_na(response) |>
+  mutate(
+    statement = case_when(
+      statement == "relevant_career" ~ "Statistics seems relevant to\nmy major or my career interests",
+      statement == "relevant_life"   ~ "I can see the relevance of\ndata and statistics to my life",
+      statement == "anxious_code"    ~ "The thought of learning how\nto code makes me anxious"
+    ),
+    statement = fct_relevel(statement,
+      "I can see the relevance of\ndata and statistics to my life",
+      "Statistics seems relevant to\nmy major or my career interests",
+      "The thought of learning how\nto code makes me anxious"),
+    response = factor(response, levels = rev(likert_levels))
+  ) |>
+  ggplot(aes(y = statement, fill = response)) +
+  geom_bar(position = "fill") +
+  scale_fill_viridis_d(guide = guide_legend(reverse = TRUE)) +
+  theme_minimal() +
+  theme(legend.position = "bottom") +
+  labs(x = "Proportion", y = NULL, fill = NULL)
+```
+
+The pieces:
+
+- **`\n`** inside a string is a line break, which wraps the long statements into two lines like the target.
+- **`fct_relevel(statement, ...)`**: on a horizontal chart the first level is at the bottom, so list them bottom-to-top.
+- **`response`** levels run Strongly disagree → Strongly agree so viridis gives "Strongly agree" yellow and stacks it on the left, as in Exercise 6. **`guide_legend(reverse = TRUE)`** then lists the legend in reading order (Strongly agree first), and `legend.position = "bottom"` moves it under the plot.
+
+If `pivot_longer()` complains about combining types, one of the three columns isn't character: check `glimpse()`. (If you already turned `relevant_career` into a factor in Exercise 6, pivoting still works; `response` becomes character and is re-leveled here.)
+:::
+:::
+
+::: {.knowledge-check}
+## Knowledge check {.unnumbered}
+
+<details><summary>`mean(x, na.rm = TRUE)` returns `NA` with "argument is not numeric or logical". What's wrong, and why doesn't `na.rm` help?</summary>
+`x` is character (some entry isn't a number, so the whole column was read as text). `na.rm` removes `NA`s; it can't change the type. Find the offending values (`count()`/`distinct()`), recode them, then `as.numeric()`.
+</details>
+
+<details><summary>What is `c(TRUE, 2L, 3.5)`? And `c(1, "a", TRUE)`?</summary>
+`c(1, 2, 3.5)`, a double (logical → integer → double). `c("1", "a", "TRUE")`, a character vector: any character value forces everything to character.
+</details>
+
+<details><summary>Why does `case_when(name == "Doug" ~ 3, TRUE ~ number_of_cats)` fail when `number_of_cats` is character?</summary>
+All outcomes of `case_when()` (and `if_else()`) must have compatible types; `3` is double, `number_of_cats` is character. Recode in character (`~ "3"`), then convert with `as.numeric()`.
+</details>
+
+<details><summary>`typeof()` vs `class()` for a factor and for a date?</summary>
+Factor: type `"integer"` (the codes), class `"factor"`. Date: type `"double"` (days since 1970-01-01), class `"Date"`.
+</details>
+
+<details><summary>`f <- factor(c("10", "20", "10"))`. What does `as.numeric(f)` return, and how do you get 10, 20, 10?</summary>
+`1 2 1`, the level codes. Use `as.numeric(as.character(f))`.
+</details>
+
+<details><summary>You `arrange(desc(n))` before a bar chart, but the bars are still alphabetical. Why?</summary>
+`arrange()` sorts rows, not factor levels, and ggplot orders bars by levels. Use `fct_infreq()` (or `fct_reorder()`/`fct_relevel()`).
+</details>
+
+<details><summary>Horizontal bar chart: why does `aes(y = fct_infreq(x))` put the most common category at the bottom?</summary>
+On a discrete y axis the first level is drawn at the bottom. Wrap it in `fct_rev()` to put the most common on top.
+</details>
+
+<details><summary>A date column built with `unite()` plots August before July. Why, and what's the fix?</summary>
+`unite()` creates text, which sorts alphabetically. Parse it with the lubridate function matching the component order, e.g. `mutate(date = ymd(date))`.
+</details>
+
+<details><summary>Which parser for `"03/04/2024"`?</summary>
+It depends on the source: `mdy()` if it's US style (March 4), `dmy()` if it's day-first (3 April). The string alone can't tell you, so check the documentation.
+</details>
+
+<details><summary>You pass `col_names = c(...)` to `read_csv()` and the first data row is the old header. What did you forget?</summary>
+`skip = 1`, so the original header line isn't read as data.
+</details>
+
+<details><summary>You save a cleaned data frame with `write_csv()` and reload it; your factor order is gone. Why, and what should you use?</summary>
+CSV stores only text, so classes and level orders aren't saved. Use `write_rds()`/`read_rds()` to keep the R object intact (or reapply `fct_relevel()` after reading).
+</details>
+:::
+
+::: {.resources}
+## Additional resources {.unnumbered}
+
+- R4DS: [Ch. 7 Data import](https://r4ds.hadley.nz/data-import.html), [Ch. 16 Factors](https://r4ds.hadley.nz/factors.html), [Ch. 17 Dates and times](https://r4ds.hadley.nz/datetimes.html), [Ch. 20 Spreadsheets](https://r4ds.hadley.nz/spreadsheets.html).
+- [forcats](https://forcats.tidyverse.org/), [lubridate](https://lubridate.tidyverse.org/) and [readr column types](https://readr.tidyverse.org/reference/cols.html) documentation.
+- [janitor](https://sfirke.github.io/janitor/): `clean_names()`, plus `tabyl()` and `get_dupes()` for cleaning checks.
+- Slides adapted from [datasciencebox.org](https://datasciencebox.org) (Mine Çetinkaya-Rundel).
+:::

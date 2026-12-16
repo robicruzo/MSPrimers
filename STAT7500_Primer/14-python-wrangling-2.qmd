@@ -1,0 +1,857 @@
+---
+jupyter: python3
+---
+
+# Python data wrangling II: groups, joins and reshaping {#sec-python-wrangling-2}
+
+::: {.lesson-overview}
+## Lesson overview {.unnumbered}
+
+The rest of the dplyr/tidyr toolkit, in pandas. By the end you should be able to:
+
+- Summarize by group with `.groupby().agg()` and **named aggregation**, `new=("column", "function")`.
+- Keep results **flat**: `as_index=False` or `.reset_index()`, because the group names otherwise land in the **Index**.
+- Notice that `groupby()` **drops missing group labels** unless you say `dropna=False`, and know `"size"` from `"count"`.
+- Add a group-level column to every row with `.transform()`. (**agg** = summarize, **transform** = mutate.)
+- Join tables with `.merge()`, **always** writing `how=`, and audit joins with `indicator=True` and `validate=`.
+- Predict a join's row count before you run it.
+- Reshape with `.melt()` (`pivot_longer()`), `.pivot()` (`pivot_wider()`) and `.pivot_table()` (pivot + summarize).
+- Reach for `.str` and `.dt` when a column needs string or date work.
+:::
+
+```{python}
+#| include: false
+import numpy as np
+import pandas as pd
+pd.set_option("display.max_columns", 9)
+pd.set_option("display.width", 100)
+pd.set_option("display.max_rows", 14)
+```
+
+```{python}
+penguins = pd.read_csv("data/penguins.csv")
+ucbadmit = pd.read_csv("data/ucbadmit.csv")   # one row per Berkeley applicant (Week 5)
+```
+
+Why learn pandas when dplyr is arguably nicer for wrangling? Because jobs expect Python, machine learning and AI tooling is Python-first, getting data from APIs and the cloud is easiest in Python (Week 14), and you'll inherit pandas code written by coworkers, tutorials and AI tools. **What you learned in R is the hard part.** pandas is new syntax for the same thinking.
+
+## Warm-up: same question, two languages
+
+```r
+penguins |>
+  group_by(species) |>
+  summarize(mean_mass = mean(body_mass_g, na.rm = TRUE)) |>
+  arrange(desc(mean_mass))
+```
+
+*"The average body mass of each species, heaviest first."* In pandas:
+
+```{python}
+(
+    penguins
+    .groupby("species", as_index=False)
+    .agg(mean_mass=("body_mass_g", "mean"))
+    .sort_values("mean_mass", ascending=False)
+)
+```
+
+The verbs line up one for one. `na.rm` vanished because pandas skips `NaN` by default (@sec-python-wrangling-1). And `as_index=False` is new: that's the first big idea of the chapter.
+
+## Split-apply-combine
+
+**Split** the rows into groups, **apply** a summary to each group, **combine** the results into one table. You've done this all semester with `group_by() |> summarize()`; Hadley Wickham's name for it is also the title of *Python for Data Analysis* Chapter 10.
+
+### `groupby()` + `agg()`
+
+```{python}
+(
+    penguins
+    .groupby("species")
+    .agg(mean_mass=("body_mass_g", "mean"))
+)
+```
+
+- **Named aggregation:** `new_name=("column", "function")`. Read it as *"`mean_mass` is the mean of `body_mass_g`."*
+- No `na.rm`: pandas skips `NaN` automatically.
+
+**What *is* a groupby?** On its own it computes nothing:
+
+```{python}
+penguins.groupby("species")
+```
+
+A `DataFrameGroupBy` stores the grouping, like a grouped tibble before `summarize()`. Follow it with `.agg()`, `.size()` or `.transform()`.
+
+### Where did `species` go? The Index
+
+In the output above, `species` is printed lower and in bold: it became the **Index** (the row labels), not a regular column. Two fixes:
+
+::: {layout-ncol=2}
+```{python}
+(
+    penguins
+    .groupby("species", as_index=False)
+    .agg(mean_mass=("body_mass_g", "mean"))
+)
+```
+
+```{python}
+(
+    penguins
+    .groupby("species")
+    .agg(mean_mass=("body_mass_g", "mean"))
+    .reset_index()
+)
+```
+:::
+
+::: {.callout-tip}
+## Best practice: flat by default
+**Keep information in columns.** After every `groupby`, use `as_index=False` up front or `.reset_index()` at the end. `.merge()`, `.query()`, plotnine and CSV files all expect columns. The Index is useful on purpose for time series and lookups by name, but if you get weird `NaN`s after arithmetic, or `.loc` returns the wrong row, **check the Index first.**
+:::
+
+### Several summaries, several groups
+
+```{python}
+(
+    penguins
+    .groupby(["species", "sex"], as_index=False)
+    .agg(n=("body_mass_g", "size"),
+         mean_mass=("body_mass_g", "mean"),
+         sd_mass=("body_mass_g", "std"))
+)
+```
+
+- Several grouping columns go in a **list**: `["species", "sex"]`.
+- Function names go in quotes: `"mean"`, `"median"`, `"std"`, `"var"`, `"min"`, `"max"`, `"sum"`, `"size"`, `"count"`, `"nunique"`, `"first"`, `"last"`.
+- pandas `"std"` divides by $n - 1$, like R's `sd()` (unlike NumPy's default; see @sec-python-foundations).
+- For anything without a name, pass a function: `iqr=("body_mass_g", lambda x: x.quantile(0.75) - x.quantile(0.25))`.
+
+### Missing group labels vanish
+
+`penguins` has 11 rows with missing `sex`. In R, `group_by(sex)` makes an `NA` group. In pandas:
+
+::: {layout-ncol=2}
+```{python}
+penguins.groupby("sex").size()
+```
+
+```{python}
+penguins.groupby("sex", dropna=False).size()
+```
+:::
+
+**pandas quietly drops missing group labels**: 165 + 168 = 333, not 344. `dropna=False` keeps them, as R does.
+
+::: {.callout-important}
+## Validate every grouped count
+Do your group counts add up to the number of rows? `assert grouped["n"].sum() == len(df)` catches the silently dropped `NaN` group.
+:::
+
+### `size` vs. `count`
+
+```{python}
+(
+    penguins
+    .groupby("species")
+    .agg(n_rows=("body_mass_g", "size"),
+         n_measured=("body_mass_g", "count"))
+)
+```
+
+| pandas | R | Counts… |
+|:---|:---|:---|
+| `"size"` | `n()` | every row in the group |
+| `"count"` | `sum(!is.na(x))` | rows where *that column* isn't missing |
+
+Adelie and Gentoo each have one penguin with no measurements. (R's `count(g)` is still `.value_counts()` from @sec-python-wrangling-1, or `.groupby("g", as_index=False).size()`.)
+
+### `group_by() + mutate()` is `.transform()`
+
+- `.agg()` **collapses** each group to one row.
+- `.transform()` **keeps every row**: one value per row, the same length in as out.
+
+::: {layout-ncol=2}
+```r
+penguins <- penguins |>
+  group_by(species) |>
+  mutate(species_mean =
+           mean(body_mass_g,
+                na.rm = TRUE)) |>
+  ungroup()
+```
+
+```{python}
+penguins["species_mean"] = (
+    penguins
+    .groupby("species")["body_mass_g"]
+    .transform("mean")
+)
+penguins[["species", "species_mean"]].head(3)
+```
+:::
+
+That adds the column to `penguins` itself, like `penguins <- ...` in R. **In a chain**, a grouped object has no `.assign()`, so the `groupby` goes **inside** the `lambda`:
+
+```{python}
+(
+    penguins
+    .assign(species_mean=lambda d:
+            d.groupby("species")["body_mass_g"].transform("mean"))
+    [["species", "body_mass_g", "species_mean"]]
+    .head(3)
+)
+```
+
+Read the lambda as a sentence: *"For the data at this step, group by species, take body mass, and give every row its species' mean."* This version leaves `penguins` unchanged, like `penguins |> mutate(...)` without `<-`.
+
+::: {.callout-note}
+## Pause & predict: agg or transform?
+```python
+penguins.groupby("island")["body_mass_g"].agg("mean")         # (a)
+penguins.groupby("island")["body_mass_g"].transform("mean")   # (b)
+```
+(a) gives one row per island, **3** rows. (b) gives one value per penguin, **344**. **agg = summarize, transform = mutate.**
+:::
+
+Other grouped helpers that keep every row (Python for Data Analysis §10.3) are R's grouped window functions:
+
+| dplyr (inside a grouped `mutate()`) | pandas |
+|:---|:---|
+| `row_number()` / `min_rank()` | `.groupby("g")["x"].rank(method="first")` / `.rank(method="min")` |
+| `cumsum(x)` | `.groupby("g")["x"].cumsum()` |
+| `lag(x)` / `lead(x)` | `.groupby("g")["x"].shift(1)` / `.shift(-1)` |
+
+### Berkeley admissions, again
+
+Simpson's paradox from Week 5. `ucbadmit` has one row per applicant:
+
+```{python}
+ucbadmit.head(3)
+```
+
+::: {layout-ncol=2}
+```{python}
+(
+    ucbadmit
+    .groupby(["gender", "admit"], as_index=False)
+    .size()
+    .assign(prop=lambda d: d["size"]
+            / d.groupby("gender")["size"].transform("sum"))
+)
+```
+
+```r
+ucbadmit |>
+  count(gender, admit) |>
+  group_by(gender) |>
+  mutate(prop = n / sum(n))
+```
+:::
+
+Same as Week 5: P(Admitted | Female) = 0.304, P(Admitted | Male) = 0.445. The story flips by department; see [Reshaping](#reshaping).
+
+## Joins
+
+### Same joins, new name: `.merge()`
+
+```{python}
+purchases = pd.DataFrame({
+    "customer_id": [1, 1, 1, 2, 2, 2],
+    "item": ["bread", "milk", "banana", "milk", "banana", "toilet paper"]})
+prices = pd.DataFrame({
+    "item": ["avocado", "banana", "bread", "milk", "toilet paper"],
+    "price": [0.50, 0.15, 1.00, 0.80, 3.00]})
+```
+
+::: {layout-ncol=2}
+```r
+purchases |>
+  left_join(prices, by = "item") |>
+  group_by(customer_id) |>
+  summarize(revenue = sum(price))
+```
+
+```{python}
+(
+    purchases
+    .merge(prices, on="item", how="left")
+    .groupby("customer_id", as_index=False)
+    .agg(revenue=("price", "sum"))
+)
+```
+:::
+
+*Take purchases, look up each price, group by customer, add up.*
+
+| dplyr | pandas | Keeps |
+|:---|:---|:---|
+| `left_join(x, y)` | `x.merge(y, how="left")` | all rows of `x` |
+| `right_join(x, y)` | `x.merge(y, how="right")` | all rows of `y` |
+| `inner_join(x, y)` | `x.merge(y, how="inner")` | rows with a match in both |
+| `full_join(x, y)` | `x.merge(y, how="outer")` | all rows of both |
+| `join_by(item == product)` | `left_on="item", right_on="product"` | keys with different names |
+| `by = c("a", "b")` | `on=["a", "b"]` | several keys |
+| `suffix = c("_flt", "_pln")` | `suffixes=("_flt", "_pln")` | names for clashing columns |
+
+::: {.callout-warning}
+## Always write `how=`
+The default is `"inner"`, which **quietly drops unmatched rows**. In R the join's *name* is the choice; pandas lets you forget it.
+:::
+
+### Who's missing? `indicator=True`
+
+The enrollment problem from Week 5:
+
+```{python}
+enrolment = pd.DataFrame({"id": [1, 2, 3],
+                          "name": ["Dave Friday", "Hermine", "Sura Selambarom"]})
+survey = pd.DataFrame({"id": [2, 3, 4],
+                       "name": ["Hermine", "Sura Selambarom", "Read Only"]})
+enrolment.merge(survey, on="id", how="outer", indicator=True)
+```
+
+- `indicator=True` adds a `_merge` column, a built-in **join report**: `"both"`, `"left_only"` or `"right_only"`.
+- Both tables had `name`, so pandas added `_x` and `_y` (R adds `.x` and `.y`).
+
+### Anti- and semi-joins
+
+pandas has no `anti_join()` or `semi_join()`. Use `.isin()` (R's `%in%`) or an indicator merge:
+
+**Enrolled, no survey** (`anti_join(enrolment, survey)`):
+
+::: {layout-ncol=2}
+```{python}
+(
+    enrolment
+    .merge(survey[["id"]], on="id",
+           how="left", indicator=True)
+    .query("_merge == 'left_only'")
+    .drop(columns="_merge")
+)
+```
+
+```{python}
+enrolment[~enrolment["id"].isin(survey["id"])]
+```
+:::
+
+**Enrolled, with survey** (`semi_join(enrolment, survey)`):
+
+::: {layout-ncol=2}
+```{python}
+enrolment.merge(
+    survey[["id"]].drop_duplicates(),
+    on="id", how="inner"
+)
+```
+
+```{python}
+enrolment[enrolment["id"].isin(survey["id"])]
+```
+:::
+
+- `survey[["id"]]` merges only the key, so survey's other columns don't come along (as in R).
+- `.drop_duplicates()`: if an id appeared twice in `survey`, the inner merge would repeat that row. A semi-join never adds rows.
+
+### Join detective: predict the rows
+
+`A` has 100 rows and a unique `id`. In `B`, 90 of A's ids appear once, 5 appear **twice**, and 5 don't appear at all. How many rows does `A.merge(B, on="id", how="left")` have?
+$$90\times1 + 5\times2 + 5\times1 = 105.$$
+**Duplicate keys multiply rows**; an id with no match is kept once, with `NaN`. It's exactly `left_join()` in R. **Predict the row count before every join, then check it.**
+
+### Make pandas check for you: `validate=`
+
+```{python}
+A = pd.DataFrame({"id": [1, 2, 3], "x": ["a", "b", "c"]})
+B = pd.DataFrame({"id": [1, 2, 2, 4], "y": [10, 20, 21, 40]})
+A.merge(B, on="id", how="left")
+```
+
+If you *believe* each `id` appears once in `B`, say so, and pandas will stop you when you're wrong:
+
+```{python}
+#| error: true
+A.merge(B, on="id", how="left", validate="many_to_one")
+```
+
+- `"many_to_one"`: keys are unique in the **right** table (a lookup table).
+- `"one_to_one"`: keys are unique in both tables.
+- R's version: `left_join(..., relationship = "many-to-one")`.
+
+An error now beats a silently doubled total later.
+
+### Real flights
+
+The NYC flights data from Week 5 (from the `nycflights13` package):
+
+```{python}
+flights = pd.read_csv("data/flights.csv")
+airlines = pd.read_csv("data/airlines.csv")
+planes = pd.read_csv("data/planes.csv")
+print(flights.shape, airlines.shape, planes.shape)
+```
+
+```{python}
+with_names = flights.merge(airlines, on="carrier", how="left", validate="many_to_one")
+len(with_names) == len(flights)      # a lookup join should never add rows
+```
+
+```{python}
+with_planes = flights.merge(planes, on="tailnum", how="left", indicator=True)
+with_planes["_merge"].value_counts()
+```
+
+Two surprises:
+
+1. **52,606 flights have no match.** Their tail number is missing or not in `planes` (mostly American and Envoy flights, whose planes are absent from the FAA table). A left join keeps them, with `NaN` plane info.
+2. **Both tables have a `year` column**: in `flights` it's the year of the flight; in `planes`, the year the plane was built. pandas named them `year_x` and `year_y`. Rename first:
+
+```{python}
+(
+    flights
+    .merge(planes.rename(columns={"year": "year_built"}),
+           on="tailnum", how="left", validate="many_to_one")
+    [["year", "tailnum", "year_built", "manufacturer"]]
+    .head(3)
+)
+```
+
+### Stacking tables: `pd.concat()`
+
+Not a join, but its cousin (Python for Data Analysis §8.2): `bind_rows()` and `bind_cols()`.
+
+```{python}
+jan = flights.query("month == 1").head(2)
+feb = flights.query("month == 2").head(2)
+pd.concat([jan, feb], ignore_index=True)[["month", "day", "carrier", "flight"]]
+```
+
+`pd.concat([a, b])` stacks rows (`bind_rows()`); `pd.concat([a, b], axis=1)` puts tables side by side (`bind_cols()`). `ignore_index=True` renumbers the rows; otherwise the old labels repeat.
+
+## Reshaping
+
+### Wide to long: `.melt()` is `pivot_longer()`
+
+```{python}
+customers = pd.DataFrame({"customer_id": [1, 2],
+                          "item_1": ["bread", "milk"],
+                          "item_2": ["milk", "banana"],
+                          "item_3": ["banana", "toilet paper"]})
+purchases_long = customers.melt(id_vars="customer_id", var_name="item_no", value_name="item")
+purchases_long
+```
+
+| `pivot_longer()` | `.melt()` | Meaning |
+|:---|:---|:---|
+| (columns *not* in `cols`) | `id_vars=` | columns that stay as they are |
+| `cols =` | `value_vars=` (optional) | columns to stack (default: all the others) |
+| `names_to =` | `var_name=` | new column for the old column **names** |
+| `values_to =` | `value_name=` | new column for the **values** |
+
+`customers` was 2 × 4: 2 customers × 3 item columns gives **6 rows**, with 3 columns.
+
+### Long to wide: `.pivot()` is `pivot_wider()`
+
+```{python}
+(
+    purchases_long
+    .pivot(index="customer_id", columns="item_no", values="item")
+    .reset_index()
+)
+```
+
+- `columns=` is R's `names_from`; `values=` is `values_from`.
+- `index=` is what identifies a row. It lands in the Index, so `.reset_index()` brings it back as a column (the "flat by default" habit again).
+
+### `.pivot()` needs one value per cell
+
+```{python}
+#| error: true
+ucbadmit.pivot(index="gender", columns="dept", values="admit")
+```
+
+Hundreds of applicants share each gender × department cell. R's `pivot_wider()` warns and makes list-columns; pandas **errors**. Summarize first, or use `.pivot_table()`.
+
+**Summarize, then pivot:** Week 5's Simpson's paradox table, admission rate by gender and department.
+
+```{python}
+rates = (
+    ucbadmit
+    .assign(admitted=lambda d: d["admit"] == "Admitted")
+    .groupby(["gender", "dept"], as_index=False)
+    .agg(rate=("admitted", "mean"))
+)
+rates.pivot(index="gender", columns="dept", values="rate").round(2)
+```
+
+**Or both at once with `.pivot_table()`**, where `aggfunc=` does the summarizing:
+
+```{python}
+(
+    ucbadmit
+    .assign(admitted=lambda d: d["admit"] == "Admitted")
+    .pivot_table(index="gender", columns="dept", values="admitted", aggfunc="mean")
+    .round(2)
+)
+```
+
+Overall, men were admitted at a higher rate (0.445 vs. 0.304), yet within departments women's rates are higher in 4 of 6. How can both be true? Look at **where** each group applied. `pd.crosstab()` is a counting pivot table (Python for Data Analysis §10.4); `normalize="index"` turns each row into proportions:
+
+```{python}
+pd.crosstab(ucbadmit["gender"], ucbadmit["dept"], normalize="index").round(2)
+```
+
+Over half of men applied to A and B, the departments that admit most applicants; most women applied to C–F, which admit far fewer. The department is a **confounder**: it's related to both gender and admission. That's Simpson's paradox, rebuilt in three lines of pandas.
+
+::: {.callout-tip}
+## `pivot_table()` extras
+`margins=True` adds an "All" row and column (overall rates). `fill_value=0` fills empty cells. And `pd.crosstab(a, b)` without `normalize=` gives the raw counts, R's `count(a, b) |> pivot_wider(names_from = b, values_from = n)`.
+:::
+
+## A peek at `.str` and `.dt`
+
+stringr and lubridate (@sec-strings), for a column: Week 8's functions live under the `.str` and `.dt` accessors.
+
+```{python}
+penguins.assign(island_upper=lambda d: d["island"].str.upper())[["island", "island_upper"]].head(2)
+```
+
+| stringr | pandas | lubridate | pandas |
+|:---|:---|:---|:---|
+| `str_to_lower(s)` | `s.str.lower()` | `ymd_hms(x)` | `pd.to_datetime(x)` |
+| `str_detect(s, "x")` | `s.str.contains("x")` | `year(x)` | `x.dt.year` |
+| `str_replace_all(s, "a", "b")` | `s.str.replace("a", "b")` | `wday(x, label = TRUE)` | `x.dt.day_name()` |
+| `str_length(s)` | `s.str.len()` | `floor_date(x, "month")` | `x.dt.to_period("M")` |
+
+They only work on the right type, so **check `.dtypes` first**. `time_hour` in `flights` is read as text:
+
+```{python}
+(
+    flights
+    .assign(when=lambda d: pd.to_datetime(d["time_hour"]),
+            weekday=lambda d: d["when"].dt.day_name())
+    .groupby("weekday", as_index=False)
+    .agg(n=("flight", "size"), mean_dep_delay=("dep_delay", "mean"))
+    .sort_values("mean_dep_delay", ascending=False)
+)
+```
+
+## Cheat sheet
+
+| tidyverse | pandas |
+|:---|:---|
+| `group_by(g) |> summarize(m = mean(x))` | `.groupby("g", as_index=False).agg(m=("x", "mean"))` |
+| `n()` | `"size"` |
+| `sum(!is.na(x))` | `"count"` |
+| `count(g)` | `.groupby("g", as_index=False).size()` |
+| `count(g, sort = TRUE)` | `.value_counts("g")` |
+| `group_by(g) |> mutate(m = mean(x))` | `.assign(m=lambda d: d.groupby("g")["x"].transform("mean"))` |
+| `group_by(g)`, keeping `NA` groups | `.groupby("g", dropna=False)` |
+| `left_join(y, by = "id")` | `.merge(y, on="id", how="left")` |
+| `join_by(a == b)` | `left_on="a", right_on="b"` |
+| `anti_join(y)` | `x[~x["id"].isin(y["id"])]` |
+| `semi_join(y)` | `x[x["id"].isin(y["id"])]` |
+| `relationship = "many-to-one"` | `validate="many_to_one"` |
+| `bind_rows(a, b)` | `pd.concat([a, b], ignore_index=True)` |
+| `pivot_longer()` | `.melt()` |
+| `pivot_wider()` | `.pivot()` |
+| `pivot_wider()` with a summary | `.pivot_table(aggfunc=...)` |
+| `count(a, b)`, spread wide | `pd.crosstab(a, b)` |
+
+**Gotchas.**
+
+1. `groupby()` puts the groups in the **Index**: use `as_index=False` or `.reset_index()`.
+2. `groupby()` **drops missing group labels** unless `dropna=False`.
+3. `"size"` counts rows; `"count"` counts non-missing values.
+4. `agg` collapses (summarize); `transform` keeps every row (mutate).
+5. `merge()` defaults to an **inner** join: always write `how=`.
+6. Duplicate keys multiply rows: **predict, then check**, or use `validate=`.
+7. Clashing column names get `_x`/`_y`; rename first or set `suffixes=`.
+8. `pivot()` errors on duplicate cells: summarize first, or use `pivot_table()`.
+
+::: {.assignment}
+## Assignment {.unnumbered}
+
+### Practice: pandas groups, joins and reshaping (week 12 companion) {.unnumbered}
+
+Problem 1 is the slides' "Try it". Problem 2 is an airline-delays your-turn built on `flights`, `airlines` and `planes`. Problems 3–5 drill joins and reshaping in the spirit of *Python for Data Analysis*, Ch. 8 and 10. (Python HW 03's instructions are on Brightspace.)
+
+#### Problem 1: Try it, three summaries {.unnumbered}
+
+**1a.** For each island: the number of penguins and the median flipper length. **1b.** Which three species × year combinations have the longest mean bill? **1c.** Add `mass_z`, each penguin's body mass standardized **within its species** (subtract the species mean, divide by the species SD).
+
+::: {.callout-tip collapse="true"}
+## Solution
+```{python}
+(
+    penguins
+    .groupby("island", as_index=False)
+    .agg(n=("species", "size"),
+         median_flipper=("flipper_length_mm", "median"))
+)
+```
+
+```{python}
+(
+    penguins
+    .groupby(["species", "year"], as_index=False)
+    .agg(mean_bill=("bill_length_mm", "mean"))
+    .sort_values("mean_bill", ascending=False)
+    .head(3)
+)
+```
+
+```{python}
+(
+    penguins
+    .assign(mass_z=lambda d:
+            (d["body_mass_g"] - d.groupby("species")["body_mass_g"].transform("mean"))
+            / d.groupby("species")["body_mass_g"].transform("std"))
+    [["species", "body_mass_g", "mass_z"]]
+    .head(3)
+)
+```
+
+In 1a, `"size"` on `species` counts rows; using `"count"` on a column with no missing values would give the same answer. 1c is the grouped version of `standardize()` from @sec-python-foundations: `transform` because every penguin keeps its row.
+:::
+
+#### Problem 2: Airline delays {.unnumbered}
+
+**2a.** For each carrier, find the number of flights, the number with a recorded arrival delay, and the mean arrival delay. Add the airline's full name and sort worst first. Which airline is worst, and which is best? **2b.** For each origin airport and month, find the proportion of flights that left more than 15 minutes late, among flights that actually departed, and make it a wide table (airports as rows, months as columns). When and where are delays worst? **2c.** Which three flights were the most unusually late **relative to their own carrier's average**? **2d.** Join `planes` (renaming its `year` first, and validating) and find the mean arrival delay by manufacturer, for manufacturers with at least 10,000 flights. **2e.** How many distinct tail numbers in `flights` are missing from `planes`, and which carriers fly them most?
+
+::: {.callout-tip collapse="true"}
+## Solution 2a
+```{python}
+by_carrier = (
+    flights
+    .groupby("carrier", as_index=False)
+    .agg(n=("arr_delay", "size"),
+         n_arrived=("arr_delay", "count"),
+         mean_arr_delay=("arr_delay", "mean"))
+    .merge(airlines, on="carrier", how="left", validate="many_to_one")
+    .sort_values("mean_arr_delay", ascending=False)
+)
+assert by_carrier["n"].sum() == len(flights)       # no group lost
+by_carrier
+```
+
+Frontier (F9) has the worst average arrival delay, about 22 minutes, and Alaska (AS) the best, about 10 minutes **early**. The gap between `n` and `n_arrived` is the canceled or diverted flights: `"size"` vs. `"count"` in action.
+:::
+
+::: {.callout-tip collapse="true"}
+## Solution 2b
+```{python}
+(
+    flights
+    .dropna(subset=["dep_delay"])                 # flights that actually departed
+    .assign(late=lambda d: d["dep_delay"] > 15)
+    .pivot_table(index="origin", columns="month", values="late", aggfunc="mean")
+    .round(2)
+)
+```
+
+Newark (EWR) is worst in almost every month. All three airports peak in **June–July** and **December** (summer storms and holiday traffic) and are calmest in September–November. Without the `dropna()`, canceled flights (`NaN > 15` is `False`) would count as on time, nudging every proportion down: the same silent-`NaN` trap as in @sec-python-foundations.
+:::
+
+::: {.callout-tip collapse="true"}
+## Solution 2c
+```{python}
+(
+    flights
+    .assign(vs_carrier=lambda d:
+            d["arr_delay"] - d.groupby("carrier")["arr_delay"].transform("mean"))
+    .nlargest(3, "vs_carrier")
+    [["carrier", "flight", "origin", "dest", "arr_delay", "vs_carrier"]]
+)
+```
+
+A Hawaiian Airlines flight that arrived 1,272 minutes (over 21 hours) late tops the list. That's `transform` again: every flight keeps its row and gets its carrier's mean beside it.
+:::
+
+::: {.callout-tip collapse="true"}
+## Solution 2d
+```{python}
+(
+    flights
+    .merge(planes.rename(columns={"year": "year_built"}),
+           on="tailnum", how="left", validate="many_to_one")
+    .groupby("manufacturer", as_index=False)
+    .agg(n=("flight", "size"), mean_arr_delay=("arr_delay", "mean"))
+    .query("n >= 10000")
+    .sort_values("mean_arr_delay")
+)
+```
+
+Boeing planes average the smallest delay (about 3.6 minutes) and Embraer the largest (about 13.9). Embraer builds the regional jets that ExpressJet (EV) flies, and EV is a high-delay carrier, so the *airline*, not the manufacturer, may be doing the work here: another potential confounder. `validate="many_to_one"` passes because each tail number appears once in `planes`.
+:::
+
+::: {.callout-tip collapse="true"}
+## Solution 2e
+```{python}
+missing = flights[~flights["tailnum"].isin(planes["tailnum"])]       # an anti-join
+print(missing["tailnum"].nunique(), "distinct tail numbers;",
+      missing["tailnum"].isna().sum(), "flights have no tail number at all")
+missing["carrier"].value_counts().head(3)
+```
+
+721 distinct tail numbers, plus 2,512 flights with no tail number. Envoy (MQ) and American (AA) account for nearly all of them, because the FAA table behind `planes` excludes most of their fleets. That's why the left join in 2d keeps 52,606 flights with `NaN` manufacturer.
+:::
+
+#### Problem 3: Join detective {.unnumbered}
+
+```{python}
+students = pd.DataFrame({"sid": [1, 2, 3, 4],
+                         "name": ["Ana", "Ben", "Cal", "Dee"]})
+grades = pd.DataFrame({"sid": [1, 1, 2, 5],
+                       "course": ["STAT 7500", "STAT 8400", "STAT 7500", "STAT 7500"],
+                       "grade": ["A", "B+", "A-", "B"]})
+```
+
+**Before running anything**, predict the number of rows from each: (a) `how="left"` (students on the left), (b) `how="inner"`, (c) `how="outer"`, (d) `how="right"`. **(e)** Would `validate="one_to_one"` pass? **(f)** Find the students with no grades, two ways.
+
+::: {.callout-tip collapse="true"}
+## Solution
+Count matches per `sid`: 1 matches 2 rows, 2 matches 1 row, 3 and 4 match none, and 5 is only in `grades`.
+
+- **(a) left:** $2 + 1 + 1 + 1 = 5$ (Cal and Dee kept once, with `NaN`)
+- **(b) inner:** $2 + 1 = 3$
+- **(c) outer:** $5 + 1 = 6$ (adds sid 5)
+- **(d) right:** $2 + 1 + 1 = 4$ (every grade row; sid 5 gets `NaN` name)
+
+```{python}
+{how: len(students.merge(grades, on="sid", how=how)) for how in ["left", "inner", "outer", "right"]}
+```
+
+**(e)** No: sid 1 appears twice in `grades`, so the keys aren't unique on the right.
+
+```{python}
+#| error: true
+students.merge(grades, on="sid", how="left", validate="one_to_one")
+```
+
+**(f)**
+```{python}
+a = students[~students["sid"].isin(grades["sid"])]
+b = (students.merge(grades[["sid"]].drop_duplicates(), on="sid", how="left", indicator=True)
+             .query("_merge == 'left_only'").drop(columns="_merge"))
+assert a.reset_index(drop=True).equals(b.reset_index(drop=True))
+a
+```
+:::
+
+#### Problem 4: Reshaping round trip {.unnumbered}
+
+```{python}
+sales = pd.DataFrame({"store": ["Main St", "Lancaster", "Wayne"],
+                      "Q1": [120, 95, 60], "Q2": [135, 90, 72],
+                      "Q3": [150, 110, 80], "Q4": [170, 125, 91]})
+```
+
+**4a.** Make it long with columns `store`, `quarter` and `revenue`. What shape will it be? **4b.** Using the long table, find each store's total and its best quarter. **4c.** Pivot back to wide, and check you recovered the original. **4d.** With `pivot_table(..., margins=True)`, show revenue by store and quarter with totals.
+
+::: {.callout-tip collapse="true"}
+## Solution
+```{python}
+sales_long = sales.melt(id_vars="store", var_name="quarter", value_name="revenue")
+sales_long.shape          # 3 stores x 4 quarters = 12 rows, 3 columns
+```
+
+```{python}
+(
+    sales_long
+    .assign(rank=lambda d: d.groupby("store")["revenue"].rank(ascending=False))
+    .query("rank == 1")
+    .merge(sales_long.groupby("store", as_index=False).agg(total=("revenue", "sum")),
+           on="store", how="left", validate="one_to_one")
+    [["store", "quarter", "revenue", "total"]]
+)
+```
+
+```{python}
+back = sales_long.pivot(index="store", columns="quarter", values="revenue").reset_index()
+back.columns.name = None                       # drop the leftover "quarter" label
+assert back.sort_values("store").reset_index(drop=True).equals(
+       sales.sort_values("store").reset_index(drop=True))
+back
+```
+
+```{python}
+sales_long.pivot_table(index="store", columns="quarter", values="revenue",
+                       aggfunc="sum", margins=True, margins_name="Total")
+```
+
+Every store's best quarter is Q4. The "summarize, then join back" move in 4b is how you'd write `group_by() |> mutate(total = sum(revenue))` *without* `transform`: either works. In 4c, `.pivot()` sorts the rows and leaves `quarter` as the columns' name, which is why the check sorts both and clears `columns.name`.
+:::
+
+#### Problem 5: Explain the paradox with numbers {.unnumbered}
+
+Using `ucbadmit`, build **one** table with a row for each department showing: the share of women's applications that went to it, the share of men's, and the department's overall admission rate. Use it to explain in two sentences why men's overall rate is higher even though women do as well or better in most departments.
+
+::: {.callout-tip collapse="true"}
+## Solution
+```{python}
+shares = (
+    pd.crosstab(ucbadmit["dept"], ucbadmit["gender"], normalize="columns")   # each gender's column sums to 1
+    .rename(columns={"Female": "share_of_women", "Male": "share_of_men"})
+    .reset_index()
+)
+overall = (
+    ucbadmit
+    .assign(admitted=lambda d: d["admit"] == "Admitted")
+    .groupby("dept", as_index=False)
+    .agg(admit_rate=("admitted", "mean"))
+)
+shares.merge(overall, on="dept", how="left", validate="one_to_one").round(2)
+```
+
+About 52% of men applied to departments A and B, which admit around 63–64% of applicants, while only about 7% of women did. Most women applied to C–F, where admission rates are between 6% and 35%. Women's lower *overall* rate reflects **where they applied**, not worse treatment within departments.
+
+`normalize="columns"` makes each gender's shares add to 1. (`"index"` would make each department's row add to 1, which answers a different question.)
+:::
+:::
+
+::: {.knowledge-check}
+## Knowledge check {.unnumbered}
+
+<details><summary>Why is `species` printed in bold, off to the left, after `.groupby("species").agg(...)`?</summary>
+It became the **Index**. Use `as_index=False` or `.reset_index()` to keep it as a column.
+</details>
+
+<details><summary>Your group counts add to 333 but the data has 344 rows. Why?</summary>
+`groupby()` dropped the rows with a missing group label. Use `dropna=False`.
+</details>
+
+<details><summary>`"size"` vs. `"count"`?</summary>
+`"size"` counts every row (R's `n()`); `"count"` counts non-missing values of that column (`sum(!is.na(x))`).
+</details>
+
+<details><summary>How many rows does `.groupby("island")["x"].transform("mean")` return for 344 penguins?</summary>
+344: transform keeps every row. `.agg("mean")` would return 3.
+</details>
+
+<details><summary>What's the default `how=` in `.merge()`, and why is that dangerous?</summary>
+`"inner"`: unmatched rows disappear silently. Always write `how=`.
+</details>
+
+<details><summary>A left join returned more rows than the left table had. What happened?</summary>
+The key is duplicated in the right table. Each duplicate repeats the left row. Check with `validate="many_to_one"`.
+</details>
+
+<details><summary>Why did `year_x` and `year_y` appear?</summary>
+Both tables had a non-key column named `year`. Rename one first, or set `suffixes=`.
+</details>
+
+<details><summary>`pivot()` raised "Index contains duplicate entries". Fix?</summary>
+Summarize to one value per cell first (`groupby().agg()`), or use `pivot_table(aggfunc=...)`.
+</details>
+:::
+
+::: {.resources}
+## Additional resources {.unnumbered}
+
+- Wes McKinney, *Python for Data Analysis*, 3rd ed. (free online; written for pandas 2): [Ch. 8 Data Wrangling: Join, Combine, and Reshape](https://wesmckinney.com/book/data-wrangling.html), [Ch. 10 Data Aggregation and Group Operations](https://wesmckinney.com/book/data-aggregation.html).
+- pandas user guide: [Group by: split-apply-combine](https://pandas.pydata.org/docs/user_guide/groupby.html), [Merge, join, concatenate and compare](https://pandas.pydata.org/docs/user_guide/merging.html), [Reshaping and pivot tables](https://pandas.pydata.org/docs/user_guide/reshaping.html).
+- [pandas: comparison with R](https://pandas.pydata.org/docs/getting_started/comparison/comparison_with_r.html).
+- Slides: Dr. Katie Fitzgerald, *Python Data Wrangling II: Split-apply-combine, joins, and reshaping* (Week 12).
+:::

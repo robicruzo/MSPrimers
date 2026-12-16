@@ -1,0 +1,510 @@
+---
+reference-location: margin
+---
+
+# Exam 2 Practice: Chapters 3 and 4
+
+```{r}
+#| include: false
+source("_common.R")
+```
+
+This page works through the official **STAT 8400 Exam 2 Practice** set (16 problems). Every problem is labeled with the textbook section it comes from (Wackerly, Mendenhall & Scheaffer, *Mathematical Statistics with Applications*, 7th edition, abbreviated WMS from here on) and solved step by step. Side calculations sit in the **margin notes**, so the main line of each argument stays readable. The page ends with **extra practice** problems from WMS that drill the same skills.
+
+Abbreviations used on this page, each spelled out where it first appears in the solutions: random variable, probability mass function (PMF), probability density function (PDF), cumulative distribution function (CDF), moment-generating function (MGF), standard deviation (SD).
+
+## Where each problem comes from
+
+| Problem | Topic | WMS section(s) |
+|:---|:---|:---|
+| [1](#p1) | Identifying a named discrete distribution | §3.4–3.8 (and the discrete uniform) |
+| [2](#p2) | Recognizing distributions by inspection | §3.4, 3.5, 3.8, 3.9 |
+| [3](#p3) | Probability mass function from an MGF | §3.9 |
+| [4](#p4) | Expectation and variance of linear functions | §3.3 |
+| [5](#p5) | Binomial | §3.4 |
+| [6](#p6) | Poisson (rescaling the rate) | §3.8 |
+| [7](#p7) | Geometric | §3.5 |
+| [8](#p8) | Hypergeometric | §3.7 |
+| [9](#p9) | Geometric and negative binomial | §3.5, 3.6 |
+| [10](#p10) | MGF of a small discrete distribution | §3.9 |
+| [11](#p11) | Tchebysheff's theorem (WMS 4.147) | §3.11, 4.10 |
+| [12](#p12) | Piecewise density, CDF, sketch | §4.2 |
+| [13](#p13) | Quantile (budgeting) | §4.2 |
+| [14](#p14) | Constant, CDF, moments, median, $E[g(Y)]$ | §4.2, 4.3 |
+| [15](#p15) | Uniform distribution (WMS 4.47) | §4.4 |
+| [16](#p16) | $E[g(Y)]$ and MGF of a continuous variable | §4.3, 4.9 |
+
+## Part I · Discrete random variables (Chapter 3)
+
+### Problem 1 · §3.4–3.8: Name that distribution {#p1}
+
+For each scenario, identify the common distribution that best fits the random variable $Y$ and give its parameters. (Choices: discrete uniform, Bernoulli, binomial, geometric, negative binomial, hypergeometric, Poisson.)
+
+::: {.callout-tip}
+## How to decide
+Ask four questions in order:
+
+1. Is the population **finite and sampled without replacement**? Then it's **hypergeometric**.
+2. Is it a count of events over **time or space** at a known rate? **Poisson**.
+3. Is it a **fixed number** $n$ of independent trials, counting successes? **Binomial** (**Bernoulli** if $n = 1$).
+4. Is it the number of the **trial** on which success number $r$ occurs? **Geometric** if $r = 1$, **negative binomial** if $r > 1$.
+
+All outcomes equally likely, with no trials involved? **Discrete uniform**.
+:::
+
+**a.** 100 smartphones, 10 defective; inspect 12 without replacement. $Y$ = number of defectives found.
+
+::: {.callout-tip}
+## Solution · §3.7
+**Hypergeometric**: sampling **without replacement** from a finite lot of $N = 100$ that contains $r = 10$ "successes" (defectives), with sample size $n = 12$.
+$$p(y) = \frac{\binom{10}{y}\binom{90}{12 - y}}{\binom{100}{12}},\qquad y = 0, 1, \dots, 10.$$
+:::
+
+**b.** An event month is chosen at random. $Y$ = the month (1–12).
+
+::: {.callout-tip}
+## Solution · discrete uniform (Chapter 3)
+**Discrete uniform** on $\{1, 2, \dots, 12\}$: each month is equally likely, so $p(y) = \frac{1}{12}$ for $y = 1, \dots, 12$.
+:::
+
+**c.** Calls arrive at 6 per hour. $Y$ = number of calls in an 8-hour shift.
+
+::: {.callout-tip}
+## Solution · §3.8
+**Poisson**, counting events in an interval of time. The rate must match the interval:^[$\lambda$ scales with the length of the interval: 6 calls/hour × 8 hours = 48 calls per shift.]
+$$\lambda = 6 \times 8 = 48,\qquad p(y) = \frac{48^y e^{-48}}{y!},\quad y = 0, 1, 2, \dots$$
+:::
+
+**d.** A treatment works 65% of the time. $Y$ = whether it works on one patient.
+
+::: {.callout-tip}
+## Solution · §3.4
+**Bernoulli** with $p = 0.65$ (a binomial with $n = 1$): $Y = 1$ if it works (probability 0.65) and $Y = 0$ if not (probability 0.35).
+:::
+
+**e.** Each bulb is defective with probability 0.02; she tests 50 bulbs from a **large** pool. $Y$ = number of defectives.
+
+::: {.callout-tip}
+## Solution · §3.4
+**Binomial** with $n = 50$ and $p = 0.02$. The pool is "large", so draws are effectively independent with a constant $p$, which makes this binomial rather than hypergeometric.^[Since $n$ is large and $p$ small, $Y$ is also approximately Poisson with $\lambda = np = 50(0.02) = 1$ (WMS §3.8).]
+:::
+
+**f.** Each email recipient buys with probability 0.15, independently. $Y$ = the number of the email on which the first purchase occurs.
+
+::: {.callout-tip}
+## Solution · §3.5
+**Geometric** with $p = 0.15$: $Y$ is the trial number of the **first** success. $p(y) = (0.85)^{y-1}(0.15)$ for $y = 1, 2, \dots$
+:::
+
+**g.** Free-throw success probability 0.8, independent. $Y$ = shots needed to make 5.
+
+::: {.callout-tip}
+## Solution · §3.6
+**Negative binomial** with $r = 5$ and $p = 0.8$: $Y$ is the trial number of the **5th** success.
+$$p(y) = \binom{y - 1}{4}(0.8)^5(0.2)^{y - 5},\qquad y = 5, 6, 7, \dots$$
+:::
+
+### Problem 2 · §3.4, 3.5, 3.8, 3.9: Recognize by inspection {#p2}
+
+**a.** $Y$ is binomial with mean 6 and variance 3.6. Find $n$ and $p$.
+
+::: {.callout-tip}
+## Solution · §3.4
+For a binomial, $E(Y) = np$ and $V(Y) = np(1-p)$. Divide the variance by the mean:^[$\dfrac{np(1-p)}{np} = 1 - p = \dfrac{3.6}{6} = 0.6$.]
+$$1 - p = \frac{3.6}{6} = 0.6\ \Rightarrow\ p = 0.4,\qquad n = \frac{6}{0.4} = 15.$$
+:::
+
+**b.** $p(y) = \dfrac{c^y e^{-7}}{y!}$ for $y = 0, 1, 2, \dots$ Find $c$ so this is a valid probability mass function (PMF).
+
+::: {.callout-tip}
+## Solution · §3.8
+Compare with the Poisson PMF, $\dfrac{\lambda^ye^{-\lambda}}{y!}$. The **same** $\lambda$ appears in $\lambda^y$ and in $e^{-\lambda}$, so $c = 7$.
+
+*Check by algebra:* $\sum_{y=0}^\infty\frac{c^y e^{-7}}{y!} = e^{-7}e^{c}$,^[This uses the Taylor series $\sum_{y=0}^{\infty} \frac{c^y}{y!} = e^{c}$.] which equals 1 only when $c = 7$.
+:::
+
+**c.** $m(t) = \dfrac{e^t}{\frac52 - \frac32e^t}$. Find $p(y)$.
+
+::: {.callout-tip}
+## Solution · §3.9 (with §3.5)
+Rewrite the moment-generating function (MGF) to match a known form. Multiply the top and bottom by $\frac25$:^[$\dfrac{e^t}{\frac52 - \frac32e^t}\cdot\dfrac{2/5}{2/5} = \dfrac{\frac25e^t}{1 - \frac35e^t}$.]
+$$m(t) = \frac{\frac25e^t}{1 - \frac35e^t}.$$
+That's the geometric MGF, $\dfrac{pe^t}{1 - qe^t}$, with $p = \frac25$ and $q = \frac35$. By the uniqueness of MGFs, $Y$ is geometric:
+$$p(y) = \left(\tfrac35\right)^{y-1}\left(\tfrac25\right),\qquad y = 1, 2, 3, \dots$$
+:::
+
+**d.** $p(y) = \binom5y0.3^y0.7^{5-y}$ for $y = 0, \dots, 5$. Find $m(t)$.
+
+::: {.callout-tip}
+## Solution · §3.4, 3.9
+This is binomial with $n = 5$ and $p = 0.3$, and the binomial MGF is $(q + pe^t)^n$:^[Derivation: $m(t) = \sum_y\binom5y(0.3e^t)^y(0.7)^{5-y} = (0.7 + 0.3e^t)^5$ by the binomial theorem.]
+$$m(t) = (0.7 + 0.3e^t)^5.$$
+:::
+
+### Problem 3 · §3.9: PMF from an MGF {#p3}
+
+$m(t) = \frac{1}{15}e^t + \frac{2}{15}e^{2t} + \frac15e^{3t} + \frac{4}{15}e^{4t} + \frac13e^{5t}$. Find the PMF of $Y$.
+
+::: {.callout-tip}
+## Solution
+For a discrete $Y$, $m(t) = \sum_y e^{ty}p(y)$. So each term $p(y)e^{ty}$ shows a value $y$ (in the exponent) and its probability (the coefficient). Reading them off:
+
+| $y$ | 1 | 2 | 3 | 4 | 5 |
+|:---|:---:|:---:|:---:|:---:|:---:|
+| $p(y)$ | $\frac{1}{15}$ | $\frac{2}{15}$ | $\frac{3}{15}$ | $\frac{4}{15}$ | $\frac{5}{15}$ |
+
+So $p(y) = \dfrac{y}{15}$ for $y = 1, \dots, 5$.^[Writing $\frac15 = \frac{3}{15}$ and $\frac13 = \frac{5}{15}$ reveals the pattern. Check: $\frac{1 + 2 + 3 + 4 + 5}{15} = 1$ ✓, equivalently $m(0) = 1$.]
+:::
+
+### Problem 4 · §3.3: Linear functions {#p4}
+
+$E(Y) = 5$ and $V(Y) = 36$. Find (a) $V(3Y + 7)$, (b) $V(2 - Y)$, (c) $E(Y^2)$, (d) $E(5Y + 2Y^2)$.
+
+::: {.callout-tip}
+## Solution
+Rules: $V(aY + b) = a^2V(Y)$ (the constant shifts, it doesn't spread), and $V(Y) = E(Y^2) - [E(Y)]^2$.
+
+**a.** $V(3Y + 7) = 3^2(36) = 324$.
+
+**b.** $V(2 - Y) = (-1)^2(36) = 36$. The sign disappears when squared.
+
+**c.** $E(Y^2) = V(Y) + [E(Y)]^2 = 36 + 25 = 61$.
+
+**d.** By linearity, $E(5Y + 2Y^2) = 5E(Y) + 2E(Y^2) = 25 + 122 = 147$.
+:::
+
+### Problem 5 · §3.4: Metal-metal bonds {#p5}
+
+Each reaction forms the bond with probability $p = 0.2$; $Y$ = successes in $n = 25$ experiments. (a) Distribution and PMF? (b) $P(Y = 1)$. (c) $P(Y\ge1)$. (d) Mean and standard deviation.
+
+::: {.callout-tip}
+## Solution
+**a.** **Binomial** with $n = 25$ and $p = 0.2$ (a fixed number of independent trials with the same success probability, counting successes):
+$$p(y) = \binom{25}{y}(0.2)^y(0.8)^{25-y},\qquad y = 0, 1, \dots, 25.$$
+
+**b.** $P(Y = 1) = 25(0.2)(0.8)^{24} = 0.0236$.^[$(0.8)^{24} = 0.004722$, and $25 \times 0.2 = 5$, so $5 \times 0.004722 = 0.0236$.]
+
+**c.** Complement rule: $P(Y\ge1) = 1 - P(Y = 0) = 1 - (0.8)^{25} = 1 - 0.0038 = 0.9962$.
+
+**d.** $\mu = np = 5$; $\sigma^2 = np(1-p) = 4$, so the standard deviation (SD) is $\sigma = 2$.
+:::
+
+### Problem 6 · §3.8: Textile imperfections {#p6}
+
+Imperfections are Poisson with mean 4 per square yard. Find $P(\text{at least 3})$ in a 3-square-yard sample.
+
+::: {.callout-tip}
+## Solution
+**Rescale the rate first**: $\lambda = 4 \times 3 = 12$ imperfections per 3 square yards. Then use the complement:
+$$P(Y\ge3) = 1 - [p(0) + p(1) + p(2)] = 1 - e^{-12}\left(1 + 12 + \frac{12^2}{2}\right) = 1 - 85e^{-12} = 0.9995.$$
+The margin note has the individual terms.^[$e^{-12} = 6.144\times10^{-6}$; $p(0) = 6.1\times10^{-6}$, $p(1) = 7.4\times10^{-5}$, $p(2) = 4.4\times10^{-4}$. Their sum is $85e^{-12} = 0.00052$.]
+:::
+
+### Problem 7 · §3.5: Fruit flies {#p7}
+
+$P(\text{white}) = \frac14$, independent. Find the probability that **at least four** flies must be checked to see the first white-eyed fly.
+
+::: {.callout-tip}
+## Solution
+$Y$ = trial of the first white-eyed fly, which is **geometric** with $p = \frac14$. "At least four checks" means the **first three are all red**:
+$$P(Y\ge4) = P(Y > 3) = q^3 = \left(\tfrac34\right)^3 = \tfrac{27}{64} = 0.4219.$$
+In general, for a geometric variable, $P(Y > k) = q^k$.^[Equivalently, $1 - [p(1) + p(2) + p(3)] = 1 - \left[\frac14 + \frac{3}{16} + \frac{9}{64}\right] = 1 - \frac{37}{64} = \frac{27}{64}$.]
+:::
+
+### Problem 8 · §3.7: Light bulbs {#p8}
+
+12 bulbs, 5 defective; select 4 without replacement. (a) PMF of $Y$ = number of defectives. (b) $P(Y = 2)$. (c) $P(Y\ge1)$.
+
+::: {.callout-tip}
+## Solution
+**a.** **Hypergeometric** with $N = 12$, $r = 5$ and $n = 4$:
+$$p(y) = \frac{\binom5y\binom{7}{4-y}}{\binom{12}{4}},\qquad y = 0, 1, 2, 3, 4.$$
+(The denominator is $\binom{12}{4} = 495$.)
+
+**b.** $P(Y = 2) = \dfrac{\binom52\binom72}{495} = \dfrac{10\cdot21}{495} = \dfrac{210}{495} = 0.4242$.
+
+**c.** $P(Y\ge1) = 1 - P(Y = 0) = 1 - \dfrac{\binom74}{495} = 1 - \dfrac{35}{495} = 0.9293$.^[The full PMF: $p(0) = 0.0707$, $p(1) = 0.3535$, $p(2) = 0.4242$, $p(3) = 0.1414$, $p(4) = 0.0101$.]
+:::
+
+### Problem 9 · §3.5, 3.6: Supreme Court approval {#p9}
+
+39% of adults approve. (a) Distribution of $Y$, the number of calls until the first approval. (b) Its mean. (c) $P(Y > 4)$. (d) Distribution of $Z$, the number of calls until the 50th approval. (e) Its mean.
+
+::: {.callout-tip}
+## Solution
+**a.** **Geometric**, $p = 0.39$: $p(y) = (0.61)^{y-1}(0.39)$ for $y = 1, 2, \dots$ (§3.5).
+
+**b.** $E(Y) = \dfrac1p = \dfrac{1}{0.39} = 2.56$ calls.
+
+**c.** $P(Y > 4) = q^4 = (0.61)^4 = 0.1385$: the first four calls are all non-approvals.
+
+**d.** **Negative binomial**, $r = 50$, $p = 0.39$ (§3.6):
+$$p(z) = \binom{z - 1}{49}(0.39)^{50}(0.61)^{z - 50},\qquad z = 50, 51, \dots$$
+
+**e.** $E(Z) = \dfrac rp = \dfrac{50}{0.39} = 128.2$ calls.^[Its SD is $\sqrt{rq}/p = \sqrt{50(0.61)}/0.39 = 14.2$ calls, if a follow-up asks.]
+:::
+
+### Problem 10 · §3.9: MGF of $p(y) = y/6$ {#p10}
+
+$p(y) = \frac y6$ for $y = 1, 2, 3$. (a) Find the MGF. (b) Use it to find the mean and variance.
+
+::: {.callout-tip}
+## Solution
+**a.** $m(t) = \sum_y e^{ty}p(y) = \frac16e^t + \frac26e^{2t} + \frac36e^{3t}$.
+
+**b.** Differentiate, then set $t = 0$:
+$$m'(t) = \tfrac16e^t + \tfrac46e^{2t} + \tfrac96e^{3t}\ \Rightarrow\ E(Y) = m'(0) = \tfrac{14}{6} = \tfrac73,$$
+$$m''(t) = \tfrac16e^t + \tfrac86e^{2t} + \tfrac{27}{6}e^{3t}\ \Rightarrow\ E(Y^2) = m''(0) = \tfrac{36}{6} = 6,$$
+$$V(Y) = 6 - \left(\tfrac73\right)^2 = \tfrac{54 - 49}{9} = \tfrac59.$$
+Check directly: $E(Y) = \frac{1 + 4 + 9}{6} = \frac73$ ✓.^[Each derivative brings down another factor of $y$ from $e^{ty}$, so $m^{(k)}(0) = \sum y^k p(y) = E(Y^k)$.]
+:::
+
+### Problem 11 · §3.11, 4.10: Cereal boxes (WMS 4.147) {#p11}
+
+The manufacturer wants $Y$ within 1 ounce of $\mu$ at least 75% of the time. What is the largest SD that can be tolerated?
+
+::: {.callout-tip}
+## Solution
+Nothing is known about the shape of the distribution, so use **Tchebysheff's theorem**: $P(|Y - \mu| < k\sigma)\ge1 - \frac{1}{k^2}$.
+
+- Set $1 - \frac{1}{k^2} = 0.75$, so $k = 2$.^[$\frac{1}{k^2} = 0.25 \Rightarrow k^2 = 4 \Rightarrow k = 2$.]
+- The guarantee covers $\mu\pm2\sigma$. For that to sit inside $\mu\pm1$ ounce, we need $2\sigma\le1$.
+
+So $\sigma\le0.5$ ounce. The largest tolerable SD is **0.5 ounce**.
+:::
+
+## Part II · Continuous random variables (Chapter 4)
+
+### Problem 12 · §4.2: A piecewise density {#p12}
+
+$$f(y) = \begin{cases}\dfrac y2, & 0 < y\le c\\[3pt] \dfrac12, & c < y\le2\\[3pt] \dfrac{3 - y}{2}, & 2 < y < 3\\[3pt] 0, & \text{elsewhere}\end{cases}$$
+(a) Find $c$. (b) Find the cumulative distribution function (CDF). (c) Sketch $f$ and $F$. (d) Find $P(0.5 < Y < 1.5)$.
+
+::: {.callout-tip}
+## Solution
+**a.** A probability density function (PDF) must have total area 1. Add up the three pieces:^[Piece 1: $\int_0^c\frac y2dy = \frac{c^2}{4}$. Piece 2: $\frac12(2 - c)$. Piece 3: $\int_2^3\frac{3-y}{2}dy = \frac12\left[3y - \frac{y^2}{2}\right]_2^3 = \frac12(4.5 - 4) = \frac14$.]
+$$\frac{c^2}{4} + \frac{2 - c}{2} + \frac14 = 1\iff c^2 - 2c + 1 = 0\iff(c - 1)^2 = 0\iff c = 1.$$
+(Also $c = 1$ makes $f$ continuous: $\frac y2$ reaches $\frac12$ exactly at $y = 1$.)
+
+**b.** Integrate piece by piece, carrying the area so far into the next piece:
+
+- $y\le0$: $F(y) = 0$
+- $0 < y\le1$: $F(y) = \int_0^y\frac t2dt = \dfrac{y^2}{4}$
+- $1 < y\le2$: $F(y) = \frac14 + \frac12(y - 1) = \dfrac{2y - 1}{4}$
+- $2 < y < 3$: $F(y) = \frac34 + \int_2^y\frac{3 - t}{2}dt = 1 - \dfrac{(3 - y)^2}{4}$^[$\int_2^y\frac{3-t}{2}dt = \frac14\left[-(3 - t)^2\right]_2^y = \frac14\left[1 - (3 - y)^2\right]$, and $\frac34 + \frac14 - \frac{(3-y)^2}{4} = 1 - \frac{(3-y)^2}{4}$.]
+- $y\ge3$: $F(y) = 1$
+
+The pieces join up: $F(1) = \frac14$, $F(2) = \frac34$, $F(3) = 1$ ✓.
+
+**c.** $f$ is a trapezoid: it rises linearly to $\frac12$, stays flat, then falls to 0. $F$ is an S-curve: quadratic, then linear, then quadratic.
+
+**d.** Each endpoint falls in a different piece of $F$:
+$$P(0.5 < Y < 1.5) = F(1.5) - F(0.5) = \frac{2(1.5) - 1}{4} - \frac{0.5^2}{4} = 0.5 - 0.0625 = 0.4375.$$
+:::
+
+```{r}
+#| label: f-exam-p12
+#| fig-cap: "Problem 12 with c = 1: the density is a trapezoid (left) and the CDF is an S-curve (right). The shaded area is P(0.5 < Y < 1.5) = 0.4375."
+#| fig-asp: 0.38
+#| fig-width: 9
+#| out-width: "100%"
+y <- seq(-0.5, 3.5, length.out = 801)
+f <- ifelse(y > 0 & y <= 1, y/2, ifelse(y > 1 & y <= 2, 1/2, ifelse(y > 2 & y < 3, (3 - y)/2, 0)))
+Fy <- ifelse(y <= 0, 0, ifelse(y <= 1, y^2/4, ifelse(y <= 2, (2*y - 1)/4, ifelse(y < 3, 1 - (3 - y)^2/4, 1))))
+d <- rbind(data.frame(y = y, v = f, panel = "f(y), density"),
+           data.frame(y = y, v = Fy, panel = "F(y), CDF"))
+d$panel <- factor(d$panel, levels = c("f(y), density", "F(y), CDF"))
+sh <- subset(d, panel == "f(y), density" & y > 0.5 & y < 1.5)
+ggplot(d, aes(y, v)) + geom_area(data = sh, fill = rust, alpha = .35) +
+  geom_line(colour = ink, linewidth = 1) + facet_wrap(~panel, scales = "free_y") +
+  labs(x = "y", y = NULL)
+```
+
+### Problem 13 · §4.2: Budgeting repairs {#p13}
+
+$f(y) = 3(1 - y)^2$ on $(0, 1)$, in hundreds of dollars. What budget $b$ is exceeded only 10% of the time?
+
+::: {.callout-tip}
+## Solution
+We need $P(Y > b) = 0.10$, which makes $b$ the 90th percentile. Use the complement directly, without expanding $(1 - y)^2$:^[Substitute $u = 1 - y$: $\int_b^1 3(1-y)^2dy = \int_0^{1-b}3u^2du = (1 - b)^3$.]
+$$P(Y > b) = \int_b^13(1 - y)^2\,dy = \left[-(1 - y)^3\right]_b^1 = (1 - b)^3.$$
+Set $(1 - b)^3 = 0.1$: $1 - b = 0.1^{1/3} = 0.4642$, so $b = 0.5358$.
+
+**Budget about \$53.58 per week.**
+:::
+
+### Problem 14 · §4.2, 4.3: $f(y) = 4y^c$ {#p14}
+
+On $0 < y < 1$: (a) find $c$; (b) the CDF; (c) $\mu$ and $\sigma$; (d) $P(0.25 < Y < 0.75)$ via the CDF; (e) the median; (f) the mean and variance of $X = Y(5 - Y)$.
+
+::: {.callout-tip}
+## Solution
+**a.** $\int_0^14y^c\,dy = \dfrac{4}{c + 1} = 1$, so $c = 3$ and $f(y) = 4y^3$.
+
+**b.** $F(y) = \int_0^y4t^3dt = y^4$ for $0 < y < 1$ (0 below, 1 above).
+
+**c.** $E(Y) = \int_0^14y^4dy = \frac45$ and $E(Y^2) = \int_0^14y^5dy = \frac46 = \frac23$. Then
+$$\sigma^2 = \frac23 - \frac{16}{25} = \frac{2}{75} = 0.0267,\qquad\sigma = 0.163.$$
+Over a common denominator, $\frac{50}{75} - \frac{48}{75} = \frac{2}{75}$.^[Common denominator: $\frac23 = \frac{50}{75}$ and $\frac{16}{25} = \frac{48}{75}$.]
+
+**d.** $P(0.25 < Y < 0.75) = F(0.75) - F(0.25) = 0.75^4 - 0.25^4 = 0.3164 - 0.0039 = 0.3125$.
+
+**e.** $F(\phi) = \phi^4 = 0.5$, so $\phi_{.5} = 0.5^{1/4} = 0.841$. The median is above the mean (0.8) because the density is left-skewed.
+
+**f.** $X = 5Y - Y^2$. We need $E(Y^k) = \int_0^14y^{k+3}dy = \frac{4}{k + 4}$.^[So $E(Y) = \frac45$, $E(Y^2) = \frac23$, $E(Y^3) = \frac47$, $E(Y^4) = \frac12$.]
+$$E(X) = 5\cdot\tfrac45 - \tfrac23 = \tfrac{10}{3} = 3.333.$$
+Squaring $X$ first,^[Expand $(5Y - Y^2)^2 = 25Y^2 - 10Y^3 + Y^4$. Common denominator 42: $\frac{700 - 240 + 21}{42}$.]
+$$E(X^2) = E(25Y^2 - 10Y^3 + Y^4) = \tfrac{50}{3} - \tfrac{40}{7} + \tfrac12 = \tfrac{481}{42} = 11.452.$$
+$$V(X) = \tfrac{481}{42} - \left(\tfrac{10}{3}\right)^2 = \tfrac{43}{126} = 0.341.$$
+Note that $X$ is **not** linear in $Y$, so $V(X)\ne$ (anything)$\times V(Y)$: you must compute $E(X^2)$.
+:::
+
+### Problem 15 · §4.4: Circuit-board delivery (WMS 4.47) {#p15}
+
+Delivery time $Y$ is uniform on $(1, 5)$ days. The cost is $C = c_0 + c_1Y^2$. (a) $P(Y > 2)$. (b) $E(C)$.
+
+::: {.callout-tip}
+## Solution
+**a.** Uniform probabilities are proportions of the interval's length: $P(Y > 2) = \dfrac{5 - 2}{5 - 1} = \dfrac34$.
+
+**b.** $E(Y^2) = \frac14\int_1^5y^2dy = \dfrac{125 - 1}{12} = \dfrac{31}{3}$,^[Or use $E(Y^2) = V(Y) + \mu^2 = \frac{(5-1)^2}{12} + 3^2 = \frac43 + 9 = \frac{31}{3}$.] so
+$$E(C) = c_0 + c_1E(Y^2) = c_0 + \frac{31}{3}c_1.$$
+:::
+
+### Problem 16 · §4.3, 4.9: $f(y) = 2e^{2y}$ for $y < 0$ {#p16}
+
+(a) $E(e^Y)$. (b) The MGF. (c) The mean and SD. (d) $P(Y > -1)$.
+
+::: {.callout-tip}
+## Solution
+**a.** $E(e^Y) = \int_{-\infty}^0e^y\cdot2e^{2y}dy = 2\int_{-\infty}^0e^{3y}dy = 2\cdot\frac13 = \frac23$.^[$\int_{-\infty}^0e^{ky}dy = \left[\frac{e^{ky}}{k}\right]_{-\infty}^0 = \frac1k$ for $k > 0$, since $e^{ky}\to0$ as $y\to-\infty$.]
+
+**b.** $m(t) = \int_{-\infty}^0 2e^{(2 + t)y}dy = \dfrac{2}{2 + t}$, valid for $t > -2$ (the integral needs $2 + t > 0$). Check: $m(0) = 1$ ✓. And part (a) is just $m(1) = \frac23$.
+
+**c.** $m'(t) = -2(2 + t)^{-2}$, so $E(Y) = -\frac12$. $m''(t) = 4(2 + t)^{-3}$, so $E(Y^2) = \frac12$.
+$$V(Y) = \tfrac12 - \tfrac14 = \tfrac14,\qquad\sigma = \tfrac12.$$
+(Sanity check: $-Y$ is exponential with mean $\frac12$, whose mean and SD are equal.)
+
+**d.** $P(Y > -1) = \int_{-1}^02e^{2y}dy = 1 - e^{-2} = 0.8647$.
+:::
+
+## Extra practice from WMS
+
+These are textbook exercises **not** already solved elsewhere in this primer. Each mirrors one of the practice problems above (noted in brackets).
+
+**WMS 3.60** [Problems 4, 5]. Four items are sold from a large lot with 10% defectives. Let $Y$ be the number of defectives sold. The repair cost is $C = 3Y^2 + Y + 2$. Find $E(C)$.
+
+::: {.callout-tip collapse="true"}
+## Solution · §3.4, 3.3
+$Y$ is binomial with $n = 4$, $p = 0.1$, so $\mu = 0.4$ and $\sigma^2 = 0.36$. Then $E(Y^2) = \sigma^2 + \mu^2 = 0.52$, and
+$$E(C) = 3(0.52) + 0.4 + 2 = \$3.96.$$
+:::
+
+**WMS 3.62(b)** [Problem 5]. A crack is detected on an inspected plane with probability $p_1p_2p_3 = (0.9)(0.8)(0.5)$. If three planes are inspected, find P(a crack is detected on at least one).
+
+::: {.callout-tip collapse="true"}
+## Solution · §3.4
+$p = 0.36$ per plane. With $Y\sim\text{Bin}(3, 0.36)$: $P(Y\ge1) = 1 - 0.64^3 = 0.7379$.
+:::
+
+**WMS 3.73 & 3.74** [Problems 7, 9]. Nine of ten audits contain substantial errors. Find the probability that the first account with errors (a) is the third audited; (b) occurs on or after the third. (c) Find the mean and SD of the number of accounts examined.
+
+::: {.callout-tip collapse="true"}
+## Solution · §3.5
+Geometric with $p = 0.9$, $q = 0.1$.
+
+**(a)** $q^2p = (0.01)(0.9) = 0.009$. **(b)** $P(Y\ge3) = q^2 = 0.01$. **(c)** $\mu = 1/0.9 = 1.11$; $\sigma = \sqrt q/p = \sqrt{0.1}/0.9 = 0.351$.
+:::
+
+**WMS 3.90 & 3.91** [Problem 9]. 40% of employees test positive. (a) Find P(ten employees must be tested to find three positives). (b) Each test costs \$20; find the mean and variance of the total cost.
+
+::: {.callout-tip collapse="true"}
+## Solution · §3.6
+**(a)** Negative binomial with $r = 3$, $p = 0.4$: $P(Y = 10) = \binom92(0.4)^3(0.6)^7 = 36(0.064)(0.02799) = 0.0645$.
+
+**(b)** $E(Y) = r/p = 7.5$ and $V(Y) = rq/p^2 = 3(0.6)/0.16 = 11.25$. Cost $= 20Y$: mean \$150, variance $400(11.25) = 4500$ (SD \$67.08).
+:::
+
+**WMS 3.111** [Problems 1a, 8]. Choose 3 of 10 thermistors. Give the distribution of $Y$, the number not conforming, if (a) 2 of the 10 don't conform; (b) 4 don't conform.
+
+::: {.callout-tip collapse="true"}
+## Solution · §3.7
+Hypergeometric, $N = 10$, $n = 3$, with $\binom{10}{3} = 120$ total samples.
+
+| | $y = 0$ | 1 | 2 | 3 |
+|:---|:---:|:---:|:---:|:---:|
+| (a) $r = 2$ | $\frac{56}{120} = .467$ | $\frac{56}{120} = .467$ | $\frac{8}{120} = .067$ | 0 |
+| (b) $r = 4$ | $\frac{20}{120} = .167$ | $\frac{60}{120} = .500$ | $\frac{36}{120} = .300$ | $\frac{4}{120} = .033$ |
+
+For example, (b) $y = 1$: $\binom41\binom62 = 4\cdot15 = 60$.
+:::
+
+**WMS 3.132 & 3.133** [Problem 6]. On average, one car enters a tunnel per two-minute period (Poisson). (a) Find P(more than 3 in a period). (b) Over ten independent periods, find P(more than 3 in at least one).
+
+::: {.callout-tip collapse="true"}
+## Solution · §3.8
+**(a)** $\lambda = 1$: $P(Y > 3) = 1 - e^{-1}(1 + 1 + \frac12 + \frac16) = 0.0190$.
+
+**(b)** The number of "bad" periods is $\text{Bin}(10, 0.019)$, so the probability is $1 - (1 - 0.019)^{10} = 0.1745$.
+:::
+
+**WMS 3.141** [Problem 4]. Breakdowns per day $Y$ are Poisson with mean 2, and revenue is $R = 1600 - 50Y^2$. Find $E(R)$.
+
+::: {.callout-tip collapse="true"}
+## Solution · §3.8, 3.3
+For a Poisson, $E(Y^2) = \lambda + \lambda^2 = 6$. So $E(R) = 1600 - 50(6) = \$1300$.
+:::
+
+**WMS 3.150 & 3.151** [Problem 2c, d]. Identify the distribution with MGF (a) $\dfrac{0.3e^t}{1 - 0.7e^t}$; (b) $(0.7e^t + 0.3)^{10}$, and find $P(Y\le5)$ for (b).
+
+::: {.callout-tip collapse="true"}
+## Solution · §3.9
+**(a)** Geometric with $p = 0.3$. **(b)** Binomial with $n = 10$, $p = 0.7$; $P(Y\le5) = 0.1503$ (Table 1, or `pbinom(5, 10, 0.7)`).
+:::
+
+**WMS 4.146** [Problem 11]. Tire mileage has mean 25,000 and SD 4,000, and nothing else is known. Suggest an interval that excludes no more than 10% of tires.
+
+::: {.callout-tip collapse="true"}
+## Solution · §4.10
+$1 - \frac{1}{k^2} = 0.9$ gives $k = \sqrt{10} = 3.16$. So $25{,}000\pm3.16(4{,}000) = (12{,}351,\ 37{,}649)$ miles.
+:::
+
+**WMS 4.148** [Problems 11, 14]. For $f(y) = \frac12(2 - y)$ on $[0, 2]$ (WMS 4.16), find $P(|Y - \mu|\le2\sigma)$ and compare with Tchebysheff's bound and the empirical rule.
+
+::: {.callout-tip collapse="true"}
+## Solution · §4.3, 4.10
+$\mu = \frac23$, $E(Y^2) = \frac23$, $\sigma^2 = \frac29$, and $\sigma = 0.471$. The interval $\mu\pm2\sigma = (-0.276,\ 1.609)$ covers the whole lower part of the support:
+$$P = F(1.609) = 1.609 - \frac{1.609^2}{4} = 0.962,$$
+using $F(y) = y - \frac{y^2}{4}$. Tchebysheff guarantees at least 0.75; the empirical rule says about 0.95. The true value beats both.
+:::
+
+**WMS 4.160** [Problems 12, 14]. $f(y) = \dfrac{2}{\pi(1 + y^2)}$ on $[-1, 1]$. (a) Find the CDF. (b) Find $E(Y)$.
+
+::: {.callout-tip collapse="true"}
+## Solution · §4.2, 4.3
+**(a)** $F(y) = \int_{-1}^y\frac{2}{\pi(1 + t^2)}dt = \frac2\pi\left[\arctan y + \frac\pi4\right] = \frac12 + \frac2\pi\arctan y$ for $-1\le y\le1$ (0 below, 1 above).
+
+**(b)** $f$ is symmetric about 0, so $E(Y) = 0$.
+:::
+
+**WMS 4.165** [Problems 14, 16]. $f(y) = cye^{-2y}$ for $y\ge0$. (a) Find $c$. (b) Find the mean and variance. (c) Find the MGF.
+
+::: {.callout-tip collapse="true"}
+## Solution · §4.2, 4.3, 4.9
+Use $\int_0^\infty y^ne^{-ay}dy = \dfrac{n!}{a^{n+1}}$.
+
+**(a)** $c\cdot\frac{1}{4} = 1$, so $c = 4$.
+
+**(b)** $E(Y) = 4\cdot\frac{2!}{2^3} = 1$; $E(Y^2) = 4\cdot\frac{3!}{2^4} = 1.5$; $V(Y) = 0.5$.
+
+**(c)** $m(t) = 4\int_0^\infty ye^{-(2 - t)y}dy = \dfrac{4}{(2 - t)^2}$ for $t < 2$. (This is a gamma distribution with $\alpha = 2$, $\beta = \frac12$, from §4.6.)
+:::
+
+**WMS 4.184** [Problem 16]. $f(y) = \frac12e^{-|y|}$ on the whole real line. Find the MGF and use it to find $E(Y)$.
+
+::: {.callout-tip collapse="true"}
+## Solution · §4.9
+Split at 0:
+$$m(t) = \tfrac12\int_0^\infty e^{-(1 - t)y}dy + \tfrac12\int_{-\infty}^0e^{(1 + t)y}dy = \tfrac12\left[\frac{1}{1 - t} + \frac{1}{1 + t}\right] = \frac{1}{1 - t^2},$$
+for $|t| < 1$. Then $m'(t) = \dfrac{2t}{(1 - t^2)^2}$, so $E(Y) = m'(0) = 0$, as symmetry predicts.
+:::

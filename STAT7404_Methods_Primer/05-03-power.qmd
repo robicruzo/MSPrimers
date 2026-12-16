@@ -1,0 +1,280 @@
+# Errors, Power & Sample Size for Tests
+
+```{r}
+#| include: false
+source("_common.R")
+```
+
+::: {.not-exam}
+**Not on Exam 1.** The exam guide ends at hypothesis tests for μ with σ known. Type I/II errors, power, and sample size for tests come after the exam.
+:::
+
+A hypothesis test makes a decision from incomplete information, so it can be wrong. This page asks two questions: *how often* can it be wrong, and *how much data* do we need so that it's usually right when it matters?
+
+## Two distributions, one cutoff
+
+Every test involves two values of $\mu$:
+
+- the **hypothesized** value $\mu_0$, which determines where the test statistic's distribution sits *if $H_0$ is true*;
+- the **actual** value $\mu$, which determines where it *really* sits.
+
+The rejection region is a cutoff drawn on the $H_0$ distribution. Whether we reject depends on where our statistic falls, and that depends on the *true* distribution.
+
+```{r}
+#| label: f-twodists
+#| fig-cap: "Upper-tailed test at α = 0.05. Blue: the sampling distribution of ȳ if H₀ (μ = μ₀) is true; the blue tail beyond the cutoff is α, the Type I error rate. Red: the distribution if the true mean is μₐ; the red area left of the cutoff is β, the Type II error rate. Power = 1 − β is the rest of the red curve."
+#| fig-asp: 0.45
+se <- 1; mu0 <- 0; mua <- 2.5; cut <- mu0 + 1.645 * se
+xs <- seq(-3.5, 6, length.out = 800)
+d <- data.frame(x = xs, f0 = dnorm(xs, mu0, se), fa = dnorm(xs, mua, se))
+ggplot(d, aes(x)) +
+  geom_area(data = subset(d, x >= cut), aes(y = f0), fill = ink, alpha = .45) +
+  geom_area(data = subset(d, x <= cut), aes(y = fa), fill = rust, alpha = .35) +
+  geom_line(aes(y = f0), colour = ink, linewidth = .9) + geom_line(aes(y = fa), colour = rust, linewidth = .9) +
+  geom_vline(xintercept = cut, linetype = 2) +
+  annotate("text", x = c(mu0, mua), y = .43, label = c("under H0: μ = μ0", "truth: μ = μa"),
+           colour = c(ink, rust), family = "serif") +
+  annotate("text", x = cut + .55, y = .03, label = "α", colour = ink, family = "serif", size = 5) +
+  annotate("text", x = cut - .5, y = .06, label = "β", colour = rust, family = "serif", size = 5) +
+  annotate("text", x = cut, y = -.015, label = "cutoff", family = "serif", size = 3.5) +
+  annotate("text", x = c(-1.2, 4.6), y = .25, label = c("fail to reject H0", "reject H0"), family = "serif", size = 3.8) +
+  scale_x_continuous(breaks = NULL) + labs(x = "sample mean", y = NULL) + theme(axis.text.y = element_blank())
+```
+
+The "signal" is the distance $|\mu_a - \mu_0|$ between the curves (the **effect size**). The "noise" is their spread, the standard error $\sigma/\sqrt n$. A test can tell the curves apart only when the signal is large relative to the noise.
+
+## Type I and Type II errors
+
+::: {.defn}
+[Definitions · Type I and Type II errors]{.box-title}
+
+| | $H_0$ is true | $H_0$ is false |
+|:---|:---:|:---:|
+| **Reject $H_0$** | **Type I error** (false alarm) | correct ✓ |
+| **Fail to reject $H_0$** | correct ✓ | **Type II error** (missed effect) |
+
+- **Type I error:** rejecting $H_0$ when it is true, i.e. detecting an effect that doesn't exist. $P(\text{Type I error}) = \alpha$.
+- **Type II error:** failing to reject $H_0$ when it is false, i.e. missing an effect that does exist. $P(\text{Type II error}) = \beta$, which depends on the true value $\mu_a$.
+:::
+
+Even when the true mean equals $\mu_0$ exactly, a level-$\alpha$ test still rejects $100\alpha\%$ of the time. That's what setting $\alpha$ means: we *choose* the false-alarm rate.
+
+::: {.keyidea}
+[Key idea · The trade-off]{.box-title}
+
+We'd like both error probabilities small. $\alpha$ is fixed by us. For fixed $n$, lowering $\alpha$ moves the cutoff outward and **raises** $\beta$. The way to lower $\beta$ without raising $\alpha$ is to **increase the sample size**, which shrinks the standard error and pulls the two curves apart.
+:::
+
+Courtroom analogy: a Type I error convicts an innocent defendant; a Type II error acquits a guilty one. Demanding more evidence (a smaller $\alpha$) protects the innocent at the price of letting more guilty go free.
+
+## Computing β and power
+
+::: {.defn}
+[Definition · Power]{.box-title}
+
+The **power** of a test at a particular alternative value $\mu_a$ is the probability of correctly rejecting $H_0$ when $\mu = \mu_a$:
+$$\text{Power}(\mu_a) = 1 - \beta(\mu_a).$$
+It measures how **sensitive** the test is: the chance it detects a real difference of size $|\mu_a - \mu_0|$, for a given $\sigma$ and $n$.
+:::
+
+::: {.thm}
+[Formulas · $\beta$ and power for the z-test]{.box-title}
+
+$$\textbf{One-tailed:}\quad \beta(\mu_a) = P\!\left(Z \le z_\alpha - \frac{|\mu_0 - \mu_a|}{\sigma/\sqrt n}\right)$$
+$$\textbf{Two-tailed:}\quad \beta(\mu_a) \approx P\!\left(Z \le z_{\alpha/2} - \frac{|\mu_0 - \mu_a|}{\sigma/\sqrt n}\right)$$
+and $\text{Power}(\mu_a) = 1 - \beta(\mu_a)$. The only difference between the two is the critical value.
+:::
+
+**Where the one-tailed formula comes from** (upper tail, $\mu_a > \mu_0$):
+
+[Step 1.]{.step} We fail to reject when $\bar Y \le \mu_0 + z_\alpha\,\sigma/\sqrt n$, the cutoff in the units of $\bar y$.
+
+[Step 2.]{.step} If the truth is $\mu_a$, then $\bar Y \sim N(\mu_a, \sigma/\sqrt n)$, so
+$$\beta = P\!\left(\bar Y \le \mu_0 + z_\alpha\tfrac{\sigma}{\sqrt n}\right) = P\!\left(Z \le \frac{\mu_0 + z_\alpha\sigma/\sqrt n - \mu_a}{\sigma/\sqrt n}\right) = P\!\left(Z \le z_\alpha - \frac{\mu_a - \mu_0}{\sigma/\sqrt n}\right).$$
+
+The two-tailed version is an approximation because it ignores the tiny chance of landing in the *opposite* rejection tail.
+
+::: {.example}
+[Example 1 · Ch 5 day 2 slides: power in the GPA example]{.box-title}
+
+If Villanova's true mean GPA is 3.10 and $\sigma = 0.25$, what is the power of the two-tailed test of $H_a: \mu \ne 3.00$ at $\alpha = 0.01$ with $n = 50$?
+
+[Solution]{.solution-label}
+
+**Given:** $\mu_a = 3.10$, $\mu_0 = 3.00$, $\alpha = 0.01$, $n = 50$, $\sigma = 0.25$.
+
+[Step 1.]{.step} Two-tailed, so use $z_{\alpha/2} = z_{0.005} = 2.576$.
+
+[Step 2.]{.step} Standardized effect: $\dfrac{|\mu_0 - \mu_a|}{\sigma/\sqrt n} = \dfrac{0.10}{0.25/\sqrt{50}} = \dfrac{0.10}{0.03536} = 2.828$.
+
+[Step 3.]{.step} $\beta(3.10) \approx P(Z \le 2.576 - 2.828) = P(Z \le -0.252) = 0.401$.
+
+[Step 4.]{.step} Power $= 1 - 0.401 = 0.599$.
+
+If Villanova's mean GPA really is 3.10, this test detects it only about 60% of the time.
+:::
+
+```{r}
+#| echo: true
+power_z <- function(mu_a, mu0, sigma, n, alpha, tails = 2) {
+  z_crit <- qnorm(1 - alpha / tails)
+  1 - pnorm(z_crit - abs(mu0 - mu_a) / (sigma / sqrt(n)))
+}
+power_z(mu_a = 3.10, mu0 = 3.00, sigma = 0.25, n = 50, alpha = 0.01)
+```
+
+## What affects power?
+
+Power depends on $z_\alpha - \dfrac{|\mu_0 - \mu_a|}{\sigma/\sqrt n}$; the smaller this number, the larger the power.
+
+| As this increases… | power… | because |
+|:---|:---:|:---|
+| sample size $n$ | ↑ | the standard error shrinks, so the curves separate |
+| significance level $\alpha$ | ↑ | the cutoff moves inward ($z_\alpha$ shrinks) |
+| effect size $\lvert\mu_a - \mu_0\rvert$ | ↑ | the signal is bigger |
+| variability $\sigma$ | ↓ | the noise is bigger |
+
+### Power curves
+
+A **power curve** plots power against the true mean $\mu_a$. To build one, compute the power at several alternatives and connect the points. We usually want power of at least **0.80–0.90** for effects that matter.
+
+::: {.example}
+[Example 2 · Ch 5 day 2 slides: GPA power curve]{.box-title}
+
+Construct the power curve for the GPA test ($\alpha = 0.01$, two-tailed, $n = 50$, $\sigma = 0.25$) at $\mu_a = 3.00, 3.05, 3.075, 3.10, 3.125, 3.15$.
+
+[Solution]{.solution-label}
+
+The standard error is $0.03536$ and $z_{0.005} = 2.576$. For each $\mu_a$, power $\approx 1 - P\big(Z \le 2.576 - |\mu_a - 3|/0.03536\big)$:
+
+| $\mu_a$ | 3.00 | 3.05 | 3.075 | 3.10 | 3.125 | 3.15 |
+|:---|---:|---:|---:|---:|---:|---:|
+| effect / SE | 0 | 1.414 | 2.121 | 2.828 | 3.536 | 4.243 |
+| power | 0.005 | 0.123 | 0.325 | 0.599 | 0.831 | 0.952 |
+
+Power climbs steeply: tiny differences are rarely detected, but by $\mu_a = 3.125$ the test catches the difference 83% of the time.
+
+(At $\mu_a = 3.00$ the formula gives 0.005, because it counts only one tail; the exact rejection probability there is $\alpha = 0.01$.)
+:::
+
+```{r}
+#| label: f-powercurve
+#| fig-cap: "Power curves for the two-tailed GPA test (α = 0.01, σ = 0.25). The slide's points (dots) lie on the n = 50 curve; doubling n to 100 shifts the curve inward, giving more power at every alternative."
+#| fig-asp: 0.5
+mus <- seq(2.85, 3.15, by = 0.001)
+pc <- function(n) { d <- (mus - 3) / (0.25 / sqrt(n)); z <- qnorm(.995)
+  data.frame(mu = mus, power = pnorm(-z - d) + 1 - pnorm(z - d), n = paste("n =", n)) }
+dd <- rbind(pc(50), pc(100))
+pts <- data.frame(mu = c(3, 3.05, 3.075, 3.1, 3.125, 3.15), power = c(.005, .123, .325, .599, .831, .952))
+ggplot(dd, aes(mu, power, colour = n)) + geom_line(linewidth = 1) +
+  geom_point(data = pts, aes(mu, power), inherit.aes = FALSE, colour = ink, size = 2.5) +
+  geom_hline(yintercept = 0.8, linetype = 3) +
+  scale_colour_manual(values = c(`n = 50` = ink, `n = 100` = rust)) +
+  labs(x = "true mean GPA μa", y = "power", colour = NULL)
+```
+
+## Choosing a sample size for a test
+
+To guarantee a Type II error probability of at most $\beta$ (power $1 - \beta$) at a specific alternative $\mu_a$, solve the power formula for $n$.
+
+::: {.thm}
+[Formula · Sample size for testing $\mu$]{.box-title}
+
+$$\textbf{One-tailed:}\quad n \approx \frac{\sigma^2\,(z_\alpha + z_\beta)^2}{(\mu_a - \mu_0)^2}\qquad\qquad \textbf{Two-tailed:}\quad n \approx \frac{\sigma^2\,(z_{\alpha/2} + z_\beta)^2}{(\mu_a - \mu_0)^2}$$
+Always **round up**. Here $z_\beta$ is the value with area $\beta$ to its right (so for 90% power, $\beta = 0.10$ and $z_{0.10} = 1.282$).
+:::
+
+A **power analysis** needs four inputs: the significance level $\alpha$, the desired power, the smallest effect size worth detecting, and an estimate of $\sigma$. Since the effect size and $\sigma$ are usually uncertain, it's wise to run the calculation for several plausible values and see the range of $n$. Run it the other way (fix $n$, compute power) to see what a study you can afford is capable of detecting.
+
+::: {.example}
+[Example 3 · Ch 5 day 2 slides: how many students?]{.box-title}
+
+How large a sample is needed for 90% power to detect a difference of at least 0.1 from 3.00 in Villanova's mean GPA, with $\sigma = 0.25$ and $\alpha = 0.01$ (two-tailed)?
+
+[Solution]{.solution-label}
+
+[Step 1.]{.step} Power $0.90$ gives $\beta = 0.10$, so $z_\beta = z_{0.10} = 1.282$ (the 90th percentile).
+
+[Step 2.]{.step} Two-tailed at $\alpha = 0.01$: $z_{\alpha/2} = 2.576$.
+
+[Step 3.]{.step} $n \approx \dfrac{0.25^2(2.576 + 1.282)^2}{0.1^2} = 6.25 \times 14.884 = 92.98$.
+
+[Step 4.]{.step} Round up: **$n = 93$** students.
+
+Check: with $n = 50$ the power at $\mu_a = 3.10$ was only 0.60 (Example 1). Getting to 0.90 takes nearly twice the data.
+:::
+
+```{r}
+#| echo: true
+ceiling((0.25 * (qnorm(0.995) + qnorm(0.90)) / 0.1)^2)
+```
+
+::: {.callout-note}
+## Power in the age of big data
+More power always costs more data. Spending \$20 million for the sample size needed to detect an effect too small to matter is not a good trade. Decide first what effect size is *practically* important, then power the study to detect that.
+:::
+
+## Practice problems
+
+**Ott 5.16(b, c).** For $H_0: \mu \ge 26$ vs $H_a: \mu < 26$ with $\alpha = 0.05$, $n = 50$, $s = 7.6$ (treat as $\sigma$): (b) find $\beta$ if $\mu = 24$; (c) find it with $n = 100$.
+
+::: {.callout-tip collapse="true"}
+## Solution
+One-tailed with $z_{0.05} = 1.645$.
+
+(b) SE $= 7.6/\sqrt{50} = 1.075$; effect/SE $= 2/1.075 = 1.861$. So $\beta(24) = P(Z \le 1.645 - 1.861) = P(Z \le -0.22) = 0.415$.
+
+(c) SE $= 0.76$; effect/SE $= 2.632$. So $\beta(24) = P(Z \le -0.99) = 0.162$.
+
+Doubling $n$ cut the miss rate from 41% to 16%.
+:::
+
+**Ott 5.21(b) and 5.22.** In the heart-failure study ($H_0: \mu \le 2$ vs $H_a: \mu > 2$, $\alpha = 0.05$, $n = 90$, $\sigma \approx 1.05$): (b) find $\beta(2.1)$. Then compute the power at $\mu_a = 2.1, 2.2, 2.3, 2.4, 2.5$ and sketch the power curve.
+
+::: {.callout-tip collapse="true"}
+## Solution
+SE $= 1.05/\sqrt{90} = 0.1107$.
+
+(b) $\beta(2.1) = P\!\left(Z \le 1.645 - \frac{0.1}{0.1107}\right) = P(Z \le 0.742) = 0.771$.
+
+| $\mu_a$ | 2.1 | 2.2 | 2.3 | 2.4 | 2.5 |
+|:---|---:|---:|---:|---:|---:|
+| power | 0.229 | 0.564 | 0.857 | 0.976 | 0.998 |
+
+Reducing $\alpha$ to 0.01 would lower the whole curve; reducing $n$ to 50 would flatten it (less power at every $\mu_a$).
+:::
+
+**Ott 5.24.** A program aims to raise math scores above last year's statewide mean of 525 ($\sigma \approx 80$). With $\alpha = 0.05$, what sample size gives $\beta \le 0.025$ if the true mean is 550?
+
+::: {.callout-tip collapse="true"}
+## Solution
+Upper one-tailed: $z_{0.05} = 1.645$ and $z_{0.025} = 1.96$.
+$$n = \frac{80^2(1.645 + 1.96)^2}{(550 - 525)^2} = \frac{6400 \times 12.996}{625} = 133.1,$$
+so **134** students.
+:::
+
+**Ott 5.26.** A nursing home averaged $\mu = 16$ person-hours/day on non-emergency tasks. How many days must be sampled to test for a reduction with $\alpha = 0.05$ and $\beta \le 0.10$ when the true mean is 12 or less? Assume $\sigma = 7.64$.
+
+::: {.callout-tip collapse="true"}
+## Solution
+Lower one-tailed: $z_{0.05} = 1.645$, $z_{0.10} = 1.282$.
+$$n = \frac{7.64^2(1.645 + 1.282)^2}{(16 - 12)^2} = \frac{58.37 \times 8.567}{16} = 31.2,$$
+so **32** days.
+:::
+
+## Further practice
+
+::: {.further}
+1. **Ott 5.23.** The zinc allowance for men over 50 is 15 mg/day. With $\sigma \approx 4$, $\alpha = 0.05$, and $\beta \le 0.10$ when the mean is 15.3 or higher, how many men are needed?
+2. **Ott 5.27(b).** For the lead data ($H_a: \mu > 30$, $\alpha = 0.05$, $n = 37$, $s = 37.12$), find $\beta(50)$.
+3. In the GPA example, what is the power at $\mu_a = 3.10$ if $\alpha$ is raised to 0.05 (two-tailed, $n = 50$)?
+4. True or false: (a) increasing $n$ lowers $\alpha$; (b) increasing $n$ lowers $\beta$; (c) a test with 95% power has a 5% chance of a Type I error.
+
+::: {.callout-note collapse="true"}
+## Answers
+1. $n = \dfrac{16(1.645 + 1.282)^2}{0.3^2} = 1522.5$, so **1,523** men. A tiny effect needs a huge sample.
+2. $\beta(50) = P\!\left(Z \le 1.645 - \frac{20}{6.10}\right) = P(Z \le -1.63) = 0.051$.
+3. $1 - P(Z \le 1.96 - 2.828) = 1 - P(Z \le -0.868) = 1 - 0.193 = 0.807$.
+4. (a) False: $\alpha$ is chosen by you. (b) True. (c) False: power concerns Type II error; the Type I error rate is $\alpha$.
+:::
+:::

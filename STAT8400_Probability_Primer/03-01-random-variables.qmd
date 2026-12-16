@@ -1,0 +1,387 @@
+# 2.11 & 3.1–3.2 Random Variables and Their Distributions
+
+```{r}
+#| include: false
+source("_common.R")
+```
+
+Sample points can be anything: H/T sequences, orderings of babies, poker hands. But the questions we care about are usually *numerical*: how many heads, how many correct matches, how many voters favor a candidate. A **random variable** turns each outcome into a number, and its **probability distribution** tells us how likely each number is. From here on, most of the course is about random variables.
+
+## 2.11 Numerical events and random variables
+
+**Probability** is the mathematical framework for describing and analyzing **random phenomena**, which is anything we cannot predict with certainty.
+
+Let $Y$ denote a variable to be measured in an experiment. Each sample point in $S$ is assigned a real number, the value of $Y$, and that value varies depending on the outcome.
+
+| Random variable | Possible values |
+|:---|:---|
+| $Y$ = number of voters favoring a candidate | $0, 1, 2, \dots$ |
+| $Y$ = number of donors in a fundraiser | $0, 1, 2, \dots$ |
+| $Y$ = proportion of cars speeding on Lancaster Ave in a day | any value in $[0, 1]$ |
+| $Y$ = time to resolve an IT help ticket | any value in $[0, \infty)$ |
+
+The **random babies** experiment had 24 orderings in $S$. Let $Y$ = the number of correct matches. Then $Y(1234) = 4$, $Y(1243) = 2$, $Y(2143) = 0$, and so on. $Y$ is literally a *function* of the sample points, and the set of values it can take is $\{0, 1, 2, 4\}$ (three matches is impossible).
+
+::: {.defn}
+[Definition 2.12 · Random variable]{.box-title}
+
+A **random variable** is a function that maps each outcome in a sample space $S$ to a real number:
+$$Y: S\to\mathbb R.$$
+
+- The **domain** of $Y$ (its inputs) is the sample space $S$.
+- The **support** of $Y$ is the set of real values $Y$ can take on.
+
+*Don't confuse the random variable with its probability distribution function (below).*
+:::
+
+We usually think of functions as deterministic. A random variable is a perfectly ordinary function; what's random is its *input*, because the experiment's outcome is random. So the output is random too.
+
+Why bother? The probability of an observed event is what we use to make inferences about a population, and the events of interest are usually **numerical events** that correspond to values of random variables. **A random variable is a numerical summary of some aspect of a random experiment.**
+
+::: {.example}
+[Example 1 · Ch. 3 worksheet p. 3: three coin tosses]{.box-title}
+
+A coin is tossed three times: $S = \{HHH, HHT, HTH, HTT, THH, THT, TTH, TTT\}$. Define $X$ = total number of heads, $Y$ = whether or not the 2nd flip is heads (1 = yes, 0 = no), and $Z$ = number of heads minus number of tails. Find each variable's value at every sample point, and its support.
+
+[Solution]{.solution-label}
+
+| Sample point | $HHH$ | $HHT$ | $HTH$ | $HTT$ | $THH$ | $THT$ | $TTH$ | $TTT$ |
+|:---|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|
+| $X$ | 3 | 2 | 2 | 1 | 2 | 1 | 1 | 0 |
+| $Y$ | 1 | 1 | 0 | 0 | 1 | 1 | 0 | 0 |
+| $Z$ | 3 | 1 | 1 | −1 | 1 | −1 | −1 | −3 |
+
+(For $Z$: heads minus tails is $X - (3 - X) = 2X - 3$.)
+
+**Supports:** $X\in\{0,1,2,3\}$, $\;Y\in\{0,1\}$, $\;Z\in\{-3,-1,1,3\}$.
+:::
+
+::: {.defn}
+[Notation]{.box-title}
+
+- **Uppercase** letters ($Y, X, Z$) denote a random variable.
+- **Lowercase** letters ($y, x, z$) denote a particular value the variable takes or may take. They are *not* random.
+- $(Y = y)$ is read "the set of all points in $S$ assigned the value $y$ by the random variable $Y$". It's an *event*, so it has a probability, $P(Y = y)$.
+:::
+
+For a die, $Y$ = the number on the upper face (random, not yet observed), and $y = 1, 2, \dots, 6$ are the values it might take.
+
+## 3.1–3.2 Discrete random variables and their probability distributions
+
+::: {.defn}
+[Definition 3.1 · Discrete random variable]{.box-title}
+
+A random variable $Y$ is **discrete** if it can take on only a **finite** or **countably infinite** number of distinct values.
+:::
+
+Counts are the typical discrete variables: number of heads, matches, defectives, customers. The proportion of speeding cars or a waiting time can take any value in an interval; those are **continuous** random variables (Chapter 4).
+
+We're interested in the *behavior* of a random variable: how often it takes each value in its support. That behavior is described by its **distribution**.
+
+::: {.defn}
+[Definitions 3.2 & 3.3 · Probability mass function (PMF)]{.box-title}
+
+The **probability distribution**, or **probability mass function (PMF)**, of a discrete random variable provides
+$$p(y) = P(Y = y)\quad\text{for all } y.$$
+
+- $P(Y = y)$ is the **sum of the probabilities of all sample points** in $S$ that are assigned the value $y$.
+- $p(y)$ can be represented by a **formula**, a **table**, or a **graph**.
+:::
+
+For the coin-tossing variables, each sample point has probability $1/8$, so we just count. For example $P(X = 1) = P(\{HTT, THT, TTH\}) = 3/8$.
+
+```{r}
+#| label: f-xyz
+#| fig-cap: "Exact distributions of X (number of heads), Y (2nd flip heads?) and Z (heads minus tails) for three fair coin tosses. Bar heights are probabilities; the bars sit on the support."
+#| fig-asp: 0.32
+#| out-width: "100%"
+#| fig-width: 10
+(pmf_plot(0:3, c(1, 3, 3, 1) / 8, "Distribution of X", "x") + labs(y = "p(x)")) +
+  (pmf_plot(0:1, c(1, 1) / 2, "Distribution of Y", "y")) +
+  (pmf_plot(c(-3, -1, 1, 3), c(1, 3, 3, 1) / 8, "Distribution of Z", "z") + labs(y = "p(z)"))
+```
+
+$X$ and $Z$ have the same *shape* (since $Z = 2X - 3$) but live on different supports. The worksheet's histograms came from 100,000 simulated experiments; with that many repetitions, simulation and exact theory are indistinguishable.
+
+::: {.example}
+[Example 2 · WMS Example 3.1 (Ch. 3 worksheet p. 4)]{.box-title}
+
+A supervisor has three men and three women working for him and selects two at random for a special job. Let $Y$ = the number of women selected. Find the probability distribution $p(y)$, give it as a table, graph and formula, and find the probability that at least one woman is selected.
+
+[Solution]{.solution-label}
+
+[Step 1. Support.]{.step} Two workers are chosen, so $Y\in\{0, 1, 2\}$.
+
+[Step 2. Count $S$.]{.step} There are $\binom62 = 15$ equally likely pairs.
+
+[Step 3. Count each value.]{.step} To get $y$ women, choose $y$ of the 3 women *and* $2 - y$ of the 3 men:
+$$p(0) = \frac{\binom30\binom32}{\binom62} = \frac{3}{15} = \frac15,\qquad p(1) = \frac{\binom31\binom31}{\binom62} = \frac{9}{15} = \frac35,\qquad p(2) = \frac{\binom32\binom30}{\binom62} = \frac{3}{15} = \frac15.$$
+
+**Table.**
+
+| $y$ | 0 | 1 | 2 |
+|:---|:---:|:---:|:---:|
+| $p(y)$ | 1/5 | 3/5 | 1/5 |
+
+**Formula** (the most concise):
+$$p(y) = \frac{\binom{3}{y}\binom{3}{2-y}}{\binom62},\qquad y = 0, 1, 2.$$
+
+[Step 4. At least one woman.]{.step}
+$$P(Y\ge 1) = p(1) + p(2) = \tfrac35 + \tfrac15 = \tfrac45 \qquad\left(\text{or } 1 - p(0)\right).$$
+:::
+
+```{r}
+#| label: f-ex31
+#| fig-cap: "Graph of p(y) for Example 2. Each bar has width 1, so its area equals the probability of the value it's centered over; the areas sum to 1."
+#| fig-asp: 0.45
+#| out-width: "55%"
+pmf_plot(0:2, c(1, 3, 1) / 5, xlab = "y = number of women selected")
+```
+
+The formula is what makes life easy: plug in the $y$ you care about. That's why we'll learn the common named distributions (uniform, binomial, geometric, ...), each a formula for a common real-world phenomenon. Remember that a probability distribution is a **model** for the population's relative-frequency distribution, not an exact description of reality; the better the model, the closer theory and data agree.
+
+::: {.thm}
+[Theorem 3.1 · Properties of a PMF]{.box-title}
+
+For any discrete probability distribution:
+
+1. $0 \le p(y) \le 1$ for all $y$;
+2. $\displaystyle\sum_{y} p(y) = 1$, summing over all values with nonzero probability.
+
+We take $p(y) = 0$ for every $y$ not in the support.
+:::
+
+::: {.example}
+[Example 3 · worksheet p. 6: checking and building PMFs]{.box-title}
+
+(a) Verify that the $p(y)$ of Example 2 is a valid distribution. (b) Find the constant $c$ that makes $p(y) = y/c$, $y = 1, 2, 3, 4$ a valid PMF.
+
+[Solution]{.solution-label}
+
+(a) Each value ($1/5$, $3/5$, $1/5$) is between 0 and 1 ✓, and $\tfrac15 + \tfrac35 + \tfrac15 = 1$ ✓.
+
+(b) Property 2 requires
+$$\sum_{y=1}^{4}\frac{y}{c} = \frac{1 + 2 + 3 + 4}{c} = \frac{10}{c} = 1\;\Longrightarrow\; c = 10.$$
+So $p(y) = y/10$ for $y = 1, 2, 3, 4$. Property 1 then holds automatically since each $y/10 \in [0, 1]$.
+:::
+
+### The discrete uniform distribution
+
+::: {.example}
+[Example 4 · worksheet p. 6: dice with any number of sides]{.box-title}
+
+Give the probability distribution for the result of a fair 6-sided die. What about a 4-sided die, a 20-sided die, and an $m$-sided die?
+
+[Solution]{.solution-label}
+
+Every face is equally likely, so the probability is constant over the support:
+
+| Die | $p(y)$ | Support |
+|:---|:---:|:---|
+| 6-sided | $1/6$ | $y = 1, 2, \dots, 6$ |
+| 4-sided | $1/4$ | $y = 1, 2, 3, 4$ |
+| 20-sided | $1/20$ | $y = 1, \dots, 20$ |
+| $m$-sided | $1/m$ | $y = 1, \dots, m$ |
+:::
+
+This is the **(discrete) uniform distribution**: whenever $p(y)$ is constant on the support of $Y$, we say $Y$ *follows a uniform distribution* or *is uniformly distributed*. Its graph is a row of equal bars.
+
+## The cumulative distribution function (CDF)
+
+Often we want $P(Y\le y)$, how much probability has "accumulated" up to a value $y$.
+
+::: {.example}
+[Example 5 · worksheet p. 7: CDF of a die roll]{.box-title}
+
+Let $Y$ be the result of one roll of a fair six-sided die. Find $P(Y\le y)$ for every real number $y$, graph it, and write it as a piecewise function.
+
+[Solution]{.solution-label}
+
+Accumulate the PMF:
+
+| $y$ | 1 | 2 | 3 | 4 | 5 | 6 |
+|:---|:---:|:---:|:---:|:---:|:---:|:---:|
+| $P(Y\le y)$ | 1/6 | 2/6 | 3/6 | 4/6 | 5/6 | 1 |
+
+Between support points nothing new accumulates. For example $P(Y\le 2.7) = P(Y\le 2) = 2/6$, because $Y$ can't be 2.7. So the graph is a **step function**. For an integer $k$,
+$$
+P(Y\le y) = \begin{cases} 0, & y < 1,\\[2pt] \dfrac{k}{6}, & k\le y< k+1,\; k = 1,\dots,5,\\[6pt] 1, & y\ge 6.\end{cases}
+$$
+:::
+
+```{r}
+#| label: f-diecdf
+#| fig-cap: "The CDF of a fair die is a step function: flat between support points, jumping by p(y) = 1/6 at each y. Filled dots show the value at each jump (the CDF is right-continuous)."
+#| fig-asp: 0.5
+#| out-width: "70%"
+cdf_plot(1:6, rep(1 / 6, 6), xlab = "y") +
+  scale_y_continuous(breaks = (0:6) / 6, labels = c("0", paste0(1:5, "/6"), "1"), limits = c(0, 1))
+```
+
+::: {.defn}
+[Definition 4.1 & Theorem 4.1 · Cumulative distribution function]{.box-title}
+
+The **cumulative distribution function (CDF)** of a random variable $Y$, denoted $F(y)$, is
+$$F(y) = P(Y\le y),\qquad -\infty< y<\infty,$$
+and it has the following properties:
+
+1. $\displaystyle\lim_{y\to-\infty}F(y) = 0$;
+2. $\displaystyle\lim_{y\to\infty}F(y) = 1$;
+3. $F(y)$ is a **nondecreasing** function of $y$: if $y_1 < y_2$ then $F(y_1)\le F(y_2)$.
+:::
+
+Notation: we'll consistently write $p(y)$ for the PMF of a discrete random variable and $F(y)$ for its CDF. (More CDF properties come in Chapter 4.)
+
+Going the other way, from the CDF back to the PMF, the probability at a point is the **size of the jump** there:
+
+::: {.thm}
+[Theorem · Recovering the PMF from the CDF]{.box-title}
+
+If the support of $Y$ is $y_1 < y_2 < \cdots < y_n$, then
+$$p(y_1) = F(y_1),\qquad p(y_i) = F(y_i) - F(y_{i-1})\quad\text{for } i = 2,\dots,n.$$
+:::
+
+::: {.example}
+[Example 6 · worksheet p. 8: reading a CDF]{.box-title}
+
+Let $Y$ have the CDF
+$$F(y) = \begin{cases} 0, & y<0,\\ 3/28, & 0\le y<1,\\ 9/14, & 1\le y<2,\\ 1, & y\ge 2.\end{cases}$$
+Find $P(Y = 1)$ and $P(Y = 2)$.
+
+[Solution]{.solution-label}
+
+The jumps are at 0, 1, 2, so the support is $\{0, 1, 2\}$. Read off the jump sizes:
+$$P(Y = 0) = \tfrac{3}{28},\qquad P(Y = 1) = F(1) - F(0) = \tfrac{9}{14} - \tfrac{3}{28} = \tfrac{18 - 3}{28} = \tfrac{15}{28},$$
+$$P(Y = 2) = F(2) - F(1) = 1 - \tfrac{9}{14} = \tfrac{5}{14}.$$
+Check: $\tfrac{3}{28} + \tfrac{15}{28} + \tfrac{10}{28} = 1$ ✓.
+:::
+
+::: {.example}
+[Example 7 · worksheet p. 8: maximum of two rolls]{.box-title}
+
+Roll a fair four-sided die twice and let $Y$ be the maximum of the two outcomes. The sample space is $S = \{(d_1, d_2): d_1, d_2 = 1, 2, 3, 4\}$, with all 16 points equally likely. Find the PMF and CDF of $Y$.
+
+[Solution]{.solution-label}
+
+[Step 1. List the outcomes by their maximum.]{.step}
+
+| $y$ | Sample points with $\max = y$ | Count |
+|:---|:---|:---:|
+| 1 | (1,1) | 1 |
+| 2 | (1,2), (2,1), (2,2) | 3 |
+| 3 | (1,3), (2,3), (3,1), (3,2), (3,3) | 5 |
+| 4 | (1,4), (2,4), (3,4), (4,1), (4,2), (4,3), (4,4) | 7 |
+
+[Step 2. PMF.]{.step} The counts are the odd numbers $2y - 1$, so
+$$p(y) = \frac{2y - 1}{16},\qquad y = 1, 2, 3, 4.$$
+
+[Step 3. CDF.]{.step} $\max(d_1,d_2)\le y$ exactly when *both* rolls are $\le y$, which happens in $y\cdot y = y^2$ of the 16 points. So at the support points $F(y) = y^2/16$, and in general
+$$F(y) = \begin{cases} 0, & y< 1,\\ k^2/16, & k\le y< k+1,\; k = 1,2,3,\\ 1, & y\ge 4.\end{cases}$$
+Check with the jump theorem: $F(3) - F(2) = \tfrac{9-4}{16} = \tfrac5{16} = p(3)$ ✓. Counting via the CDF ("both $\le y$") is often easier than counting the PMF directly, a trick worth remembering for maxima.
+:::
+
+```{r}
+#| label: f-max4
+#| fig-asp: 0.36
+#| out-width: "90%"
+#| fig-width: 9
+pmf_plot(1:4, (2 * (1:4) - 1) / 16, "PMF: p(y) = (2y − 1)/16") +
+  cdf_plot(1:4, (2 * (1:4) - 1) / 16, "CDF: F(y) = y²/16 at the jumps")
+```
+
+## Practice problems
+
+**WMS 3.1.** In a county, 20% of wells have neither of two impurities, 40% have impurity A, and 50% have impurity B. Find the distribution of $Y$, the number of impurities in a randomly chosen well.
+
+::: {.callout-tip collapse="true"}
+## Solution
+P(neither) $= .2$, so $P(A\cup B) = .8$, and the additive law gives $P(A\cap B) = .4 + .5 - .8 = .1$.
+
+- $p(0) = .2$ (neither)
+- $p(2) = .1$ (both)
+- $p(1) = 1 - .2 - .1 = .7$ (exactly one)
+:::
+
+**WMS 3.2.** You and a friend each toss a balanced coin. Two tails: you win \$1; two heads: you win \$2; a mismatch: you lose \$1. Give the distribution of your winnings $Y$.
+
+::: {.callout-tip collapse="true"}
+## Solution
+The four outcomes HH, HT, TH, TT each have probability 1/4.
+
+| $y$ | −1 | 1 | 2 |
+|:---|:---:|:---:|:---:|
+| $p(y)$ | 1/2 | 1/4 | 1/4 |
+:::
+
+**WMS 3.3.** Four components include two defectives. They are tested one at a time until both defectives are found. Let $Y$ = the number of the test on which the second defective is found. Find $p(y)$.
+
+::: {.callout-tip collapse="true"}
+## Solution
+The positions of the two defectives in the testing order are a random pair from $\{1,2,3,4\}$: $\binom42 = 6$ equally likely pairs. $Y$ is the larger position.
+
+- $Y = 2$: $\{1,2\}$, so $p(2) = 1/6$.
+- $Y = 3$: $\{1,3\},\{2,3\}$, so $p(3) = 2/6$.
+- $Y = 4$: $\{1,4\},\{2,4\},\{3,4\}$, so $p(4) = 3/6$.
+:::
+
+**WMS 3.5.** A child matches three animal pictures to three words at random. Find the distribution of $Y$ = the number of correct matches.
+
+::: {.callout-tip collapse="true"}
+## Solution
+This is random babies with 3: of the $3! = 6$ equally likely assignments, 2 have no match, 3 have exactly one, and 1 has all three (two matches is impossible).
+$$p(0) = \tfrac26,\quad p(1) = \tfrac36,\quad p(3) = \tfrac16.$$
+:::
+
+**WMS 3.6.** Two balls are drawn from five numbered 1–5. Find the distribution of (a) the larger number; (b) the sum.
+
+::: {.callout-tip collapse="true"}
+## Solution
+There are $\binom52 = 10$ equally likely pairs.
+
+(a) The maximum is $y$ when the other number is one of $1,\dots,y-1$: $p(y) = (y-1)/10$ for $y = 2,3,4,5$, i.e. $.1, .2, .3, .4$.
+
+(b) Sums: 3 {1,2}; 4 {1,3}; 5 {1,4},{2,3}; 6 {1,5},{2,4}; 7 {2,5},{3,4}; 8 {3,5}; 9 {4,5}. So $p(3) = p(4) = p(8) = p(9) = .1$ and $p(5) = p(6) = p(7) = .2$.
+:::
+
+**WMS 3.7.** Three balls are placed at random into three bowls. Find the distribution of $Y$ = the number of empty bowls.
+
+::: {.callout-tip collapse="true"}
+## Solution
+There are $3^3 = 27$ equally likely placements.
+
+- $Y = 0$: one ball per bowl, $3! = 6$ ways, so $p(0) = 6/27$.
+- $Y = 2$: all balls in one bowl, 3 ways, so $p(2) = 3/27$.
+- $Y = 1$: everything else, $p(1) = 1 - 9/27 = 18/27$.
+
+($Y = 3$ is impossible because the balls must go somewhere.)
+:::
+
+**WMS 2.142.** A spinner lands on A, B, C or D with equal probability and is spun twice. Let $Y$ = the number of positions on which it did *not* land. Find $p(y)$.
+
+::: {.callout-tip collapse="true"}
+## Solution
+16 equally likely ordered pairs. If both spins agree (4 pairs), 3 positions are missed: $p(3) = 4/16 = 1/4$. Otherwise (12 pairs), 2 are missed: $p(2) = 3/4$.
+:::
+
+## Further practice
+
+::: {.further}
+1. **WMS 2.24–2.25 (Examples).** Two coins; $Y$ = number of heads. Identify $\{Y = y\}$ as sets of sample points and find $p(y)$.
+2. **WMS 3.4.** Water flows from A to B through valve 1, or through valves 2 *and* 3 in series; each opens with probability .8, independently. Find the distribution of the number of open paths.
+3. **WMS 3.8.** A cell dies with probability .1 or splits into two with probability .9. Find the distribution of the number of cells in the next generation.
+4. **WMS 3.9.** An auditor checks three entries; each is erroneous with probability .05, independently. Find the distribution of the number of errors and P(more than one).
+5. **WMS 3.10.** Equipment is rented on a given day with probability 1/5, independently. Find the distribution of the number of days between rentals.
+6. **WMS 2.150.** (From §2.9.) Find the distribution of the number of symptoms.
+7. Find the CDF of $X$ (heads in three tosses) and sketch it.
+
+::: {.callout-note collapse="true"}
+## Answers
+1. $p(0) = 1/4$, $p(1) = 1/2$, $p(2) = 1/4$.
+2. $p(0) = (.2)(.36) = .072$, $p(2) = (.8)(.64) = .512$, $p(1) = .416$.
+3. $p(0) = .1$, $p(2) = .9$.
+4. $p(0) = .857375$, $p(1) = .135375$, $p(2) = .007125$, $p(3) = .000125$; P(more than one) $= .00725$.
+5. $p(y) = (.8)^y(.2)$ for $y = 0, 1, 2, \dots$
+6. $p(0) = .4$, $p(1) = .5$, $p(2) = .1$.
+7. $F(x) = 0, \tfrac18, \tfrac48, \tfrac78, 1$ on $x<0$, $[0,1)$, $[1,2)$, $[2,3)$, $x\ge3$.
+:::
+:::

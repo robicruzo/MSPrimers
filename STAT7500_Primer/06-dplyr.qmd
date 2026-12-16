@@ -1,0 +1,798 @@
+# Wrangling one table with dplyr {#sec-dplyr}
+
+::: {.lesson-overview}
+## Lesson overview {.unnumbered}
+
+By the end of this lesson you should be able to:
+
+- State the three rules of tidy data and spot violations.
+- Use the core **dplyr** verbs: `select()`, `arrange()`, `slice()`, `filter()`, `distinct()`, `count()`, `mutate()`, `summarise()`, `group_by()`.
+- Predict how each verb changes the rows and columns of a data frame.
+- Chain verbs into readable pipelines with `|>`, and know why ggplot uses `+` instead.
+- Write logical conditions with comparison operators, `&`, `|`, `!`, `%in%` and `is.na()`.
+- Create variables conditionally with `if_else()` and `case_when()`.
+- Compute grouped summaries and within-group proportions.
+:::
+
+```{r}
+#| include: false
+library(tidyverse)
+options(tibble.print_min = 5, tibble.print_max = 5, pillar.width = 80)
+```
+
+## Tidy data
+
+> *Happy families are all alike; every unhappy family is unhappy in its own way.* — Leo Tolstoy
+>
+> *Tidy datasets are all alike, but every messy dataset is messy in its own way.* — Hadley Wickham
+
+**Tidy data** obey three rules:
+
+1. Each **variable** forms a column.
+2. Each **observation** forms a row.
+3. Each type of **observational unit** forms a table.
+
+Untidiness takes infinitely many forms. Three from class:
+
+::: {layout-ncol=3}
+![Army Air Forces Statistical Digest, WWII: subtotal rows and header hierarchy mixed in with observations](images/hyperwar-airplanes-on-hand.png)
+
+![Gapminder HIV prevalence: one variable (prevalence) spread across one column per *year*](images/hiv-est-prevalence-15-49.png)
+
+![US Census ACS: estimates, margins of error and percentages interleaved; formatted for reading, not analysis](images/us-general-economic-characteristic-acs-2017.png)
+:::
+
+These are fine for *display* (tables for human eyes) but terrible for *analysis*. The tidyverse is built on the assumption that data are tidy, and that's what makes its functions composable. Chapter 8 shows how to reshape untidy tables with `pivot_longer()`.
+
+## A grammar of data wrangling
+
+**dplyr** treats data manipulation like language: each function is a **verb** that does one thing to a data frame.
+
+::: {.verb-grid}
+| Verb | What it does | Rows | Columns |
+|:---|:---|:---|:---|
+| `select()` | pick columns by name | same | fewer |
+| `arrange()` | reorder rows | same (reordered) | same |
+| `slice()` | pick rows by position | fewer | same |
+| `filter()` | pick rows matching conditions | fewer | same |
+| `distinct()` | keep unique rows | fewer | only those named |
+| `count()` | frequency table | one per group | groups + `n` |
+| `mutate()` | add/modify columns | same | more |
+| `summarise()` | reduce to summaries | one (per group) | summaries only |
+| `group_by()` | declare groups for later verbs | same | same (now grouped) |
+:::
+
+The rules of every dplyr verb:
+
+- The **first argument is always a data frame**.
+- Subsequent arguments describe what to do, referring to columns by bare name (no quotes, no `$`).
+- The result is **always a data frame**.
+- The input is **never modified in place**: to keep a result, assign it with `<-`.
+
+## Data: hotel bookings
+
+Bookings from two Portuguese hotels, one resort and one city hotel, originally collected to predict cancellations. Each row is a booking.
+
+```{r}
+hotels <- read_csv("data/hotels.csv")
+names(hotels)
+```
+
+## Picking columns: `select()`
+
+```{r}
+select(hotels, lead_time)              # one column (number of days between booking and arrival)
+select(hotels, hotel, lead_time)       # several
+```
+
+Start with the verb; the first argument is the data frame; then the column(s). The result is still a data frame (here 119,390 × 1), not a vector. Compare `hotels$lead_time`.
+
+Exclude with `-`, take a range with `:`, or select by pattern with **select helpers**:
+
+```{r}
+hotels |> select(-agent)                          # everything except agent
+hotels |> select(hotel:arrival_date_month)         # a contiguous range
+hotels |> select(starts_with("arrival"))
+hotels |> select(ends_with("type"))
+```
+
+| Helper | Matches |
+|:---|:---|
+| `starts_with("x")` / `ends_with("x")` | prefix / suffix |
+| `contains("x")` | a literal substring |
+| `matches("re")` | a regular expression |
+| `num_range("x", 1:3)` | `x1`, `x2`, `x3` |
+| `one_of(c(...))` / `all_of(c(...))` | names stored in a character vector |
+| `everything()` | all (remaining) columns, handy for reordering |
+| `last_col()` | the last column |
+
+`select()` can also rename as it picks (`select(new_name = old_name)`) and reorder (`select(hotel, everything())`); `rename()` renames without dropping anything.
+
+## Pipes
+
+What if we want to select columns *and then* sort? We could nest functions, `arrange(select(hotels, hotel, lead_time), desc(lead_time))`, but nested code reads inside-out. The **pipe** `|>` takes the result on its left and passes it as the *first argument* to the function on its right:
+
+```{r}
+hotels |>
+  select(hotel, lead_time) |>
+  arrange(desc(lead_time))
+```
+
+Read `|>` aloud as **"and then"**: *take `hotels`, and then select `hotel` and `lead_time`, and then arrange by descending lead time.*
+
+Consider a morning routine. Nested:
+
+```{r}
+#| eval: false
+park(drive(start_car(find("keys")), to = "work"))
+```
+
+Piped:
+
+```{r}
+#| eval: false
+find("keys") |>
+  start_car() |>
+  drive(to = "work") |>
+  park()
+```
+
+The piped version reads in the order things happen.
+
+::: {.callout-note}
+## `|>` vs `%>%`
+Historically the tidyverse used `%>%` from **magrittr**. Since R 4.1 there's a native pipe, `|>`, which Posit now recommends. They're equivalent in almost all everyday code. The shortcut <kbd>Cmd</kbd>+<kbd>Shift</kbd>+<kbd>M</kbd> (Mac) / <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>M</kbd> (Windows) types a pipe; switch it to `|>` via *Tools → Global Options → Code → Use native pipe operator*.
+:::
+
+### Pipes vs. plus
+
+- `|>` is for **dplyr pipelines**: the *output* of one line becomes the *input* of the next.
+- `+` is for **ggplot2 layers**: you *add* components to a single plot object.
+
+Mixing them up is a rite of passage:
+
+```{r}
+#| error: true
+hotels +
+  select(hotel, lead_time)
+```
+
+```{r}
+#| error: true
+ggplot(hotels, aes(x = hotel, fill = deposit_type)) |>
+  geom_bar()
+```
+
+They meet at one seam: a pipeline can flow *into* `ggplot()`, after which you switch to `+`:
+
+```{r}
+#| fig-width: 6
+#| out-width: "65%"
+hotels |>
+  filter(adults > 0) |>
+  ggplot(aes(x = hotel, fill = deposit_type)) +
+  geom_bar()
+```
+
+### Code style
+
+The same conventions apply to `|>` and `+`: a **space before**, and a **line break after** (for pipelines longer than two steps), with the continuation lines indented.
+
+```{r}
+#| eval: false
+# ✗ cramped and unreadable
+ggplot(hotels,aes(x=hotel,y=deposit_type))+geom_bar()
+
+# ✓
+ggplot(hotels, aes(x = hotel, y = deposit_type)) +
+  geom_bar()
+```
+
+## Ordering rows: `arrange()`
+
+`arrange()` sorts ascending by default; wrap a column in `desc()` for descending. Multiple columns break ties in order.
+
+```{r}
+hotels |>
+  select(adults, children, babies) |>
+  arrange(desc(babies))
+```
+
+## Picking rows by position: `slice()`
+
+```{r}
+hotels |>
+  slice(1:5)        # rows 1 through 5
+```
+
+The `slice_*()` family covers common cases: `slice_head(n = 3)`, `slice_tail(n = 3)`, `slice_sample(n = 10)`, and `slice_max(adr, n = 5)` / `slice_min(...)`, which are shorthand for "arrange, then slice".
+
+::: {.callout-tip}
+## Comments in pipelines
+A `#` comments out the rest of a line, which makes it easy to disable one step while debugging. Just make sure the line *before* doesn't end in a dangling `|>`.
+
+```{r}
+#| eval: false
+hotels |>
+  # select(hotel) |>   # this step is temporarily off
+  slice(1:5)
+```
+:::
+
+## Picking rows by condition: `filter()`
+
+`filter()` keeps rows where a condition is `TRUE`:
+
+```{r}
+hotels |>
+  filter(hotel == "City Hotel")
+```
+
+Note the **double** equals: `==` *tests* equality, `=` names an argument. Separate multiple conditions with commas (meaning *and*), or combine them explicitly:
+
+```{r}
+# bookings with no adults and some children or babies
+hotels |>
+  filter(
+    adults == 0,
+    children >= 1 | babies >= 1    # | means "or"
+  ) |>
+  select(adults, babies, children)
+```
+
+### Logical operators
+
+| Operator | Meaning | | Operator | Meaning |
+|:---|:---|:---|:---|:---|
+| `<` | less than | | `x & y` | x AND y |
+| `<=` | less than or equal to | | `x | y` | x OR y |
+| `>` | greater than | | `!x` | NOT x |
+| `>=` | greater than or equal to | | `is.na(x)` | x is missing |
+| `==` | exactly equal to | | `!is.na(x)` | x is not missing |
+| `!=` | not equal to | | `x %in% y` | x is one of the values in y |
+
+`%in%` replaces chains of `|`: `filter(dest %in% c("LAX", "BUR", "LGB"))` is far tidier than three `==` joined by `|`. Negate a whole membership test with `!(x %in% y)`.
+
+::: {.callout-warning}
+## `filter()` drops `NA`s
+`filter()` keeps only rows where the condition is `TRUE`. Rows where it evaluates to `NA` (because the variable is missing) are dropped silently. Use `is.na()` explicitly if you want to keep or inspect them.
+:::
+
+## Unique rows and frequencies: `distinct()` and `count()`
+
+```{r}
+hotels |>
+  distinct(market_segment) |>
+  arrange(market_segment)
+```
+
+`count()` builds a frequency table, alphabetically by default or largest first with `sort = TRUE`:
+
+```{r}
+hotels |>
+  count(market_segment, sort = TRUE)
+```
+
+Count combinations by naming several variables. **Order matters** for presentation (the first variable varies slowest), not for the counts themselves:
+
+```{r}
+hotels |>
+  count(hotel, market_segment)
+```
+
+## Creating variables: `mutate()`
+
+`mutate()` adds new columns (or overwrites existing ones), computed from existing columns, keeping every row:
+
+```{r}
+hotels |>
+  mutate(little_ones = children + babies) |>
+  select(children, babies, little_ones) |>
+  arrange(desc(little_ones))
+```
+
+A powerful pattern: `count()` then `mutate()` a proportion. Because `sum(n)` is computed over the *whole* column, `n / sum(n)` gives each row's share:
+
+```{r}
+hotels |>
+  mutate(little_ones = children + babies) |>
+  count(hotel, little_ones) |>
+  mutate(prop = n / sum(n))
+```
+
+### Conditional variables: `if_else()` and `case_when()`
+
+`if_else(condition, value_if_true, value_if_false)` handles two outcomes:
+
+```{r}
+midwest |>
+  mutate(metro = if_else(inmetro == 1, "Yes", "No")) |>
+  count(metro)
+```
+
+`case_when()` handles many, testing conditions top to bottom; the first `TRUE` wins, and `.default` catches everything else:
+
+```{r}
+hotels |>
+  mutate(lead_bucket = case_when(
+    lead_time < 7   ~ "last minute",
+    lead_time < 90  ~ "planned",
+    .default        = "far ahead"
+  )) |>
+  count(lead_bucket)
+```
+
+### Saving your work
+
+dplyr never changes `hotels` itself. To keep a new column, **assign** the result, either to a new name or by overwriting:
+
+```{r}
+#| eval: false
+hotels <- hotels |>
+  mutate(little_ones = children + babies)
+```
+
+Overwrite with care: it's convenient, but re-running the chunk on already-modified data can produce surprises. When in doubt, use a new name.
+
+## Summaries: `summarise()` and `group_by()`
+
+`summarise()` (or `summarize()`) **collapses** a data frame to one row of summary statistics, discarding every column not involved:
+
+```{r}
+hotels |>
+  summarise(mean_adr = mean(adr))     # mean average daily rate
+```
+
+Always name your summaries: `summarise(mean(adr))` works but produces a column literally called `` `mean(adr)` ``.
+
+```{r}
+hotels |>
+  summarise(
+    min_adr    = min(adr),
+    mean_adr   = mean(adr),
+    median_adr = median(adr),
+    max_adr    = max(adr)
+  )
+```
+
+`group_by()` makes subsequent verbs operate **once per group**; with `summarise()` you get one row per group:
+
+```{r}
+hotels |>
+  group_by(hotel) |>
+  summarise(mean_adr = mean(adr), n = n())
+```
+
+`n()` counts rows in the current group. In fact `count(x)` is just shorthand for `group_by(x) |> summarise(n = n())`.
+
+::: {.callout-note}
+## Useful summary functions
+`mean()`, `median()`, `sd()`, `IQR()`, `min()`, `max()`, `quantile(x, 0.25)`, `n()`, `n_distinct(x)`, `sum(x > 0)` (count of a condition), `mean(x > 0)` (proportion meeting a condition). Add `na.rm = TRUE` whenever missing values are possible.
+:::
+
+We'll look more closely at how grouping persists (and how to `ungroup()`) in @sec-pivot.
+
+::: {.assignment}
+## Assignment {.unnumbered}
+
+### In class: `week_04.qmd` (NYC flights) {.unnumbered}
+
+```{r}
+library(nycflights13)
+glimpse(flights)
+```
+
+Every flight departing JFK, LGA or EWR in 2013. Unless stated, don't save the output.
+
+**1–3. `select()`.** (1) Departure and arrival delay only. (2) Everything except departure delay. (3) The first three variables.
+
+::: {.callout-tip collapse="true"}
+## Solution
+```{r}
+flights |> select(dep_delay, arr_delay)      # 336,776 × 2
+flights |> select(-dep_delay)                # 336,776 × 18
+flights |> select(1:3)                       # or select(year:day)
+```
+:::
+
+**4. `arrange()`.** By descending departure delay.
+
+::: {.callout-tip collapse="true"}
+## Solution
+```{r}
+flights |> arrange(desc(dep_delay))          # top dep_delay: 1301 minutes
+```
+:::
+
+**5–6. `slice()`.** (5) The first 5 rows. (6) The 5 longest departure delays.
+
+::: {.callout-tip collapse="true"}
+## Solution
+```{r}
+flights |> slice(1:5)
+
+flights |>
+  arrange(desc(dep_delay)) |>
+  slice(1:5)                                 # 5th row: dep_delay 1005
+```
+
+`flights |> slice_max(dep_delay, n = 5)` does the same in one step.
+:::
+
+**7–9. `filter()`.** (7) Destination LAX. (8) LAX with negative arrival delay. (9) LAX, BUR or LGB *and* a negative departure or arrival delay.
+
+::: {.callout-tip collapse="true"}
+## Solution
+```{r}
+flights |> filter(dest == "LAX")                       # 16,174 rows
+flights |> filter(dest == "LAX", arr_delay < 0)        # 9,790 rows
+flights |>
+  filter(dest %in% c("LAX", "BUR", "LGB"),
+         dep_delay < 0 | arr_delay < 0)                # 12,492 rows
+```
+:::
+
+**10–12. `mutate()`, saving into `flights`.** (10) `hours` = air time in hours. (11) `mph` = distance per hour. (12) `on_time`: TRUE if on time or early.
+
+::: {.callout-tip collapse="true"}
+## Solution
+```{r}
+flights <- flights |> mutate(hours = air_time / 60)        # first value 3.783
+flights <- flights |> mutate(mph = distance / hours)       # first value 370.04
+flights <- flights |> mutate(on_time = arr_delay <= 0)     # first value FALSE
+dim(flights)                                               # 336,776 × 22
+```
+
+`on_time` is defined on *arrival*: what passengers experience. Note it is `NA` for 9,430 cancelled or diverted flights with no recorded arrival delay.
+:::
+
+**13–17. Summaries.** (13) Average departure delay. (14) By month. (15) Number of on-time flights per month. (16) Proportion on time per month. (17) Add max delay, median delay and count.
+
+::: {.callout-tip collapse="true"}
+## Solution
+```{r}
+flights |> summarise(mean_dep_delay = mean(dep_delay, na.rm = TRUE))   # 12.6
+
+flights |>
+  group_by(month) |>
+  summarise(mean_dep_delay = mean(dep_delay, na.rm = TRUE))            # 12 × 2
+
+flights |>
+  group_by(month) |>
+  summarise(n_on_time = sum(on_time, na.rm = TRUE))                    # Jan: 15,248
+
+flights |>
+  group_by(month) |>
+  summarise(prop_on_time = sum(on_time, na.rm = TRUE) / n())           # Jan: 0.565
+
+flights |>
+  group_by(month) |>
+  summarise(prop_on_time   = sum(on_time, na.rm = TRUE) / n(),
+            max_delay      = max(arr_delay, na.rm = TRUE),
+            median_delay   = median(arr_delay, na.rm = TRUE),
+            n_flights      = n())                                       # 12 × 5
+```
+
+A subtle point about the **denominator** in (16). `sum(on_time, na.rm = TRUE) / n()` divides by *all* flights, counting cancelled ones as "not on time" (0.565 for January). `mean(on_time, na.rm = TRUE)` divides only by flights with a recorded arrival (0.578). Neither is wrong; they answer different questions. Always ask *proportion of what?*
+:::
+
+**18.** Proportion on time for flights to LAX, BUR and LGB.
+
+::: {.callout-tip collapse="true"}
+## Solution
+```{r}
+flights |>
+  filter(dest %in% c("LAX", "BUR", "LGB")) |>
+  group_by(dest) |>
+  summarise(prop_on_time = mean(on_time, na.rm = TRUE))     # BUR: 0.55
+```
+:::
+
+**19.** (Optional) Non-missing departure times; keep `year`, `month`, `day`, `dep_time`, `dep_delay`, and a new `dep_delay_hours`.
+
+::: {.callout-tip collapse="true"}
+## Solution
+```{r}
+flights |>
+  filter(!is.na(dep_time)) |>
+  mutate(dep_delay_hours = dep_delay / 60) |>
+  select(year, month, day, dep_time, dep_delay, dep_delay_hours)   # 328,521 × 6
+```
+:::
+
+**20.** (Optional) Per plane (`tailnum`): sample size, mean and SD of distance; show the top and bottom 5 by mean distance.
+
+::: {.callout-tip collapse="true"}
+## Solution
+```{r}
+plane_dist <- flights |>
+  group_by(tailnum) |>
+  summarise(n = n(),
+            mean_dist = mean(distance),
+            sd_dist = sd(distance)) |>
+  arrange(desc(mean_dist))
+
+bind_rows(slice_head(plane_dist, n = 5),
+          slice_tail(plane_dist, n = 5))                   # 10 × 4
+```
+
+The top five (mean 4,983 miles, SD 0) are Hawaiian Airlines jets that fly only JFK–Honolulu; the bottom five (~173 miles) are US Airways shuttles. `bind_rows()` stacks data frames on top of each other.
+:::
+
+### R HW 04: Data wrangling I {.unnumbered}
+
+```{r}
+library(scales)
+library(ggbeeswarm)
+```
+
+**Exercise 1.** Counties per state, in descending order.
+
+::: {.callout-tip collapse="true"}
+## Solution
+```{r}
+midwest |>
+  count(state, sort = TRUE)
+```
+
+Illinois has the most counties (102); Wisconsin the fewest (72).
+:::
+
+**Exercise 2.** "There's a county called ___ in each state!" In one pipeline, find all names that fit.
+
+::: {.callout-tip collapse="true"}
+## Solution
+```{r}
+midwest |>
+  count(county) |>
+  filter(n == 5)
+```
+
+Since a name can occur at most once per state, a name appearing 5 times appears in all five states: **Crawford**, **Jackson** and **Monroe**.
+:::
+
+**Exercise 3.** (a) Counties with population density above 25,000; (b) the single densest county, using `max()`. Columns: county, state, density, total population, area; sorted by density.
+
+::: {.callout-tip collapse="true"}
+## Solution
+```{r}
+midwest |>
+  filter(popdensity > 25000) |>
+  select(county, state, popdensity, poptotal, area) |>
+  arrange(desc(popdensity))
+
+midwest |>
+  filter(popdensity == max(popdensity)) |>
+  select(county, state, popdensity, poptotal, area)
+```
+
+Nine counties exceed 25,000; the densest is Cook County, IL (Chicago).
+:::
+
+**Exercise 4.** Fill in: "A typical Midwestern county has population density ___; the middle 50% are between ___ and ___."
+
+::: {.callout-tip collapse="true"}
+## Solution
+The distribution is extremely right-skewed, so use the **median** and **quartiles**:
+
+```{r}
+midwest |>
+  summarise(median_density = median(popdensity),
+            q1 = quantile(popdensity, 0.25),
+            q3 = quantile(popdensity, 0.75))
+```
+
+A typical county has about **1,156** people per unit area; the middle 50% lie between about **622** and **2,330**. (The mean, about 3,098, is pulled far above most counties by Cook, Milwaukee and Wayne.)
+:::
+
+**Exercise 5.** Proportion of counties in a metro area, by state, in one pipeline.
+
+::: {.callout-tip collapse="true"}
+## Solution
+```{r}
+midwest |>
+  mutate(metro = if_else(inmetro == 1, "Yes", "No")) |>
+  count(state, metro) |>
+  group_by(state) |>
+  mutate(prop = n / sum(n)) |>
+  ungroup()
+```
+
+Because of `group_by(state)`, `sum(n)` is each *state's* total, so `prop` is a within-state proportion. Ohio is the most metropolitan (45%), Illinois and Wisconsin the least (~28%). Add `filter(metro == "Yes")` to keep just those rows.
+:::
+
+**Exercise 6.** Report the dimensions of `nc_county`, then create `p_edu_he`.
+
+::: {.callout-tip collapse="true"}
+## Solution
+```{r}
+nc_county <- read_csv("data/nc-county.csv")
+dim(nc_county)
+
+nc_county <- nc_county |>
+  mutate(p_edu_he = p_edu_scnd + p_edu_ndc + p_edu_assoc + p_edu_ba + p_edu_mapl)
+dim(nc_county)
+
+nc_county |> select(p_edu_he) |> slice_head(n = 3)   # 0.615, 0.525, 0.525 ✓
+```
+
+100 counties × 22 variables before; 100 × 23 after.
+:::
+
+**Exercise 7.** Min, Q1, median, mean, Q3, max of `p_edu_he` in one pipeline.
+
+::: {.callout-tip collapse="true"}
+## Solution
+```{r}
+nc_county |>
+  summarise(min    = min(p_edu_he),
+            q1     = quantile(p_edu_he, 0.25),
+            median = median(p_edu_he),
+            mean   = mean(p_edu_he),
+            q3     = quantile(p_edu_he, 0.75),
+            max    = max(p_edu_he))
+```
+:::
+
+**Exercise 8.** The same, for each `county_type`.
+
+::: {.callout-tip collapse="true"}
+## Solution
+```{r}
+nc_county |>
+  group_by(county_type) |>
+  summarise(min    = min(p_edu_he),
+            q1     = quantile(p_edu_he, 0.25),
+            median = median(p_edu_he),
+            mean   = mean(p_edu_he),
+            q3     = quantile(p_edu_he, 0.75),
+            max    = max(p_edu_he))
+```
+
+Higher education rises steadily from rural non-metro (median 55%) to urban counties (median 78%).
+:::
+
+**Exercise 9.** Identify the outliers from the box plot below; arrange by county type (ascending) then `p_edu_he` (descending).
+
+![](images/plot-to-recreate.png){width=85%}
+
+::: {.callout-tip collapse="true"}
+## Solution
+A box plot flags a point as an outlier if it lies more than 1.5 × IQR beyond the box. Compute those fences *within each group* with a grouped `mutate()`:
+
+```{r}
+nc_county |>
+  group_by(county_type) |>
+  mutate(lower = quantile(p_edu_he, 0.25) - 1.5 * IQR(p_edu_he),
+         upper = quantile(p_edu_he, 0.75) + 1.5 * IQR(p_edu_he)) |>
+  filter(p_edu_he < lower | p_edu_he > upper) |>
+  ungroup() |>
+  select(county, county_type, p_edu_he) |>
+  arrange(county_type, desc(p_edu_he))
+```
+
+Six outliers, matching the circled points: Anson (rural-metro, low); Watauga, Moore, Clay (high) and Tyrrell (low) among rural non-metro; Orange (suburban, high, home of UNC-Chapel Hill). Here `mutate()` after `group_by()` computes a *per-group* value but keeps every row, unlike `summarise()`.
+:::
+
+**Exercise 10.** Scatterplot of `p_edu_he` vs median household income with percent and dollar axes; describe it and identify unusual counties.
+
+::: {.callout-tip collapse="true"}
+## Solution
+```{r}
+ggplot(nc_county, aes(x = p_edu_he, y = median_hh_income)) +
+  geom_point() +
+  geom_smooth(method = "lm", se = FALSE, color = "grey50", linewidth = 0.6) +
+  scale_x_continuous(labels = label_percent()) +
+  scale_y_continuous(labels = label_dollar()) +
+  labs(title = "More-educated NC counties have higher median incomes",
+       x = "25–44-year-olds with higher education",
+       y = "Median household income")
+```
+
+The relationship is **positive**, roughly **linear** and fairly **strong** ($r \approx 0.74$). The unusual points are the high-income counties far above the cloud, and the two counties at the far left:
+
+```{r}
+nc_county |>
+  filter(median_hh_income > 85000 | p_edu_he < 0.36) |>
+  select(county, p_edu_he, median_hh_income) |>
+  arrange(desc(median_hh_income))
+```
+
+Wake (Raleigh) and Union (Charlotte suburbs) have incomes well above what their education level predicts; Orange has the highest education but a comparatively modest income (a college town with many students); Tyrrell and Anson are the least educated.
+
+`scales::label_percent()` and `label_dollar()` (or the older `percent` and `dollar`) reformat axis labels without changing the data.
+:::
+
+**Exercise 11.** Your own question.
+
+::: {.callout-tip collapse="true"}
+## Solution (one example)
+**Does broadband access track higher education, and does the relationship differ by county type?**
+
+```{r}
+#| fig-asp: 0.45
+#| out-width: "100%"
+#| fig-width: 9
+ggplot(nc_county, aes(x = p_edu_he, y = p_broadband)) +
+  geom_point() +
+  geom_smooth(method = "lm", se = FALSE) +
+  facet_wrap(~ county_type, nrow = 1) +
+  scale_x_continuous(labels = label_percent()) +
+  scale_y_continuous(labels = label_percent()) +
+  labs(x = "With higher education", y = "Households with broadband",
+       title = "Broadband access rises with education in every county type")
+
+nc_county |>
+  group_by(county_type) |>
+  summarise(r = cor(p_edu_he, p_broadband), median_broadband = median(p_broadband))
+```
+
+Overall $r \approx 0.71$. The link is strongest in rural non-metro counties ($r \approx 0.63$, with only 60% median broadband access) and among the six urban counties; suburban counties have high broadband regardless of education.
+:::
+
+**Bonus.** Recreate the Exercise 9 plot.
+
+::: {.callout-tip collapse="true"}
+## Solution
+The trick: draw black beeswarm points *first*, then semi-transparent boxes on top. The boxes' white fill washes out the points inside them (so they look grey) while the points outside stay black.
+
+```{r}
+#| fig-asp: 0.5
+#| fig-width: 8
+ggplot(nc_county, aes(x = p_edu_he, y = county_type)) +
+  geom_beeswarm(size = 1.5) +
+  geom_boxplot(aes(color = county_type), alpha = 0.7, linewidth = 1.2,
+               outlier.shape = "circle open", outlier.size = 5) +
+  scale_color_manual(values = c("#1f3f7a", "navy", "#c8102e", "#c9a100")) +
+  scale_x_continuous(labels = label_percent()) +
+  theme_bw(base_size = 13) +
+  theme(legend.position = "none") +
+  labs(title = "Higher education by county type", subtitle = "North Carolina counties",
+       x = "Percentage with higher education", y = "County type")
+```
+:::
+:::
+
+::: {.knowledge-check}
+## Knowledge check {.unnumbered}
+
+<details><summary>`starwars` is 87 × 14. What are the dimensions of `starwars |> select(name, homeworld, species)`?</summary>
+87 × 3. `select()` keeps all rows and picks columns.
+</details>
+
+<details><summary>And of `starwars |> slice(1:10)`?</summary>
+10 × 14. `slice()` picks rows and keeps all columns.
+</details>
+
+<details><summary>`df <- data.frame(student = c("A","B","C","D"), score = c(90, 80, 85, 95))`. Which rows survive `filter(score > 85)`?</summary>
+A and D. 85 is not *greater than* 85.
+</details>
+
+<details><summary>What does `df |> summarise(mean_score = mean(score))` return?</summary>
+A 1 × 1 data frame holding the overall mean (87.5). `summarise()` doesn't need `group_by()`.
+</details>
+
+<details><summary>What's the result of `df |> mutate(passed = score > 85) |> filter(passed)`?</summary>
+Both: it creates a logical `passed` column and then keeps only the rows where it is TRUE (students A and D, with the new column).
+</details>
+
+<details><summary>Why does `hotels + select(hotel)` fail?</summary>
+`+` layers ggplot components; to pass a data frame into a dplyr verb you need the pipe `|>`.
+</details>
+
+<details><summary>Write `filter(x == "a" | x == "b" | x == "c")` more compactly.</summary>
+`filter(x %in% c("a", "b", "c"))`.
+</details>
+
+<details><summary>After `group_by(state)`, how does `mutate(prop = n / sum(n))` differ from the ungrouped version?</summary>
+`sum(n)` is computed within each state, so `prop` becomes a within-state share; ungrouped, it is a share of the grand total.
+</details>
+:::
+
+::: {.resources}
+## Additional resources {.unnumbered}
+
+- R4DS: [Ch. 3 Data transformation](https://r4ds.hadley.nz/data-transform.html), [Ch. 4 Workflow: code style](https://r4ds.hadley.nz/workflow-style.html), [Ch. 12 Logical vectors](https://r4ds.hadley.nz/logicals.html).
+- MDSR: [Ch. 4 Data wrangling on one table](https://mdsr-book.github.io/mdsr3e/04-dataI.html).
+- [dplyr reference](https://dplyr.tidyverse.org/reference/) and the [tidyverse style guide on pipes](https://style.tidyverse.org/pipes.html).
+:::

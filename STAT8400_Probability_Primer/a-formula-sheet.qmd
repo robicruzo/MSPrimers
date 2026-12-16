@@ -1,0 +1,120 @@
+# Formula Sheet {#formula-sheet}
+
+Everything from Chapters 2–3 on one page. Each entry links back to the page that develops it.
+
+## Counting ([§2.6](02-06-counting.qmd))
+
+| Rule | Formula | Use when |
+|---|---|---|
+| $mn$ rule | $m\cdot n$ (extends to $n_1n_2\cdots n_k$) | building outcomes in stages |
+| Permutations | $P^n_r = \dfrac{n!}{(n-r)!}$ | ordered selection, no repeats |
+| Combinations | $\dbinom nr = \dfrac{n!}{r!\,(n-r)!}$ | unordered selection |
+| Partitions (multinomial) | $\dbinom{n}{n_1\,n_2\cdots n_k} = \dfrac{n!}{n_1!\,n_2!\cdots n_k!}$ | splitting $n$ items into labeled groups of sizes $n_i$ |
+
+## Probability laws ([§2.4](02-04-model.qmd), [§2.7–2.8](02-07-conditional.qmd), [§2.10](02-10-bayes.qmd))
+
+| Law | Statement |
+|---|---|
+| Axioms | $P(A)\ge0$; $\;P(S) = 1$; $\;P(\bigcup A_i) = \sum P(A_i)$ for pairwise mutually exclusive $A_i$ |
+| Complement | $P(\bar A) = 1 - P(A)$ |
+| Additive law | $P(A\cup B) = P(A) + P(B) - P(A\cap B)$ |
+| Conditional probability | $P(A\mid B) = \dfrac{P(A\cap B)}{P(B)}$, $\;P(B) > 0$ |
+| Multiplicative law | $P(A\cap B) = P(A)P(B\mid A) = P(B)P(A\mid B)$ |
+| Independence | $P(A\cap B) = P(A)P(B)\iff P(A\mid B) = P(A)$ |
+| Total probability | $P(A) = \sum_{i} P(A\mid B_i)P(B_i)$ for a partition $B_1,\dots,B_k$ |
+| Bayes' rule | $P(B_j\mid A) = \dfrac{P(A\mid B_j)P(B_j)}{\sum_i P(A\mid B_i)P(B_i)}$ |
+
+## Random variables ([§3.1–3.3](03-01-random-variables.qmd), [§3.3](03-03-expectation.qmd))
+
+| Quantity | Formula |
+|---|---|
+| PMF requirements | $0\le p(y)\le 1$, $\;\sum_y p(y) = 1$ |
+| CDF | $F(y) = P(Y\le y)$; nondecreasing, right-continuous, from 0 to 1 |
+| Expected value | $E(Y) = \sum_y y\,p(y)$, $\;E[g(Y)] = \sum_y g(y)\,p(y)$ |
+| Linearity | $E(aY + b) = aE(Y) + b$, $\;E[\sum g_i(Y)] = \sum E[g_i(Y)]$ |
+| Variance | $V(Y) = E[(Y-\mu)^2] = E(Y^2) - \mu^2$ |
+| Linear transformation | $V(aY + b) = a^2V(Y)$, $\;\sigma_{aY+b} = \lvert a\rvert\sigma$ |
+
+## Discrete distributions ([§3.4](03-04-binomial.qmd)–[§3.8](03-08-poisson.qmd))
+
+| Distribution | $p(y)$ | Support | $E(Y)$ | $V(Y)$ | R: $P(Y = y)$ |
+|---|---|---|---|---|---|
+| Bernoulli$(p)$ | $p^y q^{1-y}$ | $0, 1$ | $p$ | $pq$ | `dbinom(y, 1, p)` |
+| Binomial$(n, p)$ | $\binom ny p^yq^{n-y}$ | $0,\dots,n$ | $np$ | $npq$ | `dbinom(y, n, p)` |
+| Geometric$(p)$ | $q^{y-1}p$ | $1, 2, \dots$ | $\dfrac1p$ | $\dfrac{q}{p^2}$ | `dgeom(y - 1, p)` |
+| Neg. binomial$(p, r)$ | $\binom{y-1}{r-1}p^rq^{y-r}$ | $r, r+1, \dots$ | $\dfrac rp$ | $\dfrac{rq}{p^2}$ | `dnbinom(y - r, r, p)` |
+| Hypergeometric$(N, n, r)$ | $\dfrac{\binom ry\binom{N-r}{n-y}}{\binom Nn}$ | $\max(0, n-N+r),\dots,\min(n, r)$ | $\dfrac{nr}N$ | $n\dfrac rN\dfrac{N-r}N\dfrac{N-n}{N-1}$ | `dhyper(y, r, N - r, n)` |
+| Poisson$(\lambda)$ | $\dfrac{\lambda^ye^{-\lambda}}{y!}$ | $0, 1, 2,\dots$ | $\lambda$ | $\lambda$ | `dpois(y, lambda)` |
+
+For the CDF $P(Y\le y)$, swap `d` for `p` and keep the same first argument: `pbinom(y, n, p)`, `pgeom(y - 1, p)`, `pnbinom(y - r, r, p)`, `phyper(y, r, N - r, n)`, `ppois(y, lambda)`.
+
+Here $q = 1 - p$ throughout.
+
+## Moments & MGFs ([§3.9](03-09-mgf.qmd)–[§3.10](03-10-pgf.qmd))
+
+| Quantity | Formula |
+|---|---|
+| $k$th moment (about the origin) | $\mu'_k = E(Y^k)$ |
+| $k$th central moment | $\mu_k = E[(Y - \mu)^k]$; $\mu_1 = 0$, $\mu_2 = \sigma^2$ |
+| MGF | $m(t) = E(e^{tY}) = \sum_y e^{ty}p(y)$; $m(0) = 1$ |
+| Moments from the MGF | $E(Y^k) = m^{(k)}(0)$ |
+| Linear function | $m_{aY+b}(t) = e^{bt}m_Y(at)$ |
+| PGF (integer-valued $Y$) | $P(t) = E(t^Y)$; $E[Y(Y-1)\cdots(Y-k+1)] = P^{(k)}(1)$ |
+| Uniqueness | same MGF $\Rightarrow$ same distribution |
+
+| Distribution | $m(t)$ |
+|---|---|
+| Bernoulli$(p)$ | $pe^t + q$ |
+| Binomial$(n, p)$ | $(pe^t + q)^n$ |
+| Geometric$(p)$ | $\dfrac{pe^t}{1 - qe^t}$ |
+| Neg. binomial$(p, r)$ | $\left(\dfrac{pe^t}{1 - qe^t}\right)^r$ |
+| Hypergeometric | no closed form |
+| Poisson$(\lambda)$ | $e^{\lambda(e^t - 1)}$ |
+
+## Tchebysheff's theorem ([§3.11](03-11-tchebysheff.qmd))
+
+For **any** distribution with mean $\mu$ and SD $\sigma$, and any $k > 0$:
+$$P(|Y - \mu| < k\sigma)\ge 1 - \frac1{k^2},\qquad P(|Y - \mu|\ge k\sigma)\le\frac1{k^2}.$$
+$k = 2$: at least .75 within $\mu\pm2\sigma$; $k = 3$: at least .889.
+
+## Continuous random variables ([§4.2](04-02-continuous.qmd)–[§4.5](04-05-normal.qmd))
+
+| Quantity | Formula |
+|---|---|
+| CDF and PDF | $F(y) = P(Y\le y) = \int_{-\infty}^y f(t)\,dt$; $\ f(y) = F'(y)$ |
+| valid density | $f(y)\ge0$, $\ \int_{-\infty}^\infty f(y)\,dy = 1$ |
+| interval probability | $P(a\le Y\le b) = \int_a^b f(y)\,dy = F(b) - F(a)$ (endpoints don't matter) |
+| quantile | solve $F(\phi_p) = p$ |
+| mean, $E[g(Y)]$ | $E(Y) = \int y f(y)\,dy$; $\ E[g(Y)] = \int g(y) f(y)\,dy$ |
+| variance | $V(Y) = E(Y^2) - \mu^2$; $\ V(aY + b) = a^2V(Y)$ |
+| MGF | $m(t) = \int e^{ty}f(y)\,dy$; $\ E(Y^k) = m^{(k)}(0)$ |
+
+| Distribution | $f(y)$ | Support | $E(Y)$ | $V(Y)$ | $m(t)$ | R: $P(Y\le y)$ |
+|---|---|---|---|---|---|---|
+| Uniform$(\theta_1, \theta_2)$ | $\dfrac{1}{\theta_2 - \theta_1}$ | $\theta_1\le y\le\theta_2$ | $\dfrac{\theta_1 + \theta_2}{2}$ | $\dfrac{(\theta_2 - \theta_1)^2}{12}$ | $\dfrac{e^{t\theta_2} - e^{t\theta_1}}{t(\theta_2 - \theta_1)}$ | `punif(y, th1, th2)` |
+| Normal$(\mu, \sigma^2)$ | $\dfrac{1}{\sigma\sqrt{2\pi}}e^{-(y-\mu)^2/(2\sigma^2)}$ | $\mathbb{R}$ | $\mu$ | $\sigma^2$ | $e^{\mu t + \sigma^2t^2/2}$ | `pnorm(y, mu, sigma)` |
+
+Standardize: $Z = (Y - \mu)/\sigma\sim N(0, 1)$. WMS Table 4 gives $A(z) = P(Z > z)$. Empirical rule: 68%, 95%, 99.7% within $1, 2, 3\sigma$. Quantile: `qnorm(p, mu, sigma)`.
+
+## Which distribution?
+
+```{mermaid}
+flowchart TD
+  A["Counting something discrete"] --> B{"Is there a fixed<br/>number of trials n?"}
+  B -- "yes" --> C{"Sampling without replacement<br/>from a small population?"}
+  C -- "yes" --> H["Hypergeometric(N, n, r)"]
+  C -- "no: independent trials, constant p" --> D{"n = 1?"}
+  D -- "yes" --> Be["Bernoulli(p)"]
+  D -- "no" --> Bi["Binomial(n, p)"]
+  B -- "no: wait until something happens" --> E{"Waiting for the<br/>first success?"}
+  E -- "yes" --> G["Geometric(p)"]
+  E -- "no: the r-th success" --> NB["Negative binomial(p, r)"]
+  B -- "no trials at all:<br/>events in time/space" --> P["Poisson(λ)"]
+  Bi -. "n large, p small" .-> P
+  H -. "N large relative to n" .-> Bi
+```
+
+## Useful series and limits
+
+$$\sum_{y=0}^{\infty} q^y = \frac{1}{1-q}\;(|q| < 1),\qquad \sum_{y=1}^\infty y\,q^{y-1} = \frac1{(1-q)^2},\qquad \sum_{y=0}^\infty\frac{\lambda^y}{y!} = e^\lambda,$$
+$$(a + b)^n = \sum_{y=0}^n\binom ny a^yb^{n-y},\qquad \lim_{n\to\infty}\left(1 + \frac xn\right)^n = e^x.$$

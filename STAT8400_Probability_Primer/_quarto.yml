@@ -1,0 +1,108 @@
+project:
+  type: book
+  output-dir: _book
+  resources:
+    - mathjax/
+
+book:
+  title: "Probability, Step by Step"
+  subtitle: "A STAT 8400 primer on Wackerly, Mendenhall & Scheaffer, Chapters 2–4"
+  date: today
+  date-format: "MMMM D, YYYY"
+  search:
+    location: sidebar
+    type: textbox
+  page-navigation: true
+  reader-mode: true
+  sidebar:
+    style: docked
+    collapse-level: 2
+  chapters:
+    - index.qmd
+    - part: "Chapter 2 · Probability"
+      chapters:
+        - 02-01-intro.qmd
+        - 02-03-sets.qmd
+        - 02-04-model.qmd
+        - 02-05-sample-point.qmd
+        - 02-06-counting.qmd
+        - 02-09-event-composition.qmd
+        - 02-07-conditional.qmd
+        - 02-10-bayes.qmd
+    - part: "Chapter 3 · Discrete Random Variables"
+      chapters:
+        - 03-01-random-variables.qmd
+        - 03-03-expectation.qmd
+        - 03-04-binomial.qmd
+        - 03-05-geometric.qmd
+        - 03-06-negative-binomial.qmd
+        - 03-07-hypergeometric.qmd
+        - 03-08-poisson.qmd
+        - 03-09-mgf.qmd
+        - 03-10-pgf.qmd
+        - 03-11-tchebysheff.qmd
+    - part: "Chapter 4 · Continuous Random Variables"
+      chapters:
+        - 04-02-continuous.qmd
+        - 04-03-expectation.qmd
+        - 04-04-uniform.qmd
+        - 04-quiz-week10.qmd
+        - 04-05-normal.qmd
+        - 04-quiz-week12.qmd
+    - part: "Chapter 5 · Multivariate Probability Distributions"
+      chapters:
+        - 05-02-bivariate.qmd
+        - 05-03-marginal-conditional.qmd
+    - part: "Exam Review"
+      chapters:
+        - 05-final-primer.qmd
+        - 05-final-qbank.qmd
+        - 05-final-speedrun.qmd
+        - 05-exam2-primer.qmd
+        - 05-exam2-practice.qmd
+  appendices:
+    - a-formula-sheet.qmd
+
+format:
+  html:
+    from: markdown-fancy_lists
+    theme:
+      dark: [cosmo, theme-dark.scss]
+      light: [cosmo, theme-light.scss]
+    css: styles.css
+    grid:
+      sidebar-width: 290px
+      body-width: 880px
+      margin-width: 290px
+      gutter-width: 2rem
+    toc: true
+    toc-depth: 3
+    toc-title: "On this page"
+    number-sections: false
+    html-math-method:
+      method: mathjax
+      url: "mathjax/tex-svg-full.js"
+    code-copy: hover
+    code-overflow: wrap
+    code-link: true
+    highlight-style: github
+    fig-align: center
+    lightbox: auto
+    link-external-newwindow: true
+    callout-icon: true
+    smooth-scroll: true
+    anchor-sections: true
+
+execute:
+  message: false
+  warning: false
+  echo: false
+
+knitr:
+  opts_chunk:
+    comment: "#>"
+    collapse: true
+    fig.width: 6.5
+    fig.asp: 0.55
+    out.width: "85%"
+    dpi: 160

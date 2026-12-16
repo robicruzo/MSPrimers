@@ -1,0 +1,245 @@
+---
+reference-location: margin
+---
+
+# 5.2 Bivariate Probability Distributions
+
+```{r}
+#| include: false
+source("_common.R")
+```
+
+Until now every problem had **one** random variable. Chapter 5 tracks **two (or more) at once**, measured on the same outcome: the amount of pollution above two smokestacks, the proportions of two chemicals in one sample, the time two employees spend on their tasks. This page covers WMS §5.2: joint probability functions (discrete), joint densities (continuous), and the joint distribution function. Marginal and conditional distributions come next, in [§5.3](05-03-marginal-conditional.qmd).
+
+::: {.callout-note}
+## Homework on this page
+The **turn-in** problems for §5.2 are worked as examples in gold boxes, marked *Homework · Turn in*: [5.8](#hw-5-8), [5.10](#hw-5-10), [5.12](#hw-5-12) and [5.16](#hw-5-16). Joint probability *mass* functions (the discrete half of §5.2, including 5.2 and 5.4) are worked on the [Week 12 quiz primer](04-quiz-week12.qmd#joint).
+:::
+
+## Discrete: the joint probability function (recap)
+
+::: {.defn}
+[Definitions 5.1–5.2 · Theorem 5.1 (discrete)]{.box-title}
+
+For discrete $Y_1, Y_2$, the **joint probability function** is $p(y_1, y_2) = P(Y_1 = y_1, Y_2 = y_2)$. It is valid when
+
+1. $p(y_1, y_2)\ge0$ for all $y_1, y_2$, and
+2. $\sum_{y_1}\sum_{y_2}p(y_1, y_2) = 1$.
+
+The **joint distribution function** is $F(y_1, y_2) = P(Y_1\le y_1, Y_2\le y_2) = \sum_{t_1\le y_1}\sum_{t_2\le y_2}p(t_1, t_2)$.
+:::
+
+**Example (class notes).** $p(x, y) = \dfrac{x + y}{21}$ for $x = 1, 2, 3$ and $y = 1, 2$. The six probabilities are $\frac{2}{21}, \frac3{21}, \frac4{21}$ (for $y = 1$) and $\frac3{21}, \frac4{21}, \frac5{21}$ (for $y = 2$). They're all $\ge0$ and sum to $\frac{21}{21} = 1$ ✓. And $F(2, 2) = \frac{2 + 3 + 3 + 4}{21} = \frac{12}{21} = \frac47$.
+
+Worked tables, including WMS 5.2 and 5.4, are on the [Week 12 quiz primer](04-quiz-week12.qmd#joint).
+
+## Continuous: the joint density function
+
+For continuous variables, probability is **volume under a surface**, just as single-variable probability was area under a curve.
+
+::: {.defn}
+[Definitions 5.3–5.4 · Theorem 5.2 (continuous)]{.box-title}
+
+$Y_1$ and $Y_2$ are **jointly continuous** if their joint distribution function can be written
+$$F(y_1, y_2) = \int_{-\infty}^{y_1}\int_{-\infty}^{y_2}f(t_1, t_2)\,dt_2\,dt_1$$
+for some function $f(y_1, y_2)$, the **joint probability density function**. A valid joint density satisfies
+
+1. $f(y_1, y_2)\ge0$ for all $y_1, y_2$, and
+2. $\displaystyle\int_{-\infty}^{\infty}\int_{-\infty}^{\infty}f(y_1, y_2)\,dy_1\,dy_2 = 1$ (total volume 1).
+
+For any region $A$ of the plane: $\displaystyle P\big((Y_1, Y_2)\in A\big) = \iint_A f(y_1, y_2)\,dy_2\,dy_1$.
+:::
+
+::: {.keyidea}
+[Properties of the joint distribution function (Theorem 5.2)]{.box-title}
+
+- $F(-\infty, y_2) = F(y_1, -\infty) = 0$ and $F(\infty, \infty) = 1$.
+- For a rectangle, $P(a_1 < Y_1\le b_1,\ a_2 < Y_2\le b_2) = F(b_1, b_2) - F(b_1, a_2) - F(a_1, b_2) + F(a_1, a_2)\ge0$.
+- Where $f$ is continuous, $f(y_1, y_2) = \dfrac{\partial^2F(y_1, y_2)}{\partial y_1\,\partial y_2}$.
+:::
+
+### Double integrals: the recipe that never fails
+
+This is where nearly every mistake happens, and it's a calculus mistake, not a probability one.
+
+1. **Draw the support** (where $f > 0$) in the $(y_1, y_2)$ plane.
+2. **Shade the event** you want, intersected with the support.
+3. **Choose an order** of integration. The **inner** integral's limits may depend on the outer variable; the **outer** integral's limits must be **constants**.
+4. If the shaded region's boundary changes partway across, **split** it into pieces.
+5. Integrate inside-out (Fubini: either order gives the same answer, as long as the limits describe the same region).
+
+::: {.callout-tip}
+## Shortcut: uniform densities
+If $f(y_1, y_2) = k$ (a constant) on a region $R$, then $k = 1/\text{area}(R)$ and $P(A) = \dfrac{\text{area}(A\cap R)}{\text{area}(R)}$. **Probability is a ratio of areas**, so no integration is needed.^[This is the two-dimensional version of "uniform probability is a ratio of lengths" from §4.4.]
+:::
+
+### Basic example: the radioactive particle (class notes)
+
+A particle lands at a random point $(X, Y)$ in the unit square, so $f(x, y) = 1$ for $0\le x\le1$, $0\le y\le1$.
+
+- $P(0.1\le X\le0.3,\ 0\le Y\le0.5) = \displaystyle\int_0^{0.5}\int_{0.1}^{0.3}1\,dx\,dy = (0.2)(0.5) = \mathbf{0.1}$, the area of that rectangle.
+- **Joint CDF.** For $0\le x\le1$ and $0\le y\le1$, $F(x, y) = \int_0^y\int_0^x1\,ds\,dt = xy$. In full:
+$$F(x, y) = \begin{cases}0, & x < 0\text{ or }y < 0,\\ xy, & 0\le x\le1,\ 0\le y\le1,\\ x, & 0\le x\le1,\ y > 1,\\ y, & x > 1,\ 0\le y\le1,\\ 1, & x > 1,\ y > 1.\end{cases}$$
+- $P(X\le0.2, Y\le0.4) = F(0.2, 0.4) = (0.2)(0.4) = \mathbf{0.08}$.
+
+### Advanced example: the gasoline tank (class notes, WMS Example 5.4)
+
+$X$ = proportion of the tank stocked at the start of the week, $Y$ = proportion sold during the week (you can't sell more than you stocked, so $y\le x$):
+$$f(x, y) = \begin{cases}3x, & 0\le y\le x\le1,\\0, & \text{elsewhere.}\end{cases}$$
+
+**(a) Less than half the tank stocked, more than a quarter sold:** $P(X < 1/2,\ Y > 1/4)$. In the support we also need $y\le x$, so $x$ runs from $1/4$ to $1/2$, and $y$ from $1/4$ up to $x$:
+$$\int_{1/4}^{1/2}\int_{1/4}^{x}3x\,dy\,dx = \int_{1/4}^{1/2}3x\left(x - \tfrac14\right)dx = \left[x^3 - \tfrac38x^2\right]_{1/4}^{1/2} = \frac{5}{128}\approx\mathbf{0.0391}.$$
+
+**(b) More than half stocked, less than three-quarters sold:** $P(X > 1/2,\ Y < 3/4)$. Now the upper limit for $y$ is $\min(x, 3/4)$, which **changes at $x = 3/4$**, so split:
+$$\int_{1/2}^{3/4}\int_0^{x}3x\,dy\,dx + \int_{3/4}^{1}\int_0^{3/4}3x\,dy\,dx = \int_{1/2}^{3/4}3x^2\,dx + \int_{3/4}^1\tfrac94x\,dx = \frac{38}{128} + \frac{63}{128} = \frac{101}{128}\approx\mathbf{0.789}.$$
+
+```{r}
+#| label: fig-gas
+#| fig-cap: "Gasoline example. The support is the triangle below the diagonal y = x. Left: the event in (a). Right: the event in (b); its top edge is y = x up to x = 3/4, then y = 3/4, which is why the integral splits."
+#| fig-asp: 0.45
+#| fig-width: 8
+#| out-width: "90%"
+tri <- data.frame(x = c(0, 1, 1), y = c(0, 0, 1))
+evA <- data.frame(x = c(1/4, 1/2, 1/2), y = c(1/4, 1/4, 1/2))
+evB <- data.frame(x = c(1/2, 1, 1, 3/4, 1/2), y = c(0, 0, 3/4, 3/4, 1/2))
+base <- function(ev, ttl) ggplot() +
+  geom_polygon(data = tri, aes(x, y), fill = grey, alpha = 0.25, colour = ink) +
+  geom_polygon(data = ev, aes(x, y), fill = gold, alpha = 0.7, colour = rust) +
+  coord_equal(xlim = c(0, 1), ylim = c(0, 1)) + labs(title = ttl, x = "x (stocked)", y = "y (sold)")
+base(evA, "(a) X < 1/2, Y > 1/4") + base(evB, "(b) X > 1/2, Y < 3/4")
+```
+
+## Homework: §5.2 turn-in problems
+
+::: {.hwbox}
+[WMS 5.8 · Finding $k$ and a joint distribution function]{.box-title} []{#hw-5-8}
+
+Let $Y_1$ and $Y_2$ have joint density $f(y_1, y_2) = ky_1y_2$ for $0\le y_1\le1$, $0\le y_2\le1$, and 0 elsewhere.
+
+(a) Find the value of $k$ that makes this a probability density function. (b) Find the joint distribution function for $Y_1$ and $Y_2$. (c) Find $P(Y_1\le1/2,\ Y_2\le3/4)$.
+:::
+
+::: {.callout-tip collapse="true"}
+## Solution
+**(a)** The total volume must be 1:
+$$\int_0^1\int_0^1ky_1y_2\,dy_2\,dy_1 = k\int_0^1y_1\,dy_1\int_0^1y_2\,dy_2 = k\cdot\frac12\cdot\frac12 = \frac k4 = 1\ \Rightarrow\ \mathbf{k = 4}.$$
+(The integrand is a product of a function of $y_1$ and a function of $y_2$, and the limits are constants, so the double integral splits into two single integrals.)
+
+**(b)** For $0\le y_1\le1$ and $0\le y_2\le1$:
+$$F(y_1, y_2) = \int_0^{y_1}\int_0^{y_2}4t_1t_2\,dt_2\,dt_1 = \left(\int_0^{y_1}2t_1\,dt_1\right)\left(\int_0^{y_2}2t_2\,dt_2\right) = y_1^2y_2^2.$$ Outside the square, cap each variable at its support:
+$$F(y_1, y_2) = \begin{cases}0, & y_1 < 0\text{ or }y_2 < 0,\\ y_1^2y_2^2, & 0\le y_1\le1,\ 0\le y_2\le1,\\ y_1^2, & 0\le y_1\le1,\ y_2 > 1,\\ y_2^2, & y_1 > 1,\ 0\le y_2\le1,\\ 1, & y_1 > 1,\ y_2 > 1.\end{cases}$$
+
+**(c)** $P(Y_1\le1/2, Y_2\le3/4) = F(1/2, 3/4) = \left(\frac14\right)\left(\frac9{16}\right) = \mathbf{\dfrac{9}{64}}\approx0.1406$.
+:::
+
+::: {.hwbox}
+[WMS 5.10 · Pollution above two smokestacks (uniform on a triangle)]{.box-title} []{#hw-5-10}
+
+$Y_1$ = pollutant per sample above the stack **without** a cleaning device, $Y_2$ = above the stack **with** one. Suppose
+$$f(y_1, y_2) = \begin{cases}k, & 0\le y_1\le2,\ 0\le y_2\le1,\ 2y_2\le y_1,\\0, & \text{elsewhere,}\end{cases}$$
+uniform on the triangle bounded by $y_1 = 2$, $y_2 = 0$ and $2y_2 = y_1$.
+
+(a) Find $k$. (b) Find $P(Y_1\ge3Y_2)$, the probability that the cleaning device reduces the pollutant by one-third or more.
+:::
+
+::: {.callout-tip collapse="true"}
+## Solution
+**Draw it.** The support is the triangle with vertices $(0, 0)$, $(2, 0)$, $(2, 1)$: below the line $y_2 = y_1/2$.
+
+**(a)** The density is constant, so $k = 1/\text{area}$. The triangle has base 2 and height 1, so its area is $\frac12(2)(1) = 1$, and $\mathbf{k = 1}$. By integration: $\int_0^2\int_0^{y_1/2}k\,dy_2\,dy_1 = k\int_0^2\frac{y_1}{2}\,dy_1 = k\cdot1$ ✓.
+
+**(b)** $Y_1\ge3Y_2$ means $y_2\le y_1/3$: below a *flatter* line through the origin. Inside the support that's the triangle $(0,0), (2,0), (2, 2/3)$:
+$$P(Y_1\ge3Y_2) = \int_0^2\int_0^{y_1/3}1\,dy_2\,dy_1 = \int_0^2\frac{y_1}{3}\,dy_1 = \frac{4}{6} = \mathbf{\frac23}.$$
+Area check: $\frac12(2)\left(\frac23\right) = \frac23$, divided by the total area 1 ✓.
+:::
+
+::: {.hwbox}
+[WMS 5.12 · Proportions of two chemicals]{.box-title} []{#hw-5-12}
+
+$Y_1$, $Y_2$ are the proportions of two components in an insecticide sample, with
+$$f(y_1, y_2) = \begin{cases}2, & 0\le y_1\le1,\ 0\le y_2\le1,\ 0\le y_1 + y_2\le1,\\0, & \text{elsewhere.}\end{cases}$$
+Find (a) $P(Y_1\le3/4,\ Y_2\le3/4)$ and (b) $P(Y_1\le1/2,\ Y_2\le1/2)$.
+:::
+
+::: {.callout-tip collapse="true"}
+## Solution
+The support is the triangle below $y_1 + y_2 = 1$, area $\frac12$, so $f = 2 = 1/\text{area}$ ✓ and probabilities are $2\times$(area).
+
+**(a)** The square $[0, 3/4]^2$ covers all of the triangle **except** two small corner triangles: $y_1 > 3/4$ and $y_2 > 3/4$. (They can't overlap, since $y_1 + y_2\le1$.) Each has legs $\frac14$, so area $\frac12\left(\frac14\right)^2 = \frac1{32}$:
+$$P = 1 - 2\left(2\cdot\tfrac1{32}\right) = 1 - \tfrac18 = \mathbf{\tfrac78}.$$
+
+**(b)** Every point of $[0, 1/2]^2$ has $y_1 + y_2\le1$, so the whole square lies inside the support:
+$$P = 2\times\left(\tfrac12\right)^2 = \mathbf{\tfrac12}.$$
+
+*By integration*, (b) is $\int_0^{1/2}\int_0^{1/2}2\,dy_2\,dy_1 = 2\cdot\frac14$ ✓. For (a), integrating directly needs a split at $y_1 = 1/4$ (where the line $y_2 = 1 - y_1$ crosses $3/4$), so the complement-of-corners argument is much faster.
+:::
+
+```{r}
+#| label: fig-hw-regions
+#| fig-cap: "Regions for 5.10 (left) and 5.12(a) (right). Grey = support, gold = event. In 5.12(a) the event is the support minus the two red corner triangles."
+#| fig-asp: 0.45
+#| fig-width: 8
+#| out-width: "90%"
+s10 <- data.frame(x = c(0, 2, 2), y = c(0, 0, 1))
+e10 <- data.frame(x = c(0, 2, 2), y = c(0, 0, 2/3))
+p10 <- ggplot() + geom_polygon(data = s10, aes(x, y), fill = grey, alpha = 0.25, colour = ink) +
+  geom_polygon(data = e10, aes(x, y), fill = gold, alpha = 0.7, colour = rust) +
+  coord_equal() + labs(title = "5.10: Y1 ≥ 3 Y2", x = "y1", y = "y2")
+s12 <- data.frame(x = c(0, 1, 0), y = c(0, 0, 1))
+c1 <- data.frame(x = c(3/4, 1, 3/4), y = c(0, 0, 1/4)); c2 <- data.frame(x = c(0, 1/4, 0), y = c(3/4, 3/4, 1))
+p12 <- ggplot() + geom_polygon(data = s12, aes(x, y), fill = gold, alpha = 0.7, colour = ink) +
+  geom_polygon(data = c1, aes(x, y), fill = rust, alpha = 0.8) +
+  geom_polygon(data = c2, aes(x, y), fill = rust, alpha = 0.8) +
+  geom_hline(yintercept = 3/4, linetype = 2) + geom_vline(xintercept = 3/4, linetype = 2) +
+  coord_equal() + labs(title = "5.12(a): Y1 ≤ 3/4, Y2 ≤ 3/4", x = "y1", y = "y2")
+p10 + p12
+```
+
+::: {.hwbox}
+[WMS 5.16 · Two employees' working time]{.box-title} []{#hw-5-16}
+
+$Y_1$, $Y_2$ are the proportions of a workday that employees I and II spend on their tasks, with
+$$f(y_1, y_2) = \begin{cases}y_1 + y_2, & 0\le y_1\le1,\ 0\le y_2\le1,\\0, & \text{elsewhere.}\end{cases}$$
+(a) Find $P(Y_1 < 1/2,\ Y_2 > 1/4)$. (b) Find $P(Y_1 + Y_2\le1)$.
+:::
+
+::: {.callout-tip collapse="true"}
+## Solution
+The density isn't constant, so we integrate. (Check it's valid: $\int_0^1\int_0^1(y_1 + y_2)\,dy_2\,dy_1 = \frac12 + \frac12 = 1$ ✓.)
+
+**(a)** A rectangle, so constant limits:
+$$\int_0^{1/2}\int_{1/4}^{1}(y_1 + y_2)\,dy_2\,dy_1 = \int_0^{1/2}\left[y_1y_2 + \tfrac{y_2^2}{2}\right]_{1/4}^{1}dy_1 = \int_0^{1/2}\left(\tfrac34y_1 + \tfrac{15}{32}\right)dy_1.$$
+$$= \tfrac34\cdot\tfrac18 + \tfrac{15}{32}\cdot\tfrac12 = \tfrac{3}{32} + \tfrac{15}{64} = \mathbf{\tfrac{21}{64}}\approx0.328.$$
+
+**(b)** The region below the line $y_1 + y_2 = 1$: for each $y_1\in[0, 1]$, $y_2$ runs from 0 to $1 - y_1$.
+$$\int_0^1\int_0^{1-y_1}(y_1 + y_2)\,dy_2\,dy_1 = \int_0^1\left[y_1(1 - y_1) + \tfrac{(1 - y_1)^2}{2}\right]dy_1.$$
+The bracket simplifies: $(1 - y_1)\left(y_1 + \frac{1 - y_1}{2}\right) = \frac{(1 - y_1)(1 + y_1)}{2} = \frac{1 - y_1^2}{2}$. So
+$$P(Y_1 + Y_2\le1) = \int_0^1\frac{1 - y_1^2}{2}\,dy_1 = \frac12\left(1 - \frac13\right) = \mathbf{\frac13}.$$
+Sanity check: the event is half the square, but $f$ is *smallest* near the origin, so the probability is less than $\frac12$ ✓.
+:::
+
+## Common mistakes
+
+::: {.callout-warning}
+## Watch for these
+1. **Integrating over the whole rectangle** when the support is a triangle (5.10, 5.12). Draw the support first.
+2. **Outer limits that depend on a variable.** The outer integral's limits must be numbers.
+3. **Not splitting** when the region's boundary changes (gasoline (b), 5.12(a) by integration).
+4. **A joint CDF with only one piece.** Like 5.8(b), give every case: below, inside, and above in each variable.
+5. **Forgetting $k = 1/\text{area}$** for a uniform density, and integrating when a ratio of areas would do.
+:::
+
+## Further practice
+
+::: {.further}
+1. (WMS 5.9) $f(y_1, y_2) = k(1 - y_2)$ for $0\le y_1\le y_2\le1$. Find $k$, and $P(Y_1\le3/4,\ Y_2\ge1/2)$.
+2. (WMS 5.11) $(Y_1, Y_2)$ is uniform on the triangle with vertices $(-1, 0)$, $(0, 1)$, $(1, 0)$. Find $P(Y_1\le3/4,\ Y_2\le3/4)$ and $P(Y_1 - Y_2\ge0)$.
+3. (WMS 5.18) $f(y_1, y_2) = \frac18y_1e^{-(y_1 + y_2)/2}$ for $y_1, y_2 > 0$. Find $P(Y_1 > 1, Y_2 > 1)$.
+
+::: {.callout-note collapse="true"}
+## Answers
+1. $k\int_0^1(1 - y_2)y_2\,dy_2 = k/6 = 1$, so $k = 6$. The event: for $y_2\in[1/2, 1]$, $y_1$ from 0 to $\min(y_2, 3/4)$; split at $y_2 = 3/4$: $\int_{1/2}^{3/4}6(1 - y_2)y_2\,dy_2 + \int_{3/4}^1 6(1 - y_2)\tfrac34\,dy_2 = \tfrac{11}{32} + \tfrac{9}{64} = \tfrac{31}{64}\approx0.484$.
+2. Area 1, so $f = 1$. The event in (a) removes two corners that don't overlap: $y_1 > 3/4$ (triangle with legs $\frac14$, area $\frac1{32}$) and $y_2 > 3/4$ (triangle with base $\frac12$ and height $\frac14$, area $\frac1{16}$): $P = 1 - \frac1{32} - \frac1{16} = \frac{29}{32}$. For (b), $y_1\ge y_2$ is the region right of the line $y_1 = y_2$: triangle $(0,0), (1, 0), (\frac12, \frac12)$, area $\frac14$, so $P = \frac14$.
+3. It factors: $\left[\int_1^\infty\frac14y_1e^{-y_1/2}dy_1\right]\left[\int_1^\infty\frac12e^{-y_2/2}dy_2\right] = \left(\tfrac32e^{-1/2}\right)\left(e^{-1/2}\right) = \tfrac32e^{-1}\approx0.552$.
+:::
+:::

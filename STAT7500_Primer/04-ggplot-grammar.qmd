@@ -1,0 +1,452 @@
+# The grammar of graphics {#sec-ggplot}
+
+::: {.lesson-overview}
+## Lesson overview {.unnumbered}
+
+By the end of this lesson you should be able to:
+
+- Explain why we visualize before (and instead of only) summarizing.
+- Name the components of the grammar of graphics and how ggplot2 expresses them.
+- Build a plot layer by layer: data, aesthetic mappings, geoms, labels, scales.
+- Map variables to `colour`, `shape`, `size` and `alpha`, and know when to *set* rather than *map*.
+- Split a plot into small multiples with `facet_wrap()` and `facet_grid()`.
+- Interpret ggplot2's "Removed rows" warning.
+:::
+
+```{r}
+#| include: false
+library(tidyverse)
+library(palmerpenguins)
+library(patchwork)
+theme_set(theme_gray(base_size = 12))
+```
+
+## Why visualize?
+
+> *"The simple graph has brought more information to the data analyst's mind than any other device."* — John Tukey
+
+**Anscombe's quartet** is four datasets of eleven $(x, y)$ pairs each. Their summary statistics are, to two decimals, identical:
+
+```{r}
+library(Tmisc)   # for the `quartet` data
+
+quartet |>
+  group_by(set) |>
+  summarise(mean_x = mean(x), mean_y = mean(y),
+            sd_x = sd(x), sd_y = sd(y),
+            r = cor(x, y))
+```
+
+Plot them and they couldn't be more different: one linear, one curved, one a perfect line with an outlier, one a vertical stack with a single leverage point.
+
+```{r}
+#| fig-asp: 0.3
+#| out-width: "100%"
+#| fig-width: 10
+ggplot(quartet, aes(x = x, y = y)) +
+  geom_point() +
+  geom_smooth(method = "lm", se = FALSE, linewidth = 0.6) +
+  facet_wrap(~ set, ncol = 4)
+```
+
+Summary statistics compress; compression discards. A plot shows the *shape* of the data, which is what tells you whether a summary like $r$ is even appropriate. R HW 01 drives this home with the Datasaurus Dozen.
+
+## The grammar
+
+ggplot2 (the "gg" stands for **grammar of graphics**, after Leland Wilkinson's book) describes any statistical graphic as a combination of independent components:
+
+| Component | Question it answers | ggplot2 function(s) |
+|:---|:---|:---|
+| **Data** | What data frame? | `ggplot(data = ...)` |
+| **Aesthetics** | Which variables map to which visual properties? | `aes(x, y, colour, ...)` |
+| **Geometries** | What shapes represent the observations? | `geom_point()`, `geom_bar()`, ... |
+| **Facets** | Split into panels by a variable? | `facet_wrap()`, `facet_grid()` |
+| **Statistics** | Transform the data first (bin, smooth, count)? | `stat_*()`, built into geoms |
+| **Scales** | How do values become colours, positions, labels? | `scale_*_*()` |
+| **Coordinates** | What space are positions drawn in? | `coord_*()` |
+| **Theme** | Non-data ink: fonts, gridlines, legend position | `theme()`, `theme_minimal()` |
+
+The code template, which you'll write hundreds of times:
+
+```{r}
+#| eval: false
+ggplot(data = <DATA>,
+       mapping = aes(x = <X-VARIABLE>, y = <Y-VARIABLE>)) +
+  geom_<TYPE>() +
+  <other layers>
+```
+
+## Coding out loud
+
+The Palmer penguins: body measurements of three species on three islands in the Palmer Archipelago, Antarctica.
+
+```{r}
+glimpse(penguins)
+```
+
+We'll build one plot a clause at a time. Read each step as a sentence.
+
+> **Start with the `penguins` data frame,**
+> **map bill depth to the x-axis and bill length to the y-axis.**
+> **Represent each observation with a point**
+> **and map species to the colour of each point.**
+
+```{r}
+#| echo: false
+#| fig-asp: 0.62
+#| out-width: "100%"
+#| fig-width: 10
+p0 <- ggplot(penguins) + labs(subtitle = "1. ggplot(data = penguins)")
+p1 <- ggplot(penguins, aes(x = bill_depth_mm)) + labs(subtitle = "2. + aes(x = ...)")
+p2 <- ggplot(penguins, aes(x = bill_depth_mm, y = bill_length_mm)) + labs(subtitle = "3. + aes(y = ...)")
+p3 <- p2 + geom_point(size = 0.8) + labs(subtitle = "4. + geom_point()")
+p4 <- ggplot(penguins, aes(x = bill_depth_mm, y = bill_length_mm, colour = species)) +
+  geom_point(size = 0.8) + labs(subtitle = "5. + aes(colour = species)") +
+  theme(legend.position = "none")
+p5 <- p4 + scale_colour_viridis_d() + labs(subtitle = "6. + scale_colour_viridis_d()")
+(p0 + p1 + p2) / (p3 + p4 + p5) &
+  theme(plot.subtitle = element_text(family = "mono", size = 10),
+        axis.title = element_text(size = 8), axis.text = element_text(size = 7))
+```
+
+`ggplot()` alone draws an empty canvas; the mapping adds axes and scales; only the **geom** draws data. Then we finish it:
+
+> **Title the plot, add a subtitle, label the axes and legend, add a caption for the data source, and use a colour scale designed to be readable by viewers with common forms of colour blindness.**
+
+```{r}
+ggplot(data = penguins,
+       mapping = aes(x = bill_depth_mm,
+                     y = bill_length_mm,
+                     colour = species)) +
+  geom_point() +
+  labs(title = "Bill depth and length",
+       subtitle = "Dimensions for Adelie, Chinstrap, and Gentoo Penguins",
+       x = "Bill depth (mm)", y = "Bill length (mm)",
+       colour = "Species",
+       caption = "Source: Palmer Station LTER / palmerpenguins package") +
+  scale_colour_viridis_d()
+```
+
+Notice that `labs(colour = "Species")` titles the legend: legends are labelled by the *aesthetic* they explain.
+
+::: {.callout-tip}
+## Drop the first two argument names
+`data` and `mapping` are always the first two arguments of `ggplot()`, so by convention we omit their names: `ggplot(penguins, aes(x = bill_depth_mm, y = bill_length_mm))`. Name everything else.
+:::
+
+::: {.callout-warning}
+## "Removed 2 rows containing missing values"
+Two penguins have no bill measurements. ggplot2 can't place a point without coordinates, so it drops them and warns you. That's informational, not an error; but always ask *which* rows and *whether it matters*. (This book hides warnings by default; you'll see them in RStudio.)
+:::
+
+::: {.callout-warning}
+## `penguins` in R ≥ 4.5
+Since R 4.5.0, base R's **datasets** package ships its own `penguins` with *shortened* names (`bill_len`, `flipper_len`, `body_mass`). If `library(palmerpenguins)` isn't loaded, `penguins$bill_length_mm` silently returns `NULL` and plots fail with "object not found". Load **palmerpenguins** (or write `palmerpenguins::penguins`) to get the names used in class.
+:::
+
+## Aesthetics
+
+The visual properties you can **map** to variables:
+
+| Aesthetic | Discrete variable | Continuous variable |
+|:---|:---|:---|
+| `colour` | distinct hues | a gradient |
+| `shape` | distinct symbols | ✗ error: shapes can't be ordered |
+| `size` | allowed, but implies an order | sensible |
+| `alpha` | allowed, but implies an order | transparency gradient |
+
+Each mapping adds information, and also cognitive load. Here are four at once:
+
+```{r}
+#| layout-ncol: 2
+#| fig-width: 5.5
+#| out-width: "100%"
+# shape mapped to a different variable than colour
+ggplot(penguins, aes(x = bill_depth_mm, y = bill_length_mm,
+                     colour = species, shape = island)) +
+  geom_point() +
+  scale_colour_viridis_d()
+
+# size and alpha mapped to continuous variables
+ggplot(penguins, aes(x = bill_depth_mm, y = bill_length_mm,
+                     colour = species, shape = species,
+                     size = body_mass_g, alpha = flipper_length_mm)) +
+  geom_point() +
+  scale_colour_viridis_d()
+```
+
+Mapping `colour` and `shape` to the *same* variable (`species`) is **redundant encoding**: it costs nothing and helps readers with colour-vision deficiency or a greyscale printer.
+
+## Mapping vs. setting
+
+This distinction is the single most common source of ggplot confusion.
+
+- **Mapping**: the property *depends on a variable's values*. It goes **inside** `aes()`.
+- **Setting**: the property is a *constant* for every point. It goes **outside** `aes()`, as an argument to the `geom_*()`.
+
+```{r}
+#| layout-ncol: 2
+#| fig-width: 5.5
+#| out-width: "100%"
+# Mapping: size and alpha vary with the data
+ggplot(penguins, aes(x = bill_depth_mm, y = bill_length_mm,
+                     size = body_mass_g, alpha = flipper_length_mm)) +
+  geom_point()
+
+# Setting: every point is size 2 and half transparent
+ggplot(penguins, aes(x = bill_depth_mm, y = bill_length_mm)) +
+  geom_point(size = 2, alpha = 0.5)
+```
+
+A legend appears only for *mapped* aesthetics, because a legend's job is to translate data values into visual values. If there is no variable, there is nothing to translate.
+
+## Faceting
+
+**Facets** are small multiples: the same plot drawn once per subset of the data. They're ideal for exploring conditional relationships (*does the pattern hold within each group?*) and for decluttering large data.
+
+```{r}
+ggplot(penguins, aes(x = bill_depth_mm, y = bill_length_mm)) +
+  geom_point() +
+  facet_grid(species ~ island)
+```
+
+`facet_grid(rows ~ cols)` lays out a 2-D grid; use `.` for "no split" in one direction. `facet_wrap(~ var)` makes a 1-D ribbon of panels that wraps onto new rows; control it with `ncol` or `nrow`.
+
+```{r}
+#| layout-ncol: 2
+#| fig-width: 5.5
+#| out-width: "100%"
+ggplot(penguins, aes(x = bill_depth_mm, y = bill_length_mm)) +
+  geom_point() +
+  facet_grid(. ~ species)            # one row, a column per species
+
+ggplot(penguins, aes(x = bill_depth_mm, y = bill_length_mm)) +
+  geom_point() +
+  facet_wrap(~ species, ncol = 2)    # wrapped into 2 columns
+```
+
+Try `facet_grid(sex ~ species)` and `facet_grid(species ~ sex)`: they contain the same panels, transposed. Because `sex` has missing values, an extra `NA` row or column of panels appears, as in the next plot.
+
+### Facet and colour
+
+Colouring by the faceting variable is redundant, so the legend can go:
+
+```{r}
+ggplot(penguins, aes(x = bill_depth_mm, y = bill_length_mm, colour = species)) +
+  geom_point() +
+  facet_grid(species ~ sex) +
+  scale_colour_viridis_d() +
+  guides(colour = "none")    # older code writes guides(colour = FALSE), now deprecated
+```
+
+`theme(legend.position = "none")` does the same for *all* legends at once.
+
+::: {.assignment}
+## Assignment {.unnumbered}
+
+### R HW 01: Hello R! (the Datasaurus Dozen) {.unnumbered}
+
+```{r}
+library(datasauRus)
+```
+
+**Exercise 1.** Using `?datasaurus_dozen`, how many rows and columns? Which variables?
+
+::: {.callout-tip collapse="true"}
+## Solution
+```{r}
+dim(datasaurus_dozen)
+datasaurus_dozen |> count(dataset)
+```
+
+1,846 rows and 3 columns: `dataset` (which of the 13 datasets a row belongs to), `x` and `y`. It's a "dozen" in the baker's sense: 13 datasets, 142 points each.
+:::
+
+**Exercise 2.** Plot `y` vs `x` for `dino` and compute the correlation.
+
+::: {.callout-tip collapse="true"}
+## Solution
+```{r}
+#| fig-width: 5
+#| out-width: "60%"
+dino_data <- datasaurus_dozen |>
+  filter(dataset == "dino")
+
+ggplot(data = dino_data, mapping = aes(x = x, y = y)) +
+  geom_point()
+
+dino_data |>
+  summarize(r = cor(x, y))
+```
+
+The pipe `|>` feeds `datasaurus_dozen` into `filter()`; `<-` stores the result. The correlation, $r \approx -0.06$, measures *linear* association, and this relationship is not linear; it's dinosaurial. Visualize first; compute $r$ only if the form is linear.
+:::
+
+**Exercise 3.** Plot `star`; predict $r$ before computing it; compare with `dino`.
+
+::: {.callout-tip collapse="true"}
+## Solution
+```{r}
+#| fig-width: 5
+#| out-width: "60%"
+star_data <- datasaurus_dozen |>
+  filter(dataset == "star")
+
+ggplot(star_data, aes(x = x, y = y)) +
+  geom_point()
+
+star_data |>
+  summarize(r = cor(x, y))
+```
+
+The star is symmetric about its centre, with no tendency for $y$ to rise or fall with $x$, so the prediction is "close to zero". Indeed $r \approx -0.06$, essentially identical to `dino`'s, despite a completely different picture.
+:::
+
+**Exercise 4.** Choose another dataset, predict, compute, reflect.
+
+::: {.callout-tip collapse="true"}
+## Solution (one possible choice: `slant_up`)
+```{r}
+#| fig-width: 5
+#| out-width: "60%"
+slant <- datasaurus_dozen |> filter(dataset == "slant_up")
+
+ggplot(slant, aes(x = x, y = y)) +
+  geom_point()
+
+slant |> summarize(r = cor(x, y))
+```
+
+The points form parallel lines slanting *upward*, so you might predict a positive correlation. Yet $r \approx -0.07$. Within each line $x$ and $y$ rise together, but the lines are stacked so that higher lines sit further left, and across the whole cloud the two effects cancel. $r$ captures the single best-fitting *overall* linear trend; it misses structure, clusters, and within-group relationships entirely.
+:::
+
+**Exercise 5.** Plot all datasets and compute every $r$. Why is this a cautionary tale?
+
+::: {.callout-tip collapse="true"}
+## Solution
+```{r}
+#| fig-width: 9
+#| fig-height: 10
+#| out-width: "100%"
+ggplot(datasaurus_dozen, aes(x = x, y = y, color = dataset)) +
+  geom_point(size = 0.8) +
+  facet_wrap(~ dataset, ncol = 3) +
+  theme(legend.position = "none")
+
+datasaurus_dozen |>
+  group_by(dataset) |>
+  summarize(r = cor(x, y))
+```
+
+All thirteen datasets have (nearly) the same means, standard deviations and correlation, $r \approx -0.06$, yet they look like a dinosaur, a star, a bullseye, circles, lines and an X. The correlation coefficient summarizes only the strength of a *linear* relationship; it's blind to shape, clustering and outliers. Two datasets with the same $r$ can tell entirely different stories, so always plot.
+:::
+
+Exercises 6–7 (YAML and figure sizes) are in @sec-intro.
+
+### R HW 02, Exercises 6–9: penguins {.unnumbered}
+
+**Exercise 6.** What is the relationship between flipper length and body mass? Scatterplot with informative labels; was there a warning?
+
+::: {.callout-tip collapse="true"}
+## Solution
+```{r}
+#| warning: true
+ggplot(penguins, aes(x = flipper_length_mm, y = body_mass_g)) +
+  geom_point() +
+  labs(title = "Penguins with longer flippers tend to be heavier",
+       x = "Flipper length (mm)", y = "Body mass (g)")
+```
+
+A strong, positive, roughly linear relationship ($r \approx 0.87$): penguins with longer flippers tend to weigh more. R warns that 2 rows were removed because they are missing flipper length and/or body mass, so those penguins can't be placed on the plot.
+:::
+
+**Exercise 7.** Colour by species. What does colour reveal? Was colour mapped or set?
+
+::: {.callout-tip collapse="true"}
+## Solution
+```{r}
+ggplot(penguins, aes(x = flipper_length_mm, y = body_mass_g, colour = species)) +
+  geom_point() +
+  scale_colour_viridis_d() +
+  labs(title = "Flipper length and body mass by species",
+       x = "Flipper length (mm)", y = "Body mass (g)", colour = "Species")
+```
+
+The cloud is really three clusters. Gentoo penguins are both the longest-flippered and the heaviest; Adelie and Chinstrap overlap at the lower left. Part of the overall correlation comes from *between-species* differences: within each species the relationship is still positive but weaker (r ≈ 0.47 Adelie, 0.64 Chinstrap, 0.70 Gentoo vs 0.87 overall). Colour was **mapped**: it is inside `aes()` and tied to the variable `species`, which is why a legend appears.
+:::
+
+**Exercise 8.** Facet by species instead. What does each version make easier?
+
+::: {.callout-tip collapse="true"}
+## Solution
+```{r}
+#| fig-asp: 0.4
+#| out-width: "100%"
+#| fig-width: 9
+ggplot(penguins, aes(x = flipper_length_mm, y = body_mass_g)) +
+  geom_point() +
+  facet_wrap(~ species) +
+  labs(title = "Flipper length and body mass, by species",
+       x = "Flipper length (mm)", y = "Body mass (g)")
+```
+
+The **colour** version makes *between-species* comparison easy: you see at a glance where each cluster sits relative to the others on shared axes. The **faceted** version makes the *within-species* relationship easy: no overplotting, so each cluster's slope and spread are clear (and the Adelie/Chinstrap overlap no longer hides points). To communicate how the three species differ in size, use colour; to show that the mass–flipper relationship holds within every species, use facets.
+:::
+
+**Exercise 9.** Why does `aes(colour = "navyblue")` produce a legend and salmon-coloured points? Fix it, then make the points navy, semi-transparent and larger.
+
+::: {.callout-tip collapse="true"}
+## Solution
+```{r}
+#| layout-ncol: 2
+#| fig-width: 5.5
+#| out-width: "100%"
+# The mistake
+ggplot(penguins, aes(x = flipper_length_mm, y = body_mass_g, color = "navyblue")) +
+  geom_point()
+
+# The fix, with extra settings
+ggplot(penguins, aes(x = flipper_length_mm, y = body_mass_g)) +
+  geom_point(color = "navyblue", alpha = 0.5, size = 3)
+```
+
+Inside `aes()`, `"navyblue"` is treated as *data*: a constant variable whose only value is the string "navyblue". ggplot2 maps that one category to the first colour of its default discrete palette (salmon-red) and builds a legend to explain the mapping. The rule: **put an aesthetic inside `aes()` when it should vary with a variable; put it in the geom when it's a fixed choice for all points.** Here colour, transparency and size are fixed design choices, so all three go in `geom_point()`.
+:::
+:::
+
+::: {.knowledge-check}
+## Knowledge check {.unnumbered}
+
+<details><summary>What does `ggplot(penguins, aes(x = bill_depth_mm, y = bill_length_mm))` draw with no geom?</summary>
+Axes and gridlines scaled to the data, but no data marks. Geoms are what represent observations.
+</details>
+
+<details><summary>Why can't you map `shape` to `body_mass_g`?</summary>
+Shape is a discrete aesthetic with no natural ordering; a continuous variable needs an aesthetic that can express magnitude, such as size, colour gradient or position.
+</details>
+
+<details><summary>`geom_point(aes(size = 3))` vs `geom_point(size = 3)`: what's the difference?</summary>
+The first maps a constant "variable" 3 to size (creating a pointless legend, and size taken from the scale rather than literally 3); the second sets every point to size 3.
+</details>
+
+<details><summary>What's the difference between `facet_wrap(~ species)` and `facet_grid(. ~ species)`?</summary>
+Both make one panel per species. `facet_grid` forces a single row (a strict grid); `facet_wrap` wraps panels into as many rows as needed or as specified with `ncol`/`nrow`.
+</details>
+
+<details><summary>Why is `scale_colour_viridis_d()` a good default, and what does the `_d` mean?</summary>
+Viridis palettes are perceptually uniform and remain distinguishable for common colour-vision deficiencies and in greyscale. `_d` is for discrete variables; `_c` is the continuous version.
+</details>
+
+<details><summary>Which `labs()` argument titles the legend for a plot with `aes(fill = region)`?</summary>
+`labs(fill = "Region")`. Legend titles are keyed by the aesthetic name.
+</details>
+:::
+
+::: {.resources}
+## Additional resources {.unnumbered}
+
+- R4DS: [Ch. 1 Data visualization](https://r4ds.hadley.nz/data-visualize.html), [Ch. 9 Layers](https://r4ds.hadley.nz/layers.html), [Ch. 11 Communication](https://r4ds.hadley.nz/communication.html).
+- MDSR: [Ch. 2 Data visualization](https://mdsr-book.github.io/mdsr3e/02-datavizI.html), [Ch. 3 A grammar for graphics](https://mdsr-book.github.io/mdsr3e/03-datavizII.html).
+- The [ggplot2 reference](https://ggplot2.tidyverse.org/reference/) and its [aesthetic specifications](https://ggplot2.tidyverse.org/articles/ggplot2-specs.html).
+- Matejka & Fitzmaurice (2017), [*Same Stats, Different Graphs*](https://www.research.autodesk.com/publications/same-stats-different-graphs/).
+:::

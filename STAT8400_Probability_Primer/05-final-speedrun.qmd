@@ -1,0 +1,375 @@
+---
+reference-location: margin
+---
+
+# Final Speedrun: Sections 10–22 in One Pass
+
+::: {.callout-note}
+## How to use this page
+One screen per section: **the concept** (what to know), **one example** (every step), then **one problem from the [Practice Problems Bank](05-final-qbank.qmd)** to try yourself (solution folded). If a section feels shaky, the heading's link takes you to the full section of the [primer](05-final-primer.qmd). Budget about 10 minutes per section.
+:::
+
+## 10. Moment-generating functions · [full section](05-final-primer.qmd#mgf)
+
+**Concept.**
+
+- The moment-generating function (MGF) is $m(t) = E[e^{tY}]$: a sum $\sum e^{ty}p(y)$ (discrete) or an integral $\int e^{ty}f(y)\,dy$ over the support (continuous).
+- Its derivatives at 0 give moments: $E[Y] = m'(0)$, $E[Y^2] = m''(0)$, then $V = m''(0) - m'(0)^2$.
+- A discrete MGF written as $\sum c\,e^{at}$ **is** the PMF: each term says $P(Y = a) = c$.
+- Recognize the table's MGFs: binomial $(q + pe^t)^n$, Poisson $e^{\lambda(e^t - 1)}$, geometric $\frac{pe^t}{1 - qe^t}$ (denominator must start with 1), exponential $(1 - \beta t)^{-1}$.
+- Handy integral: $\int_0^\infty e^{-cy}dy = \frac1c$ for $c > 0$.
+
+**Example.** $p(0) = 0.5$, $p(1) = 0.3$, $p(2) = 0.2$.
+
+[Step 1: build $m(t)$.]{.step} One term per value: $m(t) = 0.5 + 0.3e^t + 0.2e^{2t}$.
+
+[Step 2: $m'(0)$.]{.step} $\frac{d}{dt}e^{at} = ae^{at}$: $m'(t) = 0.3e^t + 0.4e^{2t}$; at 0, $E[Y] = 0.7$.
+
+[Step 3: $m''(0)$.]{.step} $m''(t) = 0.3e^t + 0.8e^{2t}$; at 0, $E[Y^2] = 1.1$.
+
+[Step 4: variance.]{.step} $1.1 - 0.7^2 = 0.61$.
+
+**Bank 10.2.** $m(t) = 0.2e^{-t} + 0.5 + 0.3e^{2t}$. (a) Give the PMF. (b) Use the MGF to find $E(Y)$ and $V(Y)$.
+
+::: {.callout-tip collapse="true"}
+## Solution
+**(a)** [Read each term.]{.step} $c\,e^{at}$ means $P(Y = a) = c$; the constant 0.5 is $0.5e^{0t}$: $p(-1) = 0.2$, $p(0) = 0.5$, $p(2) = 0.3$.
+
+**(b)** [First derivative.]{.step} $m'(t) = -0.2e^{-t} + 0.6e^{2t}$ → $E(Y) = 0.4$. [Second derivative.]{.step} $m''(t) = 0.2e^{-t} + 1.2e^{2t}$ → $E(Y^2) = 1.4$. [Variance.]{.step} $1.4 - 0.16 = 1.24$.
+:::
+
+## 11. Tchebysheff's theorem · [full section](05-final-primer.qmd#tcheb)
+
+**Concept.**
+
+- Use it when the distribution is **unknown** and you only have $\mu$ and $\sigma$.
+- $P(|Y - \mu| < k\sigma)\ge1 - \frac1{k^2}$ ("at least") and $P(|Y - \mu|\ge k\sigma)\le\frac1{k^2}$ ("at most").
+- Recipe: distance from the mean ÷ $\sigma$ = $k$. Backwards: solve $1 - \frac1{k^2}$ = the percentage for $k$, then the interval is $\mu\pm k\sigma$.
+
+**Example.** $\mu = 30$, $\sigma = 3$. Bound $P(21 < Y < 39)$.
+
+[Step 1: centre.]{.step} 21 and 39 are both 9 from 30.
+
+[Step 2: $k$.]{.step} $k = \frac93 = 3$.
+
+[Step 3: bound.]{.step} $P\ge1 - \frac19 = \frac89\approx0.889$.
+
+**Bank 11.1.** $Y$ has mean 50 and SD 5 (shape unknown). (a) At least what fraction lies between 40 and 60? (b) An interval containing at least $\frac89$. (c) Bound $P(|Y - 50|\ge12.5)$.
+
+::: {.callout-tip collapse="true"}
+## Solution
+**(a)** $k = \frac{10}5 = 2$: at least $1 - \frac14 = 0.75$.
+
+**(b)** $1 - \frac1{k^2} = \frac89$ → $k = 3$: $50\pm15 = (35, 65)$.
+
+**(c)** $k = \frac{12.5}5 = 2.5$: "at least $k\sigma$ away" uses the upper bound, $\le\frac1{6.25} = 0.16$.
+:::
+
+## 12. Densities and CDFs · [full section](05-final-primer.qmd#pdf)
+
+**Concept.**
+
+- A probability density function (PDF) is valid if $f\ge0$ and the total area $\int f = 1$. Probability = area; $P(Y = a) = 0$, so $<$ and $\le$ agree.
+- The cumulative distribution function (CDF) is $F(y) = \int_{-\infty}^yf(t)\,dt$, written in **all** pieces: 0 to the left, the integral on the support, 1 to the right. For a piecewise $f$, each new piece **adds to the area already accumulated**.
+- $f = F'$. $P(a < Y < b) = F(b) - F(a)$. Percentile $\phi_p$: solve $F(\phi) = p$.
+
+**Example.** $f(y) = y$ on $[0, 1)$, $\frac12$ on $[1, 2)$. Find $F$.
+
+[Step 1: first piece.]{.step} $0\le y < 1$: $F(y) = \int_0^yt\,dt = \frac{y^2}2$, so $F(1) = \frac12$.
+
+[Step 2: second piece, carrying $\frac12$ forward.]{.step} $1\le y < 2$: $F(y) = \frac12 + \int_1^y\frac12dt = \frac y2$.
+
+[Step 3: outer pieces.]{.step} $F = 0$ for $y < 0$; $F = 1$ for $y\ge2$. Check: $\frac22 = 1$ ✓.
+
+**Bank 12.1.** $f(y) = cy^2$ on $[0, 2]$. (a) $c$. (b) $F(y)$. (c) $P(Y > 1)$. (d) The median.
+
+::: {.callout-tip collapse="true"}
+## Solution
+**(a)** [Area = 1.]{.step} $c\cdot\frac{2^3}3 = \frac{8c}3 = 1$ → $c = \frac38$.
+
+**(b)** [Integrate on the support.]{.step} $F(y) = \int_0^y\frac38t^2dt = \frac{y^3}8$ on $[0, 2]$; 0 below, 1 above.
+
+**(c)** [Complement.]{.step} $1 - F(1) = 1 - \frac18 = \frac78$.
+
+**(d)** [Set $F = 0.5$.]{.step} $\frac{\phi^3}8 = \frac12$ → $\phi = 4^{1/3} = 1.587$.
+:::
+
+## 13. Expected value and variance (continuous) · [full section](05-final-primer.qmd#cev)
+
+**Concept.**
+
+- $E[g(Y)] = \int g(y)f(y)\,dy$ over the support: multiply the density by what you're averaging, then integrate.
+- $V = E[Y^2] - (E[Y])^2$. Linear rules: $E[aY + b] = aE[Y] + b$, $V(aY + b) = a^2V(Y)$.
+- A **nonlinear** function ($Y^2$, $\frac1Y$, $e^Y$) needs its own integral: $E[\frac1Y]\ne\frac1{E[Y]}$.
+
+**Example.** $f(y) = \frac{y + 1}4$ on $(0, 2)$ (Exam 2 #5). Find $V(Y)$.
+
+[Step 1: mean.]{.step} $\int_0^2\frac{y^2 + y}4dy = \left[\frac{y^3}{12} + \frac{y^2}8\right]_0^2 = \frac23 + \frac12 = \frac76$.
+
+[Step 2: second moment.]{.step} $\int_0^2\frac{y^3 + y^2}4dy = \left[\frac{y^4}{16} + \frac{y^3}{12}\right]_0^2 = 1 + \frac23 = \frac53$.
+
+[Step 3: variance.]{.step} $\frac53 - \frac{49}{36} = \frac{11}{36}$.
+
+**Bank 13.1.** $f(y) = \frac38y^2$ on $[0, 2]$: (a) $E(Y)$ and $V(Y)$; (b) $E(\frac1Y)$; (c) $C = 10 + 4Y$: mean and variance.
+
+::: {.callout-tip collapse="true"}
+## Solution
+**(a)** [Mean.]{.step} $\frac38\int_0^2y^3dy = \frac38\cdot4 = 1.5$. [Second moment.]{.step} $\frac38\int_0^2y^4dy = \frac38\cdot\frac{32}5 = 2.4$. [Variance.]{.step} $2.4 - 2.25 = 0.15$.
+
+**(b)** [Own integral.]{.step} $\int_0^2\frac1y\cdot\frac38y^2dy = \frac38\int_0^2y\,dy = 0.75$ (not $\frac1{1.5}$).
+
+**(c)** [Linear rules.]{.step} $E(C) = 10 + 4(1.5) = 16$; $V(C) = 16(0.15) = 2.4$ (the 10 drops out of the variance).
+:::
+
+## 14. Common continuous distributions · [full section](05-final-primer.qmd#continuous)
+
+**Concept** (the table gives the formulas; you match the shape).
+
+- **Uniform$(\theta_1, \theta_2)$**: constant density. Probability = length ratio; mean = midpoint; variance $\frac{(\theta_2 - \theta_1)^2}{12}$.
+- **Exponential$(\beta)$**: mean $\beta$; $P(Y > a) = e^{-a/\beta}$; memoryless, $P(Y > a + b\mid Y > a) = P(Y > b)$.
+- **Normal**: standardize $z = \frac{y - \mu}\sigma$; WMS Table 4 gives the **right** tail. Percentile: $y = \mu + z\sigma$.
+- **Gamma** $y^{\alpha - 1}e^{-y/\beta}$ and **beta** $y^{\alpha - 1}(1 - y)^{\beta - 1}$: read $\alpha$, $\beta$ from the powers; constants $\frac1{\beta^\alpha\Gamma(\alpha)}$ and $\frac{\Gamma(\alpha + \beta)}{\Gamma(\alpha)\Gamma(\beta)}$; $\Gamma(n) = (n - 1)!$.
+
+**Example.** River depth change $Y\sim$ uniform$(-2, 2)$; budget $B = 500Y + 50$.
+
+[Step 1: range → mean.]{.step} Midpoint $\frac{-2 + 2}2 = 0$.
+
+[Step 2: range → SD.]{.step} $V = \frac{4^2}{12} = \frac43$, $SD = \frac2{\sqrt3} = 1.155$.
+
+[Step 3: linear rules.]{.step} $E[B] = 500(0) + 50 = \$50$; $SD(B) = 500(1.155) = \$577.35$. The endpoints are already used in Steps 1–2; never plug an endpoint in for $Y$.
+
+**Bank 14.2.** A battery's life is exponential with mean 5 years. (a) $P$(more than 8 years)? (b) Given it has lasted 3 years, $P$(more than 8)?
+
+::: {.callout-tip collapse="true"}
+## Solution
+**(a)** [Survival formula, $\beta = 5$.]{.step} $e^{-8/5} = 0.202$.
+
+**(b)** [Conditional.]{.step} Lasting past 8 already means past 3, so $\frac{P(Y > 8)}{P(Y > 3)} = \frac{e^{-8/5}}{e^{-3/5}} = e^{-1} = 0.368$. [Memoryless.]{.step} Same as $P(Y > 5)$: the 3 years already used don't matter.
+:::
+
+## 15. Joint probability mass functions · [full section](05-final-primer.qmd#jointpmf)
+
+**Concept.**
+
+- $p(x, y) = P(X = x, Y = y)$, shown as a two-way table. Valid: every cell ≥ 0 and the grand total is 1.
+- Any probability = add the cells in the event.
+- Drawing from groups without replacement: $p(x, y) = \frac{\binom ax\binom by\binom c{n - x - y}}{\binom{a + b + c}n}$.
+
+**Example.** Table: $p(0,0) = 0.2$, $p(1,0) = 0.3$, $p(0,1) = 0.1$, $p(1,1) = 0.4$.
+
+[Step 1: validity.]{.step} All ≥ 0; total $0.2 + 0.3 + 0.1 + 0.4 = 1$ ✓.
+
+[Step 2: list the event's cells.]{.step} $X = Y$: cells (0,0) and (1,1).
+
+[Step 3: add.]{.step} $0.2 + 0.4 = 0.6$.
+
+**Bank 15.1.** $p(x, y) = c(x + y)$ for $x\in\{0, 1\}$, $y\in\{0, 1, 2\}$. (a) $c$ and the table. (b) $P(X + Y\le2)$. (c) $F(1, 1)$.
+
+::: {.callout-tip collapse="true"}
+## Solution
+**(a)** [Total = 1.]{.step} $c(0 + 1 + 2 + 1 + 2 + 3) = 9c = 1$ → $c = \frac19$.
+
+| | $y = 0$ | $y = 1$ | $y = 2$ |
+|:---|:---:|:---:|:---:|
+| $x = 0$ | 0 | $\frac19$ | $\frac29$ |
+| $x = 1$ | $\frac19$ | $\frac29$ | $\frac39$ |
+
+**(b)** [Complement.]{.step} Only $(1, 2)$ has $x + y > 2$: $1 - \frac39 = \frac23$.
+
+**(c)** [Cells with $x\le1$, $y\le1$.]{.step} $0 + \frac19 + \frac19 + \frac29 = \frac49$.
+:::
+
+## 16. Marginal and conditional PMFs · [full section](05-final-primer.qmd#margpmf)
+
+**Concept.**
+
+- Marginal = **sum** over the other variable (a row or column total).
+- Conditional = cell ÷ the total of the row/column you're **given**: $p(x\mid y) = \frac{p(x, y)}{p_Y(y)}$. The given event goes in the denominator.
+- A conditional mean uses the conditional probabilities as weights.
+
+**Example** (same table as §15).
+
+[Step 1: marginal of $X$.]{.step} $p_X(0) = 0.2 + 0.1 = 0.3$, $p_X(1) = 0.3 + 0.4 = 0.7$.
+
+[Step 2: marginal of $Y$.]{.step} $p_Y(0) = 0.2 + 0.3 = 0.5$, $p_Y(1) = 0.5$.
+
+[Step 3: conditional.]{.step} $P(X = 1\mid Y = 1) = \frac{0.4}{0.5} = 0.8$.
+
+**Bank 16.1.** For the table in Bank 15.1: (a) both marginals; (b) $p(y\mid x = 1)$; (c) $E(Y\mid X = 1)$.
+
+::: {.callout-tip collapse="true"}
+## Solution
+**(a)** [Row sums.]{.step} $p_X(0) = \frac39$, $p_X(1) = \frac69$. [Column sums.]{.step} $p_Y(0) = \frac19$, $p_Y(1) = \frac39$, $p_Y(2) = \frac59$.
+
+**(b)** [Divide the $x = 1$ row by $\frac69$.]{.step} $\frac16, \frac26, \frac36$.
+
+**(c)** [Weight by the conditional.]{.step} $0\cdot\frac16 + 1\cdot\frac26 + 2\cdot\frac36 = \frac43$.
+:::
+
+## 17. Joint densities and their regions · [full section](05-final-primer.qmd#jointpdf)
+
+**Concept.**
+
+- Probability = double integral of $f(x, y)$ over (event ∩ support).
+- Her method: **sketch the support**, shade the event, outer variable with **constant** bounds, inner bounds = bottom curve → top curve in terms of the outer variable; **split** if an edge changes partway.
+- Constant density (joint uniform): probability = event area ÷ support area.
+
+**Example.** $f = x + y$ on the unit square; $P(X + Y < 1)$.
+
+[Step 1: sketch.]{.step} Below the line $y = 1 - x$: triangle (0,0), (1,0), (0,1).
+
+[Step 2: bounds.]{.step} $x$ from 0 to 1; $y$ from 0 to $1 - x$.
+
+[Step 3: inner.]{.step} $\int_0^{1 - x}(x + y)\,dy = x(1 - x) + \frac{(1 - x)^2}2 = \frac{1 - x^2}2$.
+
+[Step 4: outer.]{.step} $\int_0^1\frac{1 - x^2}2dx = \frac12\cdot\frac23 = \frac13$.
+
+**Bank 17.2.** $f(x, y) = 6x$ on $0 < x < y < 1$. (a) Sketch and verify. (b) $P(Y < \frac12)$. (c) $P(X + Y < 1)$.
+
+::: {.callout-tip collapse="true"}
+## Solution
+**(a)** [Sketch.]{.step} Triangle above the diagonal: (0,0), (0,1), (1,1). [Verify.]{.step} $\int_0^1\int_0^y6x\,dx\,dy = \int_0^13y^2dy = 1$ ✓.
+
+**(b)** [Cut at $y = \frac12$.]{.step} $\int_0^{1/2}3y^2dy = \frac18$.
+
+**(c)** [Sketch the event.]{.step} Below $y = 1 - x$ and above $y = x$; the lines cross at $x = \frac12$. So $x$: 0 to $\frac12$, $y$: $x$ to $1 - x$. [Inner.]{.step} $\int_x^{1 - x}6x\,dy = 6x(1 - 2x)$. [Outer.]{.step} $\int_0^{1/2}(6x - 12x^2)dx = \frac34 - \frac12 = \frac14$.
+:::
+
+## 18. Marginal densities · [full section](05-final-primer.qmd#margpdf)
+
+**Concept.**
+
+- $f_X(x) = \int f(x, y)\,dy$: integrate the **other** variable out.
+- Limits for $f_X$: a **vertical** line at $x$, from where it enters the support to where it leaves. For $f_Y$: a **horizontal** line at $y$.
+- If an edge changes as the line slides, the marginal is **piecewise**. State the support and check $\int = 1$.
+
+**Example.** Final #4: $f = \frac27xy$ on $0\le x\le2$, $\frac x2 < y < 2$. Find $f_Y$.
+
+[Step 1: horizontal line at $y$.]{.step} Enters at $x = 0$; leaves at $x = 2y$ when $y\le1$, but at the wall $x = 2$ when $y > 1$. Two pieces.
+
+[Step 2: $0\le y\le1$.]{.step} $\int_0^{2y}\frac27xy\,dx = \frac47y^3$.
+
+[Step 3: $1 < y\le2$.]{.step} $\int_0^2\frac27xy\,dx = \frac47y$.
+
+[Step 4: check.]{.step} $\frac17 + \frac67 = 1$ ✓.
+
+**Bank 18.1.** For $f(x, y) = 6x$ on $0 < x < y < 1$: find $f_X$ and $f_Y$, and name $f_X$.
+
+::: {.callout-tip collapse="true"}
+## Solution
+[$f_X$: vertical line.]{.step} $y$ from $x$ to 1: $\int_x^16x\,dy = 6x(1 - x)$ on $(0, 1)$ = beta$(2, 2)$.
+
+[$f_Y$: horizontal line.]{.step} $x$ from 0 to $y$: $\int_0^y6x\,dx = 3y^2$ on $(0, 1)$.
+
+[Check.]{.step} Both integrate to 1 ✓.
+:::
+
+## 19. Conditional densities · [full section](05-final-primer.qmd#condpdf)
+
+**Concept.**
+
+- $f(y\mid x) = \frac{f(x, y)}{f_X(x)}$, **plus its support** (the vertical slice at that $x$).
+- For a fixed value ("given $X = 0.6$"): plug it in, then integrate the conditional density over the slice.
+- For an **interval** ("given $X > 1$"): use $P(A\mid B) = \frac{P(A\cap B)}{P(B)}$ with double integrals.
+- A conditional density with no $y$ in it is **uniform** on the slice.
+
+**Example.** $f = x + y$ on the unit square; $P(Y < \frac12\mid X = 0)$.
+
+[Step 1: divide.]{.step} $f_X = x + \frac12$, so $f(y\mid x) = \frac{x + y}{x + 1/2}$ on $0\le y\le1$.
+
+[Step 2: plug in $x = 0$.]{.step} $f(y\mid0) = 2y$.
+
+[Step 3: integrate.]{.step} $\int_0^{1/2}2y\,dy = \frac14$.
+
+**Bank 19.1.** For $f(x, y) = 6x$ on $0 < x < y < 1$: (a) $f(x\mid y)$; (b) $P(X < \frac14\mid Y = \frac12)$; (c) $f(y\mid x)$ and $P(Y > \frac34\mid X = \frac12)$.
+
+::: {.callout-tip collapse="true"}
+## Solution
+**(a)** [Divide by $f_Y = 3y^2$.]{.step} $\frac{6x}{3y^2} = \frac{2x}{y^2}$, for $0 < x < y$.
+
+**(b)** [Plug in.]{.step} $f(x\mid\frac12) = 8x$ on $(0, \frac12)$. [Integrate.]{.step} $\int_0^{1/4}8x\,dx = \frac14$.
+
+**(c)** [Divide by $f_X = 6x(1 - x)$.]{.step} $\frac1{1 - x}$ on $x < y < 1$: uniform$(x, 1)$. [Length ratio at $x = \frac12$.]{.step} $\frac{1 - 3/4}{1 - 1/2} = \frac12$.
+:::
+
+## 20. Independence · [full section](05-final-primer.qmd#indep)
+
+**Concept.**
+
+- Independent ⇔ joint = product of the marginals, everywhere.
+- To show **dependent**: one failing cell or point is enough.
+- Continuous shortcut: independent ⇔ $f = g(x)h(y)$ **and** a rectangular support (constant bounds). **Bounds that depend on the other variable ⇒ dependent**, whatever the formula.
+
+**Example** (same table as §15). [One cell.]{.step} $p(0,0) = 0.2$. [Its margins.]{.step} $0.3(0.5) = 0.15$. [Compare.]{.step} $0.2\ne0.15$ → dependent.
+
+**Bank 20.1.** Independent? (a) $6xy^2$ on the unit square. (b) $6x$ on $0 < x < y < 1$. (c) The table in Bank 15.1.
+
+::: {.callout-tip collapse="true"}
+## Solution
+**(a)** [Support.]{.step} Square ✓. [Formula.]{.step} $(2x)(3y^2)$ ✓. → **Independent.**
+
+**(b)** [Support.]{.step} $x < y$ is not a rectangle → **dependent** (check: $6x(1 - x)\cdot3y^2\ne6x$).
+
+**(c)** [One cell.]{.step} $p(0, 0) = 0$ but $\frac39\cdot\frac19\ne0$ → **dependent**.
+:::
+
+## 21. Expected values with two variables · [full section](05-final-primer.qmd#ef)
+
+**Concept.**
+
+- $E[g(X, Y)] = \sum\sum g\,p$ or $\iint g\,f$ over the support.
+- $E[X]$ alone: use the **marginal** (one integral). $E[XY]$: needs the joint.
+- $E[X + Y] = E[X] + E[Y]$ **always**. $E[XY] = E[X]E[Y]$ **only if independent**.
+
+**Example** (same table as §15).
+
+[Step 1: means from the margins.]{.step} $E[X] = 0.7$, $E[Y] = 0.5$.
+
+[Step 2: linearity.]{.step} $E[X + Y] = 1.2$.
+
+[Step 3: $E[XY]$ from the joint.]{.step} Only (1,1) has $xy\ne0$: $1\cdot1\cdot0.4 = 0.4$.
+
+**Bank 21.1.** For $f(x, y) = 6x$ on $0 < x < y < 1$: $E(X)$, $E(Y)$, $E(XY)$, $E(Y - X)$.
+
+::: {.callout-tip collapse="true"}
+## Solution
+[$E(X)$ from $f_X = 6x(1 - x)$.]{.step} $6(\frac13 - \frac14) = \frac12$.
+
+[$E(Y)$ from $f_Y = 3y^2$.]{.step} $\int_0^13y^3dy = \frac34$.
+
+[$E(XY)$ from the joint.]{.step} Inner $\int_0^y6x^2y\,dx = 2y^4$; outer $\int_0^12y^4dy = \frac25$.
+
+[$E(Y - X)$ by linearity.]{.step} $\frac34 - \frac12 = \frac14$.
+:::
+
+## 22. Covariance and correlation · [full section](05-final-primer.qmd#cov)
+
+**Concept.**
+
+- $\operatorname{Cov}(X, Y) = E[XY] - E[X]E[Y]$; $\rho = \frac{\operatorname{Cov}}{\sigma_X\sigma_Y}$, between −1 and 1.
+- Independent ⇒ Cov = 0 (but Cov = 0 does **not** prove independence).
+- $V(aX + bY) = a^2V(X) + b^2V(Y) + 2ab\operatorname{Cov}(X, Y)$; watch the signs.
+
+**Example** (same table as §15).
+
+[Step 1: covariance.]{.step} $0.4 - 0.7(0.5) = 0.05$.
+
+[Step 2: variances.]{.step} Values are 0/1, so $E[X^2] = E[X]$: $V(X) = 0.7 - 0.49 = 0.21$; $V(Y) = 0.25$.
+
+[Step 3: correlation.]{.step} $\frac{0.05}{\sqrt{0.21}\sqrt{0.25}} = 0.218$.
+
+**Bank 22.1.** For $f(x, y) = 6x$ on $0 < x < y < 1$ (use Bank 21.1): (a) Cov; (b) correlation; (c) $V(X + Y)$.
+
+::: {.callout-tip collapse="true"}
+## Solution
+**(a)** [Reuse 21.1.]{.step} $\frac25 - \frac12\cdot\frac34 = \frac1{40} = 0.025$.
+
+**(b)** [Second moments.]{.step} $E(X^2) = 6(\frac14 - \frac15) = \frac3{10}$; $E(Y^2) = \frac35$. [Variances.]{.step} $V(X) = \frac1{20}$, $V(Y) = \frac3{80}$. [Correlation.]{.step} $\frac{0.025}{\sqrt{0.05\cdot0.0375}} = 0.577$.
+
+**(c)** [Sum rule.]{.step} $\frac1{20} + \frac3{80} + 2\cdot\frac1{40} = \frac{11}{80} = 0.1375$.
+:::
+
+::: {.callout-important}
+## Last five minutes
+1. Name the distribution **with every parameter**. 2. Sketch the support before any double integral. 3. CDF: four pieces, right piece = 1. 4. Variance ignores added constants; means don't. 5. Conditional: the **given** total goes in the denominator.
+:::

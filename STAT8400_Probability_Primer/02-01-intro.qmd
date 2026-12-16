@@ -1,0 +1,158 @@
+# 2.1–2.2 What Is Probability?
+
+```{r}
+#| include: false
+source("_common.R")
+```
+
+Before we can calculate anything, we need to agree on what a probability *is*. This section gives three answers (they turn out to be complementary, not competing) and then explains why statisticians cannot do without a rigorous theory of probability.
+
+## Random events
+
+Informally, **probability is a measure of one's belief in the occurrence of a future event.** The word *belief* is deliberate: we usually do not *know* whether an event will happen, because its outcome has inherent randomness.
+
+::: {.defn}
+[Random (stochastic) events]{.box-title}
+
+Events that cannot be predicted with certainty are called **random** or **stochastic**. Although a single outcome is unpredictable, the *relative frequency* with which a random event occurs in a long series of trials is often remarkably stable.
+:::
+
+Some random events we might want to assign a probability to:
+
+- getting more than 2 inches of rain tomorrow;
+- waiting less than 10 minutes at Wawa for a hoagie;
+- getting heads on a coin flip;
+- at least one mother receiving the correct baby when four babies are returned at random (the *random babies* activity, which we solve exactly in [§2.5](02-05-sample-point.qmd)).
+
+When we run experiments, we expect outcomes to vary, and we adopt **probabilistic models** to describe that variation.
+
+## Three ways to assign probabilities
+
+### 1. The subjective approach
+
+The probability of an event is a personal degree of belief, based on prior experience, subject-matter knowledge, or gut feeling. In class, everyone guessed the probability that at least one mother receives her own baby, and the guesses differed.
+
+::: {.defn}
+[Subjective probability]{.box-title}
+
+A **subjective probability** is one that may vary depending on the person performing the evaluation.
+:::
+
+Subjective probabilities are not necessarily *scientific*. Intuition is sometimes right and sometimes badly wrong, and many events sit in a grey zone where intuition alone cannot decide (we will see one in a moment).
+
+### 2. The relative-frequency approach
+
+Repeat the experiment $n$ times under identical conditions and count how often the event $A$ occurs, say $n_A$ times. Then
+
+$$
+P(A) \approx \frac{n_A}{n}.
+$$
+
+The approximation improves as $n$ grows. Here is a simulated version of the class demonstration: 10,000 flips of a fair coin, tracking the running proportion of heads.
+
+```{r}
+#| label: f-relfreq
+#| fig-cap: "The running relative frequency of heads settles near 0.5 as the number of flips grows."
+set.seed(8400)
+flips <- rbinom(10000, 1, 0.5)
+d <- data.frame(n = seq_along(flips), rf = cumsum(flips) / seq_along(flips))
+ggplot(d, aes(n, rf)) +
+  geom_hline(yintercept = 0.5, linetype = "dashed", colour = grey) +
+  geom_line(colour = ink, linewidth = 0.6) +
+  scale_y_continuous(limits = c(0, 1)) +
+  labs(x = "Number of flips", y = "Relative frequency of heads")
+```
+
+After 10,000 flips the relative frequency is `r round(tail(d$rf, 1), 4)` (in class it was 0.5007). The early part of the path swings wildly; the long-run behaviour is stable. That stability is what lets us **interpret probability as the proportion of times an event occurs in the long run.**
+
+The approach has a practical limitation: it requires observing the event (and its non-occurrence) repeatedly under identical conditions, which is often impossible. Nobody can rerun tomorrow's weather 10,000 times. Simulation lets us do it on a computer, *provided we already have a model*.
+
+### 3. The axiomatic (model-based) approach
+
+This is the approach of this course. Probability is defined mathematically, using set theory and three axioms ([§2.4](02-04-model.qmd)). The axioms are chosen so that the resulting probabilities **agree with long-run relative frequencies**, so the second and third approaches fit together: the axioms tell us how to *compute* probabilities, and relative frequency tells us how to *interpret* them.
+
+::: {.keyidea}
+[Key idea]{.box-title}
+
+The three approaches work together. Subjective judgement suggests models, the axioms let us compute with them rigorously, and relative frequency (or simulation) lets us check the results against reality.
+:::
+
+## 2.2 Probability and inference
+
+Why does a *statistics* course begin with probability? Recall the objective of statistics:
+
+> to make an **inference** about a population based on information contained in a sample from that population, and to provide an associated measure of **goodness** for the inference.
+
+Probability *is* that measure of goodness. Whenever we draw a conclusion from data, it is our responsibility as statisticians to report how uncertain that conclusion is.
+
+### The gambler and the (possibly) balanced die
+
+A gambler wants to know whether a six-sided die is balanced.
+
+1. **Hypothesis:** the die is balanced, so each face has probability $1/6$.
+2. **Data:** ten rolls, all of them 1s.
+3. **Decision:** he rejects the hypothesis. Ten 1s is not *impossible* for a balanced die, but he judges it *improbable*.
+
+His judgement was intuitive, but we can make it exact. (You'll learn the tools in §2.6 and §3.4; for now just look at the numbers.) If the die is balanced, the rolls are independent and
+
+$$
+P(\text{ten 1s in ten rolls}) = \left(\tfrac16\right)^{10} \approx 1.65 \times 10^{-8},
+$$
+
+about 1 chance in 60 million. Rejecting the hypothesis is clearly sensible.
+
+Now suppose he had observed **five** 1s mixed with other numbers. Is that improbable? Intuition struggles here. The exact answer:
+
+```{r}
+#| echo: true
+dbinom(5, size = 10, prob = 1/6)        # exactly five 1s
+1 - pbinom(4, size = 10, prob = 1/6)    # five or more 1s
+dbinom(4, size = 10, prob = 1/6)        # exactly four 1s
+```
+
+Five or more 1s happens about 1.5% of the time with a fair die; exactly four happens about 5% of the time. These are in the "grey area" where a decision really does depend on the numbers.
+
+::: {.keyidea}
+[Why we need a theory]{.box-title}
+
+We need a rigorous way to compute the probability of an observed outcome *assuming our hypothesized model is correct*. If that probability is tiny, the data contradict the model. This logic, developed fully in later courses, is the foundation of hypothesis testing.
+:::
+
+A second warning about intuition: in a room of 20 people, most people guess that a shared birthday is very unlikely. In fact the probability exceeds 0.41 (WMS Example 2.18; we prove it in [§2.6](02-06-counting.qmd)).
+
+## Practice problems
+
+These short problems check the ideas of this section (the textbook has no exercises for §2.1–2.2).
+
+**1.** For each statement, say which approach to probability (subjective, relative frequency, axiomatic) it reflects.
+
+(a) "I think there's a 70% chance my sister calls this weekend."
+(b) "In 5,000 simulated games, team A won 3,110 times, so P(A wins) ≈ 0.62."
+(c) "A fair die has 6 equally likely faces, so P(even) = 3/6."
+
+::: {.callout-tip collapse="true"}
+## Solution
+(a) **Subjective:** a personal degree of belief. (b) **Relative frequency:** $3110/5000 = 0.622$, a long-run proportion from repeated (simulated) trials. (c) **Axiomatic/model-based:** a model (equally likely faces) plus the rules of probability.
+:::
+
+**2.** A coin is flipped 20 times and lands heads 14 times. Is $14/20 = 0.7$ the probability of heads?
+
+::: {.callout-tip collapse="true"}
+## Solution
+No. $0.7$ is a *relative frequency* from a short series, which only approximates $P(H)$. The relative-frequency definition is a statement about the long run ($n\to\infty$); with only 20 flips, a fair coin can easily produce 14 heads (probability of 14 or more heads ≈ 0.058). More flips would be needed before $n_H/n$ settles.
+:::
+
+**3.** Explain, in one or two sentences, why the gambler's reasoning is an example of *statistical inference*.
+
+::: {.callout-tip collapse="true"}
+## Solution
+He uses a **sample** (ten rolls) to draw a conclusion about a **population** (the infinitely many rolls the die could produce), and bases the conclusion on the **probability** of what he observed under a hypothesized model. That is precisely inference with a measure of goodness.
+:::
+
+## Further practice
+
+::: {.further}
+1. Simulate 1,000 rolls of a fair die (in R: `sample(1:6, 1000, replace = TRUE)`) and compute the relative frequency of each face. How close are they to $1/6 \approx 0.167$?
+2. Repeat the coin simulation above with 100 flips several times. How much does the final relative frequency vary from run to run? What happens with 100,000 flips?
+3. Read WMS §1.4 ("How Inferences Are Made") for the textbook's longer version of the inference story.
+:::

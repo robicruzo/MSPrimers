@@ -1,0 +1,298 @@
+# 2.4 A Probabilistic Model for an Experiment: The Discrete Case
+
+```{r}
+#| include: false
+source("_common.R")
+```
+
+This is where probability becomes mathematics. We name the pieces of an experiment, then define probability by three axioms, and derive the first laws from them. Everything in the rest of the course is built on this section.
+
+## The vocabulary of experiments
+
+::: {.defn}
+[Definitions 2.1–2.5]{.box-title}
+
+- An **experiment** is the process by which an observation is made.
+- The outcomes of an experiment are called **events**, denoted by capital letters $A, B, E, \dots$
+- A **simple event** is an event that cannot be decomposed. Each simple event corresponds to one and only one **sample point**. We write $E_1, E_2, \dots$ for simple events.
+- A **compound event** is a collection of simple events (it can happen in more than one distinct way).
+- The **sample space** $S$ is the set of all possible sample points.
+- A **discrete sample space** contains either a *finite* or a *countably infinite* number of distinct sample points.
+- An **event** in a discrete sample space $S$ is a collection of sample points, that is, **any subset of $S$**.
+:::
+
+*Countably infinite* means the points can be listed $E_0, E_1, E_2, \dots$ in one-to-one correspondence with the integers. Counting bacteria in a food sample gives $S = \{E_0, E_1, E_2, \dots\}$, where $E_i$ = "exactly $i$ bacteria": infinitely many points, but countable, so still discrete. A measurement such as blood-glucose level takes values in an interval of real numbers, which is *uncountable*. Those continuous sample spaces wait until Chapter 4.
+
+::: {.example}
+[Example 1 · Worksheet p. 9: rolling a fair six-sided die once]{.box-title}
+
+Fill in the experiment, a simple event, and the sample space, then list the sample points in each event and say which events are compound.
+
+[Solution]{.solution-label}
+
+- **Experiment:** roll the die once and observe the number on the upper face.
+- **Simple event:** observing one particular face, e.g. $E_3$ = "observe a 3".
+- **Sample space:** $S = \{1, 2, 3, 4, 5, 6\}$ (or $\{E_1,\dots,E_6\}$).
+
+| Event | Description | Sample points |
+|:---|:---|:---|
+| $E_1$ | roll a 1 | $\{1\}$ |
+| $A$ | roll an even number | $\{2, 4, 6\}$ |
+| $B$ | roll an odd number | $\{1, 3, 5\}$ |
+| $C$ | roll a number higher than 4 | $\{5, 6\}$ |
+
+$E_1$ is simple; $A$, $B$, $C$ are **compound** because each can occur in more than one way. Note that $A$ and $B$ are complements, and $C$ overlaps both ($C\cap A=\{6\}$, $C\cap B = \{5\}$).
+:::
+
+```{r}
+#| label: f-die-events
+#| fig-cap: "Sample points of a die roll with events A (even), B (odd) and C (greater than 4). Every sample point lies in exactly one of A or B; C cuts across them."
+#| fig-asp: 0.42
+#| out-width: "70%"
+pts <- data.frame(x = 1:6, y = 0, lab = 1:6)
+ggplot(pts) +
+  annotate("rect", xmin = 0.3, xmax = 6.7, ymin = -1.3, ymax = 1.3, fill = NA, colour = "grey30") +
+  annotate("rect", xmin = 4.55, xmax = 6.45, ymin = -0.55, ymax = 0.55, fill = gold, alpha = 0.18, colour = gold) +
+  geom_point(aes(x, y, colour = ifelse(x %% 2 == 0, "A (even)", "B (odd)")), size = 9) +
+  geom_text(aes(x, y, label = lab), colour = "white", family = "serif", fontface = "bold", size = 5) +
+  annotate("text", x = 5.5, y = 0.85, label = "C", family = "serif", fontface = "italic", size = 5, colour = gold) +
+  annotate("text", x = 6.5, y = 1.05, label = "S", family = "serif", fontface = "italic", size = 5) +
+  scale_colour_manual(values = c("A (even)" = ink, "B (odd)" = rust), name = NULL) +
+  coord_fixed(ylim = c(-1.3, 1.3)) + theme_void(base_family = "serif") +
+  theme(legend.position = "bottom")
+```
+
+## The axiomatic definition of probability
+
+Where do the axioms come from? From the relative-frequency idea. Any sensible relative frequency is (1) never negative, (2) equal to 1 for the whole sample space, since *some* outcome always occurs, and (3) additive over events that cannot happen together: if a die shows a 1 on 1/6 of rolls and a 2 on 1/6 of rolls, it shows "1 or 2" on 1/6 + 1/6 = 1/3 of rolls. The axioms simply demand these three properties.
+
+::: {.defn}
+[Definition 2.6 · Probability]{.box-title}
+
+Suppose $S$ is a sample space associated with an experiment. To every event $A$ in $S$ we assign a number $P(A)$, called the **probability of $A$**, so that:
+
+1. **Axiom 1:** $P(A) \ge 0$.
+2. **Axiom 2:** $P(S) = 1$.
+3. **Axiom 3:** if $A_1, A_2, A_3, \dots$ are pairwise mutually exclusive ($A_i \cap A_j = \varnothing$ for $i \ne j$), then
+$$P(A_1\cup A_2 \cup \cdots \cup A_k) = P(A_1) + P(A_2) + \cdots + P(A_k) = \sum_{i=1}^{k} P(A_i)$$
+for every positive integer $k$, and also for a countably infinite sequence:
+$$P(A_1\cup A_2 \cup A_3\cup \cdots) = \sum_{i=1}^{\infty} P(A_i).$$
+:::
+
+::: {.callout-warning}
+## A notation slip to watch for
+In Axiom 3 the probabilities are **added**: $P(A_1)+P(A_2)+\cdots$. Writing "$P(A_1)\cup P(A_2)$" mixes up the two worlds: $\cup$ combines *sets*, $+$ combines *numbers*, and $P(A_i)$ is a number.
+:::
+
+Notice what the definition does **not** do: it does not tell you *which* numbers to assign. It only says what any assignment must satisfy. The assignment has to be chosen to match reality.
+
+::: {.example}
+[Example 2 · Worksheet p. 10]{.box-title}
+
+A coin produced 800 heads in 1000 tosses. Consider one more toss. What probabilities should we assign to the two simple events?
+
+[Solution]{.solution-label}
+
+The axioms allow **any** two nonnegative numbers adding to 1, so $P(H) = P(T) = 1/2$ is legal. But it ignores the evidence. Matching the observed relative frequency, a more reasonable assignment is
+
+$$P(H) = \tfrac{800}{1000} = 0.8, \qquad P(T) = 0.2.$$
+
+Both assignments satisfy the axioms; only one is consistent with reality.
+:::
+
+### Equally likely outcomes
+
+For a discrete sample space it suffices to assign a probability to each **simple event**: Axiom 3 then gives the probability of any compound event by adding. The most common special case:
+
+::: {.thm}
+[Equiprobable sample points]{.box-title}
+
+If a sample space $S$ contains $N$ equiprobable sample points and an event $A$ contains exactly $n_A$ of them, then
+$$P(A) = \frac{n_A}{N}.$$
+:::
+
+*Random selection* means exactly this: each outcome is equally likely.
+
+::: {.example}
+[Example 3 · Worksheet p. 11: the fair die again]{.box-title}
+
+What is a reasonable probability for each sample point? Confirm that Axioms 1 and 2 hold.
+
+[Solution]{.solution-label}
+
+A fair die makes the six faces equally likely, so $P(E_i) = 1/6$ for $i = 1, \dots, 6$.
+
+- **Axiom 1:** each $P(E_i) = 1/6 \ge 0$. ✓
+- **Axiom 2:** the simple events are mutually exclusive and their union is $S$, so by Axiom 3,
+$$P(S) = P(E_1\cup\cdots\cup E_6) = \tfrac16 + \cdots + \tfrac16 = 1. \;✓$$
+
+Now any event follows by addition, e.g. $P(A) = P(\text{even}) = P(E_2)+P(E_4)+P(E_6) = 3/6 = 1/2$, and $P(C) = P(\{5,6\}) = 2/6 = 1/3$.
+:::
+
+## The first laws of probability
+
+Everything below is *derived* from the three axioms. The proofs are short, and seeing them once makes the laws impossible to forget.
+
+::: {.thm}
+[Theorem 2.6 · Additive Law of Probability]{.box-title}
+
+For any two events $A$ and $B$,
+$$P(A\cup B) = P(A) + P(B) - P(A\cap B).$$
+**Special case:** if $A$ and $B$ are mutually exclusive, $P(A\cap B) = 0$ and $P(A\cup B) = P(A) + P(B)$.
+:::
+
+**Why subtract?** Adding $P(A)$ and $P(B)$ counts the overlap $A\cap B$ twice; we must avoid double counting by removing one copy.
+
+**Proof.** Split each set into mutually exclusive pieces. $A\cup B = A \cup (\bar A\cap B)$, where $A$ and $\bar A\cap B$ are disjoint, so by Axiom 3
+$$P(A\cup B) = P(A) + P(\bar A\cap B).$$
+Also $B = (A\cap B)\cup(\bar A\cap B)$, again disjoint, so $P(B) = P(A\cap B) + P(\bar A\cap B)$, i.e. $P(\bar A\cap B) = P(B) - P(A\cap B)$. Substitute into the first line. $\blacksquare$
+
+The same idea for three events (inclusion–exclusion):
+$$P(A\cup B\cup C) = P(A)+P(B)+P(C) - P(A\cap B) - P(A\cap C) - P(B\cap C) + P(A\cap B\cap C).$$
+
+::: {.thm}
+[Theorem 2.7 · Complement Law]{.box-title}
+
+If $A$ is an event, then
+$$P(A) = 1 - P(\bar A).$$
+:::
+
+**Proof.** $S = A\cup\bar A$ with $A$ and $\bar A$ disjoint, so $1 = P(S) = P(A) + P(\bar A)$ by Axioms 2 and 3. $\blacksquare$
+
+This innocent identity is one of the most useful tools in the subject: whenever an event is phrased as "**at least one**", its complement "**none**" is usually far easier.
+
+::: {.thm}
+[Other useful laws · Worksheet p. 12]{.box-title}
+
+- $P(\varnothing) = 0$.
+- If $A\subset B$, then $P(A) \le P(B)$.
+- Consequently $0 \le P(A) \le 1$ for every event $A$.
+:::
+
+**Proofs.** (1) $\varnothing$ is the complement of $S$, so $P(\varnothing) = 1 - P(S) = 0$. (2) If $A\subset B$ then $B = A\cup(\bar A\cap B)$ with disjoint pieces, so $P(B) = P(A) + P(\bar A\cap B) \ge P(A)$ by Axiom 1. (3) Apply (2) with $B = S$. $\blacksquare$
+
+::: {.example}
+[Example 4 · WMS Example 2.1]{.box-title}
+
+Five seemingly identical computer terminals are available; unknown to the manufacturer, two are defective. An order for two is filled by selecting two of the five at random. Find the probability that both terminals shipped are nondefective.
+
+[Solution]{.solution-label}
+
+[Step 1. Sample points.]{.step} Label the defectives $D_1, D_2$ and the good ones $G_1, G_2, G_3$. A sample point is an unordered pair:
+
+$$
+\begin{aligned}
+&E_1=\{D_1,D_2\},\; E_2=\{D_1,G_1\},\; E_3=\{D_1,G_2\},\; E_4=\{D_1,G_3\},\; E_5=\{D_2,G_1\},\\
+&E_6=\{D_2,G_2\},\; E_7=\{D_2,G_3\},\; E_8=\{G_1,G_2\},\; E_9=\{G_1,G_3\},\; E_{10}=\{G_2,G_3\}.
+\end{aligned}
+$$
+
+[Step 2. Assign probabilities.]{.step} Random selection makes all 10 pairs equally likely: $P(E_i) = 1/10$.
+
+[Step 3. The event.]{.step} $A$ = both nondefective $= \{E_8, E_9, E_{10}\}$.
+
+[Step 4. Add.]{.step} $P(A) = 3/10 =$ [0.3]{.answer}.
+:::
+
+::: {.example}
+[Example 5 · applying the laws]{.box-title}
+
+Suppose $P(A) = 0.5$, $P(B) = 0.3$, $P(A\cap B) = 0.1$. Find $P(A\cup B)$, $P(\bar A)$, $P(\bar A\cap\bar B)$, and $P(A\cap\bar B)$.
+
+[Solution]{.solution-label}
+
+- Additive law: $P(A\cup B) = 0.5 + 0.3 - 0.1 = 0.7$.
+- Complement law: $P(\bar A) = 1 - 0.5 = 0.5$.
+- DeMorgan, then complement: $P(\bar A\cap\bar B) = P(\overline{A\cup B}) = 1 - 0.7 = 0.3$.
+- Split $A$ into $A\cap B$ and $A\cap\bar B$: $P(A\cap\bar B) = P(A) - P(A\cap B) = 0.5 - 0.1 = 0.4$.
+
+A quick sanity check: the four disjoint regions of the Venn diagram have probabilities $0.1$ (both), $0.4$ ($A$ only), $0.2$ ($B$ only), $0.3$ (neither), which sum to 1. ✓
+:::
+
+## Practice problems
+
+**WMS 2.10.** The proportions of blood phenotypes A, B, AB, O among U.S. Caucasians are about .41, .10, .04, .45. One person is chosen at random. (a) List $S$. (b) Assign probabilities to the simple events. (c) Find P(type A or type AB).
+
+::: {.callout-tip collapse="true"}
+## Solution
+(a) $S = \{A, B, AB, O\}$. (b) $P(A)=.41$, $P(B)=.10$, $P(AB)=.04$, $P(O)=.45$; they are nonnegative and sum to 1, so the axioms hold. (c) The simple events are disjoint, so $P(A\cup AB) = .41 + .04 = .45$.
+:::
+
+**WMS 2.11.** A sample space has five simple events. (a) If $P(E_1)=P(E_2)=.15$, $P(E_3)=.4$ and $P(E_4)=2P(E_5)$, find $P(E_4)$ and $P(E_5)$. (b) If $P(E_1)=3P(E_2)=.3$ and the remaining simple events are equally likely, find their probabilities.
+
+::: {.callout-tip collapse="true"}
+## Solution
+(a) The five probabilities must sum to 1: $.15 + .15 + .4 + 2P(E_5) + P(E_5) = 1$, so $3P(E_5) = .3$, giving $P(E_5) = .1$ and $P(E_4) = .2$.
+
+(b) $P(E_1) = .3$ and $P(E_2) = .1$, leaving $1 - .4 = .6$ to split equally among $E_3, E_4, E_5$: each has probability $.2$.
+:::
+
+**WMS 2.14.** Adults are classified by whether they need reading glasses and whether they use them:
+
+| Needs glasses | Uses: yes | Uses: no |
+|:---|:---:|:---:|
+| Yes | .44 | .14 |
+| No | .02 | .40 |
+
+Find the probability that a randomly chosen adult (a) needs glasses; (b) needs glasses but does not use them; (c) uses glasses whether needed or not.
+
+::: {.callout-tip collapse="true"}
+## Solution
+The four cells are disjoint simple events, so we add cells. (a) Needs: $.44 + .14 = .58$. (b) Needs and doesn't use: $.14$ (a single cell). (c) Uses: $.44 + .02 = .46$.
+:::
+
+**WMS 2.15.** An oil firm hits oil or gas on 10% of drillings and drills two wells. Three of the four simple-event probabilities are $P(\text{hit, hit}) = .01$, $P(\text{miss, hit})=.09$, $P(\text{miss, miss})=.81$. Find the probability of (a) a hit on the first drilling and a miss on the second; (b) at least one hit.
+
+::: {.callout-tip collapse="true"}
+## Solution
+(a) The four probabilities sum to 1, so $P(\text{hit, miss}) = 1 - .01 - .09 - .81 = .09$.
+(b) "At least one hit" = everything except (miss, miss): $1 - .81 = .19$ by the complement law. (Directly: $.01 + .09 + .09 = .19$.)
+:::
+
+**WMS 2.17.** Hydraulic landing assemblies: 8% have defects in shafts only, 6% in bushings only, and 2% in both. For a randomly chosen assembly, find the probability of (a) a bushing defect; (b) a shaft or bushing defect; (c) exactly one type of defect; (d) neither.
+
+::: {.callout-tip collapse="true"}
+## Solution
+Draw the Venn diagram: $S$ (shaft) only $= .08$, $B$ (bushing) only $= .06$, both $= .02$.
+
+(a) $P(B) = .06 + .02 = .08$.
+(b) $P(S\cup B) = .08 + .06 + .02 = .16$.
+(c) Exactly one: $.08 + .06 = .14$.
+(d) Neither: $1 - .16 = .84$.
+
+Watch the wording: "8% have defects in shafts *only*" is a single Venn region, not $P(S)$. Here $P(S) = .10$.
+:::
+
+**WMS 2.19.** Paper is ordered from one of three vendors on each of two days; $(V_2, V_3)$ means $V_2$ gets day 1 and $V_3$ day 2. Vendors are chosen at random each day. Let $A$ = the same vendor gets both orders, $B$ = $V_2$ gets at least one order. Find $P(A)$, $P(B)$, $P(A\cup B)$, $P(A\cap B)$.
+
+::: {.callout-tip collapse="true"}
+## Solution
+By the $mn$ rule there are $3\times3 = 9$ ordered pairs, each with probability $1/9$.
+
+- $A = \{(V_1,V_1),(V_2,V_2),(V_3,V_3)\}$, so $P(A) = 3/9 = 1/3$.
+- $B = \{(V_2,V_1),(V_2,V_2),(V_2,V_3),(V_1,V_2),(V_3,V_2)\}$, so $P(B) = 5/9$.
+- $A\cap B = \{(V_2,V_2)\}$, so $P(A\cap B) = 1/9$.
+- $P(A\cup B) = 3/9 + 5/9 - 1/9 = 7/9$ (additive law; or count the 7 points).
+:::
+
+## Further practice
+
+::: {.further}
+1. **WMS 2.9.** List the sample space for recording a person's blood type (A, B, AB, O) and Rh factor (+/−).
+2. **WMS 2.12.** A car at an intersection turns right, turns left, or goes straight. List $S$ and find P(the car turns) if all outcomes are equally likely.
+3. **WMS 2.16.** Of blood donors, 1 in 3 are O+, 1 in 15 are O−, 1 in 3 are A+, 1 in 16 are A−. Find P(O+), P(type O), P(type A), P(neither A nor O).
+4. **WMS 2.18.** Two balanced coins are tossed. With $A$ = exactly one head and $B$ = at least one head, find $P(A)$, $P(B)$, $P(A\cap B)$, $P(A\cup B)$, $P(\bar A\cup B)$.
+5. **WMS 2.20.** The curtain game (a version of Monty Hall). Should the contestant stay or switch?
+6. **WMS 2.23–2.24.** If $B\subset A$, explain why $P(B)\le P(A)$ is "obvious", then prove it from the axioms.
+7. **WMS 2.159.** Show that $P(\varnothing) = 0$ follows from the axioms.
+
+::: {.callout-note collapse="true"}
+## Answers
+1. $S = \{A^+, B^+, AB^+, O^+, A^-, B^-, AB^-, O^-\}$ (8 points).
+2. $S = \{R, L, \text{Straight}\}$; P(turns) $= 2/3$.
+3. $1/3$; $1/3 + 1/15 = 2/5$; $1/3 + 1/16 = 19/48 \approx .396$; $1 - 2/5 - 19/48 = 49/240 \approx .204$.
+4. $1/2,\ 3/4,\ 1/2,\ 3/4,\ 1$.
+5. Staying wins with probability $1/3$, switching with probability $2/3$, so **switch** (see also the Monty Hall problem in §2.10).
+6–7. See the proofs of the "other useful laws" above.
+:::
+:::

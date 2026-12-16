@@ -1,0 +1,1513 @@
+---
+reference-location: margin
+---
+
+# Final Exam Question Bank {.unnumbered}
+
+```{r}
+#| include: false
+source("_common.R")
+```
+
+::: {.callout-note}
+## How to use this page
+This bank follows the **final exam information sheet** section by section:
+
+- **Multiple choice.** Every hypothesis test and every confidence interval in the course is the right answer to at least one "pick the procedure" question. There are also questions on Chapters 1–2 and Chapters 3–4.
+- **Short answer.** Each of the five short-answer types (ANOVA, linear regression, another hypothesis test, another confidence interval, a sample size) is covered from every angle the information sheet lists: every test, every interval, every sample-size formula, and every way an ANOVA or regression question can be asked.
+
+Each question has a margin note starting with [Cheatsheet]{.cs}, pointing to the cheat-sheet section (and page) with the steps you need. **Solutions are folded right under each question:** try the question first, then click to check. Solutions follow Dr. Roth's format (Steps 0–5 for tests, Steps 1–3 for intervals) and her table conventions (cumulative z-table; closest smaller df row on the t-table; $z_{0.01} = 2.33$, $z_{0.02} = 2.05$).
+:::
+
+| Part | What's in it | Questions |
+|:---|:---|:---:|
+| [A. Pick the hypothesis test](#mc-test) | all 13 tests | 14 |
+| [B. Pick the confidence interval](#mc-ci) | all 7 intervals | 8 |
+| [C. Chapters 1–2](#mc-ch12) | data, sampling, bias, experiments | 7 |
+| [D. Chapters 3–4](#mc-ch34) | summaries, graphs, probability, distributions | 10 |
+| [E. ANOVA](#sa-anova) | full tests, partial tables, R output, assumptions, appropriateness, concepts | 8 |
+| [F. Linear regression](#sa-slr) | full analysis, interpretation, residuals, plots, R output | 7 |
+| [G. Other hypothesis tests](#sa-test) | every test, both 4a and 4b, power | 14 |
+| [H. Other confidence intervals](#sa-ci) | every interval | 10 |
+| [I. Sample size](#sa-n) | every formula | 10 |
+
+## A. Multiple choice: pick the hypothesis test {#mc-test}
+
+For each question, choose the **most appropriate hypothesis test**.^[[Cheatsheet]{.cs} §3, p. 1 (five-question recipe and keyword table); §42, p. 4 (wording → setup); §46, p. 5 (MC keywords).]
+
+::: {.exam}
+[A1]{.box-title}
+
+A cereal company's filling machine has a standard deviation of 4 g, known from the manufacturer's specifications. An engineer weighs 25 randomly selected boxes to see whether the mean fill differs from the 500 g on the label.^[[Cheatsheet]{.cs} §3, p. 1; §16–17, p. 2.]
+
+(a) one-sample t-test for a mean (b) one-sample z-test for a mean (c) paired t-test (d) chi-square goodness-of-fit test
+:::
+
+::: {.callout-tip collapse="true"}
+## Solution
+**(b) one-sample z-test for a mean.** One group, a mean, and $\sigma$ is **known** ("from the manufacturer"). With $\sigma$ known we use z, not t.
+:::
+
+::: {.exam}
+[A2]{.box-title}
+
+A tire maker claims its tires last **at least** 60,000 miles on average. A consumer group tests 12 randomly chosen tires. Tread life is approximately normal; the population standard deviation is unknown. Is the mean below the claim?^[[Cheatsheet]{.cs} §3, p. 1; §19, p. 2.]
+
+(a) one-sample z-test for a mean (b) one-sample t-test for a mean (c) two-sample t-test (d) chi-square test for one variance
+:::
+
+::: {.callout-tip collapse="true"}
+## Solution
+**(b) one-sample t-test.** One group, a mean, $\sigma$ unknown, small $n$ from a normal population → t with $df = 11$ ($H_0: \mu\ge60000$, $H_a: \mu<60000$).
+:::
+
+::: {.exam}
+[A3]{.box-title}
+
+Fifteen runners each run the same 5 km course once in their old shoes and once in a new model. Did the new shoes lower the mean time?^[[Cheatsheet]{.cs} §3, p. 1; §21, p. 2.]
+
+(a) two-sample t-test (b) one-way ANOVA (c) paired t-test (d) two-proportion z-test
+:::
+
+::: {.callout-tip collapse="true"}
+## Solution
+**(c) paired t-test.** The **same runners** are measured twice, so the two sets of times are not independent. Use the differences $d$ = old − new and a one-sample t on the $d$'s.
+:::
+
+::: {.exam}
+[A4]{.box-title}
+
+A hospital administrator takes a random sample of 40 nurses at Hospital A and an independent random sample of 35 nurses at Hospital B, and records each nurse's weekly overtime hours. Do the mean overtime hours differ?^[[Cheatsheet]{.cs} §3, p. 1; §20, p. 2.]
+
+(a) paired t-test (b) two-sample t-test (independent samples) (c) F-test for two variances (d) chi-square test of homogeneity
+:::
+
+::: {.callout-tip collapse="true"}
+## Solution
+**(b) two-sample t-test.** Two separate random samples, a quantitative response, and the question is about **means**.
+:::
+
+::: {.exam}
+[A5]{.box-title}
+
+An agronomist assigns four fertilizers at random to 24 plots (6 plots each) and records the yield of each plot. Does mean yield depend on the fertilizer?^[[Cheatsheet]{.cs} §3, p. 1; §29, p. 3.]
+
+(a) two-sample t-test (b) chi-square test of independence (c) one-way ANOVA (d) simple linear regression
+:::
+
+::: {.callout-tip collapse="true"}
+## Solution
+**(c) one-way ANOVA.** One categorical factor with **four** levels, a quantitative response, and a question about **means**. With 3+ groups, don't run several t-tests.
+:::
+
+::: {.exam}
+[A6]{.box-title}
+
+A realtor records the size (square feet) and the selling price of 30 randomly selected houses. Is there a significant **linear relationship** between size and price?^[[Cheatsheet]{.cs} §3, p. 1; §30, p. 3.]
+
+(a) one-way ANOVA (b) t-test for the slope in simple linear regression (c) paired t-test (d) chi-square test of independence
+:::
+
+::: {.callout-tip collapse="true"}
+## Solution
+**(b) the slope t-test in simple linear regression,** $H_0: \beta_1 = 0$ vs $H_a: \beta_1\ne0$. Both variables are quantitative and measured on the same houses, and the question asks about a linear relationship.
+:::
+
+::: {.exam}
+[A7]{.box-title}
+
+Two machines cut steel rods. An engineer measures 16 random rods from machine 1 and 21 from machine 2 (lengths approximately normal) to decide whether machine 1 produces **more variable** lengths.^[[Cheatsheet]{.cs} §3, p. 1; §24, p. 3.]
+
+(a) two-sample t-test (b) F-test for two variances (c) chi-square interval for one variance (d) one-way ANOVA
+:::
+
+::: {.callout-tip collapse="true"}
+## Solution
+**(b) F-test.** "More variable" = a question about **spread**, with two groups → compare the two variances, F-stat $= s_1^2/s_2^2$.
+:::
+
+::: {.exam}
+[A8]{.box-title}
+
+A company says 40% of its customers use its mobile app. A manager surveys 320 randomly selected customers to see whether the percentage is actually higher.^[[Cheatsheet]{.cs} §3, p. 1; §25, p. 3.]
+
+(a) one-proportion z-test (b) two-proportion z-test (c) chi-square goodness-of-fit test (d) one-sample t-test
+:::
+
+::: {.callout-tip collapse="true"}
+## Solution
+**(a) one-proportion z-test.** One group, a yes/no outcome, and a claimed value $\pi_0 = 0.40$.
+:::
+
+::: {.exam}
+[A9]{.box-title}
+
+Pollsters take independent random samples of voters in Ohio and in Michigan and ask whether each supports a ballot measure. Is support higher in Ohio?^[[Cheatsheet]{.cs} §3, p. 1; §26, p. 3.]
+
+(a) chi-square goodness-of-fit test (b) one-proportion z-test (c) two-proportion z-test (d) paired t-test
+:::
+
+::: {.callout-tip collapse="true"}
+## Solution
+**(c) two-proportion z-test.** Two independent groups, yes/no outcome → compare $\pi_1$ and $\pi_2$ ($H_a: \pi_1 > \pi_2$).
+:::
+
+::: {.exam}
+[A10]{.box-title}
+
+A candy company says its bags are 24% blue, 20% orange, 16% green, 14% yellow, 13% red and 13% brown. A student counts the colors in 400 randomly selected candies. Do the counts match the company's percentages?^[[Cheatsheet]{.cs} §3, p. 1; §27, p. 3.]
+
+(a) chi-square test of independence (b) chi-square goodness-of-fit test (c) one-way ANOVA (d) one-proportion z-test
+:::
+
+::: {.callout-tip collapse="true"}
+## Solution
+**(b) goodness of fit.** One categorical variable with 6 categories, compared with claimed percentages.
+:::
+
+::: {.exam}
+[A11]{.box-title}
+
+A researcher takes **one** random sample of 300 adults and classifies each by exercise level (low, moderate, high) and sleep quality (good, poor). Are exercise level and sleep quality related?^[[Cheatsheet]{.cs} §3, p. 1; §28, p. 3.]
+
+(a) chi-square test of homogeneity (b) two-proportion z-test (c) chi-square test of independence (d) chi-square goodness-of-fit test
+:::
+
+::: {.callout-tip collapse="true"}
+## Solution
+**(c) independence.** One sample, two categorical variables, "are they related?"
+:::
+
+::: {.exam}
+[A12]{.box-title}
+
+A retail chain draws **separate** random samples of 100 customers at each of its three stores and asks whether each customer was satisfied (yes/no). Is the probability of satisfaction the same at all three stores?^[[Cheatsheet]{.cs} §3, p. 1; §28, p. 3.]
+
+(a) chi-square test of homogeneity (b) one-way ANOVA (c) chi-square test of independence (d) two-proportion z-test
+:::
+
+::: {.callout-tip collapse="true"}
+## Solution
+**(a) homogeneity.** Separate samples are taken from each group (store), and the response is categorical. ANOVA is wrong (the response isn't quantitative), and a two-proportion test only compares two groups.
+:::
+
+::: {.exam}
+[A13]{.box-title}
+
+A city takes a random sample of 64 households and records monthly water use. The population standard deviation is unknown. Has the mean changed from last year's 7 thousand gallons? (Use Dr. Roth's rule for large samples.)^[[Cheatsheet]{.cs} §3, p. 1; §17, p. 2 (z-stat with $s$ when $n\ge30$).]
+
+(a) z-test for a mean (z-stat with $s$) (b) paired t-test (c) two-proportion z-test (d) chi-square goodness-of-fit test
+:::
+
+::: {.callout-tip collapse="true"}
+## Solution
+**(a) z-test for a mean.** One group, a mean, and $n = 64\ge30$, so her slide allows z-stat $= (\bar y - \mu_0)/(s/\sqrt n)$. (If "one-sample t-test" were offered as well, it would also be valid; on her exam, pick the option that's listed.)
+:::
+
+::: {.exam}
+[A14]{.box-title}
+
+A university draws separate random samples of first-year and fourth-year students and asks each to rate the dining hall as "poor", "fair" or "good". Does the distribution of ratings differ between the two years?^[[Cheatsheet]{.cs} §3, p. 1 (trap box); §28, p. 3.]
+
+(a) two-proportion z-test (b) two-sample t-test (c) chi-square test of homogeneity (d) chi-square goodness-of-fit test
+:::
+
+::: {.callout-tip collapse="true"}
+## Solution
+**(c) homogeneity.** Only two groups, but the response has **three** categories, so it is not a two-proportion test. Separate samples per group → homogeneity.
+:::
+
+## B. Multiple choice: pick the confidence interval {#mc-ci}
+
+Choose the **most appropriate confidence interval**.^[[Cheatsheet]{.cs} §3, p. 1; §32, p. 4 (master formula table).]
+
+::: {.exam}
+[B1]{.box-title}
+
+Lab scales have a measurement standard deviation of 0.5 mg, known from years of calibration. A technician weighs one sample 20 times and wants an interval for the true mean reading.^[[Cheatsheet]{.cs} §16, p. 2.]
+
+(a) z-interval for a mean (b) t-interval for a mean (c) chi-square interval for a variance (d) paired t-interval
+:::
+
+::: {.callout-tip collapse="true"}
+## Solution
+**(a) z-interval:** $\bar y\pm z_{\alpha/2}\sigma/\sqrt n$, because $\sigma$ is known.
+:::
+
+::: {.exam}
+[B2]{.box-title}
+
+Burger patties are known to have normally distributed weights. A manager weighs 10 random patties to estimate the mean weight; $\sigma$ is unknown.^[[Cheatsheet]{.cs} §19, p. 2.]
+
+(a) z-interval for a mean (b) t-interval for a mean (c) interval for a difference in two means (d) interval for one proportion
+:::
+
+::: {.callout-tip collapse="true"}
+## Solution
+**(b) t-interval:** small $n$, normal population, $\sigma$ unknown → $\bar y\pm t_{\alpha/2,\,9}\,s/\sqrt{10}$.
+:::
+
+::: {.exam}
+[B3]{.box-title}
+
+Twelve pairs of identical twins: one twin in each pair learns with method A, the other with method B. The teacher wants an interval for the mean difference in test scores.^[[Cheatsheet]{.cs} §21, p. 2.]
+
+(a) interval for a difference in two independent means (b) paired t-interval (c) interval for two proportions (d) chi-square interval for a variance
+:::
+
+::: {.callout-tip collapse="true"}
+## Solution
+**(b) paired t-interval.** Twins are matched pairs: work with the 12 differences.
+:::
+
+::: {.exam}
+[B4]{.box-title}
+
+Independent random samples of birth weights are taken in two neighborhoods. A researcher wants to estimate how much the mean birth weights differ.^[[Cheatsheet]{.cs} §20, p. 2.]
+
+(a) paired t-interval (b) interval for a difference in two independent means (c) F-test (d) interval for one mean
+:::
+
+::: {.callout-tip collapse="true"}
+## Solution
+**(b) two independent means:** $(\bar y_1 - \bar y_2)\pm t\cdot SE$ (pooled or Welch depending on the SD rule).
+:::
+
+::: {.exam}
+[B5]{.box-title}
+
+A pharmacist wants to estimate how **precise** (consistent) a pill-pressing machine is, using the weights of 25 random pills (approximately normal).^[[Cheatsheet]{.cs} §23, p. 3.]
+
+(a) t-interval for a mean (b) chi-square interval for a variance / standard deviation (c) F-test for two variances (d) z-interval for a mean
+:::
+
+::: {.callout-tip collapse="true"}
+## Solution
+**(b) chi-square interval for $\sigma^2$ (or $\sigma$).** "Precise / consistent" is about spread, and there is one group.
+:::
+
+::: {.exam}
+[B6]{.box-title}
+
+A news site surveys 500 random adults and wants to estimate the proportion who get their news mainly from social media.^[[Cheatsheet]{.cs} §25, p. 3.]
+
+(a) interval for one proportion (b) interval for two proportions (c) t-interval for a mean (d) goodness-of-fit test
+:::
+
+::: {.callout-tip collapse="true"}
+## Solution
+**(a) one proportion:** $\hat\pi\pm z_{\alpha/2}\sqrt{\hat\pi(1-\hat\pi)/n}$.
+:::
+
+::: {.exam}
+[B7]{.box-title}
+
+Santa keeps track of how many chocolate-chip cookies and how many oatmeal-raisin cookies he finishes. He wants to estimate the difference in the proportions finished.^[[Cheatsheet]{.cs} §26, p. 3.]
+
+(a) interval for one proportion (b) interval for a difference in two proportions (c) paired t-interval (d) chi-square test of homogeneity
+:::
+
+::: {.callout-tip collapse="true"}
+## Solution
+**(b) difference in two proportions** (from Practice Exam 2). Two groups (cookie types), yes/no outcome (finished or not).
+:::
+
+::: {.exam}
+[B8]{.box-title}
+
+A random sample of 100 Svalbard reindeer has mean weight 70 kg and standard deviation 10 kg. A researcher wants a 99% interval for the mean weight.^[[Cheatsheet]{.cs} §19, p. 2 (large $n$, $\sigma$ unknown).]
+
+(a) interval for one mean (b) interval for one variance (c) paired interval (d) interval for two means
+:::
+
+::: {.callout-tip collapse="true"}
+## Solution
+**(a) one mean** (from Exam 2): $\bar y\pm t_{0.005,\,99}\,s/\sqrt n$, or z with $s$ since $n\ge30$.
+:::
+
+## C. Multiple choice: Chapters 1–2 {#mc-ch12}
+
+::: {.exam}
+[C1]{.box-title}
+
+A study reports that 62% of 800 randomly surveyed Pennsylvania voters approve of the governor. Which statement is correct?^[[Cheatsheet]{.cs} §4, p. 1.]
+
+(a) 62% is a parameter (b) 62% is a statistic (c) the population is the 800 voters (d) "approval" is a quantitative variable
+:::
+
+::: {.callout-tip collapse="true"}
+## Solution
+**(b).** 62% is computed from the **sample** → statistic. The population is all Pennsylvania voters; approval (yes/no) is categorical.
+:::
+
+::: {.exam}
+[C2]{.box-title}
+
+Which of these variables is **categorical**?^[[Cheatsheet]{.cs} §4, p. 1.]
+
+(a) number of siblings (b) commute time in minutes (c) zip code (d) annual rainfall
+:::
+
+::: {.callout-tip collapse="true"}
+## Solution
+**(c) zip code.** It's a label; averaging zip codes means nothing. (a) is discrete quantitative; (b) and (d) are continuous quantitative.
+:::
+
+::: {.exam}
+[C3]{.box-title}
+
+A TV station invites viewers to text "YES" or "NO" about a new stadium; 78% of 5,000 texts say YES. The biggest problem is:^[[Cheatsheet]{.cs} §5, p. 1.]
+
+(a) nonresponse bias (b) voluntary response bias (c) the sample is too small (d) response bias from lying
+:::
+
+::: {.callout-tip collapse="true"}
+## Solution
+**(b) voluntary response.** People choose to respond, and those with strong opinions are over-represented. A large biased sample is still biased.
+:::
+
+::: {.exam}
+[C4]{.box-title}
+
+A university splits its students into the four class years and takes a simple random sample of 50 students from each year. This is a:^[[Cheatsheet]{.cs} §5, p. 1.]
+
+(a) cluster sample (b) stratified random sample (c) systematic sample (d) convenience sample
+:::
+
+::: {.callout-tip collapse="true"}
+## Solution
+**(b) stratified.** A random sample is taken **within each** group (stratum). In a cluster sample you would pick whole groups at random and measure everyone in them.
+:::
+
+::: {.exam}
+[C5]{.box-title}
+
+An experiment tests 3 diets × 4 exercise plans on mice; 48 cages of 2 mice each are randomly assigned, and each mouse is weighed. How many treatments are there, and what is the experimental unit?^[[Cheatsheet]{.cs} §6, p. 1.]
+
+(a) 7 treatments; the mouse (b) 12 treatments; the cage (c) 12 treatments; the mouse (d) 48 treatments; the cage
+:::
+
+::: {.callout-tip collapse="true"}
+## Solution
+**(b).** $3\times4 = 12$ treatments. Treatments are assigned to **cages**, so the cage is the experimental unit; the mouse is the measurement unit. Replication = 48/12 = 4 cages per treatment.
+:::
+
+::: {.exam}
+[C6]{.box-title}
+
+An observational study finds that people who drink more coffee live longer. Which conclusion is justified?^[[Cheatsheet]{.cs} §6, p. 1.]
+
+(a) coffee causes longer life (b) there is an association; a lurking variable could explain it (c) the study proves nothing because it isn't random (d) drinking less coffee shortens life
+:::
+
+::: {.callout-tip collapse="true"}
+## Solution
+**(b).** Observational studies show association, not causation. Income or overall health could be lurking variables.
+:::
+
+::: {.exam}
+[C7]{.box-title}
+
+In a drug trial, neither the patients nor the doctors who assess them know who received the drug and who received the placebo. This is:^[[Cheatsheet]{.cs} §6, p. 1.]
+
+(a) single-blind (b) double-blind (c) blocking (d) replication
+:::
+
+::: {.callout-tip collapse="true"}
+## Solution
+**(b) double-blind.** Neither subjects nor evaluators know the assignments.
+:::
+
+## D. Multiple choice: Chapters 3–4 {#mc-ch34}
+
+::: {.exam}
+[D1]{.box-title}
+
+Household incomes in a city are strongly **right-skewed**. Which is most likely true?^[[Cheatsheet]{.cs} §8, p. 1.]
+
+(a) mean < median (b) mean = median (c) mean > median (d) mode > mean
+:::
+
+::: {.callout-tip collapse="true"}
+## Solution
+**(c) mean > median.** The long right tail pulls the mean up. Right-skewed: mode < median < mean.
+:::
+
+::: {.exam}
+[D2]{.box-title}
+
+Which pair of summaries is **resistant** to outliers?^[[Cheatsheet]{.cs} §8, p. 1.]
+
+(a) mean and standard deviation (b) median and IQR (c) mean and range (d) median and standard deviation
+:::
+
+::: {.callout-tip collapse="true"}
+## Solution
+**(b) median and IQR.** The mean, SD and range all react strongly to extreme values.
+:::
+
+::: {.exam}
+[D3]{.box-title}
+
+A data set has $Q_1 = 20$, median 26, $Q_3 = 32$. Which value would be an outlier by the 1.5 × IQR rule?^[[Cheatsheet]{.cs} §9, p. 2.]
+
+(a) 4 (b) 10 (c) 48 (d) 52
+:::
+
+::: {.callout-tip collapse="true"}
+## Solution
+**(d) 52.** $IQR = 32 - 20 = 12$; $1.5\,IQR = 18$; fences $20 - 18 = 2$ and $32 + 18 = 50$. Only 52 lies outside $[2, 50]$.
+:::
+
+::: {.exam}
+[D4]{.box-title}
+
+The correlation between hours of TV watched and exam score is $r = -0.85$. Which is correct?^[[Cheatsheet]{.cs} §10, p. 2.]
+
+(a) a weak negative linear relationship (b) a strong negative linear relationship (c) more TV causes lower scores (d) 85% of the variation in scores is explained by TV
+:::
+
+::: {.callout-tip collapse="true"}
+## Solution
+**(b).** $|r| = 0.85$ is strong and the sign is negative. (c) is causation (not shown by correlation). (d) is wrong: $R^2 = r^2 = 0.7225$, i.e. 72.25%.
+:::
+
+::: {.exam}
+[D5]{.box-title}
+
+$P(A) = 0.3$, $P(B) = 0.5$, and $A$ and $B$ are **independent**. Find $P(A\cup B)$.^[[Cheatsheet]{.cs} §11, p. 2.]
+
+(a) 0.80 (b) 0.65 (c) 0.15 (d) 0.35
+:::
+
+::: {.callout-tip collapse="true"}
+## Solution
+**(b) 0.65.** Independent → $P(A\cap B) = 0.3(0.5) = 0.15$. $P(A\cup B) = 0.3 + 0.5 - 0.15 = 0.65$. (0.80 would be right only for mutually exclusive events.)
+:::
+
+::: {.exam}
+[D6]{.box-title}
+
+Of 200 students, 80 are seniors; 60 of the seniors and 40 of the other students drive to campus. Find $P(\text{senior}\mid\text{drives})$.^[[Cheatsheet]{.cs} §11, p. 2 (two-way table steps).]
+
+(a) 0.30 (b) 0.60 (c) 0.75 (d) 0.50
+:::
+
+::: {.callout-tip collapse="true"}
+## Solution
+**(b) 0.60.** Restrict to drivers: $60 + 40 = 100$. Of those, 60 are seniors: $60/100 = 0.6$. (0.75 is $P(\text{drives}\mid\text{senior})$, the reverse.)
+:::
+
+::: {.exam}
+[D7]{.box-title}
+
+5% of a factory's parts are defective. A test flags 95% of defective parts and 10% of good parts. A part is flagged. The probability it is defective is about:^[[Cheatsheet]{.cs} §12, p. 2.]
+
+(a) 0.95 (b) 0.33 (c) 0.05 (d) 0.10
+:::
+
+::: {.callout-tip collapse="true"}
+## Solution
+**(b) 0.33.** Bayes: $\frac{0.95(0.05)}{0.95(0.05) + 0.10(0.95)} = \frac{0.0475}{0.0475 + 0.095} = 0.333$.
+:::
+
+::: {.exam}
+[D8]{.box-title}
+
+A basketball player makes 70% of free throws, independently. In 4 shots, $P(\text{at least one miss})$ is:^[[Cheatsheet]{.cs} §13, p. 2.]
+
+(a) 0.2401 (b) 0.7599 (c) 0.30 (d) 0.0081
+:::
+
+::: {.callout-tip collapse="true"}
+## Solution
+**(b) 0.7599.** "At least one miss" = 1 − P(all 4 made) $= 1 - 0.7^4 = 1 - 0.2401 = 0.7599$.
+:::
+
+::: {.exam}
+[D9]{.box-title}
+
+SAT math scores are $N(520, 110)$. The 90th percentile is about:^[[Cheatsheet]{.cs} §14, p. 2 (backward steps).]
+
+(a) 661 (b) 701 (c) 630 (d) 379
+:::
+
+::: {.callout-tip collapse="true"}
+## Solution
+**(a) 661.** Left area 0.90 → $z = 1.282$ → $520 + 1.282(110) = 661.0$.
+:::
+
+::: {.exam}
+[D10]{.box-title}
+
+Waiting times have mean 8 min and SD 6 min (right-skewed). For a random sample of 36 waits, the standard deviation of $\bar Y$ and its approximate distribution are:^[[Cheatsheet]{.cs} §15, p. 2.]
+
+(a) 6; right-skewed (b) 1; approximately normal (c) 1; right-skewed (d) 6/36; approximately normal
+:::
+
+::: {.callout-tip collapse="true"}
+## Solution
+**(b).** $SE = \sigma/\sqrt n = 6/6 = 1$, and with $n = 36\ge30$ the Central Limit Theorem makes $\bar Y$ approximately normal.
+:::
+
+## E. Short answer: ANOVA {#sa-anova}
+
+F-table excerpts are given with each question, as on the exam.^[[Cheatsheet]{.cs} §29, p. 3 (assumptions, table by calculator, reading R); §37, p. 4 (fill-in ANOVA answer); §47, p. 5 (ANOVA in words).]
+
+::: {.exam}
+[E1 · Full test from summary statistics (equal group sizes)]{.box-title}
+
+A consumer lab tests 6 randomly selected batteries of each of four brands and records hours of use. The histograms of the four samples are roughly mound-shaped with no outliers.
+
+| Brand | $n_i$ | $\bar y_i$ | $s_i$ |
+|:---|:---:|:---:|:---:|
+| A | 6 | 12.4 | 1.5 |
+| B | 6 | 14.6 | 1.9 |
+| C | 6 | 11.5 | 1.2 |
+| D | 6 | 13.0 | 1.6 |
+
+F-table, $df = (3, 20)$: 2.380 (0.10), 3.098 (0.05), 4.938 (0.01).
+
+At $\alpha = 0.05$, does the mean battery life differ among the brands? All five steps, both 4a and 4b.^[[Cheatsheet]{.cs} §29, p. 3 ("Solve it: ANOVA table by calculator").]
+:::
+
+::: {.callout-tip collapse="true"}
+## Solution
+[Step 0.]{.step} Does mean battery life differ among the four brands?
+
+[Step 1.]{.step} $H_0: \mu_A = \mu_B = \mu_C = \mu_D$, where $\mu_i$ is the true mean battery life of brand $i$. $H_a$: at least one brand's mean differs.
+
+[Step 2.]{.step} Random samples? Yes (stated). Independent? Yes, different batteries for each brand. Normal? Histograms mound-shaped, no outliers ✓. Equal variances? Largest SD 1.9 ≤ 2(1.2) = 2.4 ✓.
+
+[Step 3.]{.step} $k = 4$, $N = 24$. Grand mean $= (12.4 + 14.6 + 11.5 + 13.0)/4 = 12.875$.
+
+- $SSB = 6[(12.4 - 12.875)^2 + (14.6 - 12.875)^2 + (11.5 - 12.875)^2 + (13.0 - 12.875)^2] = 6(0.2256 + 2.9756 + 1.8906 + 0.0156) = 30.645$
+- $SSW = 5(1.5^2 + 1.9^2 + 1.2^2 + 1.6^2) = 5(2.25 + 3.61 + 1.44 + 2.56) = 49.3$
+
+| Source | SS | df | MS | F |
+|:---|:---:|:---:|:---:|:---:|
+| Between | 30.645 | 3 | 10.215 | 4.144 |
+| Within | 49.3 | 20 | 2.465 | |
+| Total | 79.945 | 23 | | |
+
+[Step 4a.]{.step} RR: F-stat > $F_{3,20,0.05} = 3.098$. $4.144 > 3.098$ → in the RR.
+
+[Step 4b.]{.step} $3.098 < 4.144 < 4.938$ → $0.01 < \text{p-value} < 0.05$ (R gives 0.0195) < 0.05.
+
+[Step 5.]{.step} Based on both 4a and 4b, we reject the null hypothesis, meaning we have sufficient evidence at the 0.05 level that the mean battery life differs for at least one of the four brands.
+:::
+
+::: {.exam}
+[E2 · Full test with unequal group sizes]{.box-title}
+
+Students were randomly assigned to three teaching methods; final scores:
+
+| Method | $n_i$ | $\bar y_i$ | $s_i$ |
+|:---|:---:|:---:|:---:|
+| Lecture | 8 | 72 | 6.5 |
+| Flipped | 10 | 81 | 7.2 |
+| Online | 7 | 77 | 5.8 |
+
+Histograms look approximately normal. F-table, $df = (2, 22)$: 2.561 (0.10), 3.443 (0.05), 5.719 (0.01). Test at $\alpha = 0.05$ (choose 4a or 4b).^[[Cheatsheet]{.cs} §29, p. 3 (grand mean $= \sum n_i\bar y_i/N$ when the $n_i$ differ); §44, p. 5 (unequal-$n$ drill).]
+:::
+
+::: {.callout-tip collapse="true"}
+## Solution
+[Step 1.]{.step} $H_0: \mu_L = \mu_F = \mu_O$ (true mean final scores); $H_a$: at least one method's mean differs.
+
+[Step 2.]{.step} Random assignment ✓ (random sample of students: not stated, proceed with caution). Independent: each student in one method ✓. Normal: histograms ✓. Equal SDs: 7.2 ≤ 2(5.8) = 11.6 ✓.
+
+[Step 3.]{.step} $N = 25$. With unequal sizes, **weight** the means: grand mean $= \frac{8(72) + 10(81) + 7(77)}{25} = \frac{1925}{25} = 77$.
+
+- $SSB = 8(72 - 77)^2 + 10(81 - 77)^2 + 7(77 - 77)^2 = 200 + 160 + 0 = 360$, $df = 2$, $MSB = 180$
+- $SSW = 7(6.5^2) + 9(7.2^2) + 6(5.8^2) = 295.75 + 466.56 + 201.84 = 964.15$, $df = 22$, $MSW = 43.825$
+- F-stat $= 180/43.825 = 4.107$
+
+[Step 4a.]{.step} RR: F-stat > 3.443; $4.107 > 3.443$.
+
+[Step 5.]{.step} We reject the null hypothesis, meaning we have sufficient evidence at the 0.05 level that the mean final score differs for at least one teaching method. (At $\alpha = 0.01$ we would fail to reject: $4.107 < 5.719$.)
+:::
+
+::: {.exam}
+[E3 · Complete a partial ANOVA table]{.box-title}
+
+Fill in the blanks, state $k$ and $N$, and test at $\alpha = 0.05$. F-table, $df = (3, 36)$: 2.866 (0.05), 4.377 (0.01).^[[Cheatsheet]{.cs} §29, p. 3 ("Fill a partial table").]
+
+| Source | SS | df | MS | F |
+|:---|:---:|:---:|:---:|:---:|
+| Between | 156.4 | ___ | ___ | ___ |
+| Within | ___ | 36 | 12.5 | |
+| Total | 606.4 | 39 | | |
+:::
+
+::: {.callout-tip collapse="true"}
+## Solution
+- df between $= 39 - 36 = 3$ → $k = 4$ groups; total df $= N - 1 = 39$ → $N = 40$.
+- $SSW = 606.4 - 156.4 = 450$ (check: $450/36 = 12.5$ ✓).
+- $MSB = 156.4/3 = 52.133$; F $= 52.133/12.5 = 4.171$.
+
+$4.171 > 2.866$ → reject $H_0: \mu_1 = \cdots = \mu_4$; since $4.171 < 4.377$, $0.01 < \text{p-value} < 0.05$. At least one group mean differs.
+:::
+
+::: {.exam}
+[E4 · Read R's ANOVA output]{.box-title}
+
+Weight gain (g) of 28 chicks randomly assigned to four feeds (7 per feed). Group SDs: 6.99, 8.01, 7.49, 8.50.
+
+```{r}
+#| echo: false
+set.seed(5)
+fix <- function(m, s, n = 7) { z <- rnorm(n); m + s * (z - mean(z)) / sd(z) }
+feed <- rep(c("A", "B", "C", "D"), each = 7)
+gain <- round(c(fix(52, 7), fix(61, 8), fix(66, 7.5), fix(55, 8.5)), 1)
+anova(lm(gain ~ as.factor(feed)))
+```
+
+(a) How many groups and observations are there, according to the df column? (b) State the hypotheses. (c) Check the equal-variance condition. (d) What is the pooled estimate of the common variance? (e) Conclude at $\alpha = 0.05$ and at $\alpha = 0.01$.^[[Cheatsheet]{.cs} §29, p. 3 (R's table in words).]
+:::
+
+::: {.callout-tip collapse="true"}
+## Solution
+**(a)** Feed row $df = k - 1 = 3$ → $k = 4$. Residuals $df = N - k = 24$ → $N = 28$.
+
+**(b)** $H_0: \mu_A = \mu_B = \mu_C = \mu_D$ (true mean weight gains); $H_a$: at least one feed's mean differs.
+
+**(c)** $8.50\le2(6.99) = 13.98$ ✓.
+
+**(d)** $MSW$ (the Residuals mean square) $= 60.35$ g², the pooled variance.
+
+**(e)** F-stat $= 272.33/60.35 = 4.51$, p-value $= 0.012$. At 0.05: $0.012 < 0.05$ → reject: sufficient evidence that mean weight gain differs for at least one feed. At 0.01: $0.012 > 0.01$ → fail to reject.
+:::
+
+::: {.exam}
+[E5 · Checking the assumptions from histograms]{.box-title}
+
+Reaction times (ms) for three random groups of 8 drivers (no phone, hands-free, handheld). Summary: SDs 3.1, 2.8, 7.4. Histograms:
+
+```{r}
+#| echo: false
+#| fig-asp: 0.3
+#| fig-width: 9
+#| out-width: "100%"
+set.seed(21)
+fx <- function(m, s, n = 8) { z <- rnorm(n); m + s * (z - mean(z)) / sd(z) }
+skew <- c(14.5, 15, 15.5, 16, 16.5, 17.5, 20, 41.8)
+skew <- 19.6 + 7.4 * (skew - mean(skew)) / sd(skew)
+rt <- data.frame(t = c(fx(14.2, 3.1), fx(15.8, 2.8), skew),
+                 g = rep(c("No phone", "Hands-free", "Handheld"), each = 8))
+rt$g <- factor(rt$g, levels = c("No phone", "Hands-free", "Handheld"))
+ggplot(rt, aes(t)) + geom_histogram(binwidth = 3, boundary = 6, fill = ink, colour = "white") +
+  facet_wrap(~g) + labs(x = "reaction time (ms)", y = "count")
+```
+
+Which ANOVA assumptions are met? Is a one-way ANOVA appropriate here?^[[Cheatsheet]{.cs} §29, p. 3 ("her four assumptions"); §41, p. 4.]
+:::
+
+::: {.callout-tip collapse="true"}
+## Solution
+1. Random samples: stated ✓.
+2. Independent: different drivers in each group ✓.
+3. Normal: the "No phone" and "Hands-free" histograms are roughly mound-shaped, but **"Handheld" is right-skewed with an extreme outlier** ✗.
+4. Equal variances: largest SD 7.4 > 2 × smallest 2(2.8) = 5.6 ✗.
+
+Two assumptions fail, mostly because of one extreme value in the handheld group. Write: "The normality and equal-variance assumptions are not met; proceed with caution (or investigate the outlier / use a different test)."
+:::
+
+::: {.exam}
+[E6 · Is ANOVA appropriate?]{.box-title}
+
+For each study, say whether a one-way ANOVA is appropriate; if not, name a better procedure.^[[Cheatsheet]{.cs} §29, p. 3 ("Is ANOVA appropriate?"); §41, p. 4; §3, p. 1.]
+
+(a) Mean commute times of random samples of workers in 5 cities. (b) Mean commute times in 2 cities. (c) Each of 10 people rates three soft drinks (1–10). (d) Whether patients improved (yes/no) under 3 treatments. (e) Hours of sleep and GPA for 50 students. (f) Whether 3 machines differ in the *variability* of their output.
+:::
+
+::: {.callout-tip collapse="true"}
+## Solution
+(a) **Yes** — one factor (city, 5 levels), quantitative response, independent samples.
+(b) No — only 2 groups → two-sample t-test.
+(c) No — the same people rate all three (not independent) → repeated-measures design (not one-way ANOVA).
+(d) No — categorical response → chi-square test of homogeneity.
+(e) No — two quantitative variables → simple linear regression.
+(f) No — variability, not means (two groups → F-test).
+:::
+
+::: {.exam}
+[E7 · ANOVA concepts]{.box-title}
+
+(a) Why use ANOVA instead of t-tests on every pair of 5 groups? (b) An ANOVA rejects $H_0$. What can you conclude, and what can't you? (c) Why can a large SSW still lead to rejection? (d) What does $MSW$ estimate?^[[Cheatsheet]{.cs} §29, p. 3; §38, p. 4.]
+:::
+
+::: {.callout-tip collapse="true"}
+## Solution
+(a) 5 groups give 10 pairwise tests; at $\alpha = 0.05$ each, the chance of at least one false rejection is about $1 - 0.95^{10} = 0.40$. ANOVA does one test at level $\alpha$.
+
+(b) At least one population mean differs from the others. You **can't** say which one, or that all differ: that needs a post hoc method such as Tukey's HSD.
+
+(c) F compares **mean squares**. SSW is divided by $N - k$ (often large) and SSB by $k - 1$ (small), so MSB can still be much larger than MSW.
+
+(d) The common population variance $\sigma^2$ (it is the pooled variance of all groups).
+:::
+
+::: {.exam}
+[E8 · A fail-to-reject ANOVA]{.box-title}
+
+Three brands of tennis balls, 5 random balls each, bounce height (in): means 20.2, 21.5, 19.8; SDs 2.4, 2.9, 2.2. Histograms are mound-shaped. F-table, $df = (2, 12)$: 2.807 (0.10), 3.885 (0.05). Test at $\alpha = 0.05$.^[[Cheatsheet]{.cs} §29, p. 3.]
+:::
+
+::: {.callout-tip collapse="true"}
+## Solution
+$H_0: \mu_1 = \mu_2 = \mu_3$ vs $H_a$: at least one differs. Assumptions: random ✓, independent ✓, normal ✓, $2.9\le4.4$ ✓.
+
+Grand mean 20.5. $SSB = 5(0.09 + 1 + 0.49) = 7.9$ ($df = 2$, $MSB = 3.95$). $SSW = 4(5.76 + 8.41 + 4.84) = 76.04$ ($df = 12$, $MSW = 6.337$). F-stat $= 0.623$.
+
+RR: F-stat > 3.885; $0.623 < 3.885$ (even < 2.807, so p-value > 0.10). We fail to reject the null hypothesis, meaning we do not have sufficient evidence at the 0.05 level that mean bounce height differs among the three brands.
+:::
+
+## F. Short answer: linear regression {#sa-slr}
+
+Output is from R, as on the exam.^[[Cheatsheet]{.cs} §30, p. 3 (model table, uses / not uses, assumptions, reading R); §37, p. 4 (fill-in SLR answer); §48, p. 5 (regression in words).]
+
+::: {.exam}
+[F1 · Full analysis with plots and R output]{.box-title}
+
+A company records weekly advertising spending $x$ ($1000s, between 1 and 12) and weekly sales $y$ ($1000s) for 15 randomly selected weeks.
+
+```{r}
+#| echo: false
+#| fig-asp: 0.62
+#| fig-width: 8
+#| out-width: "95%"
+ad <- c(1.0, 1.5, 2.0, 3.0, 3.5, 4.0, 5.0, 6.0, 6.5, 7.5, 8.0, 9.0, 10.0, 11.0, 12.0)
+sales <- c(24.1, 27.3, 26.0, 31.8, 30.2, 35.6, 36.1, 41.0, 38.7, 45.2, 43.9, 47.5, 52.8, 51.6, 57.3)
+fit_ad <- lm(sales ~ ad); dd <- data.frame(ad, sales, r = resid(fit_ad), ord = c(9, 3, 12, 1, 7, 14, 5, 10, 2, 15, 6, 11, 4, 13, 8))
+q1 <- ggplot(dd, aes(ad, sales)) + geom_point(colour = ink) + labs(title = "Scatterplot", x = "advertising ($1000s)", y = "sales ($1000s)")
+q2 <- ggplot(dd, aes(ad, r)) + geom_hline(yintercept = 0) + geom_point(colour = ink) + labs(title = "Residuals vs x", x = "advertising", y = "residual")
+q3 <- ggplot(dd, aes(ord, r)) + geom_hline(yintercept = 0) + geom_point(colour = ink) + labs(title = "Residuals vs order", x = "week order", y = "residual")
+q4 <- ggplot(dd, aes(sample = r)) + stat_qq(colour = ink) + stat_qq_line(colour = rust) + labs(title = "Normal Q-Q plot", x = "theoretical", y = "sample")
+(q1 + q2) / (q3 + q4)
+```
+
+```{r}
+#| echo: false
+summary(fit_ad)
+```
+
+(a) Is simple linear regression appropriate? (b) Check each assumption from the plots. (c) Write the fitted line and interpret $\hat\beta_0$, $\hat\beta_1$ and $R^2$. (d) Test for a linear relationship at $\alpha = 0.05$. (e) Predict sales for a week with $7,000 of advertising. (f) The 4th week had $x = 3.0$, $y = 31.8$: find and interpret $\hat y_4$ and $\epsilon_4$. (g) Should the company predict sales for $20,000 of advertising? (h) Find $r$. (i) Does more advertising *cause* higher sales?^[[Cheatsheet]{.cs} §30, p. 3 ("Solve it: reading R's coefficient table"); §37, p. 4.]
+:::
+
+::: {.callout-tip collapse="true"}
+## Solution
+**(a)** Yes: both variables are numerical, and the scatterplot shows a straight-line pattern.
+
+**(b)** Random sample of weeks ✓ (stated). Linear: scatterplot ✓. Constant variance: residuals vs $x$ form an even band, no funnel ✓. Independent: residuals vs order show no pattern ✓. Normal: Q-Q points near the line ✓.
+
+**(c)** $\hat y = 21.863 + 2.902x$.
+- $\hat\beta_1 = 2.902$: each additional $1,000 of advertising is associated with about $2,902 more in weekly sales, on average.
+- $\hat\beta_0 = 21.863$: predicted sales ($21,863) in a week with no advertising. $x = 0$ is outside the observed range (1–12), so don't rely on it.
+- $R^2 = 0.9774$: 97.74% of the variation in weekly sales is explained by the linear relationship with advertising spending.
+
+**(d)** $H_0: \beta_1 = 0$ vs $H_a: \beta_1\ne0$. t-stat $= 2.9017/0.1223 = 23.73$, $df = 13$, p-value $= 4.35\times10^{-12} < 0.05$ → reject: sufficient evidence of a linear relationship between advertising spending and sales.
+
+**(e)** $\hat y = 21.863 + 2.902(7) = 42.18$, about $42,175 (7 is inside 1–12 ✓).
+
+**(f)** $\hat y_4 = 21.863 + 2.902(3) = 30.57$: the model predicts $30,568 of sales for that week. $\epsilon_4 = y_4 - \hat y_4 = 31.8 - 30.57 = 1.23$: actual sales were $1,232 **above** the prediction.
+
+**(g)** No: $x = 20$ is outside the observed range 1–12 → **extrapolation**.
+
+**(h)** $r = +\sqrt{0.9774} = 0.989$ (positive, like the slope).
+
+**(i)** Not necessarily: this is observational; other factors (season, promotions) might drive both. Regression shows association, not causation.
+:::
+
+::: {.exam}
+[F2 · Negative slope, interpretation and extrapolation]{.box-title}
+
+For 15 used cars of one model, aged 1 to 10 years, price ($1000s) was regressed on age (years):
+
+```
+             Estimate Std. Error t value Pr(>|t|)
+(Intercept)   28.400      1.450   19.59  5.0e-11
+age           -2.150      0.210  -10.24  1.4e-07
+Multiple R-squared:  0.8897
+```
+
+(a) Interpret the slope. (b) Does the intercept have a useful meaning? (c) Is there a significant linear relationship at $\alpha = 0.01$? (d) Predict the price of a 6-year-old car. (e) What would the line predict for a 15-year-old car, and why shouldn't you use it? (f) Find $r$.^[[Cheatsheet]{.cs} §30, p. 3.]
+:::
+
+::: {.callout-tip collapse="true"}
+## Solution
+**(a)** Each additional year of age is associated with a decrease of about $2,150 in price, on average.
+
+**(b)** $\hat\beta_0 = 28.4$: the predicted price of a 0-year-old (new) car, $28,400. Age 0 is just outside the observed range (1–10), so treat it with caution.
+
+**(c)** $H_0: \beta_1 = 0$ vs $H_a: \beta_1\ne0$: t-stat $= -10.24$, $df = 13$, p-value $= 1.4\times10^{-7} < 0.01$ → reject: sufficient evidence of a linear relationship between age and price.
+
+**(d)** $28.40 - 2.15(6) = 15.50$ → about $15,500.
+
+**(e)** $28.40 - 2.15(15) = -3.85$, a **negative** price: absurd. Age 15 is outside 1–10 (extrapolation); the linear pattern need not continue.
+
+**(f)** $r = -\sqrt{0.8897} = -0.943$ (negative because the slope is negative).
+:::
+
+::: {.exam}
+[F3 · Which assumption fails?]{.box-title}
+
+Each plot comes from a different regression. Which assumption is violated in each?^[[Cheatsheet]{.cs} §30, p. 3 (plot → violated assumption table).]
+
+```{r}
+#| echo: false
+#| fig-asp: 0.28
+#| fig-width: 10
+#| out-width: "100%"
+set.seed(8); x <- runif(60, 1, 10)
+pa <- data.frame(x, r = rnorm(60, 0, 0.3 * x))
+pb <- data.frame(x, r = 1.2 * (x - 5.5)^2 - 8 + rnorm(60, 0, 1.5))
+pc <- data.frame(o = 1:60, r = 3 * sin((1:60) / 6) + rnorm(60, 0, .6))
+pd <- data.frame(r = rexp(60) - 1)
+g1 <- ggplot(pa, aes(x, r)) + geom_hline(yintercept = 0) + geom_point(colour = ink, size = 1) + labs(title = "(a) residuals vs x", x = "x", y = "residual")
+g2 <- ggplot(pb, aes(x, r)) + geom_hline(yintercept = 0) + geom_point(colour = ink, size = 1) + labs(title = "(b) residuals vs x", x = "x", y = NULL)
+g3 <- ggplot(pc, aes(o, r)) + geom_hline(yintercept = 0) + geom_point(colour = ink, size = 1) + labs(title = "(c) residuals vs order", x = "order", y = NULL)
+g4 <- ggplot(pd, aes(sample = r)) + stat_qq(colour = ink, size = 1) + stat_qq_line(colour = rust) + labs(title = "(d) normal Q-Q plot", x = "theoretical", y = NULL)
+g1 + g2 + g3 + g4 + plot_layout(nrow = 1)
+```
+:::
+
+::: {.callout-tip collapse="true"}
+## Solution
+(a) Funnel: spread grows with $x$ → **constant variance** fails.
+(b) U-shaped pattern → **linearity** fails (the relationship is curved).
+(c) Waves over time → **independence** of errors fails.
+(d) Points bend away from the line at the upper end → **normality** of errors fails (right-skewed residuals).
+:::
+
+::: {.exam}
+[F4 · Fitted values and residuals]{.box-title}
+
+For a sample of students, quiz score $y$ was regressed on minutes studied $x$ (range 5–30): $\hat y = 3.2 + 0.45x$. Student A studied 20 min and scored 13.1; student B studied 8 min and scored 5.9. Find each predicted score and residual and interpret them.^[[Cheatsheet]{.cs} §30, p. 3 (model table: $\hat y_i$, $\epsilon_i$).]
+:::
+
+::: {.callout-tip collapse="true"}
+## Solution
+A: $\hat y = 3.2 + 0.45(20) = 12.2$; $\epsilon = 13.1 - 12.2 = +0.9$: scored 0.9 points **above** the model's prediction.
+
+B: $\hat y = 3.2 + 0.45(8) = 6.8$; $\epsilon = 5.9 - 6.8 = -0.9$: scored 0.9 points **below** the prediction.
+:::
+
+::: {.exam}
+[F5 · No significant relationship]{.box-title}
+
+For 22 randomly selected days, the number of customers ($y$) was regressed on the day's average temperature ($x$):
+
+```
+            Estimate Std. Error t value Pr(>|t|)
+(Intercept)   41.30       5.10    8.10  9.7e-08
+temp           0.12       0.09    1.33  0.197
+Multiple R-squared:  0.0816
+```
+
+(a) Test $H_0: \beta_1 = 0$ at $\alpha = 0.05$. (b) Interpret $R^2$. (c) Find $r$. (d) Should the manager use this line to predict customers?^[[Cheatsheet]{.cs} §30, p. 3.]
+:::
+
+::: {.callout-tip collapse="true"}
+## Solution
+**(a)** t-stat $= 0.12/0.09 = 1.33$, $df = 20$, p-value $= 0.197 > 0.05$ → fail to reject: we do not have sufficient evidence of a linear relationship between temperature and the number of customers.
+
+**(b)** Only 8.16% of the variation in customer counts is explained by the linear relationship with temperature.
+
+**(c)** $r = +\sqrt{0.0816} = 0.286$: weak positive.
+
+**(d)** Not usefully: the slope isn't significant and $R^2$ is tiny, so predictions would barely beat using the mean.
+:::
+
+::: {.exam}
+[F6 · What regression can and can't do]{.box-title}
+
+True or false? (a) Regression can predict $y$ for any value of $x$. (b) A significant slope in an observational study proves $x$ causes $y$. (c) $R^2$ is the proportion of variation in $y$ explained by the linear relationship with $x$. (d) If $r = 0$, there is no relationship between $x$ and $y$. (e) Regression can test whether there is a significant linear relationship.^[[Cheatsheet]{.cs} §30, p. 3 (used for / not for); §10, p. 2.]
+:::
+
+::: {.callout-tip collapse="true"}
+## Solution
+(a) **False**: only within the observed range of $x$ (no extrapolation). (b) **False**: association, not causation. (c) **True.** (d) **False**: no *linear* relationship; there could be a curve. (e) **True** ($H_0: \beta_1 = 0$).
+:::
+
+::: {.exam}
+[F7 · Slope test from an estimate and SE (t-table)]{.box-title}
+
+With $n = 12$, the slope estimate is 1.84 with standard error 0.62. Test $H_0: \beta_1 = 0$ vs $H_a: \beta_1\ne0$ at $\alpha = 0.05$ using the t-table (4a and 4b).^[[Cheatsheet]{.cs} §30, p. 3 (t-stat = Estimate ÷ Std. Error, $df = n - 2$); §19, p. 2 (bracketing).]
+:::
+
+::: {.callout-tip collapse="true"}
+## Solution
+t-stat $= 1.84/0.62 = 2.968$, $df = 12 - 2 = 10$.
+
+4a: RR |t-stat| > $t_{0.025,10} = 2.228$; $2.968 > 2.228$ → reject.
+
+4b: row 10: $2.764\ (0.01) < 2.968 < 3.169\ (0.005)$ → one tail between 0.005 and 0.01 → two-sided $0.01 < \text{p-value} < 0.02$ < 0.05.
+
+We reject the null hypothesis: sufficient evidence of a linear relationship between $x$ and $y$.
+:::
+
+## G. Short answer: other hypothesis tests {#sa-test}
+
+Every test in the course appears once, with every direction of $H_a$ represented.^[[Cheatsheet]{.cs} §2, p. 1 (Steps 0–5); §40, p. 4 (one- and two-sided templates); §34, p. 4 (hypotheses for every test); §50, p. 6 (tests in words); §52–53, p. 6 (conclusion and assumption sentences).]
+
+::: {.exam}
+[G1 · One mean, z ($\sigma$ known), upper-tailed]{.box-title}
+
+A café's espresso machine is set to dispense 500 ml per batch; its standard deviation is 4 ml (manufacturer). The owner suspects it **overfills**. A random sample of 25 batches has $\bar y = 501.8$ ml; amounts are normally distributed. Test at $\alpha = 0.05$, both 4a and 4b, and interpret the p-value.^[[Cheatsheet]{.cs} §17, p. 2.]
+:::
+
+::: {.callout-tip collapse="true"}
+## Solution
+[Step 0.]{.step} Does the machine dispense more than 500 ml on average?
+
+[Step 1.]{.step} $H_0: \mu\le500$ vs $H_a: \mu>500$, where $\mu$ is the true mean amount dispensed.
+
+[Step 2.]{.step} Random sample? Yes. $\sigma$ known? Yes. Normal? Yes (given).
+
+[Step 3.]{.step} z-stat $= \dfrac{501.8 - 500}{4/\sqrt{25}} = \dfrac{1.8}{0.8} = 2.25$.
+
+[Step 4a.]{.step} RR: z-stat > $z_{0.05} = 1.645$; $2.25 > 1.645$ ✓.
+
+[Step 4b.]{.step} p-value $= 1 - P(Z < 2.25) = 1 - 0.9878 = 0.0122 < 0.05$.
+
+[Step 5.]{.step} Based on both 4a and 4b, we reject the null hypothesis, meaning we have sufficient evidence at the 0.05 level that the machine dispenses more than 500 ml on average.
+
+**p-value:** If the true mean amount dispensed is 500 ml, the probability of observing a sample mean at least as large as 501.8 ml is 0.0122.
+:::
+
+::: {.exam}
+[G2 · One mean, z with $s$ ($n\ge30$), two-sided]{.box-title}
+
+A random sample of 64 households used $\bar y = 7.42$ thousand gallons of water last month, $s = 1.6$. Last year's mean was 7. Has the mean changed? $\alpha = 0.05$; use her large-sample z rule; choose 4a or 4b.^[[Cheatsheet]{.cs} §17, p. 2; §16, p. 2 (z with $s$ when $n\ge30$).]
+:::
+
+::: {.callout-tip collapse="true"}
+## Solution
+[Step 1.]{.step} $H_0: \mu = 7$ vs $H_a: \mu\ne7$ (true mean monthly use, thousand gallons).
+
+[Step 2.]{.step} Random ✓; normality not stated, but $n = 64\ge30$ ✓ (CLT).
+
+[Step 3.]{.step} z-stat $= \dfrac{7.42 - 7}{1.6/\sqrt{64}} = \dfrac{0.42}{0.2} = 2.10$.
+
+[Step 4b.]{.step} p-value $= 2P(Z > 2.10) = 2(1 - 0.9821) = 0.0358 < 0.05$. (4a: $|2.10| > 1.96$.)
+
+[Step 5.]{.step} We reject the null hypothesis, meaning we have sufficient evidence at the 0.05 level that mean household water use has changed from 7 thousand gallons.
+:::
+
+::: {.exam}
+[G3 · One mean, t, lower-tailed]{.box-title}
+
+A manufacturer claims its batteries last **at least** 50 hours. A random sample of 12 batteries (lifetimes approximately normal) gives $\bar y = 46.3$, $s = 5.1$. Test the claim at $\alpha = 0.05$, both 4a and 4b.^[[Cheatsheet]{.cs} §19, p. 2 (t steps, bracketing); §42, p. 4 ("at least" → $H_0$).]
+:::
+
+::: {.callout-tip collapse="true"}
+## Solution
+[Step 1.]{.step} $H_0: \mu\ge50$ vs $H_a: \mu<50$ (true mean battery life, hours).
+
+[Step 2.]{.step} Random ✓; normal ✓ (given); $\sigma$ unknown → t.
+
+[Step 3.]{.step} t-stat $= \dfrac{46.3 - 50}{5.1/\sqrt{12}} = \dfrac{-3.7}{1.472} = -2.513$, $df = 11$.
+
+[Step 4a.]{.step} RR: t-stat $< -t_{0.05,11} = -1.796$; $-2.513 < -1.796$ ✓.
+
+[Step 4b.]{.step} Row 11: $2.201\ (0.025) < 2.513 < 2.718\ (0.01)$ → $0.01 < \text{p-value} < 0.025$ < 0.05.
+
+[Step 5.]{.step} Based on both, we reject the null hypothesis, meaning we have sufficient evidence at the 0.05 level that the mean battery life is less than 50 hours (the claim is false).
+:::
+
+::: {.exam}
+[G4 · Paired t from raw data]{.box-title}
+
+Systolic blood pressure of 7 randomly selected adults before and after 6 weeks on a low-salt diet:
+
+| Person | 1 | 2 | 3 | 4 | 5 | 6 | 7 |
+|:---|:---:|:---:|:---:|:---:|:---:|:---:|:---:|
+| Before | 142 | 150 | 138 | 160 | 155 | 147 | 151 |
+| After | 135 | 146 | 136 | 149 | 151 | 140 | 148 |
+
+Does the diet **lower** blood pressure on average? $\alpha = 0.01$; differences approximately normal; both 4a and 4b.^[[Cheatsheet]{.cs} §21, p. 2; §43, p. 5 (paired from raw data).]
+:::
+
+::: {.callout-tip collapse="true"}
+## Solution
+[Step 1.]{.step} Let $d$ = before − after. $H_0: \mu_d\le0$ vs $H_a: \mu_d>0$, where $\mu_d$ is the true mean reduction.
+
+[Step 2.]{.step} Pairs random ✓; differences normal ✓ (given).
+
+[Step 3.]{.step} $d$ = 7, 4, 2, 11, 4, 7, 3. $\bar d = 38/7 = 5.429$. $s_d = 3.101$.^[Squared deviations: 2.469, 2.041, 11.755, 31.041, 2.041, 2.469, 5.898; sum 57.714; ÷ 6 = 9.619; √ = 3.101.] t-stat $= \dfrac{5.429}{3.101/\sqrt7} = \dfrac{5.429}{1.172} = 4.631$, $df = 6$.
+
+[Step 4a.]{.step} RR: t-stat > $t_{0.01,6} = 3.143$; $4.631 > 3.143$ ✓.
+
+[Step 4b.]{.step} Row 6: $3.707\ (0.005) < 4.631 < 5.208\ (0.001)$ → $0.001 < \text{p-value} < 0.005$.
+
+[Step 5.]{.step} We reject the null hypothesis, meaning we have sufficient evidence at the 0.01 level that the diet lowers mean systolic blood pressure.
+:::
+
+::: {.exam}
+[G5 · Two independent means, pooled, two-sided]{.box-title}
+
+Independent random samples of commute times (min), both approximately normal: city A: $n = 12$, $\bar y = 31.2$, $s = 4.4$; city B: $n = 14$, $\bar y = 27.9$, $s = 5.1$. Do the mean commute times differ? $\alpha = 0.05$, both 4a and 4b.^[[Cheatsheet]{.cs} §20, p. 2 (SD rule → pooled).]
+:::
+
+::: {.callout-tip collapse="true"}
+## Solution
+[Step 1.]{.step} $H_0: \mu_A - \mu_B = 0$ vs $H_a: \mu_A - \mu_B\ne0$.
+
+[Step 2.]{.step} Independent random ✓; both normal ✓; $5.1\le2(4.4) = 8.8$ → equal variances → **pooled**.
+
+[Step 3.]{.step} $s_p^2 = \frac{11(4.4^2) + 13(5.1^2)}{24} = \frac{212.96 + 338.13}{24} = 22.962$, $s_p = 4.792$. $SE = 4.792\sqrt{1/12 + 1/14} = 1.885$. t-stat $= \dfrac{31.2 - 27.9}{1.885} = 1.751$, $df = 24$.
+
+[Step 4a.]{.step} RR: |t-stat| > $t_{0.025,24} = 2.064$; $1.751 < 2.064$ ✗.
+
+[Step 4b.]{.step} Row 24: $1.711\ (0.05) < 1.751 < 2.064\ (0.025)$ → one tail between 0.025 and 0.05 → two-sided $0.05 < \text{p-value} < 0.10$.
+
+[Step 5.]{.step} We fail to reject the null hypothesis, meaning we do not have sufficient evidence at the 0.05 level that the mean commute times differ between the cities.
+:::
+
+::: {.exam}
+[G6 · Two independent means, Welch, with $\Delta_0 \ne 0$]{.box-title}
+
+Random samples of salaries ($1000s): company 1: $n = 40$, $\bar y = 58.4$, $s = 12.6$; company 2: $n = 35$, $\bar y = 50.1$, $s = 5.3$. Do employees at company 1 earn **more than $5,000 more** on average? $\alpha = 0.05$; choose 4a or 4b.^[[Cheatsheet]{.cs} §20, p. 2 (Welch with Ott's $c$; "more than 30 words longer" → $\Delta_0$).]
+:::
+
+::: {.callout-tip collapse="true"}
+## Solution
+[Step 1.]{.step} $H_0: \mu_1 - \mu_2\le5$ vs $H_a: \mu_1 - \mu_2 > 5$.
+
+[Step 2.]{.step} Independent random ✓; $n$'s ≥ 30 ✓; $12.6 > 2(5.3) = 10.6$ → **unequal** variances (Welch).
+
+[Step 3.]{.step} $s_1^2/n_1 = 158.76/40 = 3.969$; $s_2^2/n_2 = 28.09/35 = 0.803$; $SE = \sqrt{4.772} = 2.184$.
+$c = 3.969/4.772 = 0.832$; $df = \frac{39(34)}{(0.168)^2(39) + (0.832)^2(34)} = \frac{1326}{1.10 + 23.52} = 53.8$ → 53 → closest smaller row (e.g. 50 on Ott's table).
+t-stat $= \dfrac{(58.4 - 50.1) - 5}{2.184} = \dfrac{3.3}{2.184} = 1.511$.
+
+[Step 4a.]{.step} RR: t-stat > $t_{0.05,50}\approx1.676$; $1.511 < 1.676$ ✗. (4b: between the 0.10 and 0.05 columns → $0.05 < p < 0.10$.)
+
+[Step 5.]{.step} We fail to reject the null hypothesis, meaning we do not have sufficient evidence at the 0.05 level that company 1 employees earn more than $5,000 more on average than company 2 employees.
+:::
+
+::: {.exam}
+[G7 · Two variances, F-test]{.box-title}
+
+Rod lengths (mm), both approximately normal: machine 1: $n = 16$, $s = 0.84$; machine 2: $n = 21$, $s = 0.51$. Is machine 1 **more variable**? $\alpha = 0.05$. F-table, $df = (15, 20)$: 2.20 (0.05), 2.57 (0.025), 3.09 (0.01).^[[Cheatsheet]{.cs} §24, p. 3.]
+:::
+
+::: {.callout-tip collapse="true"}
+## Solution
+[Step 1.]{.step} $H_0: \sigma_1^2\le\sigma_2^2$ vs $H_a: \sigma_1^2 > \sigma_2^2$.
+
+[Step 2.]{.step} Independent random ✓; both normal ✓.
+
+[Step 3.]{.step} F-stat $= \dfrac{0.84^2}{0.51^2} = \dfrac{0.7056}{0.2601} = 2.713$, $df = (15, 20)$.
+
+[Step 4.]{.step} RR: F-stat > 2.20 ✓. p-value: $2.57 < 2.713 < 3.09$ → $0.01 < p < 0.025$.
+
+[Step 5.]{.step} We reject the null hypothesis, meaning we have sufficient evidence at the 0.05 level that machine 1 produces more variable rod lengths than machine 2.
+:::
+
+::: {.exam}
+[G8 · One proportion]{.box-title}
+
+A company claims 40% of customers use its app. In a random sample of 320 customers, 152 use it. Is the true proportion **higher**? $\alpha = 0.05$, both 4a and 4b.^[[Cheatsheet]{.cs} §25, p. 3.]
+:::
+
+::: {.callout-tip collapse="true"}
+## Solution
+[Step 1.]{.step} $H_0: \pi\le0.40$ vs $H_a: \pi>0.40$ (true proportion of customers who use the app).
+
+[Step 2.]{.step} Random sample from a binomial population ✓; $320(0.4) = 128\ge5$, $320(0.6) = 192\ge5$ ✓.
+
+[Step 3.]{.step} $\hat\pi = 152/320 = 0.475$. z-stat $= \dfrac{0.475 - 0.40}{\sqrt{0.4(0.6)/320}} = \dfrac{0.075}{0.02739} = 2.74$.
+
+[Step 4a.]{.step} RR: z-stat > 1.645 ✓. [Step 4b.]{.step} p-value $= 1 - P(Z < 2.74) = 1 - 0.9969 = 0.0031 < 0.05$.
+
+[Step 5.]{.step} We reject the null hypothesis, meaning we have sufficient evidence at the 0.05 level that more than 40% of customers use the app.
+:::
+
+::: {.exam}
+[G9 · Two proportions, one-sided]{.box-title}
+
+Independent random samples: 84 of 200 Ohio voters and 63 of 210 Michigan voters support a measure. Is support **higher in Ohio**? $\alpha = 0.01$, both 4a and 4b.^[[Cheatsheet]{.cs} §26, p. 3 (her unpooled SE).]
+:::
+
+::: {.callout-tip collapse="true"}
+## Solution
+[Step 1.]{.step} $H_0: \pi_1 - \pi_2\le0$ vs $H_a: \pi_1 - \pi_2 > 0$ (1 = Ohio, 2 = Michigan).
+
+[Step 2.]{.step} Independent random samples ✓; binomial (two outcomes; random → independent trials) ✓; counts 84, 116, 63, 147 all ≥ 5 ✓.
+
+[Step 3.]{.step} $\hat\pi_1 = 0.42$, $\hat\pi_2 = 0.30$. $SE = \sqrt{\frac{0.42(0.58)}{200} + \frac{0.30(0.70)}{210}} = \sqrt{0.001218 + 0.001000} = 0.0471$. z-stat $= \dfrac{0.12 - 0}{0.0471} = 2.55$.
+
+[Step 4a.]{.step} RR: z-stat > $z_{0.01} = 2.33$ ✓. [Step 4b.]{.step} p-value $= 1 - P(Z < 2.55) = 1 - 0.9946 = 0.0054 < 0.01$.
+
+[Step 5.]{.step} Based on both, we reject the null hypothesis, meaning we have sufficient evidence at the 0.01 level that the proportion of Ohio voters who support the measure is higher than the proportion of Michigan voters.
+:::
+
+::: {.exam}
+[G10 · Goodness of fit]{.box-title}
+
+A candy company claims its colors are 24% blue, 20% orange, 16% green, 14% yellow, 13% red, 13% brown. A random sample of 400 candies: 84, 92, 70, 48, 58, 48. Test the claim at $\alpha = 0.05$. ($\chi^2_{5}$: 9.236 (0.10), 11.070 (0.05).)^[[Cheatsheet]{.cs} §27, p. 3.]
+:::
+
+::: {.callout-tip collapse="true"}
+## Solution
+[Step 1.]{.step} $H_0: \pi_{\text{blue}} = 0.24, \dots, \pi_{\text{brown}} = 0.13$; $H_a$: at least one of the equalities does not hold.
+
+[Step 2.]{.step} Random sample from a multinomial population ✓. $E = 400p_i$ = 96, 80, 64, 56, 52, 52: all ≥ 5 ✓.
+
+[Step 3.]{.step} $X^2 = \frac{(84-96)^2}{96} + \frac{(92-80)^2}{80} + \frac{(70-64)^2}{64} + \frac{(48-56)^2}{56} + \frac{(58-52)^2}{52} + \frac{(48-52)^2}{52}$
+$= 1.500 + 1.800 + 0.563 + 1.143 + 0.692 + 0.308 = 6.005$, $df = 6 - 1 = 5$.
+
+[Step 4.]{.step} RR: $X^2 > 11.070$; $6.005 < 11.070$ ✗ (and < 9.236 → p-value > 0.10).
+
+[Step 5.]{.step} We fail to reject the null hypothesis: we do not have sufficient evidence at the 0.05 level that the true color proportions differ from the company's claim.
+:::
+
+::: {.exam}
+[G11 · Independence]{.box-title}
+
+One random sample of 300 adults, classified by exercise level and sleep quality:
+
+| | Low | Moderate | High | Total |
+|:---|:---:|:---:|:---:|:---:|
+| Good sleep | 38 | 66 | 51 | 155 |
+| Poor sleep | 52 | 54 | 39 | 145 |
+| Total | 90 | 120 | 90 | 300 |
+
+Are exercise level and sleep quality related? $\alpha = 0.10$. ($\chi^2_2$: 4.605 (0.10), 5.991 (0.05).)^[[Cheatsheet]{.cs} §28, p. 3.]
+:::
+
+::: {.callout-tip collapse="true"}
+## Solution
+[Step 1.]{.step} $H_0$: exercise level and sleep quality are independent. $H_a$: they are dependent (related).
+
+[Step 2.]{.step} One random sample ✓. Expected counts (row × column / 300): good 46.5, 62, 46.5; poor 43.5, 58, 43.5 — all ≥ 5 ✓.
+
+[Step 3.]{.step} $X^2 = 1.554 + 0.258 + 0.435 + 1.661 + 0.276 + 0.466 = 4.650$, $df = (2-1)(3-1) = 2$.^[For example $(38 - 46.5)^2/46.5 = 72.25/46.5 = 1.554$.]
+
+[Step 4.]{.step} RR: $X^2 > 4.605$; $4.650 > 4.605$ ✓. p-value: $4.605 < 4.650 < 5.991$ → $0.05 < p < 0.10$.
+
+[Step 5.]{.step} We reject the null hypothesis, meaning we have sufficient evidence at the 0.10 level that exercise level and sleep quality are related. The low-exercise group has more poor sleepers than expected (52 vs 43.5).
+:::
+
+::: {.exam}
+[G12 · Homogeneity]{.box-title}
+
+A retailer takes separate random samples of 100 customers at each of three stores:
+
+| | Store A | Store B | Store C | Total |
+|:---|:---:|:---:|:---:|:---:|
+| Satisfied | 72 | 58 | 81 | 211 |
+| Not satisfied | 28 | 42 | 19 | 89 |
+
+Is the probability of satisfaction the same at all three stores? $\alpha = 0.01$. ($\chi^2_2$: 9.210 (0.01), 10.597 (0.005).)^[[Cheatsheet]{.cs} §28, p. 3.]
+:::
+
+::: {.callout-tip collapse="true"}
+## Solution
+[Step 1.]{.step} $H_0$: the probability of satisfaction is the same at all three stores. $H_a$: it differs for at least one store.
+
+[Step 2.]{.step} Separate random samples per store ✓. $E$: satisfied $211(100)/300 = 70.33$ each; not satisfied 29.67 each — all ≥ 5 ✓.
+
+[Step 3.]{.step} $X^2 = 0.039 + 2.163 + 1.618 + 0.094 + 5.127 + 3.835 = 12.876$, $df = 2$.
+
+[Step 4.]{.step} RR: $X^2 > 9.210$ ✓; $12.876 > 10.597$ → p-value < 0.005.
+
+[Step 5.]{.step} We reject the null hypothesis, meaning we have sufficient evidence at the 0.01 level that the probability of satisfaction differs for at least one store. Store B has more dissatisfied customers than expected (42 vs 29.7); store C fewer (19).
+:::
+
+::: {.exam}
+[G13 · Power, upper-tailed]{.box-title}
+
+$H_0: \mu\le100$ vs $H_a: \mu>100$, $\sigma = 15$, $n = 36$, $\alpha = 0.05$. Find the power and $\beta$ if the true mean is 106.^[[Cheatsheet]{.cs} §18, p. 2 ("power in 3 moves").]
+:::
+
+::: {.callout-tip collapse="true"}
+## Solution
+$SE = 15/6 = 2.5$. Cutoff: reject if $\bar y > 100 + 1.645(2.5) = 104.11$.
+
+Power $= P(\bar Y > 104.11\mid\mu = 106) = P\big(Z > \frac{104.11 - 106}{2.5}\big) = P(Z > -0.76) = 1 - 0.2236 = 0.776$. $\beta = 0.224$.
+:::
+
+::: {.exam}
+[G14 · Power, two-sided]{.box-title}
+
+$H_0: \mu = 100$ vs $H_a: \mu\ne100$, $\sigma = 15$, $n = 36$, $\alpha = 0.05$. Find the power if $\mu = 104$. Would a larger $n$ raise or lower it?^[[Cheatsheet]{.cs} §18, p. 2 (two-sided cutoffs).]
+:::
+
+::: {.callout-tip collapse="true"}
+## Solution
+$SE = 2.5$; cutoffs $100\pm1.96(2.5)$ = 95.10 and 104.90.
+
+Power $= P(Z > \frac{104.90 - 104}{2.5}) + P(Z < \frac{95.10 - 104}{2.5}) = P(Z > 0.36) + P(Z < -3.56) = 0.3594 + 0.0002 = 0.360$.
+
+A larger $n$ shrinks the SE, so the cutoffs move closer to 100 and the power **rises**.
+:::
+
+## H. Short answer: other confidence intervals {#sa-ci}
+
+Each interval in Dr. Roth's three steps.^[[Cheatsheet]{.cs} §2, p. 1 (Steps 1–3); §32, p. 4 (master formula table); §43, p. 5 (interval drills); §49, p. 5 (intervals in words); §52–53, p. 6 (interpretation and assumption sentences).]
+
+::: {.exam}
+[H1 · One mean, z ($\sigma$ known)]{.box-title}
+
+A random sample of 36 exam scores has $\bar y = 72.4$; the population SD is known to be 9. Construct and interpret a 95% confidence interval for the mean.^[[Cheatsheet]{.cs} §16, p. 2.]
+:::
+
+::: {.callout-tip collapse="true"}
+## Solution
+[Step 1.]{.step} Random ✓; $\sigma$ known ✓; $n = 36\ge30$ ✓.
+
+[Step 2.]{.step} $72.4\pm1.96\frac{9}{\sqrt{36}} = 72.4\pm1.96(1.5) = 72.4\pm2.94 = (69.46,\ 75.34)$.
+
+[Step 3.]{.step} We are 95% confident that the true mean exam score is between 69.46 and 75.34.
+:::
+
+::: {.exam}
+[H2 · One mean, t (small sample)]{.box-title}
+
+Ten randomly selected bolts (normal population) have mean length 4.82 cm and SD 0.36 cm. Construct a **90%** confidence interval for the mean length.^[[Cheatsheet]{.cs} §19, p. 2; §36, p. 4 (90% → 0.05 column).]
+:::
+
+::: {.callout-tip collapse="true"}
+## Solution
+[Step 1.]{.step} Random ✓; normal ✓ (given); $\sigma$ unknown → t.
+
+[Step 2.]{.step} 90% → $\alpha/2 = 0.05$ → $t_{0.05,9} = 1.833$. $4.82\pm1.833\frac{0.36}{\sqrt{10}} = 4.82\pm0.209 = (4.611,\ 5.029)$ cm.
+
+[Step 3.]{.step} We are 90% confident that the true mean bolt length is between 4.611 and 5.029 cm.
+:::
+
+::: {.exam}
+[H3 · One mean, large sample with $s$]{.box-title}
+
+A random sample of 45 commuters drives a mean of 18.6 miles (SD 4.2). Construct a 99% confidence interval for the mean.^[[Cheatsheet]{.cs} §19, p. 2; §16, p. 2.]
+:::
+
+::: {.callout-tip collapse="true"}
+## Solution
+[Step 1.]{.step} Random ✓; normality not stated, but $n = 45\ge30$ ✓.
+
+[Step 2.]{.step} $SE = 4.2/\sqrt{45} = 0.626$. With t: $df = 44$ → closest smaller row 40: $t_{0.005,40} = 2.704$ → $18.6\pm1.693 = (16.907,\ 20.293)$. (Her z rule: $18.6\pm2.576(0.626) = (16.987,\ 20.213)$.)
+
+[Step 3.]{.step} We are 99% confident that the true mean commute distance is between 16.91 and 20.29 miles.
+:::
+
+::: {.exam}
+[H4 · Paired]{.box-title}
+
+Fifteen randomly selected employees took a typing test before and after training; $d$ = after − before had $\bar d = 4.1$ words per minute, $s_d = 2.9$, and the differences look normal. Construct a 95% confidence interval for the mean improvement.^[[Cheatsheet]{.cs} §21, p. 2.]
+:::
+
+::: {.callout-tip collapse="true"}
+## Solution
+[Step 1.]{.step} Pairs random ✓; differences normal ✓.
+
+[Step 2.]{.step} $t_{0.025,14} = 2.145$. $4.1\pm2.145\frac{2.9}{\sqrt{15}} = 4.1\pm1.606 = (2.494,\ 5.706)$ wpm.
+
+[Step 3.]{.step} We are 95% confident that the true mean improvement in typing speed (after − before) is between 2.494 and 5.706 words per minute. Zero is not inside, so training helps on average.
+:::
+
+::: {.exam}
+[H5 · Two independent means, pooled]{.box-title}
+
+Test scores, independent random samples, both normal: method 1: $n = 10$, $\bar y = 84.2$, $s = 6.1$; method 2: $n = 13$, $\bar y = 78.5$, $s = 7.0$. Construct a 95% confidence interval for $\mu_1 - \mu_2$.^[[Cheatsheet]{.cs} §20, p. 2.]
+:::
+
+::: {.callout-tip collapse="true"}
+## Solution
+[Step 1.]{.step} Independent random ✓; both normal ✓; $7.0\le2(6.1)$ ✓ → pooled.
+
+[Step 2.]{.step} $s_p^2 = \frac{9(37.21) + 12(49)}{21} = 43.947$, $s_p = 6.629$; $SE = 6.629\sqrt{1/10 + 1/13} = 2.788$; $t_{0.025,21} = 2.080$. $5.7\pm2.080(2.788) = 5.7\pm5.799 = (-0.099,\ 11.499)$.
+
+[Step 3.]{.step} We are 95% confident that the true difference in mean scores (method 1 − method 2) is between −0.099 and 11.499 points. Zero is inside, so the data don't show a difference.
+:::
+
+::: {.exam}
+[H6 · Two independent means, Welch]{.box-title}
+
+Independent random samples of fuel economy (mpg), both normal: model 1: $n = 18$, $\bar y = 12.6$, $s = 1.2$; model 2: $n = 25$, $\bar y = 10.9$, $s = 3.1$. Construct a 90% confidence interval for $\mu_1 - \mu_2$.^[[Cheatsheet]{.cs} §20, p. 2 (Ott's df, round down, closest smaller row).]
+:::
+
+::: {.callout-tip collapse="true"}
+## Solution
+[Step 1.]{.step} Independent random ✓; both normal ✓; $3.1 > 2(1.2) = 2.4$ → unequal variances (Welch).
+
+[Step 2.]{.step} $s_1^2/n_1 = 0.080$, $s_2^2/n_2 = 0.384$; $SE = \sqrt{0.464} = 0.681$. $c = 0.080/0.464 = 0.172$; $df = \frac{17(24)}{(0.828)^2(17) + (0.172)^2(24)} = \frac{408}{11.65 + 0.71} = 33.0$ → 33 → row 30: $t_{0.05,30} = 1.697$. $1.7\pm1.697(0.681) = 1.7\pm1.157 = (0.544,\ 2.857)$ mpg.
+
+[Step 3.]{.step} We are 90% confident that model 1's true mean fuel economy is between 0.544 and 2.857 mpg higher than model 2's.
+:::
+
+::: {.exam}
+[H7 · One variance and standard deviation]{.box-title}
+
+Fifteen randomly selected cereal boxes (weights normal) have $s = 2.8$ g. Construct a 95% confidence interval for $\sigma$. ($\chi^2_{14}$: 26.119 (0.025), 5.629 (0.975).)^[[Cheatsheet]{.cs} §23, p. 3.]
+:::
+
+::: {.callout-tip collapse="true"}
+## Solution
+[Step 1.]{.step} Random ✓; normal ✓ (required for this interval).
+
+[Step 2.]{.step} $(n-1)s^2 = 14(2.8^2) = 109.76$. $\sigma^2: \big(\frac{109.76}{26.119}, \frac{109.76}{5.629}\big) = (4.202,\ 19.500)$ → $\sigma: (2.050,\ 4.416)$ g.
+
+[Step 3.]{.step} We are 95% confident that the true standard deviation of box weights is between 2.050 and 4.416 g.
+:::
+
+::: {.exam}
+[H8 · One proportion]{.box-title}
+
+In a random sample of 500 adults, 210 get their news mainly from social media. Construct a 99% confidence interval for the population proportion.^[[Cheatsheet]{.cs} §25, p. 3.]
+:::
+
+::: {.callout-tip collapse="true"}
+## Solution
+[Step 1.]{.step} Random, binomial ✓; $n\hat\pi = 210$, $n(1-\hat\pi) = 290$ ≥ 5 ✓.
+
+[Step 2.]{.step} $\hat\pi = 0.42$; $SE = \sqrt{0.42(0.58)/500} = 0.0221$. $0.42\pm2.576(0.0221) = 0.42\pm0.057 = (0.363,\ 0.477)$.
+
+[Step 3.]{.step} We are 99% confident that the true proportion of adults who get their news mainly from social media is between 0.363 and 0.477.
+:::
+
+::: {.exam}
+[H9 · Two proportions]{.box-title}
+
+Independent random samples: 132 of 240 women and 98 of 220 men prefer online shopping. Construct a 90% confidence interval for $\pi_W - \pi_M$.^[[Cheatsheet]{.cs} §26, p. 3.]
+:::
+
+::: {.callout-tip collapse="true"}
+## Solution
+[Step 1.]{.step} Independent random ✓; binomial ✓; 132, 108, 98, 122 all ≥ 5 ✓.
+
+[Step 2.]{.step} $\hat\pi_W = 0.550$, $\hat\pi_M = 0.445$. $SE = \sqrt{\frac{0.55(0.45)}{240} + \frac{0.445(0.555)}{220}} = 0.0464$. $0.105\pm1.645(0.0464) = 0.105\pm0.076 = (0.028,\ 0.181)$.
+
+[Step 3.]{.step} We are 90% confident that the true proportion of women who prefer online shopping is between 0.028 and 0.181 higher than that of men.
+:::
+
+::: {.exam}
+[H10 · Interval concepts]{.box-title}
+
+A 95% confidence interval for $\mu$ is (12.3, 15.7). (a) What does "95% confident" mean? (b) Would a two-sided test at $\alpha = 0.05$ reject $H_0: \mu = 16$? $H_0: \mu = 14$? (c) How would the interval change with $n$ four times as large? With 99% confidence?^[[Cheatsheet]{.cs} §2, p. 1 (meaning, CI ↔ test); §16, p. 2 (what changes the width).]
+:::
+
+::: {.callout-tip collapse="true"}
+## Solution
+(a) 95% of intervals constructed in this way (from many random samples) would contain the true mean.
+
+(b) 16 is outside → reject. 14 is inside → fail to reject.
+
+(c) Four times the $n$ halves the margin of error (SE ∝ $1/\sqrt n$): the width goes from 3.4 to 1.7. 99% confidence makes it **wider** (bigger critical value).
+:::
+
+## I. Short answer: sample size {#sa-n}
+
+Always round **up**.^[[Cheatsheet]{.cs} §22, p. 3 (table and six-step recipe); §37, p. 4 (fill-in answer); §51, p. 6 (sample size in words).]
+
+::: {.exam}
+[I1 · One mean, margin of error]{.box-title}
+
+$\sigma = 12$. How many observations for a 95% confidence interval for $\mu$ with margin of error 2?^[[Cheatsheet]{.cs} §22, p. 3.]
+:::
+
+::: {.callout-tip collapse="true"}
+## Solution
+$n = \frac{z_{\alpha/2}^2\sigma^2}{E^2} = \big(\frac{1.96(12)}{2}\big)^2 = 138.3$ → **139**.
+:::
+
+::: {.exam}
+[I2 · One mean, width]{.box-title}
+
+$\sigma = 0.8$. How many for a 99% interval no wider than 0.25?^[[Cheatsheet]{.cs} §22, p. 3 ("width w → E = w/2").]
+:::
+
+::: {.callout-tip collapse="true"}
+## Solution
+Width 0.25 → $E = 0.125$. $n = \big(\frac{2.576(0.8)}{0.125}\big)^2 = 271.8$ → **272**.
+:::
+
+::: {.exam}
+[I3 · One proportion, no prior guess]{.box-title}
+
+Estimate a proportion within ±0.03 with 98% confidence, with no prior information.^[[Cheatsheet]{.cs} §22, p. 3.]
+:::
+
+::: {.callout-tip collapse="true"}
+## Solution
+No prior → $\pi = 0.5$. 98% → $z_{0.01} = 2.33$. $n = \big(\frac{2.33}{0.03}\big)^2(0.25) = 1508.03$ → **1509**.
+:::
+
+::: {.exam}
+[I4 · One proportion, with a prior estimate]{.box-title}
+
+A pilot study suggests about 15% of parts are defective. How many parts for a 95% interval with margin 0.02?^[[Cheatsheet]{.cs} §22, p. 3.]
+:::
+
+::: {.callout-tip collapse="true"}
+## Solution
+Use $\pi = 0.15$: $n = \big(\frac{1.96}{0.02}\big)^2(0.15)(0.85) = 1224.51$ → **1225**. (With 0.5 it would be 2401: a prior guess saves a lot.)
+:::
+
+::: {.exam}
+[I5 · Paired, margin of error]{.box-title}
+
+Differences have SD $\sigma_d = 3.5$. How many pairs for a 90% interval for $\mu_d$ with margin 1?^[[Cheatsheet]{.cs} §22, p. 3.]
+:::
+
+::: {.callout-tip collapse="true"}
+## Solution
+$n = \big(\frac{1.645(3.5)}{1}\big)^2 = 33.15$ → **34 pairs**.
+:::
+
+::: {.exam}
+[I6 · Paired, power, two-sided]{.box-title}
+
+$\sigma_d = 2$. How many pairs for a two-sided $\alpha = 0.05$ test with power 0.90 to detect a mean difference of 1?^[[Cheatsheet]{.cs} §22, p. 3 (two-sided → $z_{\alpha/2}$).]
+:::
+
+::: {.callout-tip collapse="true"}
+## Solution
+$z_{\alpha/2} = 1.96$, $z_\beta = z_{0.10} = 1.282$. $n = \frac{2^2(1.96 + 1.282)^2}{1^2} = 42.04$ → **43 pairs**.
+:::
+
+::: {.exam}
+[I7 · One mean, power, one-sided]{.box-title}
+
+$\sigma = 10$. How many observations for a one-sided $\alpha = 0.01$ test with power 0.80 to detect a shift of 4 units?^[[Cheatsheet]{.cs} §22, p. 3.]
+:::
+
+::: {.callout-tip collapse="true"}
+## Solution
+$z_{0.01} = 2.33$, $z_{0.20} = 0.842$. $n = \frac{10^2(2.33 + 0.842)^2}{4^2} = 62.88$ → **63**.
+:::
+
+::: {.exam}
+[I8 · Two means, margin of error]{.box-title}
+
+Two groups, common $\sigma = 6$. How many per group for a 95% interval for $\mu_1 - \mu_2$ with margin 1.5?^[[Cheatsheet]{.cs} §22, p. 3 (two means: the extra 2).]
+:::
+
+::: {.callout-tip collapse="true"}
+## Solution
+$n = \frac{2z_{\alpha/2}^2\sigma^2}{E^2} = \frac{2(1.96^2)(36)}{1.5^2} = 122.93$ → **123 per group**.
+:::
+
+::: {.exam}
+[I9 · Two means, power, one-sided]{.box-title}
+
+Common $\sigma = 8$. How many per group for a one-sided $\alpha = 0.05$ test with power 0.90 to detect a difference of 3?^[[Cheatsheet]{.cs} §22, p. 3.]
+:::
+
+::: {.callout-tip collapse="true"}
+## Solution
+$n = \frac{2\sigma^2(z_\alpha + z_\beta)^2}{\Delta^2} = \frac{2(64)(1.645 + 1.282)^2}{9} = 121.85$ → **122 per group**.
+:::
+
+::: {.exam}
+[I10 · Two means, power, two-sided]{.box-title}
+
+Common $\sigma = 5$. How many per group for a two-sided $\alpha = 0.05$ test with power 0.80 to detect a difference of 2?^[[Cheatsheet]{.cs} §22, p. 3.]
+:::
+
+::: {.callout-tip collapse="true"}
+## Solution
+$n = \frac{2(25)(1.96 + 0.842)^2}{2^2} = 98.14$ → **99 per group**.
+:::

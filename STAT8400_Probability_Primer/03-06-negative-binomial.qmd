@@ -1,0 +1,180 @@
+# 3.6 The Negative Binomial Distribution
+
+```{r}
+#| include: false
+source("_common.R")
+```
+
+The geometric waits for the **first** success. What if we need the 2nd, 3rd, or $r$th? The waiting time for the $r$th success has a negative binomial distribution.
+
+::: {.example}
+[Activity · Ch. 3 worksheet p. 21]{.box-title}
+
+Same envelope (4 blue, 6 red), same draws with replacement, but now we stop at the **third** blue piece. $Y$ = total number of draws. The trials are still independent with constant $p = .4$; what changed is the stopping rule (a fixed number of successes, $r = 3$), so the number of trials is random.
+:::
+
+Compare the three settings side by side:
+
+| | fixed | random | $Y$ counts |
+|---|---|---|---|
+| Binomial | number of trials $n$ | number of successes | successes |
+| Geometric | 1 success | number of trials | trials |
+| Negative binomial | $r$ successes | number of trials | trials |
+
+## Deriving the PMF
+
+Fix $r$ and $y$. "The $r$th success happens on trial $y$" splits into two events:
+
+- $A$ = {the first $y-1$ trials contain exactly $r-1$ successes};
+- $B$ = {trial $y$ is a success}.
+
+[Step 1.]{.step} $A$ is a binomial event with $y-1$ trials: $P(A) = \binom{y-1}{r-1}p^{r-1}q^{y-r}$ (zero if $y < r$).
+
+[Step 2.]{.step} $P(B) = p$, and $A$ and $B$ involve different trials, so they are independent.
+
+[Step 3.]{.step} Multiply: $p(y) = P(A)P(B) = \binom{y-1}{r-1}p^{r}q^{y-r}$.
+
+Note the $\binom{y-1}{r-1}$, not $\binom yr$: the last trial is *forced* to be a success, so only the first $y-1$ positions are free to arrange.
+
+::: {.defn}
+[Definition 3.9 · Negative binomial distribution]{.box-title}
+
+If $Y$ = the number of the trial on which the $r$th success occurs, in independent trials with success probability $p$, then $Y$ has a **negative binomial distribution**:
+$$p(y) = \binom{y-1}{r-1}p^{r}q^{y-r},\qquad y = r, r+1, r+2, \dots,\quad 0\le p\le 1.$$
+
+Notation: $Y\sim\text{NegBinom}(p, r)$.
+:::
+
+With $r = 1$ the formula reduces to $\binom{y-1}{0}pq^{y-1} = q^{y-1}p$: **the geometric is the negative binomial with $r = 1$.**
+
+```{r}
+#| label: f-nbshapes
+#| fig-cap: "Negative binomial PMFs. With r = 1 we recover the geometric; raising r pushes the distribution right (more successes take longer) and makes it more mound-shaped."
+#| fig-asp: 0.36
+#| out-width: "100%"
+#| fig-width: 9
+nbp <- function(p, r) pmf_plot(1:25, c(rep(0, r - 1), dnbinom(0:(25 - r), r, p)),
+  sprintf("Y ~ NegBinom(%.1f, %d)", p, r)) + scale_y_continuous(limits = c(0, .45)) + scale_x_continuous(breaks = c(1, seq(5, 25, 5)))
+nbp(.4, 1) + nbp(.4, 3) + nbp(.2, 1)
+```
+
+::: {.callout-warning}
+## R counts failures, again
+R's `dnbinom(x, size, prob)` models $X$ = the number of **failures before** the $r$th success, so $X = Y - r$. For our $Y$:
+
+- $P(Y = y)$ is `dnbinom(y - r, r, p)`
+- $P(Y\le y)$ is `pnbinom(y - r, r, p)`
+
+The second argument is $r$ (R calls it `size`).
+:::
+
+## Mean and variance
+
+::: {.thm}
+[Theorem 3.9 · Negative binomial mean and variance]{.box-title}
+
+If $Y\sim\text{NegBinom}(p, r)$, then
+$$\mu = E(Y) = \frac rp\qquad\text{and}\qquad\sigma^2 = V(Y) = \frac{r(1-p)}{p^2}.$$
+:::
+
+These are exactly $r$ times the geometric values, and that is no coincidence. Waiting for the $r$th success means waiting for the first success, then waiting again (from scratch, by memorylessness) for the next one, and so on:
+$$Y = W_1 + W_2 + \cdots + W_r,\qquad W_i\sim\text{Geom}(p)\text{ independent}.$$
+Linearity gives $E(Y) = r/p$ immediately; the variances add because the $W_i$ are independent (proved in Chapter 5, which is why the textbook states this theorem without proof for now).
+
+## Worked examples
+
+::: {.example}
+[Example 1 · worksheet p. 22 = WMS Example 3.14: oil strikes]{.box-title}
+
+An exploratory oil well strikes oil with probability .2. Let $Y$ = the number of wells drilled until the third strike. Find the probability that the third strike comes on the fifth well.
+
+[Solution]{.solution-label}
+
+$Y\sim\text{NegBinom}(.2, 3)$, and we want $y = 5$:
+$$p(5) = \binom{4}{2}(.2)^3(.8)^2 = 6(.008)(.64) = .0307.$$
+In words: among the first four wells, choose which 2 strike oil ($\binom42 = 6$ ways); every such arrangement, followed by a strike on well 5, has probability $(.2)^3(.8)^2$.
+:::
+
+```{r}
+#| echo: true
+dnbinom(5 - 3, size = 3, prob = 0.2)   # P(Y = 5): pass y - r = 2 failures
+```
+
+::: {.example}
+[Example 2 · WMS Example 3.15: repair kits]{.box-title}
+
+20% of pumps in a stockpile need repair. A worker with three repair kits tests pumps at random until she has used all three kits. Testing a working pump takes 10 minutes; testing and repairing a broken one takes 30. Find the mean and variance of the total time $T$.
+
+[Solution]{.solution-label}
+
+[Step 1.]{.step} Identify the distribution. Let $Y$ = the number of the pump on which the third broken one is found: $Y\sim\text{NegBinom}(.2, 3)$, with $E(Y) = 3/.2 = 15$ and $V(Y) = 3(.8)/.04 = 60$.
+
+[Step 2.]{.step} Write $T$ in terms of $Y$. Every pump costs 10 minutes of testing; each of the 3 broken ones costs 20 more: $T = 10Y + 60$.
+
+[Step 3.]{.step} Apply $E(aY+b)$ and $V(aY + b)$:
+$$E(T) = 10(15) + 60 = 210\text{ min},\qquad V(T) = 10^2(60) = 6000,\quad \sigma_T = \sqrt{6000}\approx 77.46\text{ min}.$$
+:::
+
+## Practice problems
+
+**WMS 3.90–3.91.** 40% of a firm's employees test positive for asbestos indications, and three positives must be sent for further testing. (a) Find the probability that ten employees must be tested to find three positives. (b) At \$20 per test, find the mean and variance of the total testing cost.
+
+::: {.callout-tip collapse="true"}
+## Solution
+$Y\sim\text{NegBinom}(.4, 3)$.
+
+(a) $p(10) = \binom92(.4)^3(.6)^7 = 36(.064)(.02799)\approx .0645$.
+(b) $E(Y) = 3/.4 = 7.5$ and $V(Y) = 3(.6)/.16 = 11.25$. The cost is $C = 20Y$, so $E(C) = \$150$ and $V(C) = 400(11.25) = 4500$.
+:::
+
+**WMS 3.92–3.93.** 10% of engines are defective; engines are tested one at a time. Find P(the first nondefective engine is found on the second trial), then P(the third nondefective is found (a) on the fifth trial; (b) on or before the fifth).
+
+::: {.callout-tip collapse="true"}
+## Solution
+"Success" = nondefective, $p = .9$.
+
+3.92: geometric, $p(2) = (.1)(.9) = .09$.
+3.93 (a): $\binom42(.9)^3(.1)^2 = 6(.729)(.01) = .04374$.
+3.93 (b): $p(3) + p(4) + p(5) = .729 + \binom32(.9)^3(.1) + .04374 = .729 + .2187 + .04374 = .99144$.
+
+```{r}
+#| echo: true
+pnbinom(5 - 3, size = 3, prob = 0.9)   # P(Y <= 5)
+```
+:::
+
+**WMS 3.95.** In the setting of 3.92, given that the first two engines were defective, find P(at least two more engines must be tested to find the first nondefective).
+
+::: {.callout-tip collapse="true"}
+## Solution
+By memorylessness the first two failures are irrelevant: we need the next engine to be defective, i.e. $P(Y > 1) = q = .1$.
+:::
+
+**WMS 3.97.** An oil well strikes with probability .2. (a) P(first strike on the third well)? (b) P(third strike on the seventh well)? (c) What did you assume? (d) Find the mean and variance of the number of wells needed for three producing wells.
+
+::: {.callout-tip collapse="true"}
+## Solution
+(a) Geometric: $(.8)^2(.2) = .128$.
+(b) $\binom62(.2)^3(.8)^4 = 15(.008)(.4096)\approx .0492$.
+(c) Independent wells, each with the same strike probability .2.
+(d) $\mu = 3/.2 = 15$, $\sigma^2 = 3(.8)/.04 = 60$.
+:::
+
+## Further practice
+
+::: {.further}
+1. **WMS 3.94.** In the setting of 3.92, find the mean and variance of the trial on which (a) the first and (b) the third nondefective engine is found.
+2. **WMS 3.96.** Phone lines are busy 60% of the time. (a) P(you get through on the first, second, third try)? (b) P(you and a friend need four tries in total to both get through)?
+3. **WMS 3.98\*.** Show $p(y)/p(y-1) = \frac{y-1}{y-r}q$ and find where the PMF increases when $r = 7$, $p = .5$.
+4. **WMS 3.100\*.** For $Y^* = Y - r$ (failures before the $r$th success), find its PMF, mean, and variance.
+5. **WMS 3.101\*.** The fifth success is observed on trial 11. Find the $p$ that maximizes $P(Y = 11)$, then generalize to $P(Y = y_0)$.
+
+::: {.callout-note collapse="true"}
+## Answers
+1. (a) $1.111$, $.1235$. (b) $3.333$, $.3704$.
+2. (a) $.4$, $.24$, $.144$. (b) Total tries until the second success: $\binom31(.4)^2(.6)^2 = .1728$.
+3. $p(y) > p(y-1)$ when $y < (r - q)/(1 - q) = 13$, i.e. for $y = 8,\dots,12$; $p(13) = p(12)$.
+4. $P(Y^* = y) = \binom{y+r-1}{r-1}p^rq^y$, $y = 0, 1, \dots$; $E(Y^*) = r/p - r = rq/p$, $V(Y^*) = rq/p^2$.
+5. $\hat p = 5/11$; in general $\hat p = r/y_0$.
+:::
+:::

@@ -1,0 +1,351 @@
+metric,definition
+accurate_back_zone_pass,A pass that is successful and ends in a player’s own half of the pitch
+accurate_cross,Ball played from a wide position intending to reach a teammate in a specific area in front of the goal
+accurate_flick_on,Total number of passes which are “flicked” on and successfully find a team-mate – usually a header
+aerial_duels_lost,"Unsuccessful aerial duels. Definition of an aerial duel: Two outfield players compete for the ball, with either both players jumping or only one jumping and the other contesting the header by making it difficult to win, where one player wins the contest with a header. In the case of an outfield player and a goalkeeper competing for the ball where the goalkeeper punches it clear, this is also classed as an aerial duel."
+aerial_duels_won,Successful aerial duels
+aerials_lost,"Unsuccessful aerial duels. Definition of an aerial duel: Two outfield players compete for the ball, with either both players jumping or only one jumping and the other contesting the header by making it difficult to win, where one player wins the contest with a header. In the case of an outfield player and a goalkeeper competing for the ball where the goalkeeper punches it clear, this is also classed as an aerial duel."
+aerials_won,Successful aerial duels
+appearances,Number of matches a play plays in
+assist_attempt_saved,A shot saved by the goalkeeper but scored on rebound
+assist_blocked_shot,A shot blocked by a defender and scored on the rebound
+assist_free_kick_won,A foul won that leads to a direct free kick scored
+assist_handball_won,A player forces a handball which results in a free kick scored
+assist_own_goal,"A player shoots or passes, forcing a defender to put the ball in his own goal"
+assist_pass_lost,A heavily deflected pass
+assist_penalty_won,An assist assigned to a player who wins a penalty which is taken and scored by a team-mate
+assist_post,A shot that hits the woodwork and is scored on rebound
+assists,Player assists a goal by passing the ball to the player who scored the goal
+assists_corner_setpiece,Assist directly from a corner or free kick
+assists_intentional,Qualifier for an assist to confirm that the assisting player had a direct intention to set up a goal attempt
+assists_second,A pass to create an opportunity for another player to assist a goal
+assists_shot_off_target,"Player assists another player, who takes a shot but misses the goal"
+assists_total,Player assists a shot (including goals)
+att_pen_miss,A penalty shot that goes wide of the goal or over the crossbar
+att_pen_post,A penalty that hits the post
+attempts_from_set_pieces,"A shot that came directly after a set-piece (corner, free kick or throw-in)"
+back_pass,Free kick for passing back to goalkeeper
+big_chances_created,A pass which led to a clear scoring opportunity e.g. one-on-one situation or a shot from just a few yards out
+big_chances_missed,A clear-cut scoring opportunity which was not converted / scored
+big_chances_scored,A goal scored from a clear-cut chance
+blocked_crosses,Total number of opposition crosses blocked by the team
+blocked_crosses_possession_won,Total number of opposition crosses blocked by the team resulting in possession being won
+blocked_outside_box,Shot from outside the box that is blocked before reaching the goal
+blocked_pass,Blocked passes
+blocked_shots,Blocked scoring attempt that is on target
+blocked_shots_inside_box,Shot attempt from inside the box that is blocked (excludes any shots saved/cleared off the line in a defensive act)
+blocks,Total blocks
+blocks_defender,Defender blocks a shot
+blocks_six_yard,A shot blocked from an attempt inside the six-yard box
+catch_dive,Goalkeeper dives and catches the shot
+catch_stand,Goalkeeper saves a shot by standing and catching
+catches,Goalkeeper catches a shot
+challenges_lost,"Challenge that did not make contact, i.e. a missed challenge where the player was dribbled past"
+clean_sheets,No goals conceded in the game (player must play 90 minutes)
+clearances_head_successful,A successful defensive clearance via a header – where a player under pressure heads the ball clear of the defensive zone or/and out of play
+clearances_head_total,Clearance via a header
+clearances_successful,A successful defensive clearance – where a player under pressure kicks the ball clear of the defensive zone or/and out of play
+clearances_total,Total number of clearances
+contentious_decision,Any major talking point or error made by the referee
+contests_total,A dribble past a player attempted (contests always involve 2 players) – doesn’t include ‘overrun’ situations where the attacking player takes on an opponent but the ball runs away from them out of play or to an opponent
+contests_won,Total dribbles where a team player beats an opponent
+corners_into_box_successful,Accurate corner distributions into the box – can include long balls if the corner kick is passed further than 35 yards
+corners_into_box_total,Total corners that reached the box – includes long balls if the corner kick is passed greater than 35 yards
+corners_into_box_unsuccessful,Inaccurate corner distributions into the box – can include long balls if the corner kick is passed further than 35 yards
+corners_lost,Corner conceded
+corners_taken,Player takes a corner
+corners_won,Total corners forced by the team
+cross_accuracy,Cross accuracy
+cross_not_claimed,Goalkeeper tries to catch a cross but misses the ball
+crosses_18_yd,A cross caught by the goalkeeper when delivered from within 18 yards of the by-line
+crosses_caught_over_18_yd,A cross caught by the goalkeeper when delivered from further than 18 yards from the by-line
+crosses_corners_successful,Total successful crosses (including corners)
+crosses_not_claimed,Goalkeeper tries to catch a cross but misses the ball
+crosses_open_play_successful,Total successful crosses (not deadball situations)
+crosses_total,"Total number of crosses (via corners, open play and set pieces)"
+crossess_accurate_no_corner,Total number of crosses that are not from corners
+crossses_corners_unsuccessful,Total unsuccessful crosses (including corners)
+dangerous_play,Foul for play which could cause serious injury to an opponent
+direct_free_kick_saved,A direct free kick saved by the goalkeeper
+dispossessed,Player is dispossessed on the ball by an opponent – no dribble involved
+dive_save,Goalkeeper dives and parries/deflects the ball to a safe area
+dribbles_successful,Total dribbles where a team player beats an opponent
+dribbles_unsuccessful,Total dribbles where a player looses the ball
+drops,"A high ball where the goalkeeper tries to catch the ball, he gets his hands on the ball but drops it from his grasp."
+duels,50-50 contest between two players of opposing sides in the match
+duels_aerial,"Two outfield players compete for the ball, with either both players jumping or only one jumping and the other contesting the header by making it difficult to win, where one player wins the contest with a header. In the case of an outfield player and a goalkeeper competing for the ball where the goalkeeper punches it clear, this is also classed as an aerial duel"
+duels_ground,Duel where ball remains on the ground
+duels_ground_lost,Duel where ball remains on the ground and player looses possession of the ball
+duels_lost,Number of 50/50 contests lost
+duels_won,Duel over the possession of the ball where a player wins the ball
+entries_final_third,A pass or other action where the ball moves from outside the final third into the final third
+entries_penalty_area,A pass or other action where the ball moves from outside to inside the penalty area
+error_lead_to_goal,A mistake which leads to the opposition scoring
+errors_lead_to_shot,A mistake which leads to an opposition shot
+fastbreaks,Total number of fast breaks that occurred
+formation_place,Player position #
+formation_used,Formation used
+foul_attempted_tackle,"A foul event with ""attempted tackles"" qualifier assigned"
+foul_throw_in,Throw-in taken incorrectly
+fouled_final_third,Number of fouls in the attacking final third
+fouls_conceded_total,Total number of fouls committed by player/team
+fouls_conceded_total,Fouls committed
+free_kicks_conceded,"Free kicks conceded to the opposition via fouls, handballs, dangerous play, 6-second violations, or back passes (includes penalties)"
+freekick_cross,A ball played into the box directly from a free kick (successful or unsuccessful)
+freekick_cross_accurate,A ball played into the box directly from a free kick that successfully found a team-mate
+freekick_fouls_won,Free kicks won when fouled or as a result of dangerous play by the opposition (does not include handball or penalties)
+freekick_post,A direct free kick that hits the post
+freekick_shots_miss,Total shots missed from freekicks
+freekicks_indirect,Number of indirect free kicks attempted
+freekicks_total,Total shots from direct free kicks
+games_played,Number of games played
+gk_distribution_successful,Keeper successfully distributes the ball to field players
+gk_distribution_unsuccessful,Keeper unsuccessfully distributes the ball to field players
+gk_smother,Goalkeeper successfully takes possession by diving down to collect a loose ball that a striker is chasing
+goal_assist_openplay,Goal assist from an open play situation
+goal_conversion_pct,Percent of shots scored
+goal_kicks_accurate,Attempt off target from a shot inside the box
+goal_line_clearances,Clearance/blocked shot off the line
+goalkicks_total,Goalkeeper restarts play with a goal kick
+goals,Total goals scored
+goals_away,Total goals scored away
+goals_conceded,Number of goals conceded
+goals_conceded_inside_box,Goal conceded from a shot inside the box
+goals_conceded_outside_box,Goal conceded from a shot outside the box
+goals_conceded_penalty,Penalty goal conceded (and scored) against the team in question
+goals_defender,A goal scored by a defender
+goals_fastbreak,Goals scored from a fast break situation
+goals_first_half,Goals scored in the first half of play
+goals_forward,Goals scored by forwards
+goals_freekick,Goal from a direct free kick
+goals_head,A goal scored with the head
+goals_high_center,"Attempt that results in goal, placement high center"
+goals_high_left,A goal in the top left of the goal
+goals_high_right,A goal in the top right of the goal
+goals_home,Total goals scored at home
+goals_inside_box,Goal from a shot inside the box
+goals_left_foot,Goal from a left-footed shot
+goals_low_center,A goal in the bottom center of the goal
+goals_low_left,A goal in the bottom left of the goal
+goals_low_right,A goal in the bottom right of the goal
+goals_midfielder,Goals scored by midfielders
+goals_open_play,Goals scored in open play
+goals_other,Goal scored with other body part
+goals_other_bodypart,Goal scored with other body part
+goals_outside_box,Goal from a shot outside the box
+goals_outside_box_left,Total shots from outside the box to the left (less that 35 yards)
+goals_penalty,Penalty goal
+goals_right_foot,Right-footed goals
+goals_set_piece,Goals scored from set pieces
+goals_win,Game winning goals
+ground_duels_won,Duel where ball remains on the ground and player maintains possession of the ball
+handballs,Number of hand balls
+handballs_conceded,Number of hand balls
+high_claims_good,Goalkeeper catches a cross
+high_claims_total,Total number of high claims by goalkeeper
+indirect_free_kicks_total,"A goal assist from a corner, free kick or throw-in, where the assist itself may be several passes after the set play in question."
+interceptions,A defending player intercepts a pass between opposition players
+interceptions_in_box,Anterception made within the penalty area
+interceptions_total,A defending player intercepts a pass between opposition players
+interceptions_won,Interception where the player wins and retains possession of the ball
+keeper_goals,Numbers of goals scored by goalkeepers
+keeper_pick_up,Goalkeeper picks the ball up - usually under pressure
+keeper_throws_accurate,Accurate throws from the goalkeeper in open play
+key_passes,Passes that lead to a shot
+keypass_open_play,A shot assist from an open play situation
+keypass_shot_on_target,"Player assists another player, who takes a shot that is on target (includes goals)"
+last_player_tackle,Player making the tackle is the last player between opponent and goal.
+launches_accurate,Long ball played forward without an obvious target but successfully finds a team-mate
+launches_successful,Long ball played forward without an obvious target but successfully finds a team-mate
+launches_total,Number of long balls launched forward into an area of the pitch rather than to a specific team-mate
+launches_unsuccessful,Long ball played forward without an obvious target but does not find a team-mate
+lay_offs_successful,A successful pass by a striker who has received the ball with her back to goal and then plays the ball back towards team-mates
+lay_offs_unsuccessful,"A an attempted pass by a striker who has received the ball with her back to goal and then plays the ball back towards team-mates, but is not successful"
+layoffs_accurate,A successful pass by a striker who has received the ball with her back to goal and then plays the ball back towards team-mates
+layoffs_total,Total passes by a striker who has received the ball with her back to goal and then plays the ball back towards team-mates
+long_balls_total,Total passes longer than 35 yards
+long_passes_into_opp_half_success,Successful long pass from a player’s own half into the opposition’s half
+long_passes_own_to_opposition_half,Long pass made from a player’s own half into the opposition’s half
+long_passes_unsuccessful,"Inacccurate passes further than 35 yards (excluding throw-ins, crosses, keeper throws)"
+long_passess_successful,"Accurate passes further than 35 yards (excluding throw-ins, crosses, keeper throws)"
+loss_of_possession_no_clearance,Total losses of possession excluding clearances & long goalkeeper distribution
+loss_of_possession_total,Total losses of possession
+minutes,Minutes played
+minutes,Minutes played in match
+offside_provoked,Awarded to the last defender when an offside decision is given
+offsides,Offside total
+offsides_total,Offside total
+open_play_crosses_unsuccessful,Total unsuccessful crosses (not deadball situations)
+open_play_passes_successful,Any type of pass to a teammate in open play
+overrun,A player attempts a dribble but hits the ball too far ahead and loses it
+overruns,Player takes on an opponent but the ball runs away from them out of play or to an opponent.
+own_goal_accrued,Own goals
+own_goal_conceded,Own goals conceded
+own_goals,Own goals
+own_goals_conceded,Own goals conceded
+own_goals_in_box,Own goal from inside the box
+pass_head,"Pass from a header, implies success"
+pass_pct,Pass accuracy
+pass_pct_opposition_half,Pass accuracy in opposition half
+passes_accurate,"Passes completed from one player to another (excluding throw-ins, keeper throws and crosses)"
+passes_backwards,"A pass backward (excludes throw-ins, keeper throws, goal kicks and crosses)"
+passes_chipped_accurate,Total number of successful passes played in the air and not along the ground – does not include crosses
+passes_final_third_successful,"Total number of successful passes where the ball ends in the final third of the pitch (excludes throw-ins, keeper throws and crosses)"
+passes_final_third_total,Total number of passes (successful or unsuccessful) where ball ends in the final third of the pitch
+passes_forward,"A pass forward (excludes throw-ins, keeper throws, goal kicks and crosses)"
+passes_leftside_opposition_half_total,A pass to a player on the left hand side of the pitch in the opposition half
+passes_open_play,Any type of pass in open play (successful or unsuccessful)
+passes_opposition_half_accurate,An accurate pass that ends in the attacking half of the pitch
+passes_opposition_half_unsuccessful,An inaccurate pass that ends in the attacking half of the pitch
+passes_own_half_successful,Successful passes in own half
+passes_own_half_unsuccessful,Unsuccesful passes in own half
+passes_rightside,A pass to a player on the right hand side of the pitch in the opposition half
+passes_to_left_wing_opposition_half_total,Pass to the left wing (attacking half)
+passes_to_right_wing_opposition_half_total,Pass to the right wing (attacking half)
+passes_total,"Total of all attempted (successful or unsuccessful) passes excluding throw-ins, keeper throws and crosses"
+passes_unsuccessful,"Attempted passes unsuccesful excluding throw-ins, keeper throws and crosses"
+passess_leftside,A pass to a player on the left hand side of the pitch in the opposition half
+passess_opp_half_successful,An accurate pass that ends in the attacking half of the pitch
+passess_opposition_half_total,Total number of passes that end in the opposition half
+passess_own_half_total,Total number of passes that end in the player’s own half – excluding throw-ins and keeper throws
+penalties_conceded,"Penalty awarded against the team in question (including handballs) - differs from ""pen_goals_conceded"" in that the penalty kick has been conceded but the opposition may or may not have scored the penalty"
+penalties_faced,Goalkeeper faced a penalty kick
+penalties_off_target,Penalties hit off target
+penalties_saved,Penalty that was saved by the goalkeeper
+penalties_taken,Penalties taken
+penalties_won,Player fouled within the penalty box (excludes any penalties won for handball)
+penalty_goals,Goals scored from award penalties
+poss_won_attacking_3rd,Total number of times possession was regained in the attacking third of the field
+poss_won_mid_3rd,Total number of times possession was regained in the midfield third of the field
+possession_pct,The percentage of overall ball possession the given team had during the game
+possession_won_defensive_3rd,NA
+pts_dropped_from_win_position,Points dropped from winning positions
+pts_gained_from_losing_positions,Points gained from losing positions
+pull_back_accurate,An attacking player reaches the byline and successfully passes the ball in a backwards direction to a team-mate
+pull_back_total,An attacking player reaches the byline and passes the ball in a backwards direction (successful or unsuccessful)
+punches,Goalkeeper punches the ball clear from a high ball
+put_through,An attacking player who plays a pass/cross/shot through an attempted block
+put_through_successful,An attacking player who plays a pass/cross/shot through an attempted block successfully
+recoveries,A player takes possession of a loose ball
+red_card_2nd_yellow,Second yellow card given
+red_cards_2nd_yellow,Second yellow card given
+red_cards_straight,Straight red card given
+red_cards_total,Total number of red cards awarded to the player/team overall
+red_cards_total,If player received a red card
+save_stand,Goalkeeper saves a shot by standing and deflecting/parrying
+saves,Total number of saves by the goalkeeper
+saves_diving,"Combination of ALL diving saves and catches, including saves where the ball ends up still in danger in the possession of an attacking player"
+saves_high_center,Shot that is saved in the top center part of the goal
+saves_high_left,A shot that is saved in the top left of the goal
+saves_high_right,A shot that is saved in the top right of the goal
+saves_in_box,Shot saved from shot inside the box
+saves_low_center,A shot that is saved in the bottom centre part of the goal
+saves_low_left,"A shot that is saved in the low, left part of the goal"
+saves_low_right,"A shot that is saved in the low, right part of the goal"
+saves_made,Total number of saves by the goalkeeper
+saves_made_caught,Saves made by catching ball
+saves_made_inside_box,Saves made from shots inside box
+saves_made_outside_box,Saves made from shots outside box
+saves_made_parried,Saves made that were parried away
+saves_outside_box,Shot saved from shot outside the box
+saves_penalty,Penalty save made
+saves_right_foot_shots,Right-footed shots that were saved by the goalkeeper
+second_assist_goal,A pass to create an opportunity for another player to assist a goal
+shield_ball,A defender shields the ball with her body from an opponent as the ball rolls out of play
+short_passes_successful,Successful short passes
+short_passes_unsuccessful,Unsuccessful short passes
+shot_accuracy,Percentage of shots on target
+shots_blocked,Shots blocked
+shots_box_left,Shot from the left side of the box
+shots_box_right,Shot from the right of the box
+shots_center_box,Shot from the center of the box
+shots_close_miss_high,Shot that misses within 0.5 meters over the crossbar
+shots_close_miss_high_right,Shot that misses within 0.5 meters over the crossbar and right
+shots_close_miss_left,Shot that misses within 0.5 meters to the left of the goal
+shots_close_miss_right,Shot that misses within 0.5 meters to the right of the goal
+shots_conceded_in_box,Attempts on goal conceded in box
+shots_conceded_outside_box,An attempt conceded from a shot from outside the box
+shots_conceded_total,Attempts on goal conceded total
+shots_corner,Shot that came after a corner was taken
+shots_counter_attack,Shot resulting from a counter-attack
+shots_fastbreak,Shots made following a fast break situation
+shots_head,Total headed attempts
+shots_head_miss,A headed attempt off target
+shots_head_post,A headed attempt that hits the woodwork
+shots_in_box,Total shots that are inside the box
+shots_in_box_post,Post/crossbar hit from a shot inside the box
+shots_inside_box_saved,Shot from inside the box that are saved by the goalkeeper
+shots_left_foot,Total left-footed shots
+shots_left_post,A shot that hits the left post
+shots_miss_close_high_left,Shot that misses within 0.5 meters over the crossbar and left
+shots_miss_high,Attempt that misses - over the crossbar
+shots_miss_high_left,Attempt that misses - over the crossbar and left
+shots_miss_high_right,Attempt that misses - over the crossbar and right
+shots_miss_left,Attempt on goal that miss left
+shots_miss_outside_box,Shot that misses the goal completely that is from outside the box
+shots_miss_right,Attempt that misses - to the right
+shots_off_target,Number of shots off target - shot wide or over the goal
+shots_off_target_inside_box,Attempts off target from shots inside the box
+shots_on_target,"Shot on target (i.e. applies for a shot that was not blocked, and did not hit woodwork, but may have been saved off the line by a player on the defending team"
+shots_on_target_conceded_inside_box,Shot on target in box conceded
+shots_on_target_conceded_outside_box,Shot on target outside of box conceded
+shots_on_target_head,A headed attempt that is saved by the goalkeeper
+shots_on_target_left_foot,Left-footed shot that was saved by the goalkeeper
+shots_one_on_one,A shot attempt where the attacker was in a one-on-one situation against the goalkeeper
+shots_open_play,A shot attempt created from an open play or a fast break
+shots_outside_box,Total shots that are outside the box
+shots_outside_box_center_far,"Total shots from outside the box, in the center (less than 35 yards out)"
+shots_outside_box_left_far,Shot center outside box (more than 35 yards)
+shots_outside_box_left_far,Shot left outside box (more than 35 yards)
+shots_outside_box_post,Shot from outside the box that hit the post
+shots_outside_box_right,"Total shots from outside the box, on the right (less than 35 yards out)"
+shots_outside_box_right_far,Shot right outside box (more than 35 yards)
+shots_outside_box_saves,Shot from outside the box that was saved by the goalkeeper
+shots_outside_penalty_area_left,Total shots from outside the box to the left adjacent to the penalty area
+shots_outside_penalty_area_right,Total shots from outside the box to the right adjacent to the penalty area
+shots_post,Shot on goal which hits the post
+shots_post_high,A shot that hits the crossbar
+shots_right_foot,Total right-footed shots
+shots_right_post,A shot that hits the right post
+shots_set_piece,"A shot that came directly after a set-piece (corner, free kick or throw-in)"
+shots_total,Total number of shots at goal (excludes own goals)
+shots_total,Total shots
+started_game,Denotes if player started the game
+starts,Total starts
+sub_off,Total subs off
+sub_off,Denotes if a player subbed off the field
+sub_on,Total subs on
+sub_on,Denotes if a player is subbed on the field
+subs_goals,Number of goals scored by substitutes
+subs_made,Number of substitutions made
+successful_passes_total,Successful passes total
+sweeper_keeper_accurate,"Goalkeeper comes off her line, wins the ball and wins possession for her team"
+sweeper_keeper_total,Goalkeeper attempts to come off her line and win possession of the ball
+tackle_last_man,A player makes a defensive action/tackle and is the last person between the opponent and the goal
+tackle_success_pct,Tackle success percent
+tackled,Number of times tackled
+tackles_last_man,A player makes a defensive action/tackle and is the last person between the opponent and the goal
+tackles_lost,Total tackles lost by the player/team
+tackles_total,Total number of tackles attempted
+tackles_won,Total tackles won by the player/team (winning possession or putting the ball out of play)
+through_balls,Total passes splitting the defense for a teammate to run on to
+through_balls_accurate,Accurate passes that leave a player one-on-one with the goalkeeper
+through_balls_total,Total passes splitting the defense for a teammate to run on to
+throw_ins_accurate,All accurate throw-ins
+throw_ins_to_opposition_player,Throw ins where opposition player gains possession
+throw_ins_to_own_player,Throw ins where teammate maintains possession
+throw_ins_total,Total number of throw-ins
+throws_keeper,Goalkeeper throw-outs
+total_chipped_pass,Total number of passes (successful or unsuccessful) which are lofted into the air and not along the ground – does not include crosses
+total_cross_nocorner,Total number of crosses that are not from corners
+total_flick_on,Successful or unsuccessful) which are “flicked” on to a running team-mate - usually a header
+total_fouls_won,Fouls earned by player/team
+touches,Total sum of a player/team’s on-the-ball events
+touches_in_opposition_box,Number of touches in opposing team's box
+touches_total_opposition_box,Number of touches in opposing team's box
+touches_unsuccessful,A player only touched the ball and lost possession – bad control
+turnover,A player loses possession
+was_fouled,Number of fouls on the player
+woodwork_hit,"Total number of occasions the ball hits the post in any situation (includes blocked onto or saved, but not goals)"
+yellow_cards,Total yellow cards
+NA,NA

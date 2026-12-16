@@ -1,0 +1,923 @@
+---
+jupyter: python3
+---
+
+# Python data wrangling I: pandas {#sec-python-wrangling-1}
+
+::: {.lesson-overview}
+## Lesson overview {.unnumbered}
+
+The dplyr verbs from @sec-dplyr, as one pandas **method chain** (plus a look at polars). By the end you should be able to:
+
+- Read a CSV with `pd.read_csv()` and **inspect** it: `.shape`, `.info()`, `.dtypes`, `.describe()`. You should also be able to tell **attributes** (no `()`) from **methods**.
+- Explain a **DataFrame**, a **Series** and the **Index**, and why `df["x"]` and `df[["x"]]` differ.
+- Translate `select()`, `filter()`, `arrange()`, `slice()`, `distinct()`, `count()`, `mutate()` and `summarize()` into pandas.
+- Combine row conditions with `&`, `|`, `~` **and parentheses**, or write them as a `.query()` string.
+- Use `.loc` (labels, stop **included**) and `.iloc` (positions, stop excluded) correctly, even after sorting.
+- Write and debug a multi-line chain wrapped in `( )`.
+- Know how pandas treats missing values (it skips them in `.mean()`), and avoid the **chained-assignment** trap under pandas 3's Copy-on-Write.
+:::
+
+```{python}
+#| include: false
+import numpy as np
+import pandas as pd
+pd.set_option("display.max_columns", 8)
+pd.set_option("display.width", 100)
+pd.set_option("display.max_rows", 12)
+```
+
+Here's a question from @sec-dplyr, in R:
+
+```r
+hotels |>
+  mutate(little_ones = children + babies) |>
+  filter(little_ones >= 1, hotel == "Resort Hotel") |>
+  select(hotel, little_ones)
+```
+
+In plain English: *which Resort Hotel bookings included a child or baby, and how many?* By the end of this chapter you'll read and write the pandas version without thinking about it:
+
+```python
+(
+    hotels
+    .assign(little_ones=lambda d: d["children"] + d["babies"])
+    .query('little_ones >= 1 and hotel == "Resort Hotel"')
+    [["hotel", "little_ones"]]
+)
+```
+
+## pandas and polars
+
+| | pandas | polars |
+|:---|:---|:---|
+| Around since | 2008 | 2020 |
+| Feels like | its own thing (an Index, brackets, `.loc`) | **dplyr** (`select`, `filter`, `with_columns`, `group_by`) |
+| Where you'll see it | almost everywhere: tutorials, StackOverflow, AI-written code, statsmodels, scikit-learn, workplace code | growing fast, especially for big data (it's very fast) |
+| Row labels (an Index)? | yes | no, like a tibble |
+
+This chapter is **pandas**, because most Python code you'll meet is pandas, and you need to *read* it either way. polars is optional; @sec-polars-appendix has the same verbs in polars.
+
+::: {.callout-note}
+## pandas 3
+The course uses **pandas 3**. Three changes matter, and they're why older tutorials (including *Python for Data Analysis*, 3rd ed., written for pandas 2) sometimes disagree with this chapter:
+
+1. Text columns show as `str` instead of `object`.
+2. **Copy-on-Write**: a subset never changes the original.
+3. Chained assignment never works.
+:::
+
+## DataFrames
+
+### Read and inspect
+
+```{python}
+hotels = pd.read_csv("data/hotels.csv")
+hotels.shape   # an attribute: no ()
+```
+
+That's 119,390 rows × 32 columns, the same as `dim(hotels)` in R. **Always inspect after importing.**
+
+| R | pandas | |
+|:---|:---|:---|
+| `read_csv("data/hotels.csv")` | `pd.read_csv("data/hotels.csv")` | same relative path |
+| `dim(hotels)` | `hotels.shape` | attribute |
+| `names(hotels)` | `hotels.columns` | attribute |
+| `glimpse(hotels)` | `hotels.info()` | types + non-missing counts |
+| `head(hotels)` | `hotels.head()` | first 5 rows |
+| `summary(hotels)` | `hotels.describe()` | numeric columns |
+| `View(hotels)` | `%view hotels` (Positron console), or the table icon in the Variables pane | |
+
+```{python}
+hotels.info()
+```
+
+### Attributes vs methods, and when to write `pd.`
+
+**Methods** are actions, `object.verb()`. Some things after the dot are **attributes** instead: stored facts about the object, written without `()`. You can't always tell from the name (`.info()` sounds like a fact but is a method), so learn the handful of attributes you'll use and assume everything else takes `()`:
+
+- **attributes:** `.shape`, `.columns`, `.dtypes`, `.index`
+- **methods:** `.head()`, `.info()`, `.describe()`, and nearly everything else
+
+You write **`pd.` + a function** when there's no DataFrame yet, or you're combining several: `pd.read_csv()`, `pd.DataFrame()`, `pd.concat()`. Otherwise you **start from the data** with a method: `hotels.head()`, `hotels.sort_values("adr")`. `hotels` was made by pandas, so it carries pandas' methods with it. (In R you'd write `dplyr::filter()` to name the package; in Python, the **object** decides which method runs.)
+
+### What did pandas guess?
+
+```{python}
+hotels[["children", "agent", "reservation_status_date"]].dtypes
+```
+
+Four things to check every time you read in data:
+
+- **What counts as missing?** pandas treats `"NULL"`, `"NA"`, `""` and more as missing; R's `read_csv()` treats only `"NA"` and `""` as missing.
+- **Whole numbers with missing values become decimals:** `children` is `float64`.
+- **Dates stay text:** pandas doesn't guess dates (more in Week 12).
+- **IDs can turn into numbers:** `agent` (a travel-agency ID) is `float64`, and a mean ID is meaningless.
+
+Deciding that an ID should be text or a category is **your** job, in any language. `.astype()` converts a column (Python for Data Analysis §7.2):
+
+```{python}
+hotels["agent"].astype("Int64").astype("string").head(3)   # whole numbers (with <NA>), then text
+```
+
+### DataFrame, Series and Index
+
+```{python}
+hotels[["hotel", "lead_time", "adr"]].head(3)
+```
+
+- **DataFrame:** the whole table, a dict of equal-length columns with a toolbox.
+- **Series:** one column, a NumPy array with labels.
+- **Index:** the row labels on the left (0, 1, 2, …). They look like R's row numbers, but they **stick to their rows**: after sorting or filtering, R renumbers 1, 2, 3, while pandas keeps the original labels.
+
+::: {.callout-important}
+## One bracket or two?
+```{python}
+type(hotels["lead_time"]), type(hotels[["lead_time"]])
+```
+
+- **One** set of brackets with a name gives a **Series**, a single column: `pull(lead_time)` or `hotels$lead_time`.
+- A **list** of names inside gives a **DataFrame**: `select(lead_time)`. The inner `[ ]` is just a Python list.
+:::
+
+## Isolating rows and columns
+
+### `select()` → brackets with a list
+
+```{python}
+hotels[["hotel", "lead_time"]].head(3)
+```
+
+| dplyr | pandas |
+|:---|:---|
+| `select(hotel, lead_time)` | `df[["hotel", "lead_time"]]` |
+| `select(-agent)` | `df.drop(columns="agent")` |
+| `select(hotel:arrival_date_month)` | `df.loc[:, "hotel":"arrival_date_month"]` |
+| `select(contains("arrival"))` | `df.filter(like="arrival")` |
+| `select(starts_with("arrival"))` | `df.filter(regex="^arrival")` |
+| `select(ends_with("type"))` | `df.filter(regex="type$")` |
+| `rename(new = old)` | `df.rename(columns={"old": "new"})` |
+
+```{python}
+hotels.filter(regex="type$").head(3)
+```
+
+::: {.callout-warning}
+## Name clash: pandas `.filter()` picks **columns**
+It is *not* dplyr's `filter()`. For rows, use a mask or `.query()`.
+:::
+
+### `filter()` → a mask
+
+In @sec-python-foundations, `mass[mass > 3700]` kept the `True` positions of an array. A DataFrame works the same way, one level up:
+
+```{python}
+is_city = hotels["hotel"] == "City Hotel"    # a Series of True/False, one per row
+is_city.head(3)
+```
+
+```{python}
+hotels[is_city].shape
+```
+
+That's 79,330 City Hotel rows, the same as R. A **mask** is a True/False value for every row, used to keep rows; R calls this logical indexing.
+
+**Two conditions** need care. This fails:
+
+```{python}
+#| error: true
+hotels[hotels["adults"] == 0 and hotels["children"] >= 1]
+```
+
+`and` wants **one** True or False. A column has 119,390 of them, so Python doesn't know which to use; hence "the truth value … is ambiguous". The fix is `&`, `|` and `~`, **with parentheses around every comparison**:
+
+```{python}
+hotels[(hotels["adults"] == 0) & (hotels["children"] >= 1)].shape
+```
+
+| R (inside `filter()`) | pandas mask |
+|:---|:---|
+| `x & y` (or a comma) | `(x) & (y)` |
+| `x | y` | `(x) | (y)` |
+| `!x` | `~x` |
+| `is.na(x)` / `!is.na(x)` | `df["x"].isna()` / `df["x"].notna()` |
+| `x %in% c("a", "b")` | `df["x"].isin(["a", "b"])` |
+| `between(x, 1, 5)` | `df["x"].between(1, 5)` |
+
+Without the parentheses, Python does the `&` *before* the `==`, and you get a confusing error.
+
+### `.query()`: write the condition like dplyr
+
+```{python}
+hotels.query("adults == 0 and children >= 1").shape
+```
+
+- The condition is a **string**, and column names are bare names, as inside `filter()`.
+- Inside the string, `and`/`or`/`not` work (pandas parses the string itself), and so do `in`/`not in`: `.query("arrival_date_month in ['July', 'August']")`.
+- Text values need the *other* kind of quotes: `.query('hotel == "City Hotel"')`.
+- `@` marks a **Python variable**, as opposed to a column:
+
+```{python}
+min_lead = 300
+hotels.query("lead_time > @min_lead").shape
+```
+
+Masks or `.query()`? Both are fine. `.query()` reads better in a chain; masks work everywhere and appear in most code online.
+
+::: {.callout-note}
+## Why is Python wordier than dplyr?
+R **waits**. `filter(hotels, lead_time > 365)` hands `filter()` the *expression* before running it, and dplyr looks up `lead_time` inside the data (**data masking**). Python **evaluates right away**: `lead_time > 365` runs first, finds no variable named `lead_time`, and raises a `NameError` before pandas ever sees it. Hence `hotels["lead_time"]`, `pl.col("lead_time")`, or a `.query()` string.
+
+It's a trade-off, not a winner. Bare names read naturally when you're exploring. Explicit names are safer in functions and shared code (is `x` a column or a variable?), which is why R needs `{{ }}` and `.data$` there (@sec-programming).
+:::
+
+### `arrange()` → `.sort_values()`
+
+```{python}
+hotels[["hotel", "lead_time"]].sort_values("lead_time", ascending=False).head(3)
+```
+
+| dplyr | pandas |
+|:---|:---|
+| `arrange(babies)` | `.sort_values("babies")` |
+| `arrange(desc(babies))` | `.sort_values("babies", ascending=False)` |
+| `arrange(hotel, desc(adr))` | `.sort_values(["hotel", "adr"], ascending=[True, False])` |
+
+Look at the **index** on the left: the rows kept their original labels. Missing values sort **last**, as in dplyr.
+
+### `slice()` → `.head()`, `.iloc[]`, `.nlargest()`
+
+```{python}
+hotels.iloc[0:3, 0:4]        # rows 0–2, columns 0–3, by position
+```
+
+| dplyr | pandas |
+|:---|:---|
+| `slice(1:5)` | `.iloc[0:5]` or `.head(5)` |
+| `slice_tail(n = 3)` | `.tail(3)` |
+| `slice_max(lead_time, n = 3)` | `.nlargest(3, "lead_time")` |
+| `slice_sample(n = 5)` | `.sample(n=5, random_state=7500)` |
+
+`.iloc` means "**i**nteger **loc**ation": positions, 0-based, stop excluded, exactly like slicing a list.
+
+## The Index: `.loc` and `.iloc`
+
+- **`.iloc[rows, cols]`** selects by **position** (0, 1, 2, … from the top).
+- **`.loc[rows, cols]`** selects by **label**: the index for rows, names for columns.
+
+```{python}
+hotels.loc[0:2, ["hotel", "lead_time"]]     # labels 0 through 2: INCLUDES 2
+```
+
+```{python}
+hotels.iloc[0:2, [0, 2]]                    # positions 0 and 1: stop excluded
+```
+
+::: {.callout-important}
+## `.loc` slices include the stop
+Labels aren't fence posts, so `.loc[0:2]` means "from label 0 through label 2". It's the second exception to "start in, stop out", after `np.linspace()`.
+:::
+
+The difference bites after sorting:
+
+```{python}
+by_lead = hotels.sort_values("lead_time", ascending=False)
+by_lead.loc[0, "lead_time"], by_lead.iloc[0]["lead_time"]
+```
+
+- `.loc[0]` is the row **labeled** 0: the original first booking, wherever it moved to.
+- `.iloc[0]` is whatever row is **now** first: the longest lead time.
+- Want 0, 1, 2, … again? Use `.reset_index(drop=True)`.
+
+`.loc` also takes a **mask** for rows, so it can filter and select at once, like base R's `df[rows, cols]`:
+
+```{python}
+hotels.loc[hotels["adults"] == 0, ["adults", "children", "babies"]].head(3)
+```
+
+::: {.callout-note}
+## The Index aligns arithmetic (Python for Data Analysis §5.2)
+When you combine two Series, pandas matches rows by **label**, not position. Labels that appear in only one Series give `NaN`:
+
+```{python}
+s1 = pd.Series([1, 2, 3], index=["a", "b", "c"])
+s2 = pd.Series([10, 20, 30], index=["b", "c", "d"])
+s1 + s2
+```
+
+This is powerful, and also the source of surprises when the indexes don't line up the way you think.
+:::
+
+## Chaining: Python's pipe
+
+A chain reads like a pipe:
+
+```{python}
+(
+    hotels                                        # take hotels, then
+    .query('hotel == "City Hotel" and lead_time > 365')   # keep these rows, then
+    .sort_values("lead_time", ascending=False)    # sort, then
+    [["hotel", "lead_time", "country"]]           # keep three columns, then
+    .head(5)                                      # the first 5
+)
+```
+
+```r
+hotels |>
+  filter(hotel == "City Hotel", lead_time > 365) |>
+  arrange(desc(lead_time)) |>
+  select(hotel, lead_time, country) |>
+  slice(1:5)
+```
+
+- Each method returns a **new** DataFrame, and the next `.method()` acts on it, like `|>`.
+- **Wrap the whole chain in parentheses** so it can span lines. Put `(` and `)` on their own lines, one step per line in between. Without the parentheses, Python decides the statement ended after `hotels`, and a line starting with `.` is a `SyntaxError`.
+
+**Debugging a chain** one step at a time takes one of two approaches:
+
+1. Highlight from `(` through the step you want and run it. The console shows `...` (it's waiting for the `)`), so type `)` and press Enter.
+2. Comment out the later steps (Cmd/Ctrl + /) and end with `.shape` as a quick row-count check:
+
+```{python}
+(
+    hotels
+    .query('hotel == "City Hotel"')
+    # .sort_values("lead_time", ascending=False)
+    # [["hotel", "lead_time"]]
+    .shape
+)
+```
+
+That's why `(` and `)` go on their own lines: you can comment out any step without touching them.
+
+## Counting and distinct
+
+### `distinct()` → `.drop_duplicates()`
+
+```{python}
+(
+    hotels[["hotel", "market_segment"]]
+    .drop_duplicates()
+    .sort_values(["hotel", "market_segment"])
+    .shape
+)
+```
+
+That's 14 rows, the same as R's `distinct(hotel, market_segment)`. For **one** column, `hotels["market_segment"].unique()` lists the values and `.nunique()` counts them (`n_distinct()`).
+
+### `count()` → `.value_counts()`
+
+```{python}
+hotels["market_segment"].value_counts()
+```
+
+**Most common first**, like `count(..., sort = TRUE)`: pandas sorts by default and R doesn't.
+
+```{python}
+hotels["market_segment"].value_counts(normalize=True).round(3).head(3)   # proportions
+```
+
+```{python}
+hotels.value_counts(["hotel", "market_segment"], sort=False).head(4)    # two variables, R's order
+```
+
+| dplyr | pandas |
+|:---|:---|
+| `count(x)` | `df["x"].value_counts(sort=False)` |
+| `count(x, sort = TRUE)` | `df["x"].value_counts()` |
+| `count(x) |> mutate(prop = n / sum(n))` | `df["x"].value_counts(normalize=True)` |
+| `count(x, y)` | `df.value_counts(["x", "y"])` |
+
+`value_counts()` returns a **Series** labeled by the categories. Add `.reset_index()` to turn it into a DataFrame with a `count` column. It also **drops** missing values (R's `count()` keeps them); add `dropna=False` to keep them.
+
+## Deriving: mutate and summarize
+
+### `mutate()` → `.assign()`
+
+```{python}
+(
+    hotels
+    .assign(little_ones=lambda d: d["children"] + d["babies"])
+    [["children", "babies", "little_ones"]]
+    .sort_values("little_ones", ascending=False)
+    .head(3)
+)
+```
+
+- `new_name=` goes on the left and a function on the right.
+- `lambda d:` means "**d** = the DataFrame at this point in the chain": the anonymous function from @sec-python-foundations, playing the role of `|>` handing the current data to `mutate()`.
+
+Several new columns go in one `.assign()`, separated by commas, and **later columns can use earlier ones**:
+
+```{python}
+(
+    hotels
+    .assign(
+        total_nights=lambda d: d["stays_in_weekend_nights"] + d["stays_in_week_nights"],
+        revenue=lambda d: d["adr"] * d["total_nights"],
+        long_stay=lambda d: d["total_nights"] >= 7,
+        stay_type=lambda d: np.where(d["total_nights"] >= 7, "long", "short"),  # if_else()
+    )
+    [["total_nights", "adr", "revenue", "long_stay", "stay_type"]]
+    .head(3)
+)
+```
+
+::: {.callout-note}
+## Why the `lambda`?
+```python
+# Works, but refers to the ORIGINAL hotels, not the data at this step:
+hotels.query("adults == 0").assign(little_ones=hotels["children"] + hotels["babies"])
+# Always refers to the data flowing through the chain:
+hotels.query("adults == 0").assign(little_ones=lambda d: d["children"] + d["babies"])
+```
+
+The first version lines up only by luck (pandas matches rows by index). If an earlier step had *created* a column, `hotels` wouldn't have it yet. **Habit: inside a chain, use `lambda d:`.**
+
+pandas 3 adds a dplyr-like shortcut, `.assign(little_ones=pd.col("children") + pd.col("babies"))`. It's new, so most code online still uses `lambda`.
+:::
+
+**Style:** Python's convention (PEP 8) is **no spaces** around `=` when it names an argument (`little_ones=...`, `ascending=False`), unlike the tidyverse's `mutate(little_ones = ...)`.
+
+For **recoding values**, `.map()` with a dict or `.replace()` is the tool (Python for Data Analysis §7.2), like `case_match()` or `recode()`:
+
+```{python}
+hotels["meal"].map({"BB": "Bed & Breakfast", "HB": "Half board", "FB": "Full board",
+                    "SC": "Self catering", "Undefined": "Self catering"}).value_counts()
+```
+
+### `summarize()` → summary methods
+
+```{python}
+hotels["adr"].agg(["min", "mean", "median", "max"])
+```
+
+These match R's −6.38, 102, 94.6 and 5,400. For one statistic, `hotels["adr"].mean()`; for every numeric column at once, `hotels.describe()`. One group at a time, for now:
+
+```{python}
+hotels.query('hotel == "City Hotel"')["adr"].mean()
+```
+
+Week 12's `.groupby().agg()` is `group_by() |> summarize()`.
+
+## Missing values
+
+```{python}
+hotels.isna().sum().sort_values(ascending=False).head(4)
+```
+
+That's the @sec-python-foundations missing-data audit in one line. `company` and `agent` top the list because pandas read their `"NULL"`s as missing; in R, the same audit shows only `children`.
+
+| R | pandas |
+|:---|:---|
+| `NA` | `NaN` (shown as `NaN` or `<NA>`) |
+| `sum(is.na(x))` | `df["x"].isna().sum()` |
+| `summarize(across(everything(), ~ sum(is.na(.x))))` | `df.isna().sum()` |
+| `drop_na(children)` | `df.dropna(subset=["children"])` |
+| `filter(!is.na(children))` | `df[df["children"].notna()]` |
+| `replace_na(list(children = 0))` | `df.fillna({"children": 0})` |
+
+::: {.callout-warning}
+## pandas `.mean()` skips missing values
+```{python}
+hotels["children"].mean()
+```
+
+In R, `mean(hotels$children)` is `NA`. pandas gives a number, because `skipna=True` is its default: the opposite of R *and* of NumPy's `np.mean()`. R makes you decide; pandas decides for you. Know which question you're answering.
+:::
+
+## Copy-on-Write
+
+`=` alone still makes one object with two names, as in @sec-python-foundations:
+
+```{python}
+h2 = hotels
+h2 is hotels
+```
+
+But **subsets are new objects** in pandas 3, so changing one never changes the original:
+
+```{python}
+city = hotels[hotels["hotel"] == "City Hotel"]
+city["adr"] = 0        # change the subset
+hotels["adr"].max()    # hotels: untouched
+```
+
+- `=` always just puts a name on an object. What matters is whether the right side **makes a new object**: filters, column selections, `.loc`/`.iloc` and method results all do.
+- Why "Copy-on-**Write**"? A subset doesn't copy the data right away, which would be slow for big tables. It **shares memory** with the original until one of them is **written to**, and *then* pandas makes the copy. R does the same thing and calls it copy-on-modify (and in R it applies even to `b <- a`).
+
+::: {.callout-important}
+## Chained assignment never works in pandas 3
+To set `adr` to 0 for canceled bookings, this does **nothing** to `hotels`. You get a `ChainedAssignmentError` warning, and that's all:
+
+```python
+hotels[hotels["is_canceled"] == 1]["adr"] = 0
+```
+
+The first `[...]` makes a new object; the second assignment changes *that*, and it's thrown away. Instead:
+
+```python
+hotels.loc[hotels["is_canceled"] == 1, "adr"] = 0                        # one step, changes hotels
+hotels.assign(adr_kept=lambda d: np.where(d["is_canceled"] == 1, 0, d["adr"]))  # new column, in a chain
+```
+
+Old StackOverflow answers are full of the first version. Check the pandas version!
+:::
+
+## Two styles, one analysis
+
+::: {layout-ncol=2}
+```{python}
+step1 = hotels.query("adults == 0")
+step2 = step1.assign(little_ones=lambda d:
+                     d["children"] + d["babies"])
+step3 = step2[step2["little_ones"] >= 1]
+step3["hotel"].value_counts()
+```
+
+```{python}
+(
+    hotels
+    .query("adults == 0")
+    .assign(little_ones=lambda d:
+            d["children"] + d["babies"])
+    .query("little_ones >= 1")
+    ["hotel"]
+    .value_counts()
+)
+```
+:::
+
+Both give the same answer. The chain reads top to bottom, with no leftover `step1`, `step2`, ….
+
+### Validate as you go: `assert`
+
+```{python}
+city = hotels.query('hotel == "City Hotel"')
+assert city.shape[1] == hotels.shape[1]           # filtering shouldn't drop columns
+assert (city["hotel"] == "City Hotel").all()      # every row is a City Hotel booking
+assert city["adr"].notna().all()                  # no missing rates
+```
+
+`assert condition` does nothing if the condition is `True` and stops with an `AssertionError` if not. It's R's `stopifnot()`, and turns "I checked it once by eye" into a check that runs every time you render.
+
+## Cheat sheet
+
+| dplyr | pandas | polars |
+|:---|:---|:---|
+| `read_csv("f.csv")` | `pd.read_csv("f.csv")` | `pl.read_csv("f.csv", null_values=...)` |
+| `glimpse(df)` | `df.info()` | `df.glimpse()` |
+| `select(a, b)` | `df[["a", "b"]]` | `df.select("a", "b")` |
+| `select(-a)` | `df.drop(columns="a")` | `df.drop("a")` |
+| `select(contains("x"))` | `df.filter(like="x")` | `df.select(cs.contains("x"))` |
+| `filter(x > 5, g == "A")` | `.query('x > 5 and g == "A"')` or `df[(df["x"] > 5) & (df["g"] == "A")]` | `.filter(pl.col("x") > 5, pl.col("g") == "A")` |
+| `arrange(desc(x))` | `.sort_values("x", ascending=False)` | `.sort("x", descending=True, nulls_last=True)` |
+| `slice(1:5)` | `.iloc[0:5]` / `.head(5)` | `.slice(0, 5)` / `.head(5)` |
+| `distinct(a, b)` | `df[["a", "b"]].drop_duplicates()` | `df.select("a", "b").unique()` |
+| `count(g, sort = TRUE)` | `df["g"].value_counts()` | `df["g"].value_counts(sort=True)` |
+| `mutate(r = a / b)` | `.assign(r=lambda d: d["a"] / d["b"])` | `.with_columns(r=pl.col("a") / pl.col("b"))` |
+| `if_else(cond, yes, no)` | `np.where(cond, yes, no)` | `pl.when(cond).then(yes).otherwise(no)` |
+| `summarize(m = mean(x))` | `df["x"].mean()` | `df.select(m=pl.col("x").mean())` |
+| `pull(x)` | `df["x"]` | `df["x"]` |
+| `|>` | wrap in `( )` and chain `.method()` | same as pandas |
+
+**Gotchas.**
+
+1. `df["x"]` is a Series; `df[["x"]]` is a DataFrame.
+2. Combine conditions with `&`/`|`/`~` **and parentheses**, not `and`/`or`/`not` (except inside `.query()` strings).
+3. pandas `.filter()` picks **columns**, not rows.
+4. `value_counts()` sorts by frequency and drops `NaN`. Use `sort=False` for R's order and `dropna=False` to keep `NaN`.
+5. pandas `.mean()` **skips** `NaN` by default (R and NumPy don't).
+6. `.loc` uses labels (stop **included**); `.iloc` uses positions (stop excluded).
+7. Sorting keeps the old index labels; `.reset_index(drop=True)` renumbers.
+8. Chained assignment (`df[mask]["x"] = ...`) does nothing in pandas 3. Use `.loc[mask, "x"] = ...` or `.assign()`.
+
+## Appendix: the same verbs in polars {#sec-polars-appendix}
+
+**Reference, not lecture.** Install once with `%pip install polars` in the Python console, then restart.
+
+```{python}
+import polars as pl
+import polars.selectors as cs
+pl.Config.set_tbl_cols(8)
+pl.Config.set_tbl_rows(8)
+
+hotels_pl = pl.read_csv("data/hotels.csv",
+                        null_values=["NA", "NULL"],   # by default, only empty cells are missing
+                        infer_schema_length=None)     # read every row before guessing types
+hotels_pl.shape
+```
+
+- **`null_values=`**: `hotels` uses both `NA` and `NULL` for missing values. pandas counts both automatically. R's `read_csv()` counts only `NA` and empty cells (which is why `agent` was text in R; `na = c("", "NA", "NULL")` makes R match). **Check what your tool counts as missing.**
+- **`infer_schema_length=None`**: by default polars guesses types from the first 100 rows and errors if a later row doesn't fit.
+
+polars has a real `glimpse()`, and its integers can hold missing values (so `children` stays an integer, as in R). It has **no Index**: rows are just rows.
+
+```{python}
+hotels_pl.select("children", "agent", "reservation_status_date").schema
+```
+
+### The verbs
+
+```{python}
+(
+    hotels_pl
+    .filter(pl.col("hotel") == "City Hotel", pl.col("lead_time") > 365)   # commas mean "and"
+    .sort("lead_time", descending=True)
+    .select("hotel", "lead_time", "country")
+    .head(5)
+)
+```
+
+```{python}
+(
+    hotels_pl
+    .with_columns(total_nights=pl.col("stays_in_weekend_nights") + pl.col("stays_in_week_nights"))
+    .with_columns(revenue=pl.col("adr") * pl.col("total_nights"))   # needs total_nights to exist first
+    .select(mean_rev=pl.col("revenue").mean(), max_rev=pl.col("revenue").max())
+)
+```
+
+| dplyr | polars |
+|:---|:---|
+| `select(ends_with("type"))` | `.select(cs.ends_with("type"))` |
+| `filter(x %in% c("a", "b"))` | `.filter(pl.col("x").is_in(["a", "b"]))` |
+| `filter(!is.na(x))` | `.filter(pl.col("x").is_not_null())` |
+| `count(x)` | `df["x"].value_counts().sort("x")` |
+| `count(x, y)` | `df.group_by("x", "y").len()` |
+| `summarize(across(everything(), ~ sum(is.na(.x))))` | `df.null_count()` |
+| `drop_na(x)` | `df.drop_nulls(subset="x")` |
+
+**polars gotchas.**
+
+1. Tell `read_csv()` what missing looks like (`null_values=`).
+2. Columns inside verbs are `pl.col("x")`: no `lambda` needed, since it always means "the data at this step".
+3. Sorting puts missing values **first** unless you add `nulls_last=True`.
+4. New columns in one `.with_columns()` can't use each other; chain a second `.with_columns()`.
+5. `value_counts()` returns a DataFrame, is unsorted unless `sort=True`, and **counts** missing values (like R).
+6. There's no Index, no `.loc`/`.iloc`, and no in-place changes, so no chained-assignment trap.
+
+::: {.assignment}
+## Assignment {.unnumbered}
+
+### Practice: pandas verbs (week 11 companion) {.unnumbered}
+
+Use `hotels` (above) and the Palmer penguins, saved as `data/penguins.csv`. Each problem names its dplyr verb, so try writing the R version in your head first. Problems 6–8 draw on *Python for Data Analysis*, Ch. 5 and 7.
+
+```{python}
+penguins = pd.read_csv("data/penguins.csv")
+penguins.shape
+```
+
+#### Problem 1: Inspect {.unnumbered}
+
+**1a.** How many rows and columns does `penguins` have? Which columns have missing values, and how many? **1b.** What type did pandas give `year`, and `body_mass_g`? Would you ever average `year`?
+
+::: {.callout-tip collapse="true"}
+## Solution
+```{python}
+penguins.shape, penguins.isna().sum()[lambda s: s > 0]
+```
+
+```{python}
+penguins.dtypes[["year", "body_mass_g"]]
+```
+
+There are 344 rows and 8 columns. `sex` has 11 missing values, and each of the four measurements has 2. `body_mass_g` is `float64` (whole numbers + `NaN`); `year` is `int64`. Averaging `year` gives a number but no meaningful answer. It's closer to a category (it labels three field seasons), like `agent` in `hotels`.
+
+The `[lambda s: s > 0]` trick filters a Series by a condition on itself, a mask built inline.
+:::
+
+#### Problem 2: Unscramble the chain {.unnumbered}
+
+These lines, in the wrong order, answer *"the five longest-lead-time City Hotel bookings over a year in advance, with hotel, lead time and country"*. Put them in order and wrap them in parentheses:
+
+```python
+.head(5)
+hotels
+[["hotel", "lead_time", "country"]]
+.query('hotel == "City Hotel" and lead_time > 365')
+.sort_values("lead_time", ascending=False)
+```
+
+::: {.callout-tip collapse="true"}
+## Solution
+Start from the data, filter, sort, select, then slice. That's the chain in the [Chaining](#chaining-pythons-pipe) section, and its R twin is `filter() |> arrange(desc()) |> select() |> slice(1:5)`. Selecting before sorting would also work, as long as `lead_time` is kept. `.head(5)` must come **after** the sort.
+:::
+
+#### Problem 3: select, filter, arrange {.unnumbered}
+
+**3a.** Keep `species`, `island` and every column ending in `_mm`. **3b.** Keep Gentoo penguins heavier than 5,500 g, sorted heaviest first; show `species`, `sex` and `body_mass_g`. **3c.** Keep penguins from Biscoe **or** Dream whose `sex` is missing. Write it once with a mask and once with `.query()`.
+
+::: {.callout-tip collapse="true"}
+## Solution
+```{python}
+penguins.filter(regex="^species$|^island$|_mm$").head(3)        # 3a (or: penguins[["species", "island"] + list(penguins.filter(like="_mm").columns)])
+```
+
+```{python}
+(
+    penguins
+    .query('species == "Gentoo" and body_mass_g > 5500')       # 3b
+    .sort_values("body_mass_g", ascending=False)
+    [["species", "sex", "body_mass_g"]]
+)
+```
+
+```{python}
+mask = penguins["island"].isin(["Biscoe", "Dream"]) & penguins["sex"].isna()
+a = penguins[mask]
+b = penguins.query("island in ['Biscoe', 'Dream'] and sex.isna()")   # methods work inside query
+assert a.equals(b)
+a[["species", "island", "sex"]]
+```
+
+In 3c, `.isin()` is `%in%`, and the parentheses-free mask is safe because each piece is already a single method call. With comparisons like `==`, you'd need `( )` around each one.
+:::
+
+#### Problem 4: slice, distinct, count {.unnumbered}
+
+**4a.** The three heaviest penguins (all columns), without sorting by hand. **4b.** Which species live on which islands? (One row per combination.) **4c.** How many penguins of each species? Show counts in R's alphabetical order, then as proportions. **4d.** Count `sex` *including* missing values.
+
+::: {.callout-tip collapse="true"}
+## Solution
+```{python}
+penguins.nlargest(3, "body_mass_g")                                    # 4a: slice_max()
+```
+
+```{python}
+penguins[["species", "island"]].drop_duplicates().sort_values(["species", "island"])   # 4b
+```
+
+```{python}
+penguins["species"].value_counts(sort=False), penguins["species"].value_counts(normalize=True).round(3)   # 4c
+```
+
+```{python}
+penguins["sex"].value_counts(dropna=False)                             # 4d
+```
+
+4b shows that Gentoo live only on Biscoe and Chinstrap only on Dream, while Adelie are on all three islands. Without `dropna=False`, 4d would silently hide the 11 penguins of unknown sex.
+:::
+
+#### Problem 5: mutate and summarize {.unnumbered}
+
+**5a.** Add `body_mass_kg` (mass ÷ 1000) and `bill_ratio` (bill length ÷ bill depth), then show the five penguins with the largest `bill_ratio`. **5b.** Add `size` = `"large"` if mass ≥ 4,500 g, else `"small"`. How many of each? (Careful: what happens to the 2 penguins with missing mass?) **5c.** Give the min, mean, median and max flipper length for Chinstrap penguins.
+
+::: {.callout-tip collapse="true"}
+## Solution
+```{python}
+(
+    penguins
+    .assign(body_mass_kg=lambda d: d["body_mass_g"] / 1000,
+            bill_ratio=lambda d: d["bill_length_mm"] / d["bill_depth_mm"])
+    .nlargest(5, "bill_ratio")
+    [["species", "bill_ratio", "body_mass_kg"]]
+)
+```
+
+```{python}
+(
+    penguins
+    .assign(size=lambda d: np.where(d["body_mass_g"] >= 4500, "large", "small"))
+    ["size"].value_counts()
+)
+```
+
+```{python}
+penguins.query('species == "Chinstrap"')["flipper_length_mm"].agg(["min", "mean", "median", "max"])
+```
+
+The trap in 5b: `NaN >= 4500` is `False`, so `np.where()` labels the two unmeasured penguins `"small"`, and the counts add to 344. That's the same silent behavior as `nan > 40` in @sec-python-foundations. A safer version keeps them missing:
+
+```{python}
+(
+    penguins
+    .assign(size=lambda d: np.where(d["body_mass_g"].isna(), None,
+                                    np.where(d["body_mass_g"] >= 4500, "large", "small")))
+    ["size"].value_counts(dropna=False)
+)
+```
+
+Gentoo all have long, shallow bills, so they dominate 5a's top five.
+:::
+
+#### Problem 6: Missing values and `skipna` {.unnumbered}
+
+**6a.** What's the mean of `bill_length_mm` in pandas, and what would R's `mean(penguins$bill_length_mm)` return? **6b.** Get the pandas equivalent of R's answer. **6c.** Drop rows with missing `sex`, and check with `assert` that none remain and that you dropped exactly 11 rows.
+
+::: {.callout-tip collapse="true"}
+## Solution
+```{python}
+penguins["bill_length_mm"].mean(), penguins["bill_length_mm"].mean(skipna=False)
+```
+
+```{python}
+known = penguins.dropna(subset=["sex"])
+assert known["sex"].notna().all()
+assert len(penguins) - len(known) == 11
+known.shape
+```
+
+pandas skips missing values (≈ 43.92); R returns `NA`, which `skipna=False` reproduces as `nan`.
+:::
+
+#### Problem 7: The chained-assignment trap {.unnumbered}
+
+Someone wants to set `body_mass_g` to `NaN` for every penguin from 2007 (a scale problem that year) and writes:
+
+```python
+penguins[penguins["year"] == 2007]["body_mass_g"] = np.nan
+```
+
+**7a.** What happens in pandas 3? **7b.** Write two correct versions: one that changes a *copy* of `penguins` in place with `.loc`, and one that adds a new column in a chain.
+
+::: {.callout-tip collapse="true"}
+## Solution
+**7a.** Nothing changes. The first `[...]` creates a new DataFrame (Copy-on-Write), the assignment changes that temporary object, and pandas warns with a `ChainedAssignmentError`.
+
+```{python}
+fixed = penguins.copy()
+fixed.loc[fixed["year"] == 2007, "body_mass_g"] = np.nan
+alt = penguins.assign(mass_clean=lambda d: d["body_mass_g"].where(d["year"] != 2007))
+fixed["body_mass_g"].isna().sum(), alt["mass_clean"].isna().sum()
+```
+
+All 110 penguins from 2007 are now missing, plus the one other penguin whose mass was already missing: 111 in total. `Series.where(cond)` keeps values where `cond` is `True` and puts `NaN` elsewhere: a missing-aware `if_else()`.
+:::
+
+#### Problem 8: Index alignment {.unnumbered}
+
+**8a.** Predict the result, then run it:
+
+```python
+a = pd.Series([10, 20, 30], index=["Adelie", "Gentoo", "Chinstrap"])
+b = pd.Series([1, 2, 3], index=["Gentoo", "Chinstrap", "Adelie"])
+a + b
+```
+
+**8b.** Now sort `penguins` by mass and run `.head(3)` and `.loc[0:2]`. Why do they differ?
+
+::: {.callout-tip collapse="true"}
+## Solution
+```{python}
+a = pd.Series([10, 20, 30], index=["Adelie", "Gentoo", "Chinstrap"])
+b = pd.Series([1, 2, 3], index=["Gentoo", "Chinstrap", "Adelie"])
+a + b
+```
+
+pandas adds by **label**, not position: Adelie = 10 + 3, Gentoo = 20 + 1, Chinstrap = 30 + 2. A positional language (R vectors, NumPy) would give 11, 22, 33.
+
+```{python}
+by_mass = penguins.sort_values("body_mass_g")
+by_mass.head(3).index.tolist(), by_mass.loc[0:2].index.tolist()
+```
+
+`.head(3)` takes the first three **positions** after sorting (the lightest penguins). `.loc[0:2]` takes everything between **label** 0 and **label** 2 *in the current order*, which after sorting is a long stretch of rows, not the first three. When in doubt, `.reset_index(drop=True)`.
+:::
+:::
+
+::: {.knowledge-check}
+## Knowledge check {.unnumbered}
+
+<details><summary>`hotels.shape` vs `hotels.head()`: why does one have `()`?</summary>
+`.shape` is an attribute (a stored fact); `.head()` is a method (an action).
+</details>
+
+<details><summary>What does `hotels[["adr"]]` return, versus `hotels["adr"]`?</summary>
+A one-column **DataFrame** versus a **Series**.
+</details>
+
+<details><summary>Why does `df[df["a"] > 1 and df["b"] < 2]` fail?</summary>
+`and` needs a single True/False, but each side is a whole column. Use `(df["a"] > 1) & (df["b"] < 2)`, or `.query("a > 1 and b < 2")`.
+</details>
+
+<details><summary>What does pandas `.filter(like="arrival")` do?</summary>
+It keeps **columns** whose names contain "arrival". It's `select(contains())`, not dplyr's `filter()`.
+</details>
+
+<details><summary>`df.loc[0:3]` vs `df.iloc[0:3]`?</summary>
+`.loc` uses labels and **includes** label 3. `.iloc` uses positions 0, 1, 2 (stop excluded).
+</details>
+
+<details><summary>Why `lambda d:` inside `.assign()`?</summary>
+So the new column is computed from the data **at that step of the chain**, not from the original DataFrame.
+</details>
+
+<details><summary>pandas `hotels["children"].mean()` returns a number. R returns `NA`. Why?</summary>
+pandas skips missing values by default (`skipna=True`); R doesn't (`na.rm = FALSE`).
+</details>
+
+<details><summary>Why does `df[mask]["x"] = 0` not change `df`?</summary>
+Under Copy-on-Write, `df[mask]` is a new object; you changed it and threw it away. Use `df.loc[mask, "x"] = 0`.
+</details>
+:::
+
+::: {.resources}
+## Additional resources {.unnumbered}
+
+- Wes McKinney, *Python for Data Analysis*, 3rd ed. (free online; written for pandas 2, so read Copy-on-Write and `str` dtypes with pandas 3 in mind): [Ch. 5 Getting Started with pandas](https://wesmckinney.com/book/pandas-basics.html), [Ch. 6 Data Loading](https://wesmckinney.com/book/accessing-data.html), [Ch. 7 Data Cleaning and Preparation](https://wesmckinney.com/book/data-cleaning.html).
+- pandas docs: [Comparison with R / R libraries](https://pandas.pydata.org/docs/getting_started/comparison/comparison_with_r.html), [Copy-on-Write](https://pandas.pydata.org/docs/user_guide/copy_on_write.html), [Indexing and selecting data](https://pandas.pydata.org/docs/user_guide/indexing.html).
+- [polars user guide](https://docs.pola.rs/) and its [coming from pandas](https://docs.pola.rs/user-guide/migration/pandas/) page.
+- Slides: Dr. Katie Fitzgerald, *Python Data Wrangling I: The dplyr verbs, as one pandas chain (plus a peek at polars)* (Week 11).
+:::

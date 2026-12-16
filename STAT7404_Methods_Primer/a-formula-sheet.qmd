@@ -1,0 +1,186 @@
+# Formula & R Sheet {#formula-sheet}
+
+Everything from Chapters 1–5 (so far) on one page, with the R command next to each formula. Exams are R-free, so know the hand formulas; the R column is for homework.
+
+## Describing data ([Ch 3](03-03-center.qmd))
+
+| Quantity | Formula | R |
+|:---|:---|:---|
+| mean | $\bar y = \dfrac{\sum y_i}{n}$ | `mean(x)` |
+| median | middle ordered value; average of the two middle values if $n$ is even | `median(x)` |
+| mode | most frequent value | `table(x)[which.max(table(x))]` |
+| percentile of $y_{(i)}$ | $100\,i/n$ or $100\,(i-0.5)/n$ | `quantile(x, p, type = 2)` |
+| range | $y_{\max} - y_{\min}$ | `diff(range(x))` |
+| IQR | $Q_3 - Q_1$ | `IQR(x, type = 2)` |
+| variance | $s^2 = \dfrac{\sum (y_i - \bar y)^2}{n-1}$ | `var(x)` |
+| standard deviation | $s = \sqrt{s^2}$ | `sd(x)` |
+| coefficient of variation | $CV = s/\bar y$ | `sd(x) / mean(x)` |
+| outlier fences | $Q_1 - 1.5\,\text{IQR}$, $\ Q_3 + 1.5\,\text{IQR}$ | `boxplot.stats(x)$out` |
+| correlation | $r = \dfrac{\sum (x_i - \bar x)(y_i - \bar y)}{\sqrt{\sum (x_i - \bar x)^2\sum (y_i - \bar y)^2}}$ | `cor(x, y)` |
+| five-number summary (+ mean) | min, $Q_1$, median, $Q_3$, max | `summary(x)` |
+
+**Graphs:** `barplot()`, `pie()`, `hist(x, breaks = k)`, `boxplot(y ~ group, data = d)`, `plot(x, y)`; in ggplot2, `geom_col()`, `geom_histogram(bins = k)`, `geom_boxplot()`, `geom_point()`.
+
+## Probability ([Ch 4](04-01-probability.qmd))
+
+| Rule | Formula |
+|:---|:---|
+| complement | $P(A^c) = 1 - P(A)$ |
+| additive | $P(A\cup B) = P(A) + P(B) - P(A\cap B)$ |
+| mutually exclusive | $P(A \cap B) = 0$, so $P(A\cup B) = P(A) + P(B)$ |
+| conditional | $P(A\mid B) = \dfrac{P(A\cap B)}{P(B)}$ |
+| multiplicative | $P(A\cap B) = P(A\mid B)P(B) = P(B\mid A)P(A)$ |
+| independence | $P(A\mid B) = P(A)$, equivalently $P(A\cap B) = P(A)P(B)$ |
+| total probability | $P(B) = \sum_i P(B\mid A_i)P(A_i)$ |
+| Bayes | $P(A_i\mid B) = \dfrac{P(B\mid A_i)P(A_i)}{\sum_j P(B\mid A_j)P(A_j)}$ |
+
+## Random variables & distributions
+
+| | Formula | R |
+|:---|:---|:---|
+| discrete mean | $\mu = \sum y\,p(y)$ | `sum(y * p)` |
+| discrete variance | $\sigma^2 = \sum y^2 p(y) - \mu^2$ | `sum(y^2 * p) - mu^2` |
+| binomial PMF | $P(Y=y) = \binom{n}{y}\pi^y(1-\pi)^{n-y}$ | `dbinom(y, n, p)` |
+| binomial CDF | $P(Y \le y)$ | `pbinom(y, n, p)` |
+| binomial upper tail | $P(Y > y)$ | `pbinom(y, n, p, lower.tail = FALSE)` |
+| binomial mean, SD | $n\pi$, $\ \sqrt{n\pi(1-\pi)}$ | |
+| z-score | $z = (y - \mu)/\sigma$ | |
+| normal left area | $P(Y < y)$ | `pnorm(y, mu, sigma)` |
+| normal right area | $P(Y > y)$ | `pnorm(y, mu, sigma, lower.tail = FALSE)` |
+| normal percentile | $y = \mu + z\sigma$ | `qnorm(p, mu, sigma)` |
+| empirical rule | 68% / 95% / 99.7% within 1 / 2 / 3 SDs | |
+
+## Sampling distributions ([Ch 4](04-05-sampling-distributions.qmd))
+
+| Statistic | Distribution (Y normal, or $n$ large) |
+|:---|:---|
+| sample mean | $\bar Y \;\dot\sim\; N(\mu,\ \sigma/\sqrt n)$ |
+| sample sum | $\sum Y_i \;\dot\sim\; N(n\mu,\ \sqrt n\,\sigma)$ |
+| binomial count ($n\pi\ge5$, $n(1-\pi)\ge 5$) | $Y \;\dot\sim\; N\big(n\pi,\ \sqrt{n\pi(1-\pi)}\big)$ |
+
+## Inference for μ with σ known ([Ch 5](05-01-confidence-intervals.qmd))
+
+| | Formula | R |
+|:---|:---|:---|
+| confidence interval | $\bar y \pm z_{\alpha/2}\,\sigma/\sqrt n$ | `ybar + c(-1, 1) * qnorm(1 - a/2) * s / sqrt(n)` |
+| sample size | $n = z_{\alpha/2}^2\sigma^2/ME^2$, rounded **up** | `ceiling((qnorm(1 - a/2) * s / ME)^2)` |
+| test statistic | $z = \dfrac{\bar y - \mu_0}{\sigma/\sqrt n}$ | |
+| p-value, $H_a: \mu > \mu_0$ | $P(Z > z)$ | `pnorm(z, lower.tail = FALSE)` |
+| p-value, $H_a: \mu < \mu_0$ | $P(Z < z)$ | `pnorm(z)` |
+| p-value, $H_a: \mu \ne \mu_0$ | $2P(Z > \lvert z\rvert)$ | `2 * pnorm(abs(z), lower.tail = FALSE)` |
+
+**Rejection regions:** upper $z > z_\alpha$; lower $z < -z_\alpha$; two-tailed $|z| > z_{\alpha/2}$.
+
+| Confidence | 90% | 95% | 96% | 98% | 99% |
+|:---|---:|---:|---:|---:|---:|
+| $z_{\alpha/2}$ | 1.645 | 1.960 | 2.054 | 2.326 | 2.576 |
+
+| One-tailed $\alpha$ | 0.10 | 0.05 | 0.025 | 0.01 |
+|:---|---:|---:|---:|---:|
+| $z_\alpha$ | 1.282 | 1.645 | 1.960 | 2.326 |
+
+## Errors, power & sample size ([Ch 5](05-03-power.qmd))
+
+| | Formula | R |
+|:---|:---|:---|
+| Type I / Type II | $P(\text{reject} \mid H_0\text{ true}) = \alpha$; $\ P(\text{fail to reject}\mid H_a\text{ true}) = \beta$ | |
+| β, one-tailed | $\beta(\mu_a) = P\!\left(Z \le z_\alpha - \frac{\lvert\mu_0-\mu_a\rvert}{\sigma/\sqrt n}\right)$ | `pnorm(qnorm(1-a) - d/(s/sqrt(n)))` |
+| β, two-tailed | $\beta(\mu_a) \approx P\!\left(Z \le z_{\alpha/2} - \frac{\lvert\mu_0-\mu_a\rvert}{\sigma/\sqrt n}\right)$ | `pnorm(qnorm(1-a/2) - d/(s/sqrt(n)))` |
+| power | $1 - \beta(\mu_a)$ | |
+| n for a test (one-tailed) | $n = \sigma^2 (z_\alpha + z_\beta)^2/(\mu_a - \mu_0)^2$, rounded up | |
+| n for a test (two-tailed) | $n = \sigma^2 (z_{\alpha/2} + z_\beta)^2/(\mu_a - \mu_0)^2$, rounded up | |
+
+## Inference for μ with σ unknown ([Ch 5](05-04-t-inference.qmd))
+
+| | Formula | R |
+|:---|:---|:---|
+| t statistic | $t = \dfrac{\bar y - \mu_0}{s/\sqrt n}$, $\ df = n-1$ | `t.test(x, mu = mu0)` |
+| CI ($n < 30$) | $\bar y \pm t_{\alpha/2,\,n-1}\,s/\sqrt n$ | `t.test(x, conf.level = .95)$conf.int` |
+| critical value | $t_{\alpha/2,\,df}$ | `qt(1 - a/2, df)` |
+| p-value (upper) | $P(t_{df} > t)$ | `pt(t, df, lower.tail = FALSE)` |
+| p-value (two-tailed) | $2P(t_{df} > \lvert t\rvert)$ | `2 * pt(abs(t), df, lower.tail = FALSE)` |
+
+## Comparing two means ([Ch 6](06-01-two-sample-t.qmd))
+
+| | Formula | R |
+|:---|:---|:---|
+| equal-variance check | larger $s$ $\le$ 2 × smaller $s$ | `sd(y1); sd(y2)` |
+| pooled SD | $s_p = \sqrt{\dfrac{(n_1-1)s_1^2 + (n_2-1)s_2^2}{n_1+n_2-2}}$ | |
+| Case 1 (pooled) SE, df | $s_p\sqrt{\frac1{n_1}+\frac1{n_2}}$, $\ df = n_1+n_2-2$ | `t.test(y1, y2, var.equal = TRUE)` |
+| Case 2 (Welch) SE | $\sqrt{\frac{s_1^2}{n_1}+\frac{s_2^2}{n_2}}$ | `t.test(y1, y2)` |
+| Welch df | $\dfrac{(n_1-1)(n_2-1)}{(1-c)^2(n_1-1)+c^2(n_2-1)}$, $\ c = \dfrac{s_1^2/n_1}{s_1^2/n_1+s_2^2/n_2}$ | |
+| CI | $(\bar y_1-\bar y_2)\pm t_{df,\,\alpha/2}\,SE$ | `$conf.int` |
+| test statistic | $t = \dfrac{(\bar y_1-\bar y_2)-D_0}{SE}$ | |
+| paired | $t = \dfrac{\bar y_d - D_0}{s_d/\sqrt{n_d}}$, $\ df = n_d - 1$ (pairs) | `t.test(y1, y2, paired = TRUE)` |
+| $n$ per group, CI (two groups) | $2z_{\alpha/2}^2\sigma^2/E^2$ | |
+| $n$ per group, test (two groups) | $2\sigma^2(z_{\alpha}+z_\beta)^2/\Delta^2$ (use $z_{\alpha/2}$ if two-tailed) | |
+| $n$ pairs | $z_{\alpha/2}^2\sigma_d^2/E^2$; $\ \sigma_d^2(z_\alpha+z_\beta)^2/\Delta^2$ | |
+
+## Variances ([Ch 7](07-01-variances.qmd))
+
+| | Formula | R |
+|:---|:---|:---|
+| sampling distribution | $(n-1)S^2/\sigma^2\sim\chi^2_{n-1}$ (normal population) | |
+| $\chi^2$ cutoffs | $\chi^2_U = \chi^2_{n-1,\,\alpha/2}$, $\ \chi^2_L = \chi^2_{n-1,\,1-\alpha/2}$ | `qchisq(alpha/2, df, lower.tail = FALSE)` |
+| CI for $\sigma^2$ | $\left(\frac{(n-1)s^2}{\chi^2_U},\ \frac{(n-1)s^2}{\chi^2_L}\right)$; square-root both for $\sigma$ | |
+| F statistic | $F = s_1^2/s_2^2$, larger variance on top; $df = (n_1-1,\ n_2-1)$ | `var.test(y1, y2)` |
+| F rejection region | $F > F_{df_1,df_2,\alpha}$ (one-tailed); $F_{df_1,df_2,\alpha/2}$ (two-tailed) | `qf(alpha, df1, df2, lower.tail = FALSE)` |
+
+## Proportions and goodness of fit ([Ch 10](10-01-proportions.qmd))
+
+| | Formula | R |
+|:---|:---|:---|
+| CI for $\pi$ | $\hat\pi\pm z_{\alpha/2}\sqrt{\hat\pi(1-\hat\pi)/n}$; need $n\hat\pi,\ n(1-\hat\pi)\ge5$ | |
+| $y = 0$ CI | $\left(0,\ 1-(\alpha/2)^{1/n}\right)$ | |
+| WAC CI | $\tilde\pi = \frac{y+0.5z^2}{n+z^2}$; $\ \tilde\pi\pm z\sqrt{\tilde\pi(1-\tilde\pi)/(n+z^2)}$ | |
+| sample size | $n = z_{\alpha/2}^2\pi(1-\pi)/E^2$ (use $\pi = 0.5$ if unknown) | |
+| test for $\pi$ | $z = \dfrac{\hat\pi-\pi_0}{\sqrt{\pi_0(1-\pi_0)/n}}$; need $n\pi_0,\ n(1-\pi_0)\ge5$ | `prop.test(y, n, p = pi0)` |
+| exact test for $\pi$ | binomial probabilities under $\pi_0$ | `binom.test(y, n, p = pi0)` |
+| CI for $\pi_1-\pi_2$ | $(\hat\pi_1-\hat\pi_2)\pm z_{\alpha/2}\sqrt{\frac{\hat\pi_1(1-\hat\pi_1)}{n_1}+\frac{\hat\pi_2(1-\hat\pi_2)}{n_2}}$ | |
+| test for $\pi_1-\pi_2$ | $z = (\hat\pi_1-\hat\pi_2)/SE$ (same SE); all four counts $\ge5$ | `prop.test(c(y1, y2), c(n1, n2))` |
+| small counts | Fisher's exact test on the $2\times2$ table | `fisher.test(tab)` |
+| multinomial probability | $\dfrac{n!}{n_1!\cdots n_k!}\pi_1^{n_1}\cdots\pi_k^{n_k}$ | `dmultinom(c(n1, ..., nk), prob = p)` |
+| expected count | $E_i = n\pi_{i0}$; need 80% of $E_i\ge5$ and none $< 1$ | |
+| goodness of fit | $X^2 = \sum\dfrac{(n_i - E_i)^2}{E_i}\sim\chi^2_{k-1}$; reject if $X^2 > \chi^2_{k-1,\alpha}$ | `chisq.test(x = obs, p = p0)` |
+| $\chi^2$ p-value | $P(\chi^2_{df} > X^2)$ | `pchisq(x2, df, lower.tail = FALSE)` |
+| independence / homogeneity | $E_{ij} = \dfrac{R_iC_j}{n}$; $X^2 = \sum_i\sum_j\dfrac{(n_{ij}-E_{ij})^2}{E_{ij}}\sim\chi^2_{(r-1)(c-1)}$ ([page](10-03-contingency-tables.qmd)) | `chisq.test(tab, correct = FALSE)` |
+
+## One-way ANOVA ([Ch 8–9](08-01-anova.qmd))
+
+| | Formula | R |
+|:---|:---|:---|
+| hypotheses | $H_0: \mu_1 = \cdots = \mu_k$ vs $H_a$: at least one differs | |
+| sums of squares | $SSB = \sum n_i(\bar y_i - \bar y)^2$, $\ SSW = \sum(n_i-1)s_i^2$, $\ SST = SSB + SSW$ | |
+| mean squares | $MSB = SSB/(k-1)$, $\ MSW = SSW/(n-k)$ | |
+| test statistic | $F = MSB/MSW\sim F_{k-1,\,n-k}$; reject if $F > F_{k-1,n-k,\alpha}$ | `anova(aov(y ~ as.factor(g), data = d))` |
+| equal variances | rule of thumb $\max s_i < 2\min s_i$ | `tapply(d$y, d$g, sd)` |
+| family-wise error rate | $1 - (1-\alpha)^r$ for $r$ independent tests; $\binom k2$ pairs | |
+| post hoc | Tukey's HSD: pair differs if its interval excludes 0 | `TukeyHSD(model)` |
+
+## Simple linear regression ([Ch 11](11-01-simple-regression.qmd))
+
+| | Formula | R |
+|:---|:---|:---|
+| model | $y_i = \beta_0 + \beta_1x_i + \epsilon_i$; fitted line $\hat y = \hat\beta_0 + \hat\beta_1x$ | `fit <- lm(y ~ x, data = dat)` |
+| slope test | $H_0: \beta_1 = 0$; $t = \hat\beta_1/SE(\hat\beta_1)\sim t_{n-2}$ | `summary(fit)` (the `x` row) |
+| CI for slope | $\hat\beta_1\pm t_{\alpha/2,\,n-2}SE(\hat\beta_1)$ | `confint(fit)` |
+| $R^2$ | share of variation in $y$ explained; $= r^2$ in SLR | `summary(fit)$r.squared` |
+| $\hat\sigma$ | residual standard error, $df = n - 2$ | `sigma(fit)` |
+| prediction | $\hat y = \hat\beta_0 + \hat\beta_1x_{new}$, only inside the range of $x$ | `predict(fit, data.frame(x = x0))` |
+| diagnostics | residuals vs $x$ (constant spread), vs order (independent), Q-Q (normal) | `plot(fit)`, `qqnorm(resid(fit))` |
+
+## Which graph or summary?
+
+```{mermaid}
+flowchart TD
+  A{"How many variables?"} -- "one" --> B{"Categorical or<br/>quantitative?"}
+  A -- "two" --> C{"Types?"}
+  B -- "categorical" --> B1["frequency / relative-frequency table<br/>bar chart (or labeled pie chart)<br/>summary: proportions"]
+  B -- "quantitative" --> B2{"Shape?"}
+  B2 -- "roughly symmetric,<br/>no outliers" --> B3["histogram<br/>mean & SD"]
+  B2 -- "skewed or outliers" --> B4["histogram / boxplot<br/>median & IQR"]
+  C -- "both categorical" --> C1["contingency table<br/>stacked / grouped bars<br/>row or column %"]
+  C -- "quantitative by groups" --> C2["side-by-side boxplots<br/>overlaid histograms"]
+  C -- "both quantitative" --> C3["scatterplot<br/>r, only if linear"]
+  C -- "quantitative over time" --> C4["time-series plot"]
+```

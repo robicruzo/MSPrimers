@@ -1,0 +1,113 @@
+project:
+  type: book
+  output-dir: _book
+  resources:
+    - mathjax/
+
+book:
+  title: "Statistical Methods, Step by Step"
+  subtitle: "A STAT 7404 primer on Ott & Longnecker, Chapters 1–7 and 10"
+  date: today
+  date-format: "MMMM D, YYYY"
+  search:
+    location: sidebar
+    type: textbox
+  page-navigation: true
+  reader-mode: true
+  sidebar:
+    style: docked
+    collapse-level: 2
+  chapters:
+    - index.qmd
+    - 00-exam1-guide.qmd
+    - 00-exam2-primer.qmd
+    - 00-final-primer.qmd
+    - 00-final-qbank.qmd
+    - part: "Chapters 1–2 · Gathering Data"
+      chapters:
+        - 01-statistics-sampling.qmd
+        - 02-experiments.qmd
+    - part: "Chapter 3 · Summarizing Data"
+      chapters:
+        - 03-01-categorical.qmd
+        - 03-02-quantitative-graphs.qmd
+        - 03-03-center.qmd
+        - 03-04-spread-boxplots.qmd
+        - 03-05-scatter-correlation.qmd
+    - part: "Chapter 4 · Probability & Distributions"
+      chapters:
+        - 04-01-probability.qmd
+        - 04-02-bayes.qmd
+        - 04-03-binomial.qmd
+        - 04-04-normal.qmd
+        - 04-05-sampling-distributions.qmd
+    - part: "Chapter 5 · Inference for a Mean"
+      chapters:
+        - 05-01-confidence-intervals.qmd
+        - 05-02-hypothesis-tests.qmd
+        - 05-03-power.qmd
+        - 05-04-t-inference.qmd
+    - part: "Chapter 6 · Comparing Two Means"
+      chapters:
+        - 06-01-two-sample-t.qmd
+        - 06-02-paired-t.qmd
+    - part: "Chapter 7 · Inference for Variances"
+      chapters:
+        - 07-01-variances.qmd
+    - part: "Chapter 10 · Categorical Data"
+      chapters:
+        - 10-01-proportions.qmd
+        - 10-02-goodness-of-fit.qmd
+        - 10-03-contingency-tables.qmd
+    - part: "Chapters 8–9 · Comparing Several Means"
+      chapters:
+        - 08-01-anova.qmd
+    - part: "Chapter 11 · Regression"
+      chapters:
+        - 11-01-simple-regression.qmd
+  appendices:
+    - a-formula-sheet.qmd
+
+format:
+  html:
+    from: markdown-fancy_lists
+    theme:
+      dark: [cosmo, theme-dark.scss]
+      light: [cosmo, theme-light.scss]
+    css: styles.css
+    grid:
+      sidebar-width: 290px
+      body-width: 880px
+      margin-width: 290px
+      gutter-width: 2rem
+    toc: true
+    toc-depth: 3
+    toc-title: "On this page"
+    number-sections: false
+    html-math-method:
+      method: mathjax
+      url: "mathjax/tex-svg-full.js"
+    code-copy: hover
+    code-overflow: wrap
+    code-link: true
+    highlight-style: github
+    fig-align: center
+    lightbox: auto
+    link-external-newwindow: true
+    callout-icon: true
+    smooth-scroll: true
+    anchor-sections: true
+
+execute:
+  message: false
+  warning: false
+  echo: false
+
+knitr:
+  opts_chunk:
+    comment: "#>"
+    collapse: true
+    fig.width: 6.5
+    fig.asp: 0.55
+    out.width: "85%"
+    dpi: 160

@@ -1,0 +1,2339 @@
+---
+reference-location: margin
+---
+
+# Final Exam Primer: The Whole Course, From Scratch
+
+```{r}
+#| include: false
+source("_common.R")
+```
+
+::: {.callout-note}
+## Read this first
+The final (Wednesday, December 16, 6:00–8:30 pm, Mendel 260) is **cumulative**: Chapters 2–5 of Wackerly, Mendenhall & Scheaffer (*Mathematical Statistics with Applications*, 7th edition, called WMS below), up to Section 5.7. The final practice sheet concentrates on **Chapter 5** (two random variables at once), and the study guide says problems from Sections 5.4–5.7 (independence, expected values of functions, covariance) will be **no harder than quiz level**.
+
+This page follows the **study guide's outline, section by section**. Each section has:
+
+1. **The idea** in plain words, then the formula.
+2. **A basic example**: the simplest version, every step shown.
+3. **Exam-level examples.** Every problem from the **final practice sheet**, your **quizzes**, the **Random Babies class activity**, **Exam 1**, the **Exam 1 practice problems**, **Exam 2**, the **Exam 2 practice problems** and the turned-in **homework** solved on this site is worked in a coloured box, with a badge saying where it's from: [FINAL PRACTICE]{style="font-family:'Fira Sans';font-size:.75rem;font-weight:700;background:#c48c14;color:#fff;padding:0 .35rem;border-radius:3px"} [QUIZ]{style="font-family:'Fira Sans';font-size:.75rem;font-weight:700;background:#2f7d6b;color:#fff;padding:0 .35rem;border-radius:3px"} [CLASS ACTIVITY]{style="font-family:'Fira Sans';font-size:.75rem;font-weight:700;background:#5a5a9e;color:#fff;padding:0 .35rem;border-radius:3px"} [EXAM 2]{style="font-family:'Fira Sans';font-size:.75rem;font-weight:700;background:#8e3b46;color:#fff;padding:0 .35rem;border-radius:3px"} [EXAM 1]{style="font-family:'Fira Sans';font-size:.75rem;font-weight:700;color:#fff;padding:0 .35rem;border-radius:3px;background:#a0452e"} [EXAM 1 PRACTICE]{style="font-family:'Fira Sans';font-size:.75rem;font-weight:700;color:#fff;padding:0 .35rem;border-radius:3px;background:#3a6ea5"} [EXAM 2 PRACTICE]{style="font-family:'Fira Sans';font-size:.75rem;font-weight:700;color:#fff;padding:0 .35rem;border-radius:3px;background:#7a4f9a"} [HOMEWORK]{style="font-family:'Fira Sans';font-size:.75rem;font-weight:700;color:#fff;padding:0 .35rem;border-radius:3px;background:#4f6b3a"}
+4. **Cheat-sheet tips** in dashed boxes marked ✎: what is (and isn't) worth writing on your one handwritten page.
+
+Each section ends with **More exam-style problems**, where the Exam 1, practice-sheet and homework problems live. When you finish a section, test yourself on brand-new problems in the [Practice Problems Bank](05-final-qbank.qmd).
+
+Small side calculations live in the margin notes.
+:::
+
+::: {.callout-important}
+## What you're allowed on the exam
+- **Provided by your instructor:** the table of common discrete and continuous distributions (PMF/PDF, mean, variance, MGF) and a normal table. **Don't waste cheat-sheet space copying that table.**
+- **Yours:** one **one-sided** handwritten 8.5″ × 11″ cheat sheet (or three two-sided 3″ × 5″ index cards), turned in with the exam.
+- A calculator.
+
+Because the distribution table is provided, your cheat sheet should hold **procedures** (how to find a marginal, how to set up bounds, how to test independence), **identification cues** (which story means which distribution) and **traps** (the mistakes you've actually made). The ✎ boxes below say exactly what to copy. [Section 25](#cheatplan) puts them together into a one-page layout.
+:::
+
+| Section | WMS | Problems worked there |
+|:---|:---|:---|
+| **Chapter 2 · Probability** | | |
+| [1. Sample spaces, events, and assigning probabilities](#samplespace) | 2.3–2.5 | Quiz 1 #1, #3; Exam 1 Practice #1 |
+| [2. Set operations and Venn diagrams](#sets) | 2.3 | Quiz 1 #2; Exam 1 Practice #11 |
+| [3. Counting: mn rule, permutations, combinations, partitions](#counting) | 2.6 | Quiz 2 #1, #3; Quiz 3 #2; Exam 1 #2; Exam 1 Practice #3, 4, 6, 9, 10, 12 |
+| [4. The sample-point method](#samplepoint) | 2.5 | Quiz 2 #2; Random Babies |
+| [5. Conditional probability, multiplication and addition laws, independence](#conditional) | 2.7–2.9 | Quiz 3 #1, #3; Exam 1 #1; Exam 1 Practice #2, 8, 13 |
+| [6. Law of total probability and Bayes' rule](#bayes) | 2.10 | Exam 1 #5; Exam 1 Practice #7 |
+| **Chapter 3 · Discrete random variables** | | |
+| [7. Random variables, PMFs and CDFs](#pmf) | 3.1–3.2 | Exam 1 #3, #4; Exam 1 Practice #5, 14a–c, 15 |
+| [8. Expected value and variance](#ev) | 3.3 | Exam 2 #4c; Exam 1 Practice #14d–f; Exam 2 Practice #4; HW 3.57, 3.106 |
+| [9. The common discrete distributions](#discrete) | 3.4–3.8 | Exam 2 #1, #2b; Exam 2 Practice #1, 2a–b, 5–9; HW 3.44–3.118 |
+| [10. Moment-generating functions](#mgf) | 3.9, 4.9 | Exam 2 #2a, #7; Exam 2 Practice #2c–d, 3, 10, 16b–c |
+| [11. Tchebysheff's theorem](#tcheb) | 3.11, 4.10 | Quiz 9 #2; Exam 2 Practice #11; HW 4.30 |
+| **Chapter 4 · Continuous random variables** | | |
+| [12. Densities and distribution functions](#pdf) | 4.2 | Quiz 9 #1, #3; Exam 2 #6; Exam 2 Practice #12, 13, 14; HW 4.10, 4.12, 4.128 |
+| [13. Expected value and variance (continuous)](#cev) | 4.3 | Exam 2 #5; Exam 2 Practice #14c, f, 16a; HW 4.22, 4.32, 4.80 |
+| [14. The common continuous distributions](#continuous) | 4.4–4.7 | Exam 2 #4; Exam 2 Practice #15; HW 4.48–4.104 |
+| **Chapter 5 · Multivariate distributions** | | |
+| [15. Joint probability mass functions](#jointpmf) | 5.2 | Final #1a, 1c; HW 5.2, 5.4 |
+| [16. Marginal and conditional PMFs](#margpmf) | 5.3 | Final #1b, 1d, 1e; HW 5.22 |
+| [17. Joint density functions and their regions](#jointpdf) | 5.2 | Final #2a–b, #3, #4a, 4e–g; HW 5.8–5.16 |
+| [18. Marginal densities](#margpdf) | 5.3 | Final #4b–c, #5a; HW 5.32 |
+| [19. Conditional densities](#condpdf) | 5.3 | Final #4d, 4h, #5b; HW 5.32, 5.34 |
+| [20. Independent random variables](#indep) | 5.4 | Final #1h, #2c, #4k |
+| [21. Expected values of functions of two variables](#ef) | 5.5–5.6 | Final #1f–g, #4i |
+| [22. Covariance and correlation](#cov) | 5.7 | Final #1i, #4j |
+| [23. The integration toolkit for Chapter 5](#toolkit) | — | — |
+| [24. Exam-day checklist](#checklist) | — | your quiz and exam slips |
+| [25. A one-page cheat-sheet plan](#cheatplan) | — | — |
+
+::: {.callout-warning}
+## A note about the posted final-practice solutions
+I re-did every final-practice computation with a computer-algebra check. A few answers on the posted key contain **arithmetic slips** (the methods are right). Where that happens, this page gives the corrected number and says what changed, so you aren't confused if your answer doesn't match the key:
+
+- Problem 1g, $E[X + Y]$: key 0.94, correct $\frac{10}{9}\approx1.111$; 1i, $\operatorname{Cov}(X, Y)$: key $-\frac16$, correct $-\frac{7}{54}\approx-0.130$ (the key used $E[X] = \frac34$; it is $\frac23$).
+- Problem 4g, $P(X > 1)$: key 0.7998, correct $\frac{81}{112}\approx0.723$, which changes 4h to $\frac19\approx0.111$.
+- Problem 4i–j, $E[XY]$: key 1.9127, correct $\frac{40}{21}\approx1.905$, which changes the covariance to $\approx0.0298$ and the correlation to $\approx0.165$.
+:::
+
+## Chapter 2 · Probability {#ch2}
+
+Events, counting, and the rules for combining probabilities.
+
+## 1. Sample spaces, events, and assigning probabilities {#samplespace}
+
+### The idea
+
+An **experiment** is any process whose result we observe (roll a die, pick a customer). Its possible results, broken down as finely as we care about, are the **sample points** (or simple events). The set of all sample points is the **sample space** $S$. An **event** is any collection of sample points ("roll an even number" = $\{2, 4, 6\}$).
+
+A **probability** assigns a number $P(A)$ to each event $A$ so that three rules, the **axioms**, hold:
+
+::: {.defn}
+[The three axioms of probability (WMS §2.4)]{.box-title}
+
+1. $P(A)\ge0$ for every event $A$.
+2. $P(S) = 1$: *something* in the sample space happens.
+3. If $A_1, A_2, \dots$ are **mutually exclusive** (no two can happen together), then $P(A_1\cup A_2\cup\cdots) = P(A_1) + P(A_2) + \cdots$.
+
+Consequence: the probabilities of the sample points must be **non-negative and add up to exactly 1**.
+:::
+
+**Two ways to get probabilities.** *Classical:* if all $N$ sample points are equally likely, each has probability $1/N$ and $P(A) = \frac{\#\text{points in }A}{N}$. *Relative frequency:* repeat the experiment many times; the fraction of times $A$ happens settles down ("is remarkably stable") **in the long run** to $P(A)$.
+
+**Basic example.** Roll a fair die. $S = \{1, 2, 3, 4, 5, 6\}$, each point has probability $\frac16$. Event $A$ = "even" $= \{2, 4, 6\}$, so $P(A) = \frac36 = \frac12$.
+
+::: {.src .quiz}
+[Quiz 1 (Week 1) · #1]{.box-title}
+
+True or false: the relative frequency of an event $A$ is a remarkably stable estimate of probability *in the long run*.
+:::
+
+**True.** This is the relative-frequency idea: over a huge number of repetitions, the proportion of times $A$ happens stabilizes at $P(A)$. (In the Random Babies activity, more trials gave estimates closer to the true value.) You put a question mark here and lost the point.
+
+::: {.src .quiz}
+[Quiz 1 (Week 1) · #3]{.box-title}
+
+A diner sells exactly three pies: blueberry, cherry and pumpkin. The owner claims that of all customers who order pie, 45% order blueberry, 15% cherry and 25% pumpkin. A pie customer (who bought exactly one type) is selected at random. (a) List the sample space. (b) Can you assign reasonable probabilities to the simple events, considering the axioms and the information given?
+:::
+
+**(a)** $S = \{\text{blueberry}, \text{cherry}, \text{pumpkin}\}$ (one sample point per pie type).
+
+**(b)** **No.** Every customer bought exactly one of the three pies, so the three probabilities must add to 1 (axiom 2). But $0.45 + 0.15 + 0.25 = 0.85\ne1$. "So we cannot reasonably assign probabilities using the owner's claim." You found the 85% but then said "yes": when the numbers break an axiom, the answer is **no**.
+
+::: {.cheat}
+Axioms in one line: $P(A)\ge0$, $P(S) = 1$, add for disjoint events. **Probabilities of all sample points must sum to 1** (if not → "can't assign").
+:::
+
+### More exam-style problems
+
+::: {.src .e1p}
+[Problem 1 (clinic stations)]{.box-title}
+
+Three patients arrive at a clinic with three stations and choose stations at random. (a) List the sample space. (b) Let $A$ = each station receives a patient; list $A$. (c) Assign probabilities and find $P(A)$. (d) A physician claims his station gets 65% of patients and the others 20% and 15%. One more patient arrives: assign probabilities to the three stations. (e) Are these probabilities reasonable?
+:::
+
+**(a)** A sample point records each patient's station in order: $(s_1, s_2, s_3)$ with each $s_i\in\{1, 2, 3\}$. By the mn rule there are $3^3 = 27$ points: (1,1,1), (1,1,2), …, (3,3,3).
+
+**(b)** Each station gets exactly one patient: the orderings of 1, 2, 3: $A = \{(1,2,3), (1,3,2), (2,1,3), (2,3,1), (3,1,2), (3,2,1)\}$, 6 points.
+
+**(c)** Random choices make the 27 points equally likely ($\frac1{27}$ each), so $P(A) = \frac6{27} = \frac29\approx0.222$.
+
+**(d)** $P(\text{his station}) = 0.65$, $P(\text{second}) = 0.20$, $P(\text{third}) = 0.15$.
+
+**(e)** They **satisfy the axioms** (each ≥ 0, sum $0.65 + 0.20 + 0.15 = 1$), so they are a *valid* assignment. Whether they are *realistic* is another matter: they come from one disgruntled physician's claim, not data. (Contrast Quiz 1 #3, where the numbers summed to 0.85 and **no** assignment was possible.)
+
+## 2. Set operations and Venn diagrams {#sets}
+
+### The idea
+
+Events are sets, so we combine them with set operations:
+
+| Symbol | Read as | Meaning |
+|:---|:---|:---|
+| $A\cup B$ | "A union B" | $A$ **or** $B$ (or both) happens |
+| $A\cap B$ (or $AB$) | "A intersect B" | $A$ **and** $B$ both happen |
+| $\bar A$ (or $A^c$) | "complement of A" | $A$ does **not** happen |
+| $A\cap B = \emptyset$ | "mutually exclusive" | $A$ and $B$ can't both happen |
+
+**De Morgan's laws** (complements swap "or" and "and"): $\overline{A\cup B} = \bar A\cap\bar B$ ("not (A or B)" = "neither") and $\overline{A\cap B} = \bar A\cup\bar B$.
+
+**Basic example.** $S = \{1,\dots,6\}$, $A = \{2, 4, 6\}$, $B = \{4, 5, 6\}$. $A\cup B = \{2, 4, 5, 6\}$, $A\cap B = \{4, 6\}$, $\bar A = \{1, 3, 5\}$, $\overline{A\cup B} = \{1, 3\}$.
+
+::: {.src .quiz}
+[Quiz 1 (Week 1) · #2]{.box-title}
+
+Draw a Venn diagram for $\overline{(A\cup B)}\cup(A\cap B)$.
+:::
+
+Break it into pieces. $\overline{A\cup B}$ is everything **outside both** circles. $A\cap B$ is the **overlap**. Their union shades both: the region outside the circles plus the lens in the middle, leaving only "A only" and "B only" white. (You got this right.)
+
+```{r}
+#| label: fig-venn-q1
+#| fig-cap: "Shaded: outside both circles, plus the overlap. Unshaded: A only and B only."
+#| fig-width: 5
+#| fig-asp: 0.6
+#| out-width: "55%"
+library(ggforce)
+circ <- data.frame(x0 = c(-0.6, 0.6), y0 = 0, r = 1, lab = c("A", "B"))
+grid <- expand.grid(x = seq(-2.4, 2.4, length.out = 260), y = seq(-1.5, 1.5, length.out = 170))
+inA <- (grid$x + 0.6)^2 + grid$y^2 <= 1; inB <- (grid$x - 0.6)^2 + grid$y^2 <= 1
+grid$shade <- (!inA & !inB) | (inA & inB)
+ggplot() + geom_raster(data = subset(grid, shade), aes(x, y), fill = ink, alpha = .35) +
+  geom_circle(data = circ, aes(x0 = x0, y0 = y0, r = r), colour = "black") +
+  annotate("text", x = c(-1.1, 1.1), y = 0, label = c("A", "B"), size = 6) +
+  annotate("rect", xmin = -2.4, xmax = 2.4, ymin = -1.5, ymax = 1.5, fill = NA, colour = "black") +
+  coord_fixed() + theme_void()
+```
+
+::: {.cheat}
+De Morgan: $\overline{A\cup B} = \bar A\cap\bar B$; $\overline{A\cap B} = \bar A\cup\bar B$. For a shading question, shade each piece separately, then combine ($\cup$ = shade either, $\cap$ = shade only where both are shaded).
+:::
+
+### More exam-style problems
+
+::: {.src .e1p}
+[Problem 11 (TikTok and Facebook)]{.box-title}
+
+78% of students have TikTok ($T$) and 43% have Facebook ($F$). (a) Largest possible $P(T\cap F)$, and when? (b) Smallest possible, and when? Now suppose 36% have both. (c) At least one account? (d) Neither? (e) Exactly one?
+:::
+
+**(a)** The overlap can't exceed the smaller set: $\max P(T\cap F) = 0.43$, when **every Facebook user also has TikTok** ($F\subset T$).
+
+**(b)** From the additive law, $P(T\cap F) = P(T) + P(F) - P(T\cup F)\ge0.78 + 0.43 - 1 = 0.21$, when **every student has at least one account** ($P(T\cup F) = 1$).
+
+**(c)** $P(T\cup F) = 0.78 + 0.43 - 0.36 = 0.85$. **(d)** Neither: $1 - 0.85 = 0.15$. **(e)** Exactly one = at least one − both $= 0.85 - 0.36 = 0.49$.
+
+The two-way table makes this mechanical:
+
+| | $F$ | $\bar F$ | Total |
+|:---|:---:|:---:|:---:|
+| $T$ | 0.36 | 0.42 | 0.78 |
+| $\bar T$ | 0.07 | 0.15 | 0.22 |
+| Total | 0.43 | 0.57 | 1.00 |
+
+## 3. Counting: the mn rule, permutations, combinations, partitions {#counting}
+
+### The idea
+
+When all sample points are equally likely, probability = (number of favourable points) ÷ (total number of points). Counting is the whole job. Ask two questions: **does order matter?** and **is it one group or several groups?**
+
+::: {.thm}
+[The four counting tools (WMS §2.6)]{.box-title}
+
+| Tool | Counts | Formula |
+|:---|:---|:---|
+| **mn rule** | pairs: one of $m$ things, then one of $n$ things | $m\times n$ (extends: $n_1n_2\cdots n_k$) |
+| **Permutations** | **ordered** arrangements of $r$ out of $n$ distinct objects | $P^n_r = \dfrac{n!}{(n - r)!}$ |
+| **Combinations** | **unordered** selections of $r$ out of $n$ | $C^n_r = \dbinom nr = \dfrac{n!}{r!\,(n - r)!}$ |
+| **Partitions** (multinomial) | ways to split $n$ objects into $k$ groups of sizes $n_1, \dots, n_k$ ($\sum n_i = n$) | $\dbinom{n}{n_1\,n_2\,\cdots\,n_k} = \dfrac{n!}{n_1!\,n_2!\cdots n_k!}$ |
+:::
+
+**How to decide.** If swapping two chosen items gives a *different* outcome (different songs, different positions, president vs treasurer), order matters → **permutation**. If you just get a group (a hand of cards, a committee), order doesn't matter → **combination**. If everything gets sorted into labelled groups of fixed sizes → **partition**.
+
+**Basic examples.**
+
+- mn rule: 3 shirts and 4 pants → $3\times4 = 12$ outfits.
+- Permutation: president, vice-president and treasurer from 10 people: $P^{10}_3 = 10\cdot9\cdot8 = 720$.
+- Combination: a committee of 3 from 10: $\binom{10}{3} = \frac{720}{3!} = 120$ (each committee was counted $3! = 6$ times as ordered).
+- Partition: 6 students into rooms of sizes 3, 2, 1: $\frac{6!}{3!\,2!\,1!} = 60$.
+
+::: {.src .quiz}
+[Quiz 2 (Week 2) · #1]{.box-title}
+
+Three singers are selected from the 22 members of a choir to each sing exactly one of three **distinct** songs. In how many ways could the songs be assigned?
+:::
+
+The songs are different, so who sings song 1 vs song 2 matters → **permutation**: $P^{22}_3 = \frac{22!}{(22 - 3)!} = 22\cdot21\cdot20 = 9240$. You wrote $\frac{22!}{3!\,3!}$ (2.5 points lost). The denominator in a permutation is $(n - r)!$; the extra $r!$ appears only in combinations.
+
+::: {.src .quiz}
+[Quiz 2 (Week 2) · #3]{.box-title}
+
+What is the probability that a 5-card poker hand is all the same suit? (Standard 52-card deck, 4 suits of 13.)
+:::
+
+[Total.]{.step} Hands are unordered: $\binom{52}{5} = 2{,}598{,}960$.
+
+[Favourable, with the mn rule.]{.step} Choose the suit ($\binom41 = 4$ ways), **then** choose 5 of its 13 cards ($\binom{13}{5} = 1287$ ways): $4\times1287 = 5148$.
+
+[Probability.]{.step} $\dfrac{4\binom{13}{5}}{\binom{52}{5}} = \dfrac{5148}{2{,}598{,}960}\approx0.00198$.
+
+You had $\frac{1287}{2{,}598{,}960}$; the grader's note was "×4 = # ways to pick suit". **Every "choose which group" step is its own factor.**
+
+::: {.src .quiz}
+[Quiz 3 (Week 3) · #2]{.box-title}
+
+How many ways can 12 apples be placed into three bags with room for 6, 2 and 4 apples? (Order within a bag doesn't matter.)
+:::
+
+A partition of 12 objects into groups of 6, 2, 4: $\dfrac{12!}{6!\,2!\,4!} = 13{,}860$. (You got this right.) Same answer as $\binom{12}{6}\binom{6}{2}\binom44$: choose the first bag's apples, then the second's from what's left.
+
+::: {.cheat}
+Order matters → $\frac{n!}{(n-r)!}$. Order doesn't → $\frac{n!}{r!(n-r)!}$. Groups of sizes $n_1..n_k$ → $\frac{n!}{n_1!\cdots n_k!}$. **Multiply** for each separate choice ("pick the suit" × "pick the cards"). Quiz slips: choir = $22\cdot21\cdot20$; flush = $4\binom{13}5/\binom{52}5$.
+:::
+
+### More exam-style problems
+
+::: {.src .exam1}
+[Problem 2 (sandwich shop)]{.box-title}
+
+(a) In how many orders can 12 customers be served? (b) The 12 customers, including a family of 4, sit at random at 5 tables with 3, 2, 4, 1 and 2 seats (seats within a table identical). Probability the family all sit at the same table? (c) 3 breads, 6 meats (incl. salami), 4 cheeses (incl. cheddar); one of each. Ethan won't have salami *with* cheddar. How many sandwiches does he like? (d) Carmen picks exactly 3 different meats, 2 different cheeses and 1 bread. How many sandwiches?
+:::
+
+**(a)** All 12 in order: $12! = 479{,}001{,}600$.
+
+**(b)** [Total.]{.step} Seating = partitioning 12 people into labelled groups of sizes 3, 2, 4, 1, 2: $\dfrac{12!}{3!\,2!\,4!\,1!\,2!} = 831{,}600$.
+
+[Favourable.]{.step} Only the 4-seat table fits the family, so the family fills it and the other 8 people fill tables of 3, 2, 1, 2: $\dfrac{8!}{3!\,2!\,1!\,2!} = 1680$.
+
+[Probability.]{.step} $\dfrac{1680}{831{,}600} = \dfrac{8!\,4!}{12!} = \dfrac{1}{\binom{12}{4}} = \dfrac1{495}\approx0.00202$. (Shortcut: the 4-seat table's occupants are a random group of 4 from 12, and only one group is the family.)
+
+**(c)** All sandwiches: $3\times6\times4 = 72$ (mn rule). Bad ones (salami **and** cheddar, any bread): $3\times1\times1 = 3$. Liked: $72 - 3 = 69$. **Count the complement and subtract.**
+
+**(d)** Unordered choices within each category: $\binom63\binom42\binom31 = 20\times6\times3 = 360$.
+
+::: {.src .e1p}
+[Problems 3, 6, 9, 10 (counting drills)]{.box-title}
+
+**3.** Ten teams are randomly assigned to games 1–5 (two per game). How many assignments? **6.** Nine cars (3 sports, 3 domestic, 3 compact) are parked at random in 9 adjacent spaces. (a) How many ways? (b) Probability the 3 sports cars are adjacent? **9.** Four-letter codes from the letters of IOWA, (a) without, (b) with repetition? **10.** Three students and six faculty: (a) line-ups of all 9 at a table; (b) ways to choose the students' 3 seats; (c) G/P scorecards for the 9 people?
+:::
+
+**3.** Partition 10 teams into 5 labelled groups of 2: $\dfrac{10!}{2!\,2!\,2!\,2!\,2!} = \dfrac{3{,}628{,}800}{32} = 113{,}400$.
+
+**6. (a)** $9! = 362{,}880$ (each car is distinct). **(b)** Glue the sports cars into one block: the block can start in 7 positions, the 3 sports cars order themselves in $3!$ ways and the other 6 cars in $6!$: $\dfrac{7\cdot3!\cdot6!}{9!} = \dfrac{30{,}240}{362{,}880} = \dfrac1{12}$. (Or: which 3 spaces the sports cars get, $\binom93 = 84$ sets equally likely, 7 of them adjacent: $\frac7{84} = \frac1{12}$.)
+
+**9. (a)** $P^4_4 = 4! = 24$. **(b)** $4^4 = 256$ (mn rule, 4 choices per position).
+
+**10. (a)** $9! = 362{,}880$. **(b)** $\binom93 = 84$. **(c)** $2^9 = 512$ (two grades for each of 9 people).
+
+::: {.src .e1p}
+[Problem 12 (NBA Finals)]{.box-title}
+
+A series ends when one team wins 4 games. How many win/loss orders are possible if the series lasts (a) 4, (b) 5, (c) 6, (d) 7 games?
+:::
+
+The winner must win the **last** game, and exactly 3 of the earlier games. For a series of $g$ games, choose which 3 of the first $g - 1$ the winner took: $\binom{g-1}{3}$, then × 2 for which team wins.
+
+**(a)** $2\binom33 = 2$. **(b)** $2\binom43 = 8$. **(c)** $2\binom53 = 20$. **(d)** $2\binom63 = 40$. (Total 70: every possible series.)
+
+::: {.src .e1p}
+[Problem 4 (suppliers)]{.box-title}
+
+A bin has 3 components from supplier A, 4 from B, 5 from C. Four are selected at random. Probability each supplier has at least one tested?
+:::
+
+[Total.]{.step} $\binom{12}{4} = 495$.
+
+[Favourable.]{.step} Four items, three suppliers, each at least once → one supplier gives 2, the others 1:
+
+- A twice: $\binom32\binom41\binom51 = 60$; B twice: $\binom31\binom42\binom51 = 90$; C twice: $\binom31\binom41\binom52 = 120$.
+
+[Probability.]{.step} $\dfrac{60 + 90 + 120}{495} = \dfrac{270}{495} = \dfrac6{11}\approx0.545$. **Split "at least one of each" into the exact patterns.**
+
+## 4. The sample-point method {#samplepoint}
+
+### The idea
+
+The most reliable method for small problems: (1) define the experiment, (2) **list** the sample points, (3) give each a probability, (4) find the points in your event, (5) add their probabilities. Counting tools (Section 3) just shortcut step 2 when the list is long.
+
+::: {.src .quiz}
+[Quiz 2 (Week 2) · #2]{.box-title}
+
+A fair coin is flipped three times. What is the probability of **at least two** heads?
+:::
+
+$S$ = {HHH, HHT, HTH, THH, HTT, THT, TTH, TTT}: $2^3 = 8$ equally likely points (mn rule). At least two heads: HHH, HHT, HTH, THH → $\frac48 = \frac12$. (Correct on your quiz.)
+
+::: {.src .act}
+[Random Babies activity]{.box-title}
+
+Four mothers' babies are returned completely at random. (a) How often does at least one mother get her own baby? All four? (f) Which number of matches is impossible? (g) Two ways to get $P(\text{at least one})$?
+:::
+
+[Sample points.]{.step} A return is an ordering of 4 babies: $4! = 24$ equally likely points.
+
+[Count by number of matches.]{.step}
+
+| Matches | 4 | 3 | 2 | 1 | 0 |
+|:---|:---:|:---:|:---:|:---:|:---:|
+| Ways | 1 | **0** | $\binom42 = 6$ | $4\times2 = 8$ | 9 |
+| Probability | $\frac1{24}$ | 0 | $\frac6{24}$ | $\frac8{24}$ | $\frac9{24}$ |
+
+(2 matches: choose the 2 correct mothers, the other two must swap: 6. 1 match: choose the correct mother (4), the other three must all be wrong: 2 ways. 0 matches: $24 - 1 - 6 - 8 = 9$.)
+
+**Exactly 3 matches is impossible:** if three mothers have their own babies, the last baby must be the fourth mother's too.
+
+$P(\text{all four}) = \frac1{24}\approx0.042$. $P(\text{at least one}) = 1 - P(0) = 1 - \frac9{24} = \frac{15}{24} = 0.625$, or add $\frac{8 + 6 + 0 + 1}{24}$. Your prediction of $\frac16$ was too low, and your class simulation ($\frac{11}{15}\approx0.73$) was closer; more trials would move it toward 0.625.
+
+::: {.cheat}
+"At least one" → $1 - P(\text{none})$. Sample-point method: list $S$ → assign probabilities → add the points in the event.
+:::
+
+## 5. Conditional probability, the multiplication and addition laws, independence {#conditional}
+
+### The idea
+
+Learning that $B$ happened shrinks the sample space to $B$. The **conditional probability** of $A$ given $B$ is the fraction of $B$'s probability that is also in $A$.
+
+::: {.thm}
+[The laws (WMS §2.7–2.8)]{.box-title}
+
+- **Conditional probability:** $P(A\mid B) = \dfrac{P(A\cap B)}{P(B)}$ (for $P(B) > 0$).
+- **Multiplicative law:** $P(A\cap B) = P(B)\,P(A\mid B) = P(A)\,P(B\mid A)$.
+- **Additive law:** $P(A\cup B) = P(A) + P(B) - P(A\cap B)$ (subtract the overlap, counted twice).
+- **Complement:** $P(\bar A) = 1 - P(A)$; also $P(\bar A\mid B) = 1 - P(A\mid B)$.
+- **Independence:** $A$ and $B$ are independent if $P(A\mid B) = P(A)$, equivalently $P(A\cap B) = P(A)P(B)$. To **justify**, compute both sides and compare.
+:::
+
+Don't confuse **mutually exclusive** ($P(A\cap B) = 0$) with **independent** ($P(A\cap B) = P(A)P(B)$). Two exclusive events with positive probabilities are always *dependent*: if one happens, the other can't.
+
+**Basic example.** A card is drawn. $A$ = heart, $B$ = face card (J, Q, K). $P(A) = \frac{13}{52}$, $P(B) = \frac{12}{52}$, $P(A\cap B) = \frac3{52}$. $P(A\mid B) = \frac{3/52}{12/52} = \frac14 = P(A)$ → independent. $P(A\cup B) = \frac{13 + 12 - 3}{52} = \frac{22}{52}$.
+
+::: {.src .quiz}
+[Quiz 3 (Week 3) · #1]{.box-title}
+
+True or false: if $P(A\mid B) = 0.4$ and $P(A) = 0.2$, then $A$ and $B$ are independent.
+:::
+
+**False.** Independence requires $P(A\mid B) = P(A)$, and $0.4\ne0.2$: learning $B$ doubles the chance of $A$. (Correct on your quiz.)
+
+::: {.src .quiz}
+[Quiz 3 (Week 3) · #3]{.box-title}
+
+The probability of surviving a transplant operation is 0.55. *Given* the patient survives, the probability the body rejects the transplant is 0.20. Find the probability of a successful transplant (survive **and** no rejection).
+:::
+
+[Name events.]{.step} $S$ = survives, $R$ = rejects. Know: $P(S) = 0.55$, $P(R\mid S) = 0.20$. Want: $P(S\cap\bar R)$.
+
+[Complement inside the condition.]{.step} $P(\bar R\mid S) = 1 - 0.20 = 0.80$.
+
+[Multiplicative law.]{.step} $P(S\cap\bar R) = P(S)\,P(\bar R\mid S) = 0.55(0.80) = \mathbf{0.44}$.
+
+On the quiz you set up $P(R\mid S)$ correctly but solved for the rejection branch; the grader's note: "we want $P(\text{not reject}\ \&\ \text{survive})$". **Write "Want: …" before computing.**
+
+::: {.cheat}
+$P(A|B) = \frac{P(A\cap B)}{P(B)}$ · $P(A\cap B) = P(B)P(A|B)$ · $P(A\cup B) = P(A) + P(B) - P(A\cap B)$ · Indep ⇔ $P(A\cap B) = P(A)P(B)$ (show the numbers) · exclusive ≠ independent. **Write "Want:" first.**
+:::
+
+### More exam-style problems
+
+::: {.src .exam1}
+[Problem 1 (job applicants)]{.box-title}
+
+$B$ = has a Bachelor's degree, $E$ = has work experience. 60% have $B$, 30% have $E$, and 50% have $B$ **without** $E$. (a) $P(E\cap\bar B)$? (b) $P(E\cap B)$? (c) Applicants with $B$, $E$ or both are interviewed. Given an applicant is interviewed, what is the probability they have both?
+:::
+
+Fill the two-way table from what's given ($P(B) = 0.6$, $P(E) = 0.3$, $P(B\cap\bar E) = 0.5$):
+
+| | $E$ | $\bar E$ | Total |
+|:---|:---:|:---:|:---:|
+| $B$ | **0.1** | 0.5 | 0.6 |
+| $\bar B$ | **0.2** | 0.2 | 0.4 |
+| Total | 0.3 | 0.7 | 1 |
+
+**(b)** $P(B\cap E) = P(B) - P(B\cap\bar E) = 0.6 - 0.5 = 0.1$. **(a)** $P(E\cap\bar B) = P(E) - P(E\cap B) = 0.3 - 0.1 = 0.2$.
+
+**(c)** Interviewed $= B\cup E$, with $P(B\cup E) = 0.6 + 0.3 - 0.1 = 0.8$. Since $B\cap E$ is inside $B\cup E$:
+$$P(B\cap E\mid B\cup E) = \frac{P(B\cap E)}{P(B\cup E)} = \frac{0.1}{0.8} = 0.125.$$
+
+::: {.src .e1p}
+[Problem 2 (eye dominance and thumbs)]{.box-title}
+
+| | $B_1$ (left thumb on top) | $B_2$ (right thumb) | Total |
+|:---|:---:|:---:|:---:|
+| $A_1$ (left-eye dominant) | 5 | 7 | 12 |
+| $A_2$ (right-eye dominant) | 14 | 9 | 23 |
+| Total | 19 | 16 | 35 |
+
+Find (a) $P(A_1\cap B_1)$, (b) $P(A_1\cup B_1)$, (c) $P(A_1\mid B_1)$, (d) $P(B_2\mid A_2)$. (e) To pick a right-eye-dominant student, would you choose a "right thumb" or a "left thumb" student?
+:::
+
+**(a)** $\frac5{35} = \frac17$. **(b)** $\frac{12 + 19 - 5}{35} = \frac{26}{35}$. **(c)** Restrict to the $B_1$ column: $\frac5{19}$. **(d)** Restrict to the $A_2$ row: $\frac9{23}$.
+
+**(e)** Compare $P(A_2\mid B_1) = \frac{14}{19} = 0.737$ with $P(A_2\mid B_2) = \frac9{16} = 0.5625$: choose a **left-thumb-on-top** student.
+
+::: {.src .e1p}
+[Problem 8 (backup lines)]{.box-title}
+
+Lines I, II, III each fail with probability 0.01, independently; the system switches to the next line when one fails. (a) $P$(I and II both fail)? (b) $P$(I or II fails)? (c) $P$(the system does not completely fail)?
+:::
+
+**(a)** Independent: $0.01\times0.01 = 0.0001$. **(b)** $0.01 + 0.01 - 0.0001 = 0.0199$. **(c)** It fails completely only if all three fail: $1 - 0.01^3 = 0.999999$.
+
+::: {.src .e1p}
+[Problem 13 (accidental deaths, 2002)]{.box-title}
+
+Accidental deaths by age (All types / Motor vehicle / Falls / Drowning): Under 5: 2707/819/44/568; 5–14: 2979/1772/37/375; 15–24: 14113/10560/237/646; 25–34: 11769/6884/303/419; 35–44: 15413/6927/608/480; 45–54: 12278/5361/871/354; 55–64: 7505/3506/949/217; 65–74: 7698/3038/1660/179; 75+: 23438/4487/8613/244; Total: 97900/43354/13322/3482. A person who died accidentally is chosen at random. Find (a) $P$(age 15+); (b) $P$(motor vehicle); (c) $P$(motor vehicle | 15–24); (d) $P$(drowning | not motor vehicle and age ≤ 34). (e) Are "motor vehicle" and "15–24" independent? (f) Can we find the probability a random US resident had a fatal car accident?
+:::
+
+**(a)** $\frac{97900 - 2707 - 2979}{97900} = \frac{92214}{97900} = 0.942$. **(b)** $\frac{43354}{97900} = 0.443$. **(c)** Restrict to the 15–24 row: $\frac{10560}{14113} = 0.748$.
+
+**(d)** New sample space: ages under 35 (four rows) **and** not motor vehicle. Its size: $(2707 - 819) + (2979 - 1772) + (14113 - 10560) + (11769 - 6884) = 11533$. Drownings in it: $568 + 375 + 646 + 419 = 2008$ (drownings are not motor-vehicle deaths). $P = \frac{2008}{11533} = 0.174$.
+
+**(e)** $P(\text{MV}\mid15\text{–}24) = 0.748\ne P(\text{MV}) = 0.443$ → **not independent**.
+
+**(f)** **No.** The table only contains people who died in accidents; it says nothing about the total US population (the denominator).
+
+## 6. The law of total probability and Bayes' rule {#bayes}
+
+### The idea
+
+If events $B_1, \dots, B_k$ split the sample space into non-overlapping pieces (a **partition**: exactly one of them happens), any event $A$ can be computed piece by piece, and then the conditioning can be **reversed**.
+
+::: {.thm}
+[Theorem · Total probability and Bayes' rule (WMS §2.10)]{.box-title}
+
+$$P(A) = \sum_{i=1}^kP(A\mid B_i)P(B_i),\qquad P(B_j\mid A) = \frac{P(A\mid B_j)P(B_j)}{\sum_{i=1}^kP(A\mid B_i)P(B_i)}.$$
+:::
+
+A **tree diagram** does both: first branches $P(B_i)$, second branches $P(A\mid B_i)$, multiply along each path. Bayes = (the path you want) ÷ (all paths ending in $A$).
+
+**Basic example.** Machine 1 makes 60% of parts, machine 2 makes 40%; their defect rates are 2% and 5%. $P(D) = 0.02(0.6) + 0.05(0.4) = 0.012 + 0.020 = 0.032$. A part is defective; which machine? $P(M_2\mid D) = \frac{0.020}{0.032} = 0.625$.
+
+**Advanced example.** A disease affects 1% of people. A test is positive for 95% of the sick and 8% of the healthy. $P(+) = 0.95(0.01) + 0.08(0.99) = 0.0095 + 0.0792 = 0.0887$. $P(\text{sick}\mid+) = \frac{0.0095}{0.0887} = 0.107$: only about 11%, because healthy people vastly outnumber sick ones.
+
+::: {.cheat}
+Bayes: $P(B_j|A) = \dfrac{P(A|B_j)P(B_j)}{\sum_iP(A|B_i)P(B_i)}$. Tree: multiply along paths, (wanted path) ÷ (all paths into $A$).
+:::
+
+### More exam-style problems
+
+::: {.src .exam1}
+[Problem 5 (Flyers goalies)]{.box-title}
+
+Vladar started 62% of games, Ersson 35%, Kolosov 3%. They won 57%, 48% and 0% of their starts. (a) $P$(Flyers win)? (b) Given a loss, $P$(Ersson started)? (c) Are {win} and {Vladar started} independent? Justify.
+:::
+
+**(a)** Total probability: $P(W) = 0.57(0.62) + 0.48(0.35) + 0(0.03) = 0.3534 + 0.168 = 0.5214$.
+
+**(b)** Bayes with the **loss** branches: $P(L\mid Er) = 0.52$, $P(L) = 1 - 0.5214 = 0.4786$:
+$$P(Er\mid L) = \frac{P(L\mid Er)P(Er)}{P(L)} = \frac{0.52(0.35)}{0.4786} = \frac{0.182}{0.4786} = 0.380.$$
+
+**(c)** $P(W\mid V) = 0.57$ but $P(W) = 0.5214$. Not equal → **not independent**. (Equivalently $P(W\cap V) = 0.3534\ne P(W)P(V) = 0.3233$.)
+
+::: {.src .e1p}
+[Problem 7 (nitrate test)]{.box-title}
+
+The test turns red for 95% of specimens with nitrates and 10% without; 30% of specimens contain nitrates. (a) $P$(red)? (b) $P$(nitrates | red)?
+:::
+
+**(a)** $P(R) = 0.95(0.3) + 0.10(0.7) = 0.285 + 0.07 = 0.355$. **(b)** $P(N\mid R) = \frac{0.285}{0.355} = 0.803$.
+
+## Chapter 3 · Discrete random variables {#ch3}
+
+Random variables that count: their distributions, averages, spreads and moment-generating functions.
+
+## 7. Random variables, probability mass functions and distribution functions {#pmf}
+
+### The idea
+
+A **random variable** turns each outcome of an experiment into a number ($Y$ = number of heads). It is **discrete** if its possible values can be listed (0, 1, 2, …, finitely or infinitely many: counts), and **continuous** if it can take any value in an interval (times, lengths, weights). For a continuous variable, $P(Y = \text{one exact value}) = 0$; we only get probabilities of intervals.
+
+::: {.defn}
+[Definitions · PMF and CDF (WMS §3.2)]{.box-title}
+
+**Probability mass function (PMF):** $p(y) = P(Y = y)$. **Valid** if (1) $0\le p(y)\le1$ for every $y$, and (2) $\sum_{\text{all }y}p(y) = 1$.
+
+**Cumulative distribution function (CDF):** $F(y) = P(Y\le y) = \sum_{t\le y}p(t)$. For a discrete variable it is a **staircase**: flat between possible values, jumping by $p(y)$ at each one, from 0 up to 1.
+:::
+
+**Basic example.** Two fair coins, $Y$ = number of heads: $p(0) = \frac14$, $p(1) = \frac12$, $p(2) = \frac14$; sum = 1 ✓. $F(y) = 0$ for $y < 0$; $\frac14$ for $0\le y<1$; $\frac34$ for $1\le y<2$; $1$ for $y\ge2$.
+
+**Advanced example (find $k$, use the CDF).** $p(y) = k(y + 1)$ for $y = 0, 1, 2, 3$. Sum: $k(1 + 2 + 3 + 4) = 10k = 1$, so $k = 0.1$. $P(1\le Y\le2) = 0.2 + 0.3 = 0.5$; with the CDF, $F(2) - F(0) = 0.6 - 0.1 = 0.5$.^[Discrete endpoint trap: $P(1\le Y\le2) = F(2) - F(0)$, **not** $F(2) - F(1)$, because $F(1)$ already includes $Y = 1$. For integers, $P(Y\ge a) = 1 - F(a - 1)$.]
+
+::: {.cheat}
+Valid PMF: $0\le p\le1$, $\sum p = 1$ (solve for $k$). Discrete: $P(a\le Y\le b) = F(b) - F(a-1)$; $P(Y\ge a) = 1 - F(a-1)$.
+:::
+
+### More exam-style problems
+
+::: {.src .exam1}
+[Problem 3 (two payment systems)]{.box-title}
+
+A card reader works with probability 0.9 and an app with probability 0.8, independently. $Y$ = number of working systems. Give the PMF of $Y$.
+:::
+
+List the four outcomes (✓ = works) and multiply (independence):
+
+| Card | App | Probability | $Y$ |
+|:---:|:---:|:---:|:---:|
+| ✓ | ✓ | $0.9(0.8) = 0.72$ | 2 |
+| ✓ | ✗ | $0.9(0.2) = 0.18$ | 1 |
+| ✗ | ✓ | $0.1(0.8) = 0.08$ | 1 |
+| ✗ | ✗ | $0.1(0.2) = 0.02$ | 0 |
+
+$p(0) = 0.02$, $p(1) = 0.18 + 0.08 = 0.26$, $p(2) = 0.72$ (sum 1 ✓). (Not binomial: the two probabilities differ.)
+
+::: {.src .exam1}
+[Problem 4 (Wordle)]{.box-title}
+
+$p(1) = \frac1{458}$, $p(2) = \frac{15}{458}$, $p(3) = \frac{108}{458}$, $p(4) = \frac{184}{458}$, $p(5) = \frac{107}{458}$, $p(6) = c$. (a) $P(Y = 3)$? (b) Find $c$. (c) CDF for all real $y$. (d) $P(Y\le3)$. (e) $E[Y]$.
+:::
+
+**(a)** $\frac{108}{458}\approx0.236$. **(b)** $\frac{1 + 15 + 108 + 184 + 107}{458} = \frac{415}{458}$, so $c = 1 - \frac{415}{458} = \frac{43}{458}$.
+
+**(c)** Running totals, as a staircase:
+$$F(y) = \begin{cases}0, & y < 1\\ \frac1{458}, & 1\le y<2\\ \frac{16}{458}, & 2\le y<3\\ \frac{124}{458}, & 3\le y<4\\ \frac{308}{458}, & 4\le y<5\\ \frac{415}{458}, & 5\le y<6\\ 1, & y\ge6\end{cases}$$
+
+**(d)** $F(3) = \frac{124}{458}\approx0.271$.
+
+**(e)** $E[Y] = \frac{1(1) + 2(15) + 3(108) + 4(184) + 5(107) + 6(43)}{458} = \frac{1884}{458}\approx4.11$ guesses.
+
+::: {.src .e1p}
+[Problem 5 ($p(y) = \frac{y + 1}{15}$) and Problem 14 ($p(y) = \frac{cy}{5}$)]{.box-title}
+
+**5.** $p(y) = \frac{y + 1}{15}$, $y = 0, \dots, 4$: (a) verify it's a PMF; (b) find the CDF. **14.** $p(y) = \frac{cy}{5}$, $y = 1, \dots, 5$: (a) find $c$; (b) $P(Y > 3)$; (c) $P(Y\le2)$.
+:::
+
+**5. (a)** All values positive and $\frac{1 + 2 + 3 + 4 + 5}{15} = 1$ ✓. **(b)** $F(y) = 0$ for $y < 0$; $\frac1{15}$ on $[0, 1)$; $\frac3{15}$ on $[1, 2)$; $\frac6{15}$ on $[2, 3)$; $\frac{10}{15}$ on $[3, 4)$; $1$ for $y\ge4$.
+
+**14. (a)** $\frac c5(1 + 2 + 3 + 4 + 5) = 3c = 1$ → $c = \frac13$, so $p(y) = \frac{y}{15}$. **(b)** $p(4) + p(5) = \frac9{15} = 0.6$. **(c)** $p(1) + p(2) = \frac3{15} = 0.2$.
+
+::: {.src .e1p}
+[Problem 15 (valves)]{.box-title}
+
+Water flows from A to B along two parallel paths: path 1 through valve 1, path 2 through valves 2 and 3 in series. Each valve opens with probability 0.8, independently. (a) PMF and CDF of $Y$ = number of open paths. (b) $E[Y]$.
+:::
+
+Path 1 open: 0.8. Path 2 open needs both valves: $0.8^2 = 0.64$. The paths are independent.
+
+**(a)** $p(0) = 0.2(0.36) = 0.072$; $p(1) = 0.8(0.36) + 0.2(0.64) = 0.416$; $p(2) = 0.8(0.64) = 0.512$. CDF: 0 for $y < 0$; 0.072 on $[0, 1)$; 0.488 on $[1, 2)$; 1 for $y\ge2$.
+
+**(b)** $E[Y] = 0.416 + 2(0.512) = 1.44$ (= 0.8 + 0.64, one indicator per path).
+
+## 8. Expected value and variance {#ev}
+
+### The idea
+
+The **expected value** (mean) $E[Y] = \mu$ is the long-run average of $Y$: each value weighted by its probability. The **variance** $V(Y) = \sigma^2$ is the expected squared distance from the mean; its square root $\sigma$ is the **standard deviation** (SD).
+
+::: {.thm}
+[Formulas and properties (WMS §3.3)]{.box-title}
+
+- $E[Y] = \sum y\,p(y)$; $\ E[g(Y)] = \sum g(y)\,p(y)$ (continuous: replace $\sum\cdots p(y)$ by $\int\cdots f(y)\,dy$).
+- **Shortcut:** $V(Y) = E[Y^2] - (E[Y])^2$.
+- **Linear rules** for constants $a, b$: $E[aY + b] = aE[Y] + b$, $\ V(aY + b) = a^2V(Y)$, $\ SD(aY + b) = |a|\,SD(Y)$. Adding a constant shifts the mean but **not** the spread.
+- $E[g_1(Y) + g_2(Y)] = E[g_1(Y)] + E[g_2(Y)]$.
+:::
+
+**Basic example.** $Y$ takes the values 0, 1, 2 with $p(0) = 0.5$, $p(1) = 0.3$, $p(2) = 0.2$. Find the mean, variance and SD.
+
+[Step 1: the mean.]{.step} Multiply each value by its probability and add. This is the definition $E[Y] = \sum y\,p(y)$:
+$$E[Y] = 0(0.5) + 1(0.3) + 2(0.2) = 0 + 0.3 + 0.4 = 0.7.$$
+
+[Step 2: the second moment.]{.step} The variance shortcut needs $E[Y^2]$. Square each **value** (not the probability), multiply by its probability, and add:
+$$E[Y^2] = 0^2(0.5) + 1^2(0.3) + 2^2(0.2) = 0 + 0.3 + 0.8 = 1.1.$$
+
+[Step 3: the variance.]{.step} Shortcut formula, $V(Y) = E[Y^2] - (E[Y])^2 = 1.1 - 0.7^2 = 1.1 - 0.49 = 0.61$.
+
+[Step 4: the SD.]{.step} The SD is the square root of the variance: $\sigma = \sqrt{0.61} = 0.781$. Always take the root **last**; never square-root the pieces.
+
+**Advanced example (a linear function).** For the same $Y$, let $W = 10 - 4Y$. Find the mean, variance and SD of $W$.
+
+[Step 1: read off $a$ and $b$.]{.step} $W = aY + b$ with $a = -4$ and $b = 10$. Because $W$ is a *linear* function of $Y$, we don't need a new table for $W$: the linear rules turn $Y$'s answers into $W$'s.
+
+[Step 2: the mean.]{.step} $E[W] = aE[Y] + b = -4(0.7) + 10 = 7.2$.
+
+[Step 3: the variance.]{.step} $V(W) = a^2V(Y) = (-4)^2(0.61) = 16(0.61) = 9.76$. The constant 10 **does not appear**: adding 10 slides every value of $W$ by the same amount, so the spread doesn't change. The minus sign disappears because $a$ is squared.
+
+[Step 4: the SD.]{.step} $SD(W) = |a|\,SD(Y) = 4(0.781) = 3.124$ (check: $\sqrt{9.76} = 3.124$ ✓).
+
+::: {.src .exam2}
+[Problem 4 (c)]{.box-title}
+
+$Y$ = change in a river's depth (ft), uniform from −2 to 2, so $E[Y] = 0$ and $SD(Y) = \frac{2}{\sqrt3}$ (from parts a–b). A clean-up budget is **$500 per foot of change plus a flat $50 fee**. Find the mean and SD of the budget.
+:::
+
+**What each given number is for.** The range "−2 to 2" is **not** wasted: it is what produces $E[Y]$ and $SD(Y)$ (parts a–b, also worked in [Section 14](#continuous)). Part (c) uses those two answers, and once you have them, the endpoints have done their job. Here is the whole chain.
+
+[Step 1: name the distribution of $Y$.]{.step} "Uniform from −2 to 2" means uniform$(\theta_1 = -2, \theta_2 = 2)$: every depth change in that range is equally likely.
+
+[Step 2: use the range to get the mean of $Y$.]{.step} The uniform mean is the midpoint of the range:
+$$E[Y] = \frac{\theta_1 + \theta_2}{2} = \frac{-2 + 2}{2} = 0.$$
+On average the river neither rises nor falls.
+
+[Step 3: use the range to get the SD of $Y$.]{.step} The uniform variance is $\frac{(\text{length of the range})^2}{12}$:
+$$V(Y) = \frac{(\theta_2 - \theta_1)^2}{12} = \frac{(2 - (-2))^2}{12} = \frac{16}{12} = \frac43,\qquad SD(Y) = \sqrt{\tfrac43} = \frac{2}{\sqrt3}\approx1.155\text{ ft}.$$
+
+[Step 4: write the budget as a function of $Y$.]{.step} "\$500 per foot of change" means $500Y$; "plus a flat \$50" adds 50. So the budget is
+$$B = 500Y + 50,\qquad a = 500,\ b = 50.$$
+This is a **linear** function of $Y$, so we can use the linear rules instead of integrating again.
+
+[Step 5: the mean of $B$.]{.step} $E[B] = aE[Y] + b = 500(0) + 50 = \mathbf{\$50}$. We plug in the **mean** of $Y$ (0), not an endpoint of its range. This is where the exam answer of 1050 went wrong: it used $Y = 2$, the largest change, instead of the average change.
+
+[Step 6: the SD of $B$.]{.step} $SD(B) = |a|\,SD(Y) = 500\cdot\frac{2}{\sqrt3} = \frac{1000}{\sqrt3}\approx\mathbf{\$577.35}$. The flat \$50 is **not used** here: it adds the same amount to every budget, so it moves the average but not the spread.
+
+**Why the range isn't used again in Steps 5–6.** For a linear function, the mean and SD of $B$ depend on $Y$ only through $E[Y]$ and $SD(Y)$. The range was already "spent" in Steps 2–3 to produce those two numbers. **Never re-derive and never plug in an endpoint: compute $E[Y]$ and $SD(Y)$ once, then apply $E[aY + b] = aE[Y] + b$ and $SD(aY + b) = |a|SD(Y)$.**
+
+::: {.cheat}
+$V = E[Y^2] - \mu^2$ · $E[aY+b] = aE[Y]+b$ · $V(aY+b) = a^2V(Y)$ · $SD(aY+b) = |a|SD$. (Exam 2 slip: budget mean $= 500(0) + 50$.)
+:::
+
+### More exam-style problems
+
+::: {.src .e1p}
+[Problem 14 (d)–(f)]{.box-title}
+
+For $p(y) = \frac y{15}$, $y = 1, \dots, 5$: (d) $E[Y]$; (e) $E[8Y + 2]$; (f) $E[Y^3 + \frac1Y - 1]$.
+:::
+
+[Step 1: write the PMF out.]{.step} From part (a), $c = \frac13$, so $p(y) = \frac{y}{15}$: $p(1) = \frac1{15}$, $p(2) = \frac2{15}$, $p(3) = \frac3{15}$, $p(4) = \frac4{15}$, $p(5) = \frac5{15}$.
+
+**(d)** [Mean.]{.step} Multiply each value by its probability and add:
+$$E[Y] = 1\cdot\tfrac1{15} + 2\cdot\tfrac2{15} + 3\cdot\tfrac3{15} + 4\cdot\tfrac4{15} + 5\cdot\tfrac5{15} = \frac{1 + 4 + 9 + 16 + 25}{15} = \frac{55}{15} = \frac{11}3\approx3.667.$$
+
+**(e)** [Linear rule.]{.step} $8Y + 2$ is linear with $a = 8$, $b = 2$, so we don't need to touch the table again: $E[8Y + 2] = 8E[Y] + 2 = 8\cdot\frac{11}3 + 2 = \frac{88}{3} + \frac63 = \frac{94}3\approx31.33$.
+
+**(f)** [Split by linearity.]{.step} The expectation of a sum is the sum of the expectations, and constants come out: $E[Y^3 + \frac1Y - 1] = E[Y^3] + E[\frac1Y] - 1$. Each piece is a separate weighted sum.
+
+[Piece 1: $E[Y^3]$.]{.step} Weight $y^3$ by $\frac{y}{15}$, so each term is $\frac{y^4}{15}$:
+$$E[Y^3] = \frac{1 + 16 + 81 + 256 + 625}{15} = \frac{979}{15}.$$
+
+[Piece 2: $E[\frac1Y]$.]{.step} Weight $\frac1y$ by $\frac{y}{15}$: each term is $\frac1y\cdot\frac y{15} = \frac1{15}$, and there are 5 terms, so $E[\frac1Y] = \frac5{15} = \frac13$. Note that this is **not** $\frac1{E[Y]} = \frac3{11}$: the expected value of a nonlinear function must be computed, not guessed.
+
+[Piece 3: the constant.]{.step} $E[-1] = -1$ (a constant's average is itself).
+
+[Combine.]{.step} $E = \frac{979}{15} + \frac5{15} - \frac{15}{15} = \frac{969}{15} = 64.6$.
+
+::: {.src .e2p}
+[Problem 4 (linear functions)]{.box-title}
+
+$E(Y) = 5$, $V(Y) = 36$. Find (a) $V(3Y + 7)$, (b) $V(2 - Y)$, (c) $E(Y^2)$, (d) $E(5Y + 2Y^2)$.
+:::
+
+**(a)** [Identify $a$, $b$.]{.step} $3Y + 7$: $a = 3$, $b = 7$. [Apply the rule.]{.step} $V(3Y + 7) = a^2V(Y) = 9(36) = 324$. The **mean (5) and the +7 are not needed**: a variance only cares about how much the values are stretched ($a$), not where they're centred or shifted.
+
+**(b)** [Identify $a$, $b$.]{.step} $2 - Y = -1\cdot Y + 2$: $a = -1$, $b = 2$. [Apply the rule.]{.step} $V(2 - Y) = (-1)^2(36) = 36$. Flipping the sign mirrors the values, which doesn't change their spread; again the mean is not used.
+
+**(c)** [Rearrange the shortcut.]{.step} $V(Y) = E(Y^2) - [E(Y)]^2$, so $E(Y^2) = V(Y) + [E(Y)]^2 = 36 + 5^2 = 61$. Here we **do** need the mean, because $E(Y^2)$ depends on where the distribution sits, not only on its spread.
+
+**(d)** [Split by linearity.]{.step} $E(5Y + 2Y^2) = 5E(Y) + 2E(Y^2)$. [Plug in.]{.step} Use $E(Y) = 5$ and the $E(Y^2) = 61$ from (c): $5(5) + 2(61) = 25 + 122 = 147$.
+
+::: {.src .hw}
+[WMS 3.57, 3.106 (cost as a function of a count)]{.box-title}
+
+**3.57.** Ten explorations, each successful with probability 0.1 ($E(Y) = 1$). Fixed cost \$20,000; each success costs \$30,000 and each failure \$15,000. Expected total cost? **3.106.** $Y$ = defectives among 5 chosen from 10 machines (4 defective), hypergeometric; repairs cost \$50 each. Mean and variance of the repair cost?
+:::
+
+**3.57.** [Step 1: count successes and failures.]{.step} $Y$ = number of successful explorations out of 10, so there are $10 - Y$ failures.
+
+[Step 2: write the cost as a function of $Y$.]{.step} Fixed cost + cost of successes + cost of failures:
+$$C = 20{,}000 + 30{,}000Y + 15{,}000(10 - Y) = 20{,}000 + 150{,}000 + (30{,}000 - 15{,}000)Y = 170{,}000 + 15{,}000Y.$$
+
+[Step 3: linear rule.]{.step} $E(C) = 170{,}000 + 15{,}000E(Y)$. $Y$ is binomial$(10, 0.1)$, so $E(Y) = np = 10(0.1) = 1$, and $E(C) = 170{,}000 + 15{,}000 = \$185{,}000$. The variance of $Y$ is not needed because the question asks only for the expected cost.
+
+**3.106.** [Step 1: name the distribution.]{.step} Choosing 5 of 10 machines **without replacement** when 4 are defective: $Y\sim$ hypergeometric$(N = 10, r = 4, n = 5)$.
+
+[Step 2: the mean of $Y$.]{.step} $E(Y) = \frac{nr}{N} = \frac{5\cdot4}{10} = 2$.
+
+[Step 3: the variance of $Y$.]{.step} From the table, $V(Y) = n\frac rN\frac{N - r}{N}\frac{N - n}{N - 1} = 5(0.4)(0.6)\frac{5}{9} = \frac23$. The last factor $\frac{N - n}{N - 1}$ is the "without replacement" correction; it makes the variance smaller than the binomial's $5(0.4)(0.6) = 1.2$.
+
+[Step 4: the cost.]{.step} \$50 per defective: $C = 50Y$ ($a = 50$, $b = 0$). $E(C) = 50(2) = \$100$; $V(C) = 50^2\cdot\frac23 = 1666.67$, so $SD(C) = \$40.82$.
+
+## 9. The common discrete distributions {#discrete}
+
+### The idea
+
+The provided table gives each distribution's PMF, mean, variance and MGF. **Your job is to recognize the story** and read off the parameters. Every story starts from **Bernoulli trials**: independent trials, each a success with the same probability $p$ (failure $q = 1 - p$).
+
+::: {.thm}
+[Which distribution? (WMS §3.4–3.8)]{.box-title}
+
+| Story: $Y$ counts… | Distribution | Values | Mean |
+|:---|:---|:---|:---|
+| successes in a **fixed number** $n$ of independent trials | **binomial**$(n, p)$ | $0, \dots, n$ | $np$ |
+| the **trial number of the first success** | **geometric**$(p)$ | $1, 2, \dots$ | $1/p$ |
+| the **trial number of the $r$th success** | **negative binomial**$(r, p)$ | $r, r+1, \dots$ | $r/p$ |
+| successes in $n$ draws **without replacement** from $N$ items, $r$ of which are successes | **hypergeometric**$(N, r, n)$ | $\max(0, n - N + r),\dots,\min(n, r)$ | $nr/N$ |
+| events in a fixed **time / area / volume** at an average rate $\lambda$ | **Poisson**$(\lambda)$ | $0, 1, 2, \dots$ | $\lambda$ |
+:::
+
+**Cues.** "Fixed $n$, count successes" → binomial. "Until the first" → geometric. "Until the $r$th" → negative binomial (**state $r$!**). "Without replacement from a small group" → hypergeometric. "Per hour / per page / per square mile" with no fixed $n$ → Poisson. Sampling a few items from a **large** population is treated as binomial (the draws are nearly independent).
+
+**Basic examples.**
+
+**Basic examples.** Each one follows the same three steps: **name** the distribution, **write** the PMF with the numbers in, **compute**.
+
+- **Binomial$(5, 0.3)$, $P(Y = 2)$.** The binomial PMF is $\binom ny p^yq^{n - y}$. Here $n = 5$, $y = 2$, $p = 0.3$, $q = 0.7$. The $\binom52 = 10$ counts which 2 of the 5 trials are the successes; $(0.3)^2$ is the chance those two succeed; $(0.7)^3$ is the chance the other three fail. $P(Y = 2) = 10(0.09)(0.343) = 0.3087$.
+- **Geometric$(0.2)$, $P(Y = 3)$ and $P(Y > 3)$.** "First success on trial 3" means failure, failure, success: $(0.8)(0.8)(0.2) = 0.128$. "More than 3 trials needed" means the first three trials all failed (what happens after doesn't matter): $P(Y > 3) = 0.8^3 = 0.512$.
+- **Negative binomial$(r = 2, p = 0.5)$, $P(Y = 4)$.** "The 2nd success happens on trial 4" means trial 4 is a success and **exactly one** of trials 1–3 is a success. The number of ways to place that one success is $\binom31 = 3$, so $P(Y = 4) = \binom31(0.5)^2(0.5)^2 = \frac3{16}$. This is the table formula $\binom{y - 1}{r - 1}p^rq^{y - r}$ with $y = 4$, $r = 2$.
+- **Hypergeometric$(N = 10, r = 4, n = 3)$, $P(Y = 2)$.** Choose 2 of the 4 successes and 1 of the 6 failures, divided by all ways to choose 3 of 10: $\frac{\binom42\binom61}{\binom{10}3} = \frac{6\cdot6}{120} = 0.3$.
+- **Poisson$(2)$.** The PMF is $\frac{\lambda^ye^{-\lambda}}{y!}$. $P(Y = 0) = \frac{2^0e^{-2}}{0!} = e^{-2} = 0.135$. $P(Y\le1) = P(0) + P(1) = e^{-2} + 2e^{-2} = 3e^{-2} = 0.406$.
+
+**Advanced example (Poisson with a changed window).** Calls arrive at 3 per hour. What is the probability of at least one call in a 20-minute window?
+
+[Step 1: rescale the rate.]{.step} $\lambda$ must be the mean **for the window asked about**. 20 minutes is $\frac13$ of an hour, so $\lambda = 3\cdot\frac13 = 1$.
+
+[Step 2: use the complement.]{.step} "At least one" = 1 − "none": $P(Y\ge1) = 1 - P(Y = 0) = 1 - e^{-1} = 0.632$.
+
+::: {.src .exam2}
+[Problem 1 (identify the distribution and its parameters)]{.box-title}
+
+(a) A rehab centre samples 10 birds from a **large** population in which 2% are owls; $Y$ = number of owls. (b) Each photo is in focus with probability 0.42, independently; $Y$ = number of photos taken **until 5** are in focus. (c) Each shot goes in with probability 0.75; $Y$ = number of attempts **until the first** success.
+:::
+
+**(a)** [Story.]{.step} A fixed number of birds ($n = 10$), each an owl or not, counting owls. [Why not hypergeometric?]{.step} Sampling is without replacement, but the population is **large**, so each draw barely changes the 2%. The draws are nearly independent and the population size is not needed. [Answer.]{.step} Binomial$(n = 10, p = 0.02)$.
+
+**(b)** [Story.]{.step} Keep taking photos **until the 5th** in-focus one: we count trials until the $r$th success. [Answer.]{.step} Negative binomial$(r = 5, p = 0.42)$.
+
+**(c)** [Story.]{.step} Count attempts **until the first** success. [Answer.]{.step} Geometric$(p = 0.75)$.
+
+On (b) you wrote NB$(p = .42)$ and lost a point ("what is $r$?"). **Always list every parameter.**
+
+::: {.src .exam2}
+[Problem 2 (b)]{.box-title}
+
+$p(y) = \dfrac{\binom3y\binom{5}{4 - y}}{70}$ for $y = 0, 1, 2, 3$. What is the mean of $Y$?
+:::
+
+[Step 1: recall the hypergeometric shape.]{.step} The table's PMF is $\frac{\binom ry\binom{N - r}{n - y}}{\binom Nn}$: (ways to pick $y$ successes) × (ways to pick the rest from the failures), over all ways to pick $n$.
+
+[Step 2: match the pieces.]{.step} $\binom3y$ → $r = 3$ successes. $\binom5{4 - y}$ → $N - r = 5$ failures and $n = 4$ draws. So $N = 3 + 5 = 8$.
+
+[Step 3: check the denominator.]{.step} $\binom84 = 70$ ✓, so the match is right.
+
+[Step 4: the mean.]{.step} $E[Y] = \frac{nr}{N} = \frac{4\cdot3}{8} = \frac32$. (Correct on your exam.)
+
+::: {.cheat}
+Story → distribution (the table has the formulas): fixed $n$ → Bin$(n,p)$ · first success → Geo$(p)$, $y\ge1$ · $r$th success → NB$(r,p)$, $y\ge r$ · w/o replacement → Hyper$(N,r,n)$ · rate per unit → Pois$(\lambda)$, rescale $\lambda$ to the window. **Write every parameter.**
+:::
+
+### More exam-style problems
+
+::: {.src .e2p}
+[Problem 1 (name the distribution)]{.box-title}
+
+(a) 100 phones, 10 defective; inspect 12 without replacement; $Y$ = defectives. (b) A random month for an event; $Y$ = month. (c) Calls at 6 per hour; $Y$ = calls in an 8-hour shift. (d) A treatment works 65% of the time; $Y$ = whether it works on one patient. (e) 2% defective, test 50 bulbs from a large pool; $Y$ = defectives. (f) Each email leads to a purchase with probability 0.15; $Y$ = email of the first purchase. (g) Free throws made with probability 0.8; $Y$ = shots to make 5.
+:::
+
+For each one, ask: is there a **fixed number of trials**? Are we waiting **until** something happens? Is it a **rate** over time? Are we drawing **without replacement** from a small group?
+
+- **(a)** Fixed draws (12) **without replacement** from a small group (100 phones, 10 defective), so the draws aren't independent → **hypergeometric$(N = 100, r = 10, n = 12)$**.
+- **(b)** 12 months, each equally likely, no trials or counting → **discrete uniform on $\{1, \dots, 12\}$**.
+- **(c)** A rate (6 per hour) and a window (8 hours), no fixed number of trials → **Poisson** with the rate rescaled to the window: $\lambda = 6\times8 = 48$.
+- **(d)** One trial, success or failure → **Bernoulli$(p = 0.65)$** (a binomial with $n = 1$).
+- **(e)** Fixed number of bulbs (50) from a **large** pool, so independent → **binomial$(n = 50, p = 0.02)$**. The pool size isn't given because it isn't needed.
+- **(f)** Waiting **until the first** purchase → **geometric$(p = 0.15)$**.
+- **(g)** Waiting **until the 5th** make → **negative binomial$(r = 5, p = 0.8)$**.
+
+::: {.src .e2p}
+[Problem 2 (a), (b) (by inspection)]{.box-title}
+
+(a) Binomial with mean 6 and variance 3.6: find $n$, $p$. (b) $p(y) = \frac{c^ye^{-7}}{y!}$, $y = 0, 1, \dots$: find $c$.
+:::
+
+**(a)** [Step 1: write what's known.]{.step} For a binomial, mean $= np = 6$ and variance $= npq = 3.6$.
+
+[Step 2: divide to isolate $q$.]{.step} Dividing the variance by the mean cancels $np$: $\frac{npq}{np} = q = \frac{3.6}{6} = 0.6$, so $p = 1 - 0.6 = 0.4$.
+
+[Step 3: solve for $n$.]{.step} $np = 6$ → $n = \frac6{0.4} = 15$.
+
+**(b)** [Step 1: compare with the Poisson PMF.]{.step} The Poisson PMF is $\frac{\lambda^ye^{-\lambda}}{y!}$: the **same** $\lambda$ appears in the power $\lambda^y$ and in $e^{-\lambda}$. [Step 2: match.]{.step} Here $e^{-7}$ forces $\lambda = 7$, so $c = 7$. (Any other $c$ would make the probabilities sum to something other than 1.)
+
+::: {.src .e2p}
+[Problems 5–9 (compute with the named distribution)]{.box-title}
+
+**5.** $Y\sim$ binomial$(25, 0.2)$: (b) $P(Y = 1)$; (c) $P(Y\ge1)$; (d) mean and SD. **6.** Imperfections are Poisson with mean 4 per square yard: $P$(at least 3 in 3 square yards)? **7.** White eyes with probability $\frac14$: $P$(at least four flies checked to see the first white-eyed fly)? **8.** 12 bulbs, 5 defective, choose 4: (b) $P(Y = 2)$; (c) $P(Y\ge1)$. **9.** 39% approve: (b) mean calls to the first approval; (c) $P$(more than 4 calls); (d) distribution of $Z$ = calls to the 50th approval; (e) $E(Z)$.
+:::
+
+**5.** $Y\sim$ binomial$(n = 25, p = 0.2)$, $q = 0.8$.
+
+- (b) [Plug into the PMF.]{.step} $P(Y = 1) = \binom{25}{1}(0.2)^1(0.8)^{24} = 25(0.2)(0.004722) = 0.0236$.
+- (c) [Complement.]{.step} "At least one" is everything except zero: $P(Y\ge1) = 1 - P(Y = 0) = 1 - 0.8^{25} = 1 - 0.0038 = 0.9962$.
+- (d) [Table formulas.]{.step} $\mu = np = 5$; $\sigma^2 = npq = 25(0.2)(0.8) = 4$, so $\sigma = 2$.
+
+**6.** [Step 1: rescale.]{.step} The rate is 4 per square yard and the region is 3 square yards, so $\lambda = 4\times3 = 12$.
+
+[Step 2: complement.]{.step} $P(Y\ge3) = 1 - [P(0) + P(1) + P(2)]$, because "at least 3" has infinitely many terms but its complement has three.
+
+[Step 3: compute.]{.step} $P(0) + P(1) + P(2) = e^{-12}\left(1 + 12 + \frac{12^2}{2}\right) = e^{-12}(1 + 12 + 72) = 85e^{-12}$, so $P(Y\ge3) = 1 - 85e^{-12} = 0.9995$.
+
+**7.** [Step 1: name it.]{.step} We check flies **until the first** white-eyed one: geometric$(p = \frac14)$.
+
+[Step 2: translate the event.]{.step} "We must check at least four flies" means the first three were all red-eyed, so $Y\ge4$, which is the same as $Y > 3$.
+
+[Step 3: compute.]{.step} $P(Y > 3) = q^3 = (\frac34)^3 = \frac{27}{64} = 0.422$.
+
+**8.** [Step 1: name it.]{.step} 4 bulbs chosen **without replacement** from 12, of which 5 are defective: hypergeometric$(N = 12, r = 5, n = 4)$. The denominator is $\binom{12}4 = 495$.
+
+- (b) [Count.]{.step} 2 of the 5 defective and 2 of the 7 good: $\frac{\binom52\binom72}{495} = \frac{10\cdot21}{495} = \frac{210}{495} = 0.424$.
+- (c) [Complement.]{.step} "At least one defective" = 1 − "none defective". None defective means all 4 from the 7 good: $1 - \frac{\binom74}{495} = 1 - \frac{35}{495} = 0.929$.
+
+**9.** [Step 1: name it.]{.step} Calling **until the first** approval: geometric$(p = 0.39)$, $q = 0.61$.
+
+- (b) [Table mean.]{.step} $E(Y) = \frac1p = \frac1{0.39} = 2.56$ calls.
+- (c) [Translate.]{.step} "More than 4 calls" means the first 4 calls all failed: $P(Y > 4) = 0.61^4 = 0.138$.
+- (d) [New story.]{.step} Calling **until the 50th** approval: negative binomial$(r = 50, p = 0.39)$, with $p(z) = \binom{z - 1}{49}0.39^{50}0.61^{z - 50}$ for $z = 50, 51, \dots$
+- (e) [Table mean.]{.step} $E(Z) = \frac rp = \frac{50}{0.39} = 128.2$ calls.
+
+::: {.src .hw}
+[WMS 3.44, 3.58 (binomial)]{.box-title}
+
+**3.44.** A surgery succeeds with probability $p$; five independent operations. (a) All five succeed, $p = 0.8$? (b) Exactly four, $p = 0.6$? (c) Fewer than two, $p = 0.3$? **3.58.** 20% of fish die; 20 fish. (a) Exactly 14 survive? (d) Mean and variance of survivors?
+:::
+
+**3.44.** $Y$ = number of successes in $n = 5$ independent operations: binomial$(5, p)$. Each part uses a **different** $p$, so re-read $p$ each time.
+
+- (a) [All five succeed.]{.step} $P(Y = 5) = p^5 = 0.8^5 = 0.328$.
+- (b) [Exactly four, $p = 0.6$.]{.step} Choose which 4 succeed: $\binom54(0.6)^4(0.4)^1 = 5(0.1296)(0.4) = 0.259$.
+- (c) [Fewer than two, $p = 0.3$.]{.step} "Fewer than two" means 0 or 1: $P(0) + P(1) = 0.7^5 + 5(0.3)(0.7)^4 = 0.1681 + 0.3602 = 0.528$.
+
+**3.58.** [Step 1: choose what to count.]{.step} The question is about **survivors**, so call survival the "success": $p = 1 - 0.2 = 0.8$, $n = 20$, $Y\sim$ binomial$(20, 0.8)$.
+
+- (a) [Exactly 14 survive.]{.step} $\binom{20}{14}(0.8)^{14}(0.2)^6 = 0.109$ (the 6 that die have probability 0.2 each).
+- (d) [Table formulas.]{.step} $\mu = np = 20(0.8) = 16$; $\sigma^2 = npq = 20(0.8)(0.2) = 3.2$.
+
+::: {.src .hw}
+[WMS 3.70, 3.93, 3.97 (geometric and negative binomial)]{.box-title}
+
+**3.70.** Each hole is productive with probability 0.2. (a) $P$(first productive on hole 3)? (b) $P$(none in 10 holes)? **3.93.** Engines are nondefective with probability 0.9. $P$(third nondefective found on the 5th trial)? **3.97.** A well strikes oil with probability 0.2. (b) $P$(third strike on well 7)? (d) Mean and variance of wells needed for 3 strikes?
+:::
+
+**3.70.** Each hole is a trial with success ("productive") probability 0.2.
+
+- (a) [Name it.]{.step} "First productive hole is hole 3" is a geometric event. [Compute.]{.step} Two failures, then a success: $0.8^2(0.2) = 0.128$.
+- (b) [Translate.]{.step} "No productive hole in the first 10" means the first success hasn't happened by hole 10: $P(Y > 10) = 0.8^{10} = 0.107$.
+
+**3.93.** [Name it.]{.step} "The **third** nondefective engine is found on the 5th trial": negative binomial$(r = 3, p = 0.9)$, $y = 5$.
+
+[Compute.]{.step} Trial 5 must be a success, and exactly 2 of trials 1–4 must be successes: $\binom{4}{2}(0.9)^3(0.1)^2 = 6(0.729)(0.01) = 0.0437$.
+
+**3.97.** [Name it.]{.step} Drilling until the **3rd** strike: negative binomial$(r = 3, p = 0.2)$.
+
+- (b) [Third strike on well 7.]{.step} Two strikes among the first 6 wells, then a strike: $\binom62(0.2)^3(0.8)^4 = 15(0.008)(0.4096) = 0.0492$.
+- (d) [Table formulas.]{.step} Mean $\frac rp = \frac3{0.2} = 15$ wells; variance $\frac{rq}{p^2} = \frac{3(0.8)}{0.04} = 60$.
+
+::: {.src .hw}
+[WMS 3.103, 3.118 (hypergeometric)]{.box-title}
+
+**3.103.** 10 machines, 4 defective; choose 5. $P$(all nondefective)? **3.118.** Five cards. $P$(all 4 aces | at least 3 aces)?
+:::
+
+**3.103.** [Name it.]{.step} 5 machines chosen without replacement from 10, with 4 defective: hypergeometric$(10, 4, 5)$.
+
+[Count.]{.step} "All nondefective" means 0 of the 4 defective and 5 of the 6 good: $\frac{\binom40\binom65}{\binom{10}5} = \frac{1\cdot6}{252} = \frac1{42}$.
+
+**3.118.** [Step 1: name it.]{.step} $Y$ = number of aces in a 5-card hand: hypergeometric$(N = 52, r = 4, n = 5)$.
+
+[Step 2: write the conditional probability.]{.step} $P(Y = 4\mid Y\ge3) = \frac{P(Y = 4\text{ and }Y\ge3)}{P(Y\ge3)}$. Having 4 aces already means "at least 3", so the numerator is just $P(Y = 4)$, and $P(Y\ge3) = P(Y = 3) + P(Y = 4)$ (5 cards can hold at most 4 aces).
+
+[Step 3: count.]{.step} The denominator $\binom{52}5$ appears in both numerator and denominator and cancels, so we only need the counts:
+$$\frac{\binom44\binom{48}1}{\binom43\binom{48}2 + \binom44\binom{48}1} = \frac{48}{4(1128) + 48} = \frac{48}{4560} = \frac1{95}.$$
+
+## 10. Moment-generating functions {#mgf}
+
+### The idea
+
+The **moment-generating function** (MGF) packs all the moments $E[Y], E[Y^2], \dots$ into one function:
+$$m(t) = E\left[e^{tY}\right] = \sum_ye^{ty}p(y)\quad\text{or}\quad\int e^{ty}f(y)\,dy.$$
+Differentiate $k$ times and set $t = 0$ to get the $k$th moment: $m'(0) = E[Y]$, $m''(0) = E[Y^2]$. And an MGF **identifies** a distribution: if your MGF matches a table entry, $Y$ has that distribution.
+
+::: {.thm}
+[Procedures (WMS §3.9, 4.9)]{.box-title}
+
+- **Find the MGF from a PMF:** write $\sum e^{ty}p(y)$ term by term. From a PDF: compute $\int e^{ty}f(y)\,dy$ (combine exponents: $e^{ty}e^{-ay} = e^{-(a - t)y}$).
+- **Mean and variance:** $\mu = m'(0)$, $E[Y^2] = m''(0)$, $\sigma^2 = m''(0) - [m'(0)]^2$.
+- **PMF from an MGF that's a sum of exponentials:** each term $c\,e^{at}$ means "$Y = a$ with probability $c$".
+- **Name from an MGF:** match the shape to the table (e.g. $(pe^t + q)^n$ binomial; $\frac{pe^t}{1 - qe^t}$ geometric; its $r$th power negative binomial; $e^{\lambda(e^t - 1)}$ Poisson; $(1 - \beta t)^{-\alpha}$ gamma; $e^{\mu t + \sigma^2t^2/2}$ normal).
+:::
+
+**Basic example (discrete).** $p(0) = 0.5$, $p(1) = 0.3$, $p(2) = 0.2$.
+
+[Step 1: build the MGF.]{.step} $m(t) = \sum e^{ty}p(y)$: one term per value, with $e^{t\cdot\text{value}}$ times its probability: $m(t) = 0.5e^{0} + 0.3e^{t} + 0.2e^{2t} = 0.5 + 0.3e^t + 0.2e^{2t}$.
+
+[Step 2: first derivative at 0.]{.step} Differentiate each term ($\frac{d}{dt}e^{at} = ae^{at}$): $m'(t) = 0.3e^t + 0.4e^{2t}$. Set $t = 0$ (every $e^0 = 1$): $E[Y] = m'(0) = 0.3 + 0.4 = 0.7$.
+
+[Step 3: second derivative at 0.]{.step} $m''(t) = 0.3e^t + 0.8e^{2t}$, so $E[Y^2] = m''(0) = 1.1$.
+
+[Step 4: variance.]{.step} $V = 1.1 - 0.7^2 = 0.61$, matching Section 8.
+
+**Advanced example (continuous).** $f(y) = 2e^{-2y}$, $y > 0$.
+
+[Step 1: set up the integral.]{.step} $m(t) = \int_0^\infty e^{ty}\cdot2e^{-2y}\,dy$. The bounds come from the support $y > 0$.
+
+[Step 2: combine the exponents.]{.step} $e^{ty}e^{-2y} = e^{-(2 - t)y}$, so $m(t) = 2\int_0^\infty e^{-(2 - t)y}\,dy$.
+
+[Step 3: integrate.]{.step} $\int_0^\infty e^{-cy}dy = \frac1c$ when $c > 0$. Here $c = 2 - t$, so we need $t < 2$, and $m(t) = \frac{2}{2 - t}$.
+
+[Step 4: moments.]{.step} $m'(t) = \frac{2}{(2 - t)^2}$ (chain rule), so $E[Y] = m'(0) = \frac24 = \frac12$. $m''(t) = \frac{4}{(2 - t)^3}$, so $E[Y^2] = m''(0) = \frac48 = \frac12$.
+
+[Step 5: variance and check.]{.step} $V = \frac12 - \frac14 = \frac14$. Check: $\frac2{2 - t} = (1 - \frac12t)^{-1}$ is the exponential MGF with $\beta = \frac12$, whose mean is $\beta = \frac12$ and variance $\beta^2 = \frac14$ ✓.
+
+::: {.src .exam2}
+[Problem 7]{.box-title}
+
+$m(t) = \dfrac{2e^{-5t} + 1 + 3e^{5t}}{6}$. (a) Use the MGF to find the mean and variance. (b) Find the PMF.
+:::
+
+**(a)** [Step 1: split the fraction.]{.step} Divide each term by 6 so each term reads (probability) × $e^{(\text{value})t}$: $m(t) = \frac13e^{-5t} + \frac16 + \frac12e^{5t}$.
+
+[Step 2: first derivative.]{.step} $m'(t) = \frac13(-5)e^{-5t} + 0 + \frac12(5)e^{5t} = -\frac53e^{-5t} + \frac52e^{5t}$. At $t = 0$: $E[Y] = -\frac53 + \frac52 = \frac{-10 + 15}{6} = \frac56$.
+
+[Step 3: second derivative.]{.step} Differentiate again: $m''(t) = \frac{25}{3}e^{-5t} + \frac{25}{2}e^{5t}$. At $t = 0$: $E[Y^2] = \frac{25}3 + \frac{25}2 = \frac{50 + 75}{6} = \frac{125}{6}$.
+
+[Step 4: variance.]{.step} $V(Y) = \frac{125}{6} - \left(\frac56\right)^2 = \frac{750}{36} - \frac{25}{36} = \frac{725}{36}\approx20.14$.
+
+**(b)** [Read the terms.]{.step} An MGF that is a sum of exponentials is $\sum P(Y = a)e^{at}$, so each term $c\,e^{at}$ says "$Y = a$ with probability $c$". The constant $\frac16$ is $\frac16e^{0t}$, so it belongs to $Y = 0$:
+$$p(-5) = \tfrac13,\quad p(0) = \tfrac16,\quad p(5) = \tfrac12\qquad(\text{sum } 1\ ✓).$$
+Full marks on your exam: keep doing exactly this.
+
+::: {.src .exam2}
+[Problem 2 (a)]{.box-title}
+
+If $m(t) = \left(\dfrac{\frac17e^t}{1 - \frac67e^t}\right)^3$, what is $p(y)$?
+:::
+
+[Step 1: recognize the inside.]{.step} The geometric MGF from the table is $\frac{pe^t}{1 - qe^t}$. The inside of the brackets matches it with $p = \frac17$, $q = \frac67$ (and $p + q = 1$ ✓).
+
+[Step 2: recognize the power.]{.step} Raising a geometric MGF to the power $r$ gives the **negative binomial** MGF (waiting for $r$ successes is $r$ geometric waits in a row). So $r = 3$.
+
+[Step 3: write the PMF.]{.step} Negative binomial$(r = 3, p = \frac17)$:
+$$p(y) = \binom{y - 1}{2}\left(\tfrac17\right)^3\left(\tfrac67\right)^{y - 3},\quad y = 3, 4, 5, \dots$$
+The support starts at $y = 3$ because you need at least 3 trials to get 3 successes. (Mean $r/p = 21$, variance $rq/p^2 = 126$.)
+
+::: {.cheat}
+$m(t) = E[e^{tY}]$; $\mu = m'(0)$, $E[Y^2] = m''(0)$, $\sigma^2 = m''(0) - m'(0)^2$. Term $c\,e^{at}$ ⇒ $P(Y = a) = c$. (MGF shapes are on the provided table: just match.)
+:::
+
+### More exam-style problems
+
+::: {.src .e2p}
+[Problems 2 (c)–(d), 3, 10 (MGFs both ways)]{.box-title}
+
+**2c.** $m(t) = \dfrac{e^t}{\frac52 - \frac32e^t}$: find $p(y)$. **2d.** $p(y) = \binom5y0.3^y0.7^{5 - y}$: find $m(t)$. **3.** $m(t) = \frac1{15}e^t + \frac2{15}e^{2t} + \frac15e^{3t} + \frac4{15}e^{4t} + \frac13e^{5t}$: find the PMF. **10.** $p(y) = \frac y6$, $y = 1, 2, 3$: find $m(t)$ and use it for the mean and variance.
+:::
+
+**2c.** [Step 1: aim for the geometric shape.]{.step} The geometric MGF is $\frac{pe^t}{1 - qe^t}$: the denominator must start with **1**. [Step 2: rescale.]{.step} Multiply top and bottom by $\frac25$: $\dfrac{\frac25e^t}{1 - \frac35e^t}$. [Step 3: read off.]{.step} $p = \frac25$, $q = \frac35$ (sum 1 ✓), so geometric: $p(y) = (\frac35)^{y - 1}\frac25$, $y = 1, 2, \dots$
+
+**2d.** [Recognize.]{.step} $\binom5y0.3^y0.7^{5 - y}$ is binomial$(n = 5, p = 0.3)$. [Table MGF.]{.step} $m(t) = (q + pe^t)^n = (0.7 + 0.3e^t)^5$.
+
+**3.** [Read each term.]{.step} The coefficient of $e^{yt}$ is $P(Y = y)$: $p(1) = \frac1{15}$, $p(2) = \frac2{15}$, $p(3) = \frac15 = \frac3{15}$, $p(4) = \frac4{15}$, $p(5) = \frac13 = \frac5{15}$. [Spot the pattern.]{.step} $p(y) = \frac{y}{15}$ for $y = 1, \dots, 5$ (sum $\frac{15}{15} = 1$ ✓).
+
+**10.** [Step 1: build the MGF.]{.step} One term per value: $m(t) = \frac16e^t + \frac26e^{2t} + \frac36e^{3t}$.
+
+[Step 2: first derivative at 0.]{.step} $m'(t) = \frac16e^t + \frac46e^{2t} + \frac96e^{3t}$, so $m'(0) = \frac{1 + 4 + 9}{6} = \frac{14}6 = \frac73$.
+
+[Step 3: second derivative at 0.]{.step} $m''(t) = \frac16e^t + \frac86e^{2t} + \frac{27}6e^{3t}$, so $m''(0) = \frac{1 + 8 + 27}{6} = 6$.
+
+[Step 4: variance.]{.step} $V = 6 - (\frac73)^2 = \frac{54 - 49}{9} = \frac59$.
+
+::: {.src .e2p}
+[Problem 16 (b)–(c) (MGF of a density on the negative axis)]{.box-title}
+
+$f(y) = 2e^{2y}$ for $y < 0$. Find the MGF, then the mean and SD.
+:::
+
+[Step 1: set up.]{.step} The support is $y < 0$, so integrate from $-\infty$ to 0: $m(t) = \int_{-\infty}^0e^{ty}\cdot2e^{2y}\,dy = 2\int_{-\infty}^0e^{(2 + t)y}\,dy$.
+
+[Step 2: integrate.]{.step} $\int e^{cy}dy = \frac{e^{cy}}{c}$ with $c = 2 + t$. At $y = 0$ it is $\frac1c$; at $y\to-\infty$ it goes to 0 **if $c > 0$**, i.e. $t > -2$. So $m(t) = \frac{2}{2 + t}$.
+
+[Step 3: mean.]{.step} $m'(t) = -\frac{2}{(2 + t)^2}$, so $E(Y) = m'(0) = -\frac24 = -\frac12$ (negative, as it should be for a variable that is always negative).
+
+[Step 4: SD.]{.step} $m''(t) = \frac{4}{(2 + t)^3}$, so $E(Y^2) = \frac48 = \frac12$. $V = \frac12 - \frac14 = \frac14$, $\sigma = \frac12$.
+
+## 11. Tchebysheff's theorem {#tcheb}
+
+### The idea
+
+When you know only the mean $\mu$ and SD $\sigma$ (not the distribution), Tchebysheff gives a guaranteed **bound** for any distribution, discrete or continuous:
+
+::: {.thm}
+[Theorem · Tchebysheff (WMS §3.11, 4.10)]{.box-title}
+
+For any $k > 0$:
+$$P(|Y - \mu| < k\sigma)\ \ge\ 1 - \frac{1}{k^2},\qquad P(|Y - \mu|\ge k\sigma)\ \le\ \frac{1}{k^2}.$$
+**Procedure:** (1) write the interval as $\mu\pm(\text{distance})$; (2) $k = \frac{\text{distance}}{\sigma}$; (3) plug into $1 - \frac1{k^2}$.
+:::
+
+**Basic example.** $\mu = 50$, $\sigma = 5$. Bound $P(40 < Y < 60)$.
+
+[Step 1: centre.]{.step} $40 = 50 - 10$ and $60 = 50 + 10$: the interval is "within 10 of the mean".
+
+[Step 2: find $k$.]{.step} $k = \frac{\text{distance}}{\sigma} = \frac{10}{5} = 2$.
+
+[Step 3: bound.]{.step} $P(40 < Y < 60)\ge1 - \frac1{2^2} = 0.75$. We only get "at least" because we don't know the distribution's shape; Tchebysheff works for every shape.
+
+**Advanced example (find the interval).** Find an interval containing at least 96% of the probability.
+
+[Step 1: solve for $k$.]{.step} $1 - \frac1{k^2} = 0.96$ → $\frac1{k^2} = 0.04$ → $k^2 = 25$ → $k = 5$.
+
+[Step 2: build the interval.]{.step} $\mu\pm k\sigma = 50\pm5(5) = (25, 75)$.
+
+::: {.src .quiz}
+[Quiz 9 (Week 9) · #2]{.box-title}
+
+Packages per day: unknown distribution, mean 30, SD 3. What bound can we put on the probability that tomorrow $21 < Y < 39$?
+:::
+
+[Step 1: centre the interval.]{.step} $21 = 30 - 9$ and $39 = 30 + 9$: the interval is $|Y - 30| < 9$, "within 9 of the mean".
+
+[Step 2: find $k$.]{.step} $k\sigma = 9$ → $k = \frac93 = 3$.
+
+[Step 3: bound.]{.step} $P(21 < Y < 39) = P(|Y - 30| < 3\sigma)\ge1 - \frac1{3^2} = \frac89\approx0.889$.
+
+Why Tchebysheff? "Unknown distribution" rules out every table formula; the mean and SD are all we have, and Tchebysheff needs nothing more. You wrote the formula but stopped (−3). The only missing step was "distance ÷ σ".
+
+::: {.cheat}
+Tchebysheff: $P(|Y-\mu| < k\sigma)\ge1 - 1/k^2$. **$k$ = (half-width of interval) ÷ σ.** Lower bound for "inside", upper bound $1/k^2$ for "outside".
+:::
+
+### More exam-style problems
+
+::: {.src .e2p}
+[Problem 11 (cereal boxes)]{.box-title}
+
+The fill $Y$ must be within 1 ounce of $\mu$ at least 75% of the time. Largest tolerable $\sigma$?
+:::
+
+[Step 1: what the requirement means.]{.step} "Within 1 ounce of $\mu$ at least 75% of the time": $P(|Y - \mu| < 1)\ge0.75$. We don't know the fill distribution, so Tchebysheff is the tool, and $\mu$ itself is never needed, only distances from it.
+
+[Step 2: find $k$ for 75%.]{.step} $1 - \frac1{k^2} = 0.75$ → $k^2 = 4$ → $k = 2$. Tchebysheff guarantees 75% within $2\sigma$ of the mean.
+
+[Step 3: match the distances.]{.step} We need "within $2\sigma$" to fit inside "within 1 ounce": $2\sigma\le1$ → $\sigma\le0.5$ ounce. This is **working backwards**: solve for $k$ first, then set $k\sigma$ = the allowed distance.
+
+::: {.src .hw}
+[WMS 4.30 (c)]{.box-title}
+
+Weekly profit $X$ has mean \$73.33 and SD \$47.14. Find an interval containing the profit for at least 75% of weeks.
+:::
+
+[Step 1: $k$ for 75%.]{.step} $1 - \frac1{k^2} = 0.75$ → $k = 2$. [Step 2: build the interval.]{.step} $\mu\pm2\sigma = 73.33\pm2(47.14) = 73.33\pm94.28 = (-\$20.95,\ \$167.61)$. A negative endpoint is fine: profit can be a loss.
+
+## Chapter 4 · Continuous random variables {#ch4}
+
+The same ideas as Chapter 3 with sums replaced by integrals.
+
+## 12. Densities and distribution functions {#pdf}
+
+### The idea
+
+A continuous random variable spreads its probability **over intervals**, described by a curve $f(y)$, the **probability density function** (PDF). Probability is **area under the curve**. The height $f(y)$ is not a probability (it can exceed 1); only areas are.
+
+::: {.defn}
+[Definitions (WMS §4.2)]{.box-title}
+
+- **Valid PDF:** (1) $f(y)\ge0$ everywhere; (2) $\int_{-\infty}^{\infty}f(y)\,dy = 1$.
+- **Probabilities:** $P(a\le Y\le b) = \int_a^bf(y)\,dy = F(b) - F(a)$. Endpoints don't matter: $P(Y = a) = 0$, so $<$ and $\le$ give the same answer.
+- **CDF from PDF:** $F(y) = P(Y\le y) = \int_{-\infty}^yf(t)\,dt$, written **piecewise over all real numbers**: 0 to the left of the support, the integral on the support, 1 to the right.
+- **PDF from CDF:** $f(y) = \frac{d}{dy}F(y)$ (differentiate each piece).
+:::
+
+**Basic example.** $f(y) = 3y^2$ for $0\le y\le1$.
+
+[Step 1: check validity.]{.step} $3y^2\ge0$ for every $y$ ✓. Total area: $\int_0^13y^2dy = [y^3]_0^1 = 1 - 0 = 1$ ✓. The bounds are 0 and 1 because $f$ is 0 elsewhere.
+
+[Step 2: the CDF on the support.]{.step} For $0\le y\le1$: $F(y) = \int_0^y3t^2dt = [t^3]_0^y = y^3$. (Use a dummy letter $t$ inside so it doesn't clash with the upper limit $y$.)
+
+[Step 3: the pieces outside.]{.step} No area has accumulated to the left of 0, so $F(y) = 0$ for $y < 0$; all the area has accumulated by 1, so $F(y) = 1$ for $y > 1$.
+
+[Step 4: a probability.]{.step} $P(Y > \frac12) = 1 - P(Y\le\frac12) = 1 - F(\frac12) = 1 - \frac18 = \frac78$.
+
+**Advanced example (find $k$; PDF from CDF).**
+
+(a) $f(y) = k(2 - y)$ on $[0, 2]$. [Set the area to 1.]{.step} $\int_0^2k(2 - y)\,dy = k\left[2y - \frac{y^2}{2}\right]_0^2 = k(4 - 2) = 2k$. [Solve.]{.step} $2k = 1$ → $k = \frac12$. (Check $f\ge0$: $2 - y\ge0$ on $[0, 2]$ ✓.)
+
+(b) $F(y) = 1 - e^{-y/3}$ for $y\ge0$, 0 otherwise. [Differentiate each piece.]{.step} The PDF is the derivative of the CDF: $\frac{d}{dy}(1 - e^{-y/3}) = \frac13e^{-y/3}$ for $y\ge0$, and the derivative of 0 is 0 for $y < 0$. (This is the exponential with $\beta = 3$.)
+
+::: {.src .quiz}
+[Quiz 9 (Week 9) · #1]{.box-title}
+
+True or false: $f(y) = 2y$ for $0 < y < 2$ is a valid PDF.
+:::
+
+[Step 1: positivity.]{.step} $2y\ge0$ on $(0, 2)$ ✓, so that condition is fine.
+
+[Step 2: total area.]{.step} $\int_0^22y\,dy = [y^2]_0^2 = 4$.
+
+[Step 3: verdict.]{.step} The area must be exactly 1, and it is 4, so **false**. (Correct on your quiz. Dividing by 4, $f(y) = \frac14\cdot2y = \frac y2$ would be valid.)
+
+::: {.src .quiz}
+[Quiz 9 (Week 9) · #3]{.box-title}
+
+$f(y) = \frac14y^{-1/2}$ for $0\le y\le4$, 0 elsewhere. (a) Find the CDF as a piecewise function over **all** real numbers. (b) Find $P(1 < Y\le4)$.
+:::
+
+**(a)** [Step 1: integrate on the support.]{.step} For $0\le y\le4$, start at the left end of the support, 0:
+$$F(y) = \int_0^y\tfrac14t^{-1/2}\,dt = \tfrac14\left[2t^{1/2}\right]_0^y = \tfrac12\sqrt y.$$
+(Power rule: $t^{-1/2}$ integrates to $\frac{t^{1/2}}{1/2} = 2t^{1/2}$.)
+
+[Step 2: add the outer pieces.]{.step} Left of the support no area has built up (0); right of it all the area has (1):
+$$F(y) = \begin{cases}0, & y < 0\\ \frac12\sqrt y, & 0\le y\le4\\ 1, & y > 4\end{cases}$$
+
+[Step 3: check.]{.step} $F(4) = \frac12\cdot2 = 1$ ✓: the middle piece meets the right piece. You wrote "0 elsewhere" and lost half a point: **the right-hand piece is 1, not 0** (a CDF never drops back to 0).
+
+**(b)** [Use the CDF.]{.step} $P(1 < Y\le4) = F(4) - F(1) = 1 - \frac12 = \frac12$ ✓.
+
+::: {.src .exam2}
+[Problem 6]{.box-title}
+
+$f(y) = y$ for $0\le y<1$; $f(y) = \frac12$ for $1\le y<2$; 0 elsewhere. (a) Verify $f$ is a valid PDF. (b) Find the CDF. (c) Sketch the PDF and CDF. (d) Find $P(Y > \frac12)$.
+:::
+
+**(a)** [Step 1: positivity.]{.step} $y\ge0$ on $[0, 1)$ and $\frac12 > 0$ on $[1, 2)$ ✓.
+
+[Step 2: total area, one piece at a time.]{.step} A piecewise density is integrated piece by piece, each over its own interval:
+$$\int_0^1y\,dy + \int_1^2\tfrac12\,dy = \tfrac12 + \tfrac12 = 1\ ✓.$$
+
+**(b)** [Step 1: first piece, $0\le y < 1$.]{.step} $F(y) = \int_0^yt\,dt = \frac{y^2}{2}$. At the end of this piece, $F(1) = \frac12$: half the probability is used up.
+
+[Step 2: second piece, $1\le y < 2$.]{.step} Now the area so far is $\frac12$ (all of the first piece) **plus** the new area from 1 to $y$:
+$$F(y) = \tfrac12 + \int_1^y\tfrac12\,dt = \tfrac12 + \tfrac{y - 1}{2} = \tfrac y2.$$
+Forgetting the $\frac12$ carried over is the most common mistake here.
+
+[Step 3: the outer pieces.]{.step} 0 for $y < 0$ and 1 for $y\ge2$:
+$$F(y) = \begin{cases}0, & y < 0\\ \frac{y^2}{2}, & 0\le y<1\\ \frac{y}{2}, & 1\le y<2\\ 1, & y\ge2\end{cases}$$
+[Step 4: check the joins.]{.step} $\frac{1^2}{2} = \frac12 = \frac12$ at $y = 1$ ✓; $\frac22 = 1$ at $y = 2$ ✓. You missed the $y < 0$ piece (−1). **Four pieces: left, two middle, right.**
+
+**(c)** [Sketch.]{.step} The grader's notes: the PDF's first piece must rise **to height 1** at $y = 1$ (slope 1), then drop to $\frac12$; and the PDF is 0 (not drawn at $\frac12$) after 2. Label both axes.
+
+```{r}
+#| label: fig-exam2-6
+#| fig-cap: "Exam 2 #6. Left: the PDF climbs to 1, then drops to 1/2 on [1, 2). Right: the CDF is y²/2, then y/2, reaching 1 at y = 2. Label the key heights."
+#| fig-asp: 0.38
+#| fig-width: 9
+#| out-width: "100%"
+yy <- seq(-0.5, 2.5, by = 0.005)
+fpdf <- ifelse(yy >= 0 & yy < 1, yy, ifelse(yy >= 1 & yy < 2, 0.5, 0))
+Fcdf <- ifelse(yy < 0, 0, ifelse(yy < 1, yy^2/2, ifelse(yy < 2, yy/2, 1)))
+d <- data.frame(yy, fpdf, Fcdf)
+p1 <- ggplot(d, aes(yy, fpdf)) + geom_line(data = subset(d, yy < 1), colour = ink, linewidth = 1) +
+  geom_line(data = subset(d, yy >= 1 & yy < 2), colour = ink, linewidth = 1) +
+  geom_line(data = subset(d, yy >= 2), colour = ink, linewidth = 1) +
+  geom_point(data = data.frame(yy = c(1, 1, 2, 2), fpdf = c(1, .5, .5, 0)), shape = c(1, 16, 1, 16), colour = ink, size = 2.2) +
+  scale_y_continuous(breaks = c(0, .5, 1)) + labs(title = "PDF f(y)", x = "y", y = "f(y)")
+p2 <- ggplot(d, aes(yy, Fcdf)) + geom_line(colour = rust, linewidth = 1) +
+  geom_hline(yintercept = c(.5, 1), linetype = 3, colour = grey) +
+  scale_y_continuous(breaks = c(0, .5, 1)) + labs(title = "CDF F(y)", x = "y", y = "F(y)")
+p1 + p2
+```
+
+**(d)** [Complement.]{.step} $P(Y > \frac12) = 1 - F(\frac12)$. [Pick the right piece.]{.step} $\frac12$ lies in $[0, 1)$, so use $F(y) = \frac{y^2}{2}$: $F(\frac12) = \frac18$. [Answer.]{.step} $1 - \frac18 = \frac78$ ✓.
+
+::: {.cheat}
+Valid PDF: $f\ge0$, $\int f = 1$. CDF: **0 | integral | 1** pieces; for a piecewise $f$, each new piece starts from the area so far ($F = \frac12 + \int_1^y\cdots$). $f = F'$. $P(a<Y<b) = F(b) - F(a)$. Sketch: label axes and heights.
+:::
+
+### More exam-style problems
+
+::: {.src .e2p}
+[Problem 12 (a three-piece density)]{.box-title}
+
+$f(y) = \frac y2$ on $(0, c]$, $\frac12$ on $(c, 2]$, $\frac{3 - y}2$ on $(2, 3)$, 0 elsewhere. (a) Find $c$. (b) The CDF. (d) $P(0.5 < Y < 1.5)$.
+:::
+
+**(a)** [Step 1: area of each piece.]{.step} The total area must be 1, and $c$ is where the first piece ends.
+
+- Piece 1: $\int_0^c\frac y2dy = \frac{c^2}{4}$.
+- Piece 2: $\int_c^2\frac12dy = \frac{2 - c}{2}$.
+- Piece 3: $\int_2^3\frac{3 - y}{2}dy = \frac12\left[3y - \frac{y^2}{2}\right]_2^3 = \frac12(4.5 - 4) = \frac14$.
+
+[Step 2: solve.]{.step} $\frac{c^2}4 + \frac{2 - c}2 + \frac14 = 1$. Multiply by 4: $c^2 + 4 - 2c + 1 = 4$, so $c^2 - 2c + 1 = 0$, i.e. $(c - 1)^2 = 0$ and $c = 1$. (Also, at $c = 1$ the first two pieces meet at the same height $\frac12$: the density is continuous.)
+
+**(b)** [Build the CDF piece by piece, carrying the area forward.]{.step}
+
+- $y\le0$: $F(y) = 0$.
+- $0 < y\le1$: $F(y) = \int_0^y\frac t2dt = \frac{y^2}4$. At $y = 1$: $F(1) = \frac14$.
+- $1 < y\le2$: $F(y) = \frac14 + \int_1^y\frac12dt = \frac14 + \frac{y - 1}2 = \frac{2y - 1}4$. At $y = 2$: $F(2) = \frac34$.
+- $2 < y < 3$: $F(y) = \frac34 + \int_2^y\frac{3 - t}2dt$. Substituting $u = 3 - t$ gives $\int_2^y\frac{3 - t}{2}dt = \frac{1 - (3 - y)^2}{4}$, so $F(y) = \frac34 + \frac14 - \frac{(3 - y)^2}4 = 1 - \frac{(3 - y)^2}4$.
+- $y\ge3$: $F(y) = 1$.
+
+[Check.]{.step} $F(1) = \frac14$, $F(2) = \frac34$, $F(3) = 1$ ✓ (each piece starts where the last ended).
+
+**(d)** [Find which piece each endpoint is in.]{.step} 0.5 is in the first piece, 1.5 in the second. [Subtract.]{.step} $F(1.5) - F(0.5) = \frac{2(1.5) - 1}{4} - \frac{0.25}{4} = \frac{2}{4} - \frac{0.25}{4} = 0.4375$.
+
+::: {.src .e2p}
+[Problems 13, 14 (b, d, e) (percentiles and the CDF)]{.box-title}
+
+**13.** Repair cost $f(y) = 3(1 - y)^2$, $0 < y < 1$ (hundreds of dollars). What budget is exceeded only 10% of the time? **14.** $f(y) = 4y^3$ on $(0, 1)$: (b) CDF; (d) $P(0.25 < Y < 0.75)$ with the CDF; (e) the median.
+:::
+
+**13.** [Step 1: translate.]{.step} "A budget $b$ exceeded only 10% of the time": $P(Y > b) = 0.1$. So $b$ is the 90th percentile.
+
+[Step 2: the right tail.]{.step} $P(Y > b) = \int_b^13(1 - y)^2dy$. With $u = 1 - y$, this is $\int_0^{1 - b}3u^2du = (1 - b)^3$.
+
+[Step 3: solve.]{.step} $(1 - b)^3 = 0.1$ → $1 - b = 0.1^{1/3} = 0.4642$ → $b = 0.536$. Costs are in hundreds of dollars, so the budget is about **\$53.58**.
+
+**14.** (b) [CDF.]{.step} On $(0, 1)$: $F(y) = \int_0^y4t^3dt = y^4$. Outside: 0 for $y\le0$, 1 for $y\ge1$.
+
+(d) [Use the CDF.]{.step} $P(0.25 < Y < 0.75) = F(0.75) - F(0.25) = 0.3164 - 0.0039 = 0.3125$.
+
+(e) [Median.]{.step} The median $\phi$ has half the area to its left: $F(\phi) = 0.5$ → $\phi^4 = 0.5$ → $\phi = 0.5^{1/4} = 0.841$. **Percentile recipe: set $F(\phi) = p$ and solve.**
+
+::: {.src .hw}
+[WMS 4.10 (a), 4.12 (b), 4.128 (percentiles and CDFs)]{.box-title}
+
+**4.10a.** $f(y) = 6y(1 - y)$ on $[0, 1]$: find the 0.95-quantile. **4.12b.** $F(y) = 1 - e^{-y^2}$, $y\ge0$: find the 30th percentile. **4.128.** $f(y) = 6y(1 - y)$: find $F(y)$ and $P(0.5\le Y\le0.8)$.
+:::
+
+**4.10a.** [Step 1: CDF.]{.step} $F(y) = \int_0^y6t(1 - t)\,dt = \int_0^y(6t - 6t^2)\,dt = 3y^2 - 2y^3$ on $[0, 1]$.
+
+[Step 2: set up the quantile.]{.step} The 0.95-quantile solves $F(\phi) = 0.95$: $3\phi^2 - 2\phi^3 = 0.95$.
+
+[Step 3: solve.]{.step} A cubic has no neat closed form; try values inside $[0, 1]$: $F(0.86) = 0.9467$, $F(0.87) = 0.9537$, so $\phi\approx0.865$. Only the root inside the support counts.
+
+**4.12b.** [Set the CDF equal to 0.30.]{.step} $1 - e^{-\phi^2} = 0.3$ → $e^{-\phi^2} = 0.7$. [Take logs.]{.step} $-\phi^2 = \ln0.7 = -0.3567$ → $\phi = \sqrt{0.3567} = 0.597$ (the positive root, because $y\ge0$).
+
+**4.128.** [CDF.]{.step} Same density as 4.10: $F(y) = 3y^2 - 2y^3$ on $[0, 1]$, 0 below, 1 above. [Subtract.]{.step} $F(0.8) = 3(0.64) - 2(0.512) = 0.896$; $F(0.5) = 0.75 - 0.25 = 0.5$; $P(0.5\le Y\le0.8) = 0.396$.
+
+## 13. Expected value and variance for continuous variables {#cev}
+
+### The idea
+
+Same definitions as the discrete case, with sums replaced by integrals over the support:
+$$E[Y] = \int y\,f(y)\,dy,\qquad E[Y^2] = \int y^2f(y)\,dy,\qquad V(Y) = E[Y^2] - (E[Y])^2.$$
+The linear rules of Section 8 still hold.
+
+**Basic example.** $f(y) = 2y$ on $[0, 1]$.
+
+[Step 1: mean.]{.step} Multiply by $y$ and integrate over the support: $E[Y] = \int_0^1y\cdot2y\,dy = \int_0^12y^2dy = \left[\frac{2y^3}{3}\right]_0^1 = \frac23$.
+
+[Step 2: second moment.]{.step} Multiply by $y^2$: $E[Y^2] = \int_0^12y^3dy = \left[\frac{y^4}{2}\right]_0^1 = \frac12$.
+
+[Step 3: variance.]{.step} $V(Y) = \frac12 - \left(\frac23\right)^2 = \frac{9 - 8}{18} = \frac1{18}$.
+
+::: {.src .exam2}
+[Problem 5]{.box-title}
+
+$f(y) = \frac{y + 1}{4}$ for $0 < y < 2$. Find the variance of $Y$.
+:::
+
+[Step 1: mean.]{.step} Multiply the density by $y$ and expand before integrating:
+$$E[Y] = \int_0^2y\cdot\frac{y + 1}{4}\,dy = \int_0^2\frac{y^2 + y}{4}\,dy = \left[\frac{y^3}{12} + \frac{y^2}{8}\right]_0^2 = \frac8{12} + \frac48 = \frac23 + \frac12 = \frac76.$$
+
+[Step 2: second moment.]{.step} Multiply by $y^2$ instead:
+$$E[Y^2] = \int_0^2\frac{y^3 + y^2}{4}\,dy = \left[\frac{y^4}{16} + \frac{y^3}{12}\right]_0^2 = \frac{16}{16} + \frac8{12} = 1 + \frac23 = \frac53.$$
+
+[Step 3: variance.]{.step} $V(Y) = E[Y^2] - (E[Y])^2 = \frac53 - \frac{49}{36} = \frac{60}{36} - \frac{49}{36} = \frac{11}{36}\approx0.306$.
+
+On the exam your $E[Y]$ was right, but in $E[Y^2]$ you integrated $\frac{y^3}{4}$ as $\frac{y^5}{20}$; it is $\frac{y^4}{16}$. **Power rule: raise the power by one and divide by the new power.** Check each antiderivative by differentiating it.
+
+::: {.cheat}
+$E[g(Y)] = \int g(y)f(y)\,dy$ over the support. $\int y^n = \frac{y^{n+1}}{n+1}$ (check by differentiating). Exam 2 #5: $V = \frac53 - \frac{49}{36} = \frac{11}{36}$.
+:::
+
+### More exam-style problems
+
+::: {.src .e2p}
+[Problem 14 (c), (f) and Problem 16 (a)]{.box-title}
+
+**14.** $f(y) = 4y^3$ on $(0, 1)$: (c) $\mu$ and $\sigma$; (f) mean and variance of $X = Y(5 - Y)$. **16a.** $f(y) = 2e^{2y}$ for $y < 0$: find $E[e^Y]$.
+:::
+
+**14c.** [Step 1: a general moment.]{.step} Every moment has the same shape, so do it once: $E(Y^k) = \int_0^1y^k\cdot4y^3dy = \int_0^14y^{k + 3}dy = \frac{4}{k + 4}$.
+
+[Step 2: mean and second moment.]{.step} $k = 1$: $E(Y) = \frac45$. $k = 2$: $E(Y^2) = \frac46 = \frac23$.
+
+[Step 3: variance and SD.]{.step} $\sigma^2 = \frac23 - \left(\frac45\right)^2 = \frac{50 - 48}{75} = \frac2{75}$, so $\sigma = \sqrt{2/75} = 0.163$.
+
+**14f.** [Step 1: expand $X$.]{.step} $X = Y(5 - Y) = 5Y - Y^2$. This is **not** linear in $Y$ (there's a $Y^2$), so the rule $V(aY + b) = a^2V(Y)$ doesn't apply. We need $E(X)$ and $E(X^2)$ from moments of $Y$.
+
+[Step 2: mean.]{.step} Linearity of expectation still works for sums: $E(X) = 5E(Y) - E(Y^2) = 5\cdot\frac45 - \frac23 = 4 - \frac23 = \frac{10}3$.
+
+[Step 3: second moment.]{.step} Square first: $X^2 = (5Y - Y^2)^2 = 25Y^2 - 10Y^3 + Y^4$. Then use $E(Y^k) = \frac4{k + 4}$:
+$$E(X^2) = 25\cdot\tfrac46 - 10\cdot\tfrac47 + \tfrac48 = \tfrac{50}3 - \tfrac{40}7 + \tfrac12 = \tfrac{700 - 240 + 21}{42} = \tfrac{481}{42}.$$
+
+[Step 4: variance.]{.step} $V(X) = \frac{481}{42} - \left(\frac{10}3\right)^2 = \frac{481}{42} - \frac{100}9 = \frac{1443 - 1400}{126} = \frac{43}{126}\approx0.341$.
+
+**16a.** [Step 1: set up.]{.step} $E[g(Y)] = \int g(y)f(y)\,dy$ over the support $y < 0$, with $g(y) = e^y$: $\int_{-\infty}^0e^y\cdot2e^{2y}\,dy$.
+
+[Step 2: combine and integrate.]{.step} $e^y\cdot e^{2y} = e^{3y}$, so the integral is $2\int_{-\infty}^0e^{3y}dy = 2\left[\frac{e^{3y}}{3}\right]_{-\infty}^0 = 2\left(\frac13 - 0\right) = \frac23$.
+
+::: {.src .hw}
+[WMS 4.22, 4.32, 4.80]{.box-title}
+
+**4.22.** $f(y) = 0.2$ on $(-1, 0]$, $0.2 + 1.2y$ on $(0, 1]$: mean and variance. **4.32.** CPU time $f(y) = \frac3{64}y^2(4 - y)$ on $[0, 4]$: (a) mean and variance; (b) cost \$200 per hour: mean and variance of cost. **4.80.** $Y\sim N(\mu, \sigma)$; a rectangle is $|Y|$ by $3|Y|$: expected area.
+:::
+
+**4.22.** [Step 1: split at 0.]{.step} The density has two formulas, so every integral is split at $y = 0$.
+
+[Step 2: mean.]{.step} $E(Y) = \int_{-1}^00.2y\,dy + \int_0^1(0.2y + 1.2y^2)\,dy = [0.1y^2]_{-1}^0 + [0.1y^2 + 0.4y^3]_0^1 = -0.1 + 0.5 = 0.4$.
+
+[Step 3: second moment.]{.step} $E(Y^2) = \int_{-1}^00.2y^2dy + \int_0^1(0.2y^2 + 1.2y^3)\,dy = 0.0667 + (0.0667 + 0.3) = 0.4333$.
+
+[Step 4: variance.]{.step} $V(Y) = 0.4333 - 0.4^2 = 0.2733$.
+
+**4.32.** [Step 1: mean.]{.step} $E(Y) = \frac3{64}\int_0^4y\cdot y^2(4 - y)\,dy = \frac3{64}\int_0^4(4y^3 - y^4)\,dy = \frac3{64}\left(256 - \frac{1024}{5}\right) = \frac3{64}\cdot\frac{256}5 = 2.4$ hours.
+
+[Step 2: second moment.]{.step} $E(Y^2) = \frac3{64}\int_0^4(4y^4 - y^5)\,dy = \frac3{64}\left(\frac{4096}5 - \frac{4096}6\right) = 6.4$.
+
+[Step 3: variance.]{.step} $V(Y) = 6.4 - 2.4^2 = 0.64$.
+
+[Step 4: cost.]{.step} \$200 per hour: $C = 200Y$ (linear, $b = 0$). $E(C) = 200(2.4) = \$480$; $V(C) = 200^2(0.64) = 25{,}600$, so $SD(C) = \$160$.
+
+**4.80.** [Step 1: write the area.]{.step} Area $A = |Y|\cdot3|Y| = 3|Y|^2 = 3Y^2$: squaring removes the absolute values, which is why they cause no trouble.
+
+[Step 2: expectation.]{.step} $E(A) = 3E(Y^2)$.
+
+[Step 3: use the shortcut backwards.]{.step} $E(Y^2) = V(Y) + [E(Y)]^2 = \sigma^2 + \mu^2$. So $E(A) = 3(\sigma^2 + \mu^2)$. No normal table is needed: being normal only tells us the mean and variance are $\mu$ and $\sigma^2$.
+
+## 14. The common continuous distributions {#continuous}
+
+### The idea
+
+Again the table gives the formulas; you need to **recognize** the shape and parameters, and sometimes **find the normalizing constant** (the number that makes the integral 1).
+
+::: {.thm}
+[Recognizing continuous distributions (WMS §4.4–4.7)]{.box-title}
+
+| Story / shape of $f(y)$ | Distribution | Mean | Variance |
+|:---|:---|:---|:---|
+| constant on $[\theta_1, \theta_2]$: "equally likely anywhere between" | **uniform**$(\theta_1, \theta_2)$ | $\frac{\theta_1 + \theta_2}{2}$ | $\frac{(\theta_2 - \theta_1)^2}{12}$ |
+| bell curve, $e^{-(y - \mu)^2/(2\sigma^2)}$ | **normal**$(\mu, \sigma)$ | $\mu$ | $\sigma^2$ |
+| $y^{\alpha - 1}e^{-y/\beta}$ on $(0, \infty)$ | **gamma**$(\alpha, \beta)$ | $\alpha\beta$ | $\alpha\beta^2$ |
+| $e^{-y/\beta}$ on $(0, \infty)$: waiting times | **exponential**$(\beta)$ = gamma$(1, \beta)$ | $\beta$ | $\beta^2$ |
+| gamma with $\alpha = \nu/2$, $\beta = 2$ | **chi-square**$(\nu)$ | $\nu$ | $2\nu$ |
+| $y^{\alpha - 1}(1 - y)^{\beta - 1}$ on $[0, 1]$: proportions | **beta**$(\alpha, \beta)$ | $\frac{\alpha}{\alpha + \beta}$ | $\frac{\alpha\beta}{(\alpha + \beta)^2(\alpha + \beta + 1)}$ |
+
+**Normalizing constants:** gamma $\dfrac{1}{\beta^\alpha\Gamma(\alpha)}$; beta $\dfrac{\Gamma(\alpha + \beta)}{\Gamma(\alpha)\Gamma(\beta)}$. **Gamma function:** $\Gamma(n) = (n - 1)!$ for whole numbers, $\Gamma(\frac12) = \sqrt\pi$, $\Gamma(\alpha + 1) = \alpha\Gamma(\alpha)$.
+:::
+
+**Uniform probabilities are lengths:** $P(c\le Y\le d) = \frac{d - c}{\theta_2 - \theta_1}$ (for $[c, d]$ inside the support).
+
+**Normal probabilities:** standardize, $z = \frac{y - \mu}{\sigma}$, then use the normal table. Check whether your table gives the area to the **right** of $z$ (WMS Table 4 does) or to the left.
+
+*Example.* $Y\sim N(100, 15)$. [Standardize.]{.step} $P(Y > 120)$: $z = \frac{120 - 100}{15} = 1.33$. [Table.]{.step} Right tail of 1.33: $P(Z > 1.33) = 0.0918$. *Second example.* $P(85 < Y < 115)$: $z$ runs from $-1$ to $1$. [Use symmetry.]{.step} Each tail beyond $\pm1$ is 0.1587, so the middle is $1 - 2(0.1587) = 0.6826$.
+
+**Exponential "memoryless" property:** $P(Y > a + b\mid Y > a) = P(Y > b)$.
+
+**Basic example (gamma constant).** $f(y) = ky^2e^{-y/2}$, $y > 0$.
+
+[Step 1: match the shape.]{.step} Gamma is $y^{\alpha - 1}e^{-y/\beta}$. The power of $y$ is $\alpha - 1 = 2$, so $\alpha = 3$. The exponent is $-\frac y2$, so $\beta = 2$.
+
+[Step 2: constant.]{.step} The gamma constant is $\frac{1}{\beta^\alpha\Gamma(\alpha)} = \frac{1}{2^3\Gamma(3)} = \frac1{8\cdot2!} = \frac1{16}$.
+
+[Step 3: mean and variance from the table.]{.step} $\alpha\beta = 6$; $\alpha\beta^2 = 12$. No integration needed once the shape is matched.
+
+**Advanced example (beta constant).** $f(y) = ky(1 - y)^3$ on $[0, 1]$.
+
+[Step 1: match.]{.step} Beta is $y^{\alpha - 1}(1 - y)^{\beta - 1}$: $\alpha - 1 = 1$ → $\alpha = 2$; $\beta - 1 = 3$ → $\beta = 4$.
+
+[Step 2: constant.]{.step} $k = \frac{\Gamma(\alpha + \beta)}{\Gamma(\alpha)\Gamma(\beta)} = \frac{\Gamma(6)}{\Gamma(2)\Gamma(4)} = \frac{5!}{1!\,3!} = 20$.
+
+[Step 3: mean.]{.step} $\frac{\alpha}{\alpha + \beta} = \frac26 = \frac13$.
+
+::: {.src .exam2}
+[Problem 4 (a)–(b)]{.box-title}
+
+$Y$ = change in a river's depth, uniform from −2 to 2 feet. (a) $P$(the river rises by 1–2 feet)? (b) Mean and SD?
+:::
+
+**(a)** [Step 1: name it.]{.step} Uniform$(-2, 2)$: the density is constant at $\frac1{2 - (-2)} = \frac14$ on $[-2, 2]$.
+
+[Step 2: probability = length ratio.]{.step} "Rises by 1–2 feet" is $1\le Y\le2$, which lies inside the support, so $P = \frac{\text{length of }[1, 2]}{\text{length of }[-2, 2]} = \frac14$.
+
+**(b)** [Mean.]{.step} Midpoint of the range: $\frac{-2 + 2}{2} = 0$. [Variance.]{.step} $\frac{(\text{range length})^2}{12} = \frac{4^2}{12} = \frac43$. [SD.]{.step} $\sqrt{4/3} = \frac{2}{\sqrt3}\approx1.155$ ft. (Both correct on your exam; part (c) is in [Section 8](#ev), and it uses these two numbers, not the endpoints.)
+
+::: {.cheat}
+Shape-matching (table has formulas): const → uniform (prob = length ratio) · $y^{\alpha-1}e^{-y/\beta}$ → gamma, const $\frac{1}{\beta^\alpha\Gamma(\alpha)}$ · $e^{-y/\beta}$ → exponential(β), mean β · $y^{\alpha-1}(1-y)^{\beta-1}$ → beta, const $\frac{\Gamma(\alpha+\beta)}{\Gamma(\alpha)\Gamma(\beta)}$ · $\Gamma(n) = (n-1)!$, $\Gamma(\frac12) = \sqrt\pi$ · normal: $z = \frac{y-\mu}{\sigma}$; know which tail your table gives.
+:::
+
+### More exam-style problems
+
+::: {.src .e2p}
+[Problem 15 (circuit-board delivery)]{.box-title}
+
+Delivery time $Y\sim$ uniform$(1, 5)$ days; cost $C = c_0 + c_1Y^2$. (a) $P(Y > 2)$. (b) $E(C)$.
+:::
+
+**(a)** [Length ratio.]{.step} "More than 2 days" is the interval $(2, 5]$ inside the support $[1, 5]$: $P(Y > 2) = \frac{5 - 2}{5 - 1} = \frac34$.
+
+**(b)** [Step 1: linearity.]{.step} $c_0$ and $c_1$ are constants (no values given, so they stay as letters in the answer): $E(C) = c_0 + c_1E(Y^2)$. We need $E(Y^2)$, not $E(Y)^2$.
+
+[Step 2: $E(Y^2)$ from the table.]{.step} Uniform$(1, 5)$: $E(Y) = 3$, $V(Y) = \frac{(5 - 1)^2}{12} = \frac{16}{12} = \frac43$. Rearranged shortcut: $E(Y^2) = V(Y) + [E(Y)]^2 = \frac43 + 9 = \frac{31}3$.
+
+[Step 3: answer.]{.step} $E(C) = c_0 + \frac{31}{3}c_1$.
+
+::: {.src .hw}
+[WMS 4.48, 4.50 (uniform)]{.box-title}
+
+**4.48.** A center is up 1 hour, down 2, repeating from midnight. A call comes at a uniform random time between midnight and 5 am. $P$(up)? **4.50.** A random point on a 500-ft line. $P$(within 25 ft of the end)? $P$(closer to the beginning than the end)?
+:::
+
+**4.48.** [Step 1: model.]{.step} The call time $Y$ (hours after midnight) is uniform$(0, 5)$.
+
+[Step 2: when is the center up?]{.step} Up 1 hour, down 2, repeating: up on $[0, 1)$, down on $[1, 3)$, up on $[3, 4)$, down on $[4, 5)$.
+
+[Step 3: length ratio.]{.step} Total "up" length inside $[0, 5]$ is $1 + 1 = 2$, so $P = \frac25 = 0.4$.
+
+**4.50.** [Model.]{.step} $Y$ = position, uniform$(0, 500)$. [Within 25 ft of the end.]{.step} $475\le Y\le500$: $\frac{25}{500} = 0.05$. [Closer to the beginning.]{.step} $Y < 250$, half the line: $\frac12$.
+
+::: {.src .hw}
+[WMS 4.88, 4.94, 4.104 (exponential)]{.box-title}
+
+**4.88.** Exponential with mean 2.4: $P(Y > 3)$, $P(2 < Y < 3)$. **4.94.** Mean 3.6 ppm: $P(Y > 9)$; with mean 2.5? **4.104.** Lifetime $f(y) = \frac1{100}e^{-y/100}$; three independent components; the equipment works while at least two work. $P$(operates at least 200 hours)?
+:::
+
+For an exponential with mean $\beta$: $P(Y > a) = \int_a^\infty\frac1\beta e^{-y/\beta}dy = e^{-a/\beta}$. Every part below uses this one formula.
+
+**4.88.** [Survival.]{.step} $\beta = 2.4$: $P(Y > 3) = e^{-3/2.4} = e^{-1.25} = 0.2865$. [Between two values.]{.step} $P(2 < Y < 3) = P(Y > 2) - P(Y > 3) = e^{-2/2.4} - e^{-3/2.4} = 0.4346 - 0.2865 = 0.1481$.
+
+**4.94.** [Same formula, two means.]{.step} $\beta = 3.6$: $P(Y > 9) = e^{-9/3.6} = e^{-2.5} = 0.0821$. With $\beta = 2.5$: $e^{-9/2.5} = e^{-3.6} = 0.0273$.
+
+**4.104.** [Step 1: one component.]{.step} The density $\frac1{100}e^{-y/100}$ is exponential with $\beta = 100$ hours. A single component survives 200 hours with probability $p = P(Y > 200) = e^{-200/100} = e^{-2} = 0.1353$.
+
+[Step 2: switch to counting.]{.step} The three components are independent and each survives with the same $p$, so $X$ = number still working at 200 h is binomial$(3, p)$.
+
+[Step 3: the event.]{.step} The equipment works if at least 2 work: $P(X\ge2) = \binom32p^2(1 - p) + p^3 = 3(0.0183)(0.8647) + 0.0025 = 0.0500$. **Two layers: continuous inside (one component), binomial outside (how many components).**
+
+## Chapter 5 · Multivariate probability distributions {#ch5}
+
+Chapter 5 is the heart of the final practice sheet. Everything here is a Chapter 3–4 idea **with two variables at once**: sums become double sums, integrals become double integrals, and the new skill is **drawing the region** where the probability lives.
+
+## 15. Joint probability mass functions {#jointpmf}
+
+### The idea
+
+For two discrete random variables $X$ and $Y$ measured on the same experiment, the **joint PMF** gives the probability of each **pair** of values.
+
+::: {.defn}
+[Definition · Joint PMF (WMS §5.2)]{.box-title}
+
+$p(x, y) = P(X = x, Y = y)$ (the comma means "and"). **Valid** if (1) $p(x, y)\ge0$ for every pair and (2) $\sum_x\sum_yp(x, y) = 1$. Any probability is a sum over the pairs in the event: $P\big((X, Y)\in A\big) = \sum\sum_{(x, y)\in A}p(x, y)$.
+:::
+
+The easiest way to show a joint PMF is a **two-way table**: one row per $y$, one column per $x$.
+
+**Basic example.** A small joint PMF:
+
+| | $x = 0$ | $x = 1$ |
+|:---|:---:|:---:|
+| $y = 0$ | 0.2 | 0.3 |
+| $y = 1$ | 0.1 | 0.4 |
+
+[Step 1: check validity.]{.step} Every entry is ≥ 0, and the grand total is $0.2 + 0.3 + 0.1 + 0.4 = 1$ ✓. Those are the only two conditions for a joint PMF.
+
+[Step 2: list the cells in the event.]{.step} "$X = Y$" happens in the cells $(0, 0)$ and $(1, 1)$, the diagonal of the table.
+
+[Step 3: add them.]{.step} $P(X = Y) = p(0, 0) + p(1, 1) = 0.2 + 0.4 = 0.6$. (This table returns in Sections 16, 20 and 22.)
+
+::: {.src .final}
+[Problem 1 (a), (c)]{.box-title}
+
+Two caplets are selected at random from a bottle with 3 aspirin, 2 ibuprofen and 4 acetaminophen caplets. $X$ = number of aspirin, $Y$ = number of ibuprofen selected. (a) Find the probability of every pair $(x, y)$ and verify it is a valid joint PMF. (c) Find the probability that no aspirin and no ibuprofen are selected.
+:::
+
+[Possible pairs.]{.step} $X, Y\in\{0, 1, 2\}$ with $x + y\le2$ (only 2 caplets): (0,0), (0,1), (0,2), (1,0), (1,1), (2,0). They are **not** equally likely, because the three types come in different numbers.
+
+[Count (hypergeometric idea).]{.step} Total: $\binom92 = 36$ equally likely pairs of caplets. For $(x, y)$: choose $x$ of 3 aspirin, $y$ of 2 ibuprofen and the rest ($2 - x - y$) of 4 acetaminophen:
+$$p(x, y) = \frac{\binom3x\binom2y\binom{4}{2 - x - y}}{36},\qquad x, y\in\{0, 1, 2\},\ x + y\le2.$$
+For example $p(0, 0) = \frac{\binom30\binom20\binom42}{36} = \frac{6}{36} = \frac16$ and $p(0, 1) = \frac{1\cdot2\cdot4}{36} = \frac{8}{36} = \frac29$.
+
+[Table.]{.step}
+
+| | $x = 0$ | $x = 1$ | $x = 2$ |
+|:---|:---:|:---:|:---:|
+| $y = 0$ | $\frac16$ | $\frac13$ | $\frac1{12}$ |
+| $y = 1$ | $\frac29$ | $\frac16$ | 0 |
+| $y = 2$ | $\frac1{36}$ | 0 | 0 |
+
+[Validate.]{.step} All ≥ 0 and $\frac16 + \frac13 + \frac1{12} + \frac29 + \frac16 + \frac1{36} = \frac{6 + 12 + 3 + 8 + 6 + 1}{36} = 1$ ✓.
+
+**(c)** [Translate.]{.step} "No aspirin and no ibuprofen" is the single cell $X = 0$, $Y = 0$ (both caplets are acetaminophen). [Read the table.]{.step} $P(X = 0, Y = 0) = \frac16$. As a check: $\frac{\binom42}{\binom92} = \frac6{36}$ ✓.
+
+::: {.cheat}
+Joint PMF: table, all ≥ 0, grand total 1. Drawing from groups without replacement: $p(x,y) = \frac{\binom{a}{x}\binom{b}{y}\binom{c}{n-x-y}}{\binom{a+b+c}{n}}$.
+:::
+
+### More exam-style problems
+
+::: {.src .hw}
+[WMS 5.2 (heads and a side bet)]{.box-title}
+
+Three fair coins. $Y_1$ = number of heads; $Y_2$ = \$1, \$2 or \$3 if the first head is on toss 1, 2 or 3, and −\$1 if no heads. (a) Joint PMF. (b) $F(2, 1) = P(Y_1\le2, Y_2\le1)$.
+:::
+
+**(a)** [Step 1: list the sample space.]{.step} Three fair coins give $2^3 = 8$ equally likely outcomes, each with probability $\frac18$.
+
+[Step 2: compute both variables for each outcome.]{.step} $Y_1$ counts heads; $Y_2$ looks at where the **first** head appears (−1 if none):
+
+| Outcome | HHH | HHT | HTH | HTT | THH | THT | TTH | TTT |
+|:---|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|
+| $(y_1, y_2)$ | (3, 1) | (2, 1) | (2, 1) | (1, 1) | (2, 2) | (1, 2) | (1, 3) | (0, −1) |
+
+[Step 3: collect equal pairs.]{.step} (2, 1) appears twice, so it gets $\frac28$; every other pair appears once:
+
+| | $y_1 = 0$ | 1 | 2 | 3 |
+|:---|:---:|:---:|:---:|:---:|
+| $y_2 = -1$ | $\frac18$ | 0 | 0 | 0 |
+| $y_2 = 1$ | 0 | $\frac18$ | $\frac28$ | $\frac18$ |
+| $y_2 = 2$ | 0 | $\frac18$ | $\frac18$ | 0 |
+| $y_2 = 3$ | 0 | $\frac18$ | 0 | 0 |
+
+**(b)** [Translate the CDF.]{.step} $F(2, 1) = P(Y_1\le2\text{ and }Y_2\le1)$: columns $y_1 = 0, 1, 2$ and rows $y_2 = -1, 1$.
+
+[Add those cells.]{.step} Nonzero ones: $(0, -1)$: $\frac18$; $(1, 1)$: $\frac18$; $(2, 1)$: $\frac28$. Total $\frac48 = \frac12$.
+
+::: {.src .hw}
+[WMS 5.4 (car seats)]{.box-title}
+
+$Y_1$ = 1 if a child died, 0 if survived; $Y_2$ = belts used (0, 1, 2). Table: $(y_1 = 0)$ .38, .14, .24; $(y_1 = 1)$ .17, .02, .05 for $y_2 = 0, 1, 2$. (a) Verify it's a joint PMF. (b) $F(1, 2)$?
+:::
+
+[Step 1: validity.]{.step} All six cells are ≥ 0, and $0.38 + 0.14 + 0.24 + 0.17 + 0.02 + 0.05 = 1$ ✓.
+
+[Step 2: $F(1, 2)$.]{.step} $F(1, 2) = P(Y_1\le1, Y_2\le2)$. The largest possible values are $Y_1 = 1$ and $Y_2 = 2$, so this event includes **every** cell: $F(1, 2) = 1$. No addition needed.
+
+## 16. Marginal and conditional PMFs {#margpmf}
+
+### The idea
+
+The **marginal** PMF of $X$ forgets about $Y$: add the joint probabilities over all $y$ (sum each **column**). It's called marginal because you write it in the table's margin. A **conditional** PMF fixes one variable's value and rescales that row or column so it adds to 1.
+
+::: {.thm}
+[Formulas (WMS §5.3)]{.box-title}
+
+$$p_X(x) = \sum_yp(x, y),\qquad p_Y(y) = \sum_xp(x, y),\qquad p(x\mid y) = \frac{p(x, y)}{p_Y(y)}\quad(p_Y(y) > 0).$$
+Each marginal and each conditional PMF is a valid PMF (sums to 1): that's how you verify them.
+:::
+
+**Basic example** (table from Section 15).
+
+[Step 1: marginal of $X$.]{.step} Add down each **column** (all the $y$'s for one $x$): $p_X(0) = 0.2 + 0.1 = 0.3$, $p_X(1) = 0.3 + 0.4 = 0.7$.
+
+[Step 2: marginal of $Y$.]{.step} Add across each **row**: $p_Y(0) = 0.2 + 0.3 = 0.5$, $p_Y(1) = 0.1 + 0.4 = 0.5$.
+
+[Step 3: a conditional.]{.step} "Given $Y = 1$" means we only look at the $y = 1$ row and rescale it by its total: $P(X = 1\mid Y = 1) = \frac{p(1, 1)}{p_Y(1)} = \frac{0.4}{0.5} = 0.8$.
+
+::: {.src .final}
+[Problem 1 (b), (d), (e)]{.box-title}
+
+(b) Find the marginal PMFs of $X$ and $Y$ and verify they are valid. (d) Find the probability of at least one aspirin. (e) Find the probability that no aspirin is selected given 1 ibuprofen is selected.
+:::
+
+**(b)** Add the margins to the table:
+
+| | $x = 0$ | $x = 1$ | $x = 2$ | $p_Y(y)$ |
+|:---|:---:|:---:|:---:|:---:|
+| $y = 0$ | $\frac16$ | $\frac13$ | $\frac1{12}$ | $\frac{21}{36}$ |
+| $y = 1$ | $\frac29$ | $\frac16$ | 0 | $\frac{14}{36}$ |
+| $y = 2$ | $\frac1{36}$ | 0 | 0 | $\frac1{36}$ |
+| $p_X(x)$ | $\frac{15}{36}$ | $\frac12$ | $\frac1{12}$ | 1 |
+
+[Check.]{.step} Each margin must add to 1: $\frac{15}{36} + \frac12 + \frac1{12} = \frac{15 + 18 + 3}{36} = 1$ ✓ and $\frac{21 + 14 + 1}{36} = 1$ ✓.
+
+**(d)** [Step 1: translate.]{.step} "At least one aspirin" is $X\ge1$, which says nothing about $Y$, so we use the **marginal** of $X$ (it has already added over every $Y$).
+
+[Step 2: add.]{.step} $P(X\ge1) = p_X(1) + p_X(2) = \frac12 + \frac1{12} = \frac7{12}$. Equivalently $1 - p_X(0) = 1 - \frac{15}{36} = \frac{21}{36} = \frac7{12}$ ✓.
+
+**(e)** [Step 1: identify the given.]{.step} "Given 1 ibuprofen" restricts us to the row $y = 1$, whose total is $p_Y(1) = \frac{14}{36}$.
+
+[Step 2: divide the cell by its row total.]{.step}
+$$P(X = 0\mid Y = 1) = \frac{p(0, 1)}{p_Y(1)} = \frac{2/9}{14/36} = \frac{8/36}{14/36} = \frac{8}{14} = \frac47.$$
+
+::: {.cheat}
+Marginal = row/column **sums**. Conditional = cell ÷ its row (or column) total. Verify each sums to 1.
+:::
+
+### More exam-style problems
+
+::: {.src .hw}
+[WMS 5.22 (car seats: marginals and conditionals)]{.box-title}
+
+Same table. (a) Marginals of $Y_1$ and $Y_2$. (b) Conditional PMF of $Y_2$ given $Y_1 = 0$. (c) $P$(survived | car-seat belt, $Y_2 = 2$)?
+:::
+
+**(a)** [Marginal of $Y_1$.]{.step} Add each $y_1$ row over the three values of $y_2$: $p_1(0) = 0.38 + 0.14 + 0.24 = 0.76$; $p_1(1) = 0.17 + 0.02 + 0.05 = 0.24$.
+
+[Marginal of $Y_2$.]{.step} Add over $y_1$ for each $y_2$: $p_2(0) = 0.38 + 0.17 = 0.55$; $p_2(1) = 0.14 + 0.02 = 0.16$; $p_2(2) = 0.24 + 0.05 = 0.29$.
+
+**(b)** [Restrict and rescale.]{.step} "Given $Y_1 = 0$" keeps only the survivors' cells (0.38, 0.14, 0.24), whose total is 0.76. Divide each by 0.76 so they add to 1: $p(y_2\mid0) = \frac{0.38}{0.76} = 0.50$, $\frac{0.14}{0.76} = 0.184$, $\frac{0.24}{0.76} = 0.316$.
+
+**(c)** [Read the question carefully.]{.step} "Survived **given** a car-seat belt" fixes $Y_2 = 2$, so the denominator is $p_2(2) = 0.29$, not $p_1(0)$.
+
+[Divide.]{.step} $P(Y_1 = 0\mid Y_2 = 2) = \frac{p(0, 2)}{p_2(2)} = \frac{0.24}{0.29} = 0.828$. **The "given" event goes in the denominator** (the 0.316 from (b) answers the reverse question).
+
+## 17. Joint density functions and their regions {#jointpdf}
+
+### The idea
+
+For two continuous variables, probability is **volume under a surface** $f(x, y)$ over a region of the $(x, y)$-plane. The new skill is turning a region into **integral bounds**.
+
+::: {.defn}
+[Definition · Joint PDF (WMS §5.2)]{.box-title}
+
+$f(x, y)$ is a valid joint PDF if (1) $f(x, y)\ge0$ and (2) $\displaystyle\iint f(x, y)\,dx\,dy = 1$ over its **support** (where $f > 0$). For a region $A$:
+$$P\big((X, Y)\in A\big) = \iint_{A\,\cap\,\text{support}}f(x, y)\,dx\,dy.$$
+:::
+
+::: {.thm}
+[Procedure · Setting up any double integral (her method)]{.box-title}
+
+1. **Sketch the support** in the $(x, y)$-plane and shade it ("non-zero prob"). Turn every inequality into a line: $x < 2y$ means "above the line $y = x/2$".
+2. **Shade the event** inside the support (e.g. $x + 2y < 4$ → below the line $y = 2 - x/2$).
+3. **Choose the outer variable.** Its bounds must be **constants** (the leftmost and rightmost $x$ of the shaded region, say).
+4. **Inner bounds** are the bottom and top curves of the shaded region, written in terms of the outer variable.
+5. If the bottom or top curve **changes partway**, split into two integrals (or switch the order).
+6. Integrate the inner variable first, treating the outer one as a constant.
+:::
+
+**Uniform shortcut.** If $f$ is **constant** on its support (a joint uniform), $P(A) = \frac{\text{area of }A}{\text{area of support}}$: no integration needed.
+
+**Basic example.** $f(x, y) = x + y$ on the unit square $0\le x, y\le1$.
+
+[Step 1: validity.]{.step} $x + y\ge0$ on the square ✓. Integrate $y$ first (treating $x$ as a constant), then $x$:
+$$\int_0^1\int_0^1(x + y)\,dy\,dx = \int_0^1\left[xy + \frac{y^2}{2}\right]_{y = 0}^{1}dx = \int_0^1\left(x + \frac12\right)dx = \frac12 + \frac12 = 1\ ✓.$$
+
+[Step 2: a rectangular event.]{.step} $P(X < \frac12, Y < \frac12)$: the event is the small square $[0, \frac12]^2$, so both sets of bounds are constants:
+$$\int_0^{1/2}\int_0^{1/2}(x + y)\,dy\,dx = \int_0^{1/2}\left(\frac x2 + \frac18\right)dx = \left[\frac{x^2}{4} + \frac x8\right]_0^{1/2} = \frac1{16} + \frac1{16} = \frac18.$$
+
+**Advanced example (a triangular event).** Same $f$: $P(X + Y < 1)$.
+
+[Step 1: sketch.]{.step} $X + Y < 1$ means $y < 1 - x$: below the line from (0, 1) to (1, 0). Inside the square that is the triangle with corners (0, 0), (1, 0), (0, 1).
+
+[Step 2: bounds.]{.step} Outer $x$ from 0 to 1 (constants). For a fixed $x$, $y$ starts at the bottom edge 0 and stops at the line $1 - x$.
+
+[Step 3: inner integral.]{.step} $\int_0^{1 - x}(x + y)\,dy = x(1 - x) + \frac{(1 - x)^2}{2}$.
+
+[Step 4: simplify, then the outer integral.]{.step} $x(1 - x) + \frac{(1 - x)^2}{2} = \frac{(1 - x)(2x + 1 - x)}{2} = \frac{(1 - x)(1 + x)}{2} = \frac{1 - x^2}{2}$, so
+$$P = \int_0^1\frac{1 - x^2}{2}\,dx = \frac12\left(1 - \frac13\right) = \frac13.$$
+
+::: {.src .final}
+[Problem 2 (a), (b)]{.box-title}
+
+Lifetimes (hundreds of hours) of two components have joint PDF $f(x, y) = \frac18xe^{-(x + y)/2}$ for $x > 0$, $y > 0$. Set up (don't solve) (a) $P(X < 1, Y < 1)$ and (b) $P(X > 1, Y > 1)$.
+:::
+
+[Step 1: sketch the support.]{.step} $x > 0$, $y > 0$: the whole first quadrant.
+
+[Step 2: sketch each event.]{.step} (a) $X < 1, Y < 1$ is the unit square in the corner; (b) $X > 1, Y > 1$ is everything up and to the right of (1, 1). Both are rectangles inside the support, so **every bound is a constant** and no edge of the support cuts them.
+
+[Step 3: write the integrals.]{.step}
+$$\text{(a) } \int_0^1\int_0^1\tfrac18xe^{-(x + y)/2}\,dy\,dx\ (\approx0.0355)$$
+$$\text{(b) } \int_1^\infty\int_1^\infty\tfrac18xe^{-(x + y)/2}\,dy\,dx\ (\approx0.552)$$
+"Set up, don't solve" means stopping here: the grade is for the integrand and the four bounds.
+
+::: {.src .final}
+[Problem 3]{.box-title}
+
+A technician starts a job at time $X$, uniform between 8:00 and 8:15 am. The job takes $Y$ minutes, independent of $X$ and uniform between 20 and 30. What is the probability the job is finished before 8:30?
+:::
+
+[Set up.]{.step} Measure minutes after 8:00: $X\sim U(0, 15)$, $Y\sim U(20, 30)$. Independent, so $f(x, y) = f(x)f(y) = \frac1{15}\cdot\frac1{10} = \frac1{150}$ on the rectangle $0<x<15$, $20<y<30$.
+
+[Event.]{.step} Finished by 8:30 ⇔ $X + Y < 30$ ⇔ $y < 30 - x$.
+
+```{r}
+#| label: fig-p3
+#| fig-cap: "Problem 3. The support is the rectangle; the event y < 30 − x is the shaded triangle with corners (0, 20), (0, 30), (10, 20)."
+#| fig-width: 5
+#| fig-asp: 0.75
+#| out-width: "55%"
+ggplot() +
+  annotate("rect", xmin = 0, xmax = 15, ymin = 20, ymax = 30, fill = ink, alpha = .12, colour = ink) +
+  annotate("polygon", x = c(0, 0, 10), y = c(20, 30, 20), fill = rust, alpha = .55) +
+  annotate("segment", x = 0, y = 30, xend = 15, yend = 15, linetype = 2) +
+  annotate("text", x = 12.5, y = 18.6, label = "y = 30 − x", size = 3.6) +
+  coord_cartesian(xlim = c(0, 16), ylim = c(14, 31)) +
+  labs(x = "x = start (minutes after 8:00)", y = "y = duration (minutes)")
+```
+
+[Integrate (her way).]{.step}
+$$\begin{aligned}\int_{20}^{30}\int_0^{30 - y}\frac1{150}\,dx\,dy &= \int_{20}^{30}\frac{30 - y}{150}\,dy\\ &= \left[\frac{30y}{150} - \frac{y^2}{300}\right]_{20}^{30} = 2 - \frac53 = \frac13.\end{aligned}$$
+
+[Or the uniform shortcut.]{.step} Triangle area $\frac12(10)(10) = 50$; rectangle area $15\times10 = 150$; $\frac{50}{150} = \frac13$.
+
+::: {.src .final}
+[Problem 4 (a)]{.box-title}
+
+$f(x, y) = kxy$ for $0\le x\le2$, $0 < y < 2$, $x < 2y$; 0 elsewhere. Find $k$.
+:::
+
+[Sketch.]{.step} $x < 2y$ ⇔ $y > \frac x2$: above the line from (0, 0) to (2, 1), below $y = 2$, between $x = 0$ and $x = 2$. A four-sided region with corners (0, 0), (2, 1), (2, 2), (0, 2).
+
+```{r}
+#| label: fig-p4
+#| fig-cap: "Problem 4's support (light) and the regions for parts e–h. Dashed lines: y = x/2 (bottom edge) and, in panel f, y = 2 − x/2."
+#| fig-asp: 0.3
+#| fig-width: 10
+#| out-width: "100%"
+supp <- data.frame(x = c(0, 2, 2, 0), y = c(0, 1, 2, 2))
+mk <- function(poly, ttl, extra = NULL) {
+  g <- ggplot() + geom_polygon(data = supp, aes(x, y), fill = ink, alpha = .12, colour = ink) +
+    geom_polygon(data = poly, aes(x, y), fill = rust, alpha = .55) +
+    geom_abline(slope = .5, intercept = 0, linetype = 2, colour = grey) +
+    coord_fixed(xlim = c(0, 2.1), ylim = c(0, 2.1)) + labs(title = ttl, x = "x", y = "y")
+  if (!is.null(extra)) g <- g + extra
+  g
+}
+pe <- mk(data.frame(x = c(1, 2, 2, 1), y = c(1, 1, 2, 2)), "(e) X > 1, Y > 1")
+pf <- mk(data.frame(x = c(0, 2, 0), y = c(0, 1, 2)), "(f) X + 2Y < 4",
+         geom_abline(slope = -.5, intercept = 2, linetype = 2, colour = rust))
+pg <- mk(data.frame(x = c(1, 2, 2, 1), y = c(.5, 1, 2, 2)), "(g) X > 1")
+ph <- mk(data.frame(x = c(1, 2, 1), y = c(.5, 1, 1)), "(h) X > 1, Y < 1")
+pe + pf + pg + ph + plot_layout(nrow = 1)
+```
+
+[Bounds.]{.step} Outer $x$ from 0 to 2 (constants); for each $x$, $y$ runs from the bottom edge $\frac x2$ to the top edge 2.
+
+[Integrate and set equal to 1.]{.step}
+$$\begin{aligned}\int_0^2\int_{x/2}^2kxy\,dy\,dx &= \int_0^2\frac k2x\left(4 - \frac{x^2}{4}\right)dx = k\int_0^2\left(2x - \frac{x^3}{8}\right)dx\\ &= k\left[x^2 - \frac{x^4}{32}\right]_0^2 = k\left(4 - \frac12\right) = \frac72k.\end{aligned}$$
+So $\frac72k = 1$ → $k = \frac27$.
+
+::: {.src .final}
+[Problem 4 (e), (f), (g)]{.box-title}
+
+With $f(x, y) = \frac27xy$ on that region: (e) $P(X > 1, Y > 1)$; (f) $P(X + 2Y < 4)$; (g) $P(X > 1)$.
+:::
+
+**(e)** [Step 1: is the event inside the support?]{.step} The square $1 < x < 2$, $1 < y < 2$. The support's only slanted edge is $x < 2y$; when $y > 1$, $2y > 2 > x$, so that edge never cuts the square. The whole square is in the support (panel e).
+
+[Step 2: constant bounds.]{.step} Because nothing cuts it, all four bounds are constants, and the integrand splits into an $x$ part times a $y$ part:
+$$\int_1^2\int_1^2\frac27xy\,dx\,dy = \frac27\left(\int_1^2x\,dx\right)\left(\int_1^2y\,dy\right) = \frac27\cdot\frac32\cdot\frac32 = \frac9{14}\approx0.643.$$
+
+**(f)** [Step 1: rewrite the event as a line.]{.step} $x + 2y < 4$ ⇔ $y < 2 - \frac x2$: below the line from (0, 2) to (2, 1).
+
+[Step 2: intersect with the support.]{.step} The support is above $y = \frac x2$. The two lines meet at $x = 2$ ($\frac22 = 1 = 2 - \frac22$), so the event is the triangle (0, 0), (2, 1), (0, 2) (panel f). For each $x$ in $[0, 2]$, $y$ runs from the bottom line $\frac x2$ to the top line $2 - \frac x2$, and no edge changes partway, so one integral suffices.
+
+[Step 3: inner integral.]{.step} $\int_{x/2}^{2 - x/2}\frac27xy\,dy = \frac27x\cdot\frac12\left[\left(2 - \frac x2\right)^2 - \frac{x^2}{4}\right] = \frac17x(4 - 2x)$, because $(2 - \frac x2)^2 = 4 - 2x + \frac{x^2}4$ and the $\frac{x^2}{4}$ terms cancel.
+
+[Step 4: outer integral.]{.step}
+$$\int_0^2\frac17(4x - 2x^2)\,dx = \frac17\left[2x^2 - \frac{2x^3}{3}\right]_0^2 = \frac17\left(8 - \frac{16}3\right) = \frac8{21}\approx0.381.$$
+
+**(g)** [Step 1: sketch.]{.step} $X > 1$ is a vertical strip. Inside the support it is the region $1 < x < 2$, $\frac x2 < y < 2$ (panel g). $Y$ isn't mentioned in the event, so $y$ keeps the support's own bounds.
+
+[Step 2: inner integral.]{.step} $\int_{x/2}^2\frac27xy\,dy = \frac27x\cdot\frac12\left(4 - \frac{x^2}4\right) = \frac47x - \frac1{28}x^3$.
+
+[Step 3: outer integral.]{.step}
+$$P(X > 1) = \int_1^2\left(\frac47x - \frac1{28}x^3\right)dx = \left[\frac27x^2 - \frac1{112}x^4\right]_1^2 = \frac27(4 - 1) - \frac{16 - 1}{112} = \frac67 - \frac{15}{112} = \frac{81}{112}\approx0.723.$$
+(The inner integral in Step 2 is exactly the marginal $f_X(x)$ of Section 18, so this is the same as $\int_1^2f_X(x)\,dx$.) The posted key's last line, "$\frac{2(4-1)}{7} - \frac{8-1}{112} = 0.7998$", should read $\frac{16 - 1}{112}$: $x^4$ at 2 is 16, not 8.
+
+::: {.cheat}
+**Draw the support first.** Outer variable: constant bounds; inner: bottom curve → top curve in terms of the outer variable; split if an edge changes. Joint uniform: P = area ratio. P4: $k = 2/7$, $P(X+2Y<4) = 8/21$, $P(X>1) = 81/112$.
+:::
+
+### More exam-style problems
+
+::: {.src .hw}
+[WMS 5.8 (product density)]{.box-title}
+
+$f(y_1, y_2) = ky_1y_2$ on $[0, 1]^2$. (a) $k$. (b) Joint CDF. (c) $P(Y_1\le\frac12, Y_2\le\frac34)$.
+:::
+
+**(a)** [Set the volume to 1.]{.step} The square has constant bounds, so the integral splits: $k\int_0^1y_1dy_1\int_0^1y_2dy_2 = k\cdot\frac12\cdot\frac12 = \frac k4 = 1$ → $k = 4$.
+
+**(b)** [Step 1: integrate up to the point.]{.step} For $(y_1, y_2)$ inside the square, $F(y_1, y_2) = P(Y_1\le y_1, Y_2\le y_2) = \int_0^{y_1}\int_0^{y_2}4t_1t_2\,dt_2\,dt_1 = 4\cdot\frac{y_1^2}{2}\cdot\frac{y_2^2}{2} = y_1^2y_2^2$.
+
+[Step 2: the other regions.]{.step} If either coordinate is negative, no probability lies below-left: $F = 0$. If $y_2 > 1$, the condition $Y_2\le y_2$ is automatic and $F = y_1^2$ (similarly $F = y_2^2$ if $y_1 > 1$). If both exceed 1, $F = 1$.
+
+**(c)** [Use the CDF.]{.step} $P(Y_1\le\frac12, Y_2\le\frac34) = F(\frac12, \frac34) = \frac14\cdot\frac9{16} = \frac9{64}$.
+
+::: {.src .hw}
+[WMS 5.10, 5.12 (uniform on a triangle: area ratios)]{.box-title}
+
+**5.10.** $f = k$ on the triangle $0\le y_1\le2$, $0\le y_2\le1$, $2y_2\le y_1$. (a) $k$. (b) $P(Y_1\ge3Y_2)$. **5.12.** $f = 2$ on $y_1, y_2\ge0$, $y_1 + y_2\le1$. (a) $P(Y_1\le\frac34, Y_2\le\frac34)$. (b) $P(Y_1\le\frac12, Y_2\le\frac12)$.
+:::
+
+**5.10.** [Step 1: sketch.]{.step} $2y_2\le y_1$ means $y_2\le\frac{y_1}2$: below the line from (0, 0) to (2, 1). With $0\le y_1\le2$ the support is the triangle (0, 0), (2, 0), (2, 1).
+
+[Step 2: find $k$.]{.step} A constant density times the area must be 1. Area $= \frac12(2)(1) = 1$, so $k = 1$.
+
+[Step 3: the event.]{.step} $Y_1\ge3Y_2$ means $y_2\le\frac{y_1}3$: below a flatter line, which reaches $(2, \frac23)$. The event is the triangle (0, 0), (2, 0), $(2, \frac23)$, of area $\frac12(2)(\frac23) = \frac23$.
+
+[Step 4: area ratio.]{.step} $P = \frac{\text{event area}}{\text{support area}} = \frac{2/3}{1} = \frac23$.
+
+**5.12.** [Step 1: sketch.]{.step} The support is the triangle (0, 0), (1, 0), (0, 1), of area $\frac12$; the density 2 makes the total $2\cdot\frac12 = 1$ ✓.
+
+(a) [Step 2: what the square cuts off.]{.step} $Y_1\le\frac34$ removes the small corner triangle where $y_1 > \frac34$ (legs $\frac14$, area $\frac1{32}$); $Y_2\le\frac34$ removes the matching corner where $y_2 > \frac34$. These two corners don't overlap.
+
+[Step 3: complement.]{.step} Each corner has probability $2\cdot\frac1{32} = \frac1{16}$, so $P = 1 - 2\cdot\frac1{16} = \frac78$.
+
+(b) [Step 2: check the square fits.]{.step} At the far corner $(\frac12, \frac12)$, $y_1 + y_2 = 1$, which is on the edge, so the whole square $[0, \frac12]^2$ lies inside the support. [Step 3: density × area.]{.step} $2\cdot\frac14 = \frac12$.
+
+::: {.src .hw}
+[WMS 5.16 ($f = y_1 + y_2$)]{.box-title}
+
+$f(y_1, y_2) = y_1 + y_2$ on $[0, 1]^2$. (a) $P(Y_1 < \frac12, Y_2 > \frac14)$. (b) $P(Y_1 + Y_2\le1)$.
+:::
+
+**(a)** [Step 1: sketch.]{.step} $Y_1 < \frac12$ and $Y_2 > \frac14$ is the rectangle $[0, \frac12]\times[\frac14, 1]$, inside the unit square, so all bounds are constants.
+
+[Step 2: inner integral over $y_2$.]{.step} $\int_{1/4}^1(y_1 + y_2)\,dy_2 = \frac34y_1 + \frac12\left(1 - \frac1{16}\right) = \frac34y_1 + \frac{15}{32}$.
+
+[Step 3: outer integral over $y_1$.]{.step} $\int_0^{1/2}\left(\frac34y_1 + \frac{15}{32}\right)dy_1 = \frac34\cdot\frac18 + \frac{15}{64} = \frac{6}{64} + \frac{15}{64} = \frac{21}{64}$.
+
+**(b)** $\frac13$: this is the triangle example worked step by step earlier in this section (rename $x, y$ as $y_1, y_2$).
+
+## 18. Marginal densities {#margpdf}
+
+### The idea
+
+Exactly like summing a table's column, but with an integral: to get $X$'s own density, **integrate $y$ out**.
+
+::: {.thm}
+[Procedure · Marginal PDF (WMS §5.3)]{.box-title}
+
+$$f_X(x) = \int f(x, y)\,dy,\qquad f_Y(y) = \int f(x, y)\,dx.$$
+
+1. On the sketch, fix $x$ and draw a **vertical line**: it enters the support at the bottom curve and leaves at the top curve. Those are the $y$-limits (they may depend on $x$).
+2. For $f_Y$, draw a **horizontal line** instead: the $x$-limits are the left and right curves, in terms of $y$.
+3. If the left/right (or bottom/top) curve changes as you slide the line, the marginal is **piecewise**.
+4. State the support of the marginal and verify it integrates to 1.
+:::
+
+**Basic example.** $f(x, y) = x + y$ on the unit square.
+
+[Step 1: vertical line.]{.step} Fix $x$. A vertical line through the square runs from $y = 0$ to $y = 1$, whatever $x$ is (the square has constant edges).
+
+[Step 2: integrate $y$ out.]{.step} Treat $x$ as a constant: $f_X(x) = \int_0^1(x + y)\,dy = \left[xy + \frac{y^2}{2}\right]_0^1 = x + \frac12$, for $0\le x\le1$.
+
+[Step 3: check.]{.step} $\int_0^1(x + \frac12)\,dx = \frac12 + \frac12 = 1$ ✓. By symmetry (swap the roles of $x$ and $y$), $f_Y(y) = y + \frac12$ on $[0, 1]$.
+
+::: {.src .final}
+[Problem 4 (b), (c)]{.box-title}
+
+Find the marginal PDFs $f(x)$ and $f(y)$ for $f(x, y) = \frac27xy$ ($0\le x\le2$, $x/2 < y < 2$) and verify each is valid.
+:::
+
+**(b)** [Step 1: vertical line at $x$.]{.step} On the sketch (Section 17), a vertical line at $x$ enters the support at the slanted edge $y = \frac x2$ and leaves at the top $y = 2$. Those are the $y$-limits.
+
+[Step 2: integrate $y$ out.]{.step} $x$ is a constant inside:
+$$f_X(x) = \int_{x/2}^2\frac27xy\,dy = \frac27x\left[\frac{y^2}{2}\right]_{x/2}^2 = \frac17x\left(4 - \frac{x^2}{4}\right) = \frac47x - \frac1{28}x^3,\quad0\le x\le2.$$
+
+[Step 3: check validity.]{.step} $\int_0^2\left(\frac47x - \frac1{28}x^3\right)dx = \frac27(4) - \frac{16}{112} = \frac{128 - 16}{112} = 1$ ✓. It is also ≥ 0 on $[0, 2]$ ✓.
+
+**(c)** [Step 1: horizontal line at height $y$.]{.step} It enters the support at $x = 0$ (the left wall). Where it leaves **depends on the height**: for $y\le1$ it hits the slanted edge first, at $x = 2y$; for $y > 1$ the slanted edge is beyond $x = 2$, so it hits the wall $x = 2$. Because the right edge changes at $y = 1$, the marginal has two pieces.
+
+[Step 2: piece 1, $0\le y\le1$.]{.step} $\int_0^{2y}\frac27xy\,dx = \frac27y\cdot\frac{(2y)^2}{2} = \frac47y^3$.
+
+[Step 3: piece 2, $1 < y\le2$.]{.step} $\int_0^2\frac27xy\,dx = \frac27y\cdot\frac{4}{2} = \frac47y$.
+$$f_Y(y) = \begin{cases}\frac47y^3, & 0\le y\le1\\[0.5ex] \frac47y, & 1 < y\le2\\[0.5ex] 0, & \text{elsewhere}\end{cases}$$
+
+[Step 4: check validity.]{.step} Integrate each piece over its own interval: $\int_0^1\frac47y^3dy + \int_1^2\frac47y\,dy = \frac17 + \frac{4}{7}\cdot\frac{4 - 1}{2} = \frac17 + \frac67 = 1$ ✓.
+
+::: {.src .final}
+[Problem 5 (a)]{.box-title}
+
+$f(x, y) = 2e^{-2x}$ for $x\ge0$, $x\le y\le x + 1$. Find the marginal PDF of $X$; name its distribution and parameters.
+:::
+
+```{r}
+#| label: fig-p5
+#| fig-cap: "Problem 5's support: the band between y = x and y = x + 1. A vertical line at x crosses it from y = x to y = x + 1."
+#| fig-width: 5
+#| fig-asp: 0.7
+#| out-width: "50%"
+ggplot() + annotate("polygon", x = c(0, 3, 3, 0), y = c(0, 3, 4, 1), fill = ink, alpha = .2, colour = ink) +
+  annotate("segment", x = 1.2, xend = 1.2, y = 1.2, yend = 2.2, colour = rust, linewidth = 1.2) +
+  annotate("text", x = c(2.6, 2.2), y = c(2.3, 3.6), label = c("y = x", "y = x + 1"), size = 3.6) +
+  coord_fixed(xlim = c(0, 3), ylim = c(0, 4)) + labs(x = "x", y = "y")
+```
+
+[Step 1: vertical line at $x$.]{.step} The support is the band between $y = x$ and $y = x + 1$. A vertical line at $x$ enters at $y = x$ and leaves at $y = x + 1$.
+
+[Step 2: integrate $y$ out.]{.step} The integrand $2e^{-2x}$ has **no $y$ in it**, so it is a constant for the inner integral, and integrating a constant gives constant × length:
+$$f_X(x) = \int_x^{x + 1}2e^{-2x}\,dy = 2e^{-2x}\big[(x + 1) - x\big] = 2e^{-2x},\quad x\ge0.$$
+
+[Step 3: name it.]{.step} Compare with the exponential $\frac1\beta e^{-x/\beta}$: $\frac1\beta = 2$ gives $\beta = \frac12$. So $X\sim$ **exponential with $\beta = \frac12$** (mean $\frac12$, variance $\frac14$).
+
+::: {.cheat}
+Marginal: integrate the **other** variable out; limits from a vertical (for $f_X$) or horizontal (for $f_Y$) line through the sketch; **split** where an edge changes (P4: $f_Y = \frac47y^3$ on [0,1], $\frac47y$ on (1,2]). Always state the support and check $\int = 1$.
+:::
+
+### More exam-style problems
+
+::: {.src .hw}
+[WMS 5.32 (a), (b) (marginals on a triangle)]{.box-title}
+
+$f(y_1, y_2) = 6y_1^2y_2$ for $0\le y_1\le y_2$, $y_1 + y_2\le2$. (a) Show $f_1$ is beta$(3, 2)$. (b) Find $f_2$.
+:::
+
+[Step 1: sketch.]{.step} $y_1\le y_2$ is above the diagonal; $y_1 + y_2\le2$ is below the line from (0, 2) to (2, 0); $y_1\ge0$ is right of the $y_2$-axis. These three meet in the triangle (0, 0), (0, 2), (1, 1).
+
+**(a)** [Step 2: vertical line at $y_1$.]{.step} It enters at the diagonal $y_2 = y_1$ and leaves at $y_2 = 2 - y_1$; $y_1$ itself runs from 0 to 1 (the right corner).
+
+[Step 3: integrate $y_2$ out.]{.step} $f_1(y_1) = \int_{y_1}^{2 - y_1}6y_1^2y_2\,dy_2 = 3y_1^2\left[(2 - y_1)^2 - y_1^2\right] = 3y_1^2(4 - 4y_1) = 12y_1^2(1 - y_1)$, for $0\le y_1\le1$.
+
+[Step 4: match beta.]{.step} Beta is $y^{\alpha - 1}(1 - y)^{\beta - 1}$: power 2 → $\alpha = 3$; power 1 → $\beta = 2$. Its constant is $\frac{\Gamma(5)}{\Gamma(3)\Gamma(2)} = \frac{24}{2\cdot1} = 12$ ✓, exactly the 12 we got.
+
+**(b)** [Step 1: horizontal line at $y_2$.]{.step} It enters at $y_1 = 0$. It leaves at whichever edge comes first: the diagonal ($y_1 = y_2$) when $y_2\le1$, or the line $y_1 = 2 - y_2$ when $y_2 > 1$. The edge changes at $y_2 = 1$, so two pieces.
+
+[Step 2: piece 1, $0\le y_2\le1$.]{.step} $\int_0^{y_2}6y_1^2y_2\,dy_1 = 2y_2\cdot y_2^3 = 2y_2^4$.
+
+[Step 3: piece 2, $1 < y_2\le2$.]{.step} $\int_0^{2 - y_2}6y_1^2y_2\,dy_1 = 2y_2(2 - y_2)^3$.
+
+[Step 4: check.]{.step} $\int_0^12y^4dy + \int_1^22y(2 - y)^3dy = \frac25 + \frac35 = 1$ ✓.
+
+## 19. Conditional densities {#condpdf}
+
+### The idea
+
+Fixing $X = x$ slices the surface along a vertical line; rescaling that slice so its area is 1 gives the **conditional density** of $Y$ given $X = x$.
+
+::: {.thm}
+[Formulas (WMS §5.3)]{.box-title}
+
+$$f(y\mid x) = \frac{f(x, y)}{f_X(x)},\qquad f(x\mid y) = \frac{f(x, y)}{f_Y(y)}.$$
+**State the support of $y$ for that $x$** (the vertical slice). Conditional probability for a fixed value: $P(Y\le b\mid X = x) = \int^bf(y\mid x)\,dy$. For a condition on an **interval** ("given $X > 1$"), use the ordinary rule $P(A\mid B) = \frac{P(A\cap B)}{P(B)}$ with double integrals.
+:::
+
+**Basic example.** $f(x, y) = x + y$ on the unit square.
+
+[Step 1: divide by the marginal.]{.step} From Section 18, $f_X(x) = x + \frac12$. So $f(y\mid x) = \frac{x + y}{x + \frac12}$ for $0\le y\le1$ (the vertical slice of the square).
+
+[Step 2: plug in the given value.]{.step} At $x = 0$: $f(y\mid0) = \frac{y}{1/2} = 2y$ on $[0, 1]$. (Check: $\int_0^12y\,dy = 1$ ✓.)
+
+[Step 3: integrate the conditional density.]{.step} $P(Y < \frac12\mid X = 0) = \int_0^{1/2}2y\,dy = \frac14$.
+
+::: {.src .final}
+[Problem 4 (d)]{.box-title}
+
+Find the conditional distribution of $Y$ given $X = x$, $f(y\mid x)$.
+:::
+
+[Step 1: write the ratio.]{.step} Joint over the marginal of the **given** variable ($X$), using $f_X$ from Section 18:
+$$f(y\mid x) = \frac{f(x, y)}{f_X(x)} = \frac{\frac27xy}{\frac47x - \frac1{28}x^3}.$$
+
+[Step 2: simplify.]{.step} Factor $\frac27x$ out of the bottom: $\frac47x - \frac1{28}x^3 = \frac27x\left(2 - \frac{x^2}{8}\right)$. The $\frac27x$ cancels:
+$$f(y\mid x) = \frac{y}{2 - \frac{x^2}8} = \frac{8y}{16 - x^2}.$$
+
+[Step 3: state the support.]{.step} For a fixed $x$ in $(0, 2)$, $y$ lives on the vertical slice: $\frac x2 < y\le2$. **An answer without this support loses points.**
+
+[Step 4: check.]{.step} $\int_{x/2}^2\frac{8y}{16 - x^2}\,dy = \frac{4(4 - x^2/4)}{16 - x^2} = \frac{16 - x^2}{16 - x^2} = 1$ ✓.
+
+::: {.src .final}
+[Problem 4 (h)]{.box-title}
+
+Find $P(Y < 1\mid X > 1)$.
+:::
+
+[Step 1: choose the tool.]{.step} The condition $X > 1$ is an **interval**, not a single value, so a conditional density doesn't apply. Use the ordinary rule $P(A\mid B) = \frac{P(A\cap B)}{P(B)}$ with $A = \{Y < 1\}$, $B = \{X > 1\}$.
+
+[Step 2: the numerator's region.]{.step} $x > 1$, $y < 1$, and inside the support ($y > \frac x2$): the small triangle with corners (1, ½), (2, 1), (1, 1) in panel (h) above. Its left edge is $x = 1$ and its right edge is the slanted line $x = 2y$; $y$ runs from $\frac12$ to 1. So take $y$ outside (constant bounds $\frac12$ to 1) and $x$ inside, from 1 to $2y$.
+
+[Step 3: the numerator's integral.]{.step} Inner: $\int_1^{2y}\frac27xy\,dx = \frac27y\cdot\frac{4y^2 - 1}{2} = \frac17(4y^2 - 1)y$. Outer:
+$$\int_{1/2}^1\frac17(4y^3 - y)\,dy = \frac17\left[y^4 - \frac{y^2}{2}\right]_{1/2}^1 = \frac17\left[\left(1 - \frac12\right) - \left(\frac1{16} - \frac18\right)\right] = \frac17\left(\frac12 + \frac1{16}\right) = \frac9{112}.$$
+
+[Step 4: the denominator.]{.step} $P(X > 1) = \frac{81}{112}$, already found in Problem 4 (g); no need to integrate again.
+
+[Step 5: divide.]{.step} $P(Y < 1\mid X > 1) = \dfrac{9/112}{81/112} = \dfrac19\approx0.111$. (The key's 0.1005 comes from its $P(X > 1) = 0.7998$ slip.)
+
+::: {.src .final}
+[Problem 5 (b)]{.box-title}
+
+For $f(x, y) = 2e^{-2x}$ ($x\ge0$, $x\le y\le x + 1$), find $f(y\mid x)$ and name the distribution.
+:::
+
+[Step 1: the ratio.]{.step} The marginal from (a) is $f_X(x) = 2e^{-2x}$, the same expression as the joint, so
+$$f(y\mid x) = \frac{2e^{-2x}}{2e^{-2x}} = 1.$$
+
+[Step 2: the support.]{.step} For a fixed $x$, $y$ runs over the slice $x\le y\le x + 1$.
+
+[Step 3: name it.]{.step} A constant density on an interval is uniform, and a height of 1 on an interval of length 1 has area 1 ✓. So $Y\mid X = x\sim$ **uniform$(x, x + 1)$**.
+
+::: {.cheat}
+$f(y|x) = f(x,y)/f_X(x)$ + **its support** (vertical slice). Given an *interval* ($X>1$): $P(A|B) = P(A\cap B)/P(B)$ with double integrals. Constant conditional density → uniform on the slice.
+:::
+
+### More exam-style problems
+
+::: {.src .hw}
+[WMS 5.32 (c), (d)]{.box-title}
+
+Same density. (c) $f(y_2\mid y_1)$. (d) $P(Y_2 < 1.1\mid Y_1 = 0.6)$.
+:::
+
+**(c)** [Divide by the marginal of the given variable.]{.step} From (a), $f_1(y_1) = 12y_1^2(1 - y_1)$:
+$$f(y_2\mid y_1) = \frac{6y_1^2y_2}{12y_1^2(1 - y_1)} = \frac{y_2}{2(1 - y_1)},\qquad y_1\le y_2\le2 - y_1.$$
+The support is the vertical slice of the triangle at $y_1$.
+
+**(d)** [Step 1: plug in $y_1 = 0.6$.]{.step} $f(y_2\mid0.6) = \frac{y_2}{2(0.4)} = \frac{y_2}{0.8}$, on the slice $0.6\le y_2\le1.4$.
+
+[Step 2: integrate up to 1.1.]{.step} The lower limit is the start of the slice, 0.6 (not 0, where the density is zero):
+$$\int_{0.6}^{1.1}\frac{y_2}{0.8}\,dy_2 = \frac{1.1^2 - 0.6^2}{1.6} = \frac{1.21 - 0.36}{1.6} = 0.531.$$
+
+::: {.src .hw}
+[WMS 5.34 (joint from a conditional)]{.box-title}
+
+$Y_1\sim$ uniform$(0, 1)$, and $f(y_2\mid y_1) = \frac1{y_1}$ for $0\le y_2\le y_1$. (a) Name the conditional distribution. (b) Joint density. (c) Marginal of $Y_2$.
+:::
+
+**(a)** [Read the conditional.]{.step} For a fixed $y_1$, the density $\frac1{y_1}$ is **constant** in $y_2$ on $[0, y_1]$: that's uniform$(0, y_1)$.
+
+**(b)** [Multiplication rule.]{.step} Joint = conditional × marginal: $f(y_1, y_2) = f(y_2\mid y_1)f_1(y_1) = \frac1{y_1}\cdot1 = \frac1{y_1}$. [Support.]{.step} Combine $0\le y_1\le1$ with $0\le y_2\le y_1$: the triangle $0\le y_2\le y_1\le1$.
+
+**(c)** [Step 1: horizontal line at $y_2$.]{.step} To get $Y_2$'s marginal, integrate $y_1$ out. For a fixed $y_2$, $y_1$ runs from $y_2$ (it must be at least $y_2$) to 1.
+
+[Step 2: integrate.]{.step} $f_2(y_2) = \int_{y_2}^1\frac1{y_1}\,dy_1 = \ln1 - \ln y_2 = -\ln y_2$, for $0 < y_2 < 1$. (Positive, since $\ln y_2 < 0$ there.) **Joint = conditional × marginal** works backwards too.
+
+## 20. Independent random variables {#indep}
+
+### The idea
+
+$X$ and $Y$ are **independent** when knowing one tells you nothing about the other: the joint distribution is the product of the marginals. To **justify** "dependent", one counterexample is enough; to justify "independent", you need it for **every** pair (or the factorization rule below).
+
+::: {.thm}
+[Tests for independence (WMS §5.4)]{.box-title}
+
+- **Discrete:** independent ⇔ $p(x, y) = p_X(x)\,p_Y(y)$ for **all** pairs. Any table cell that's 0 while both its margins are positive → dependent.
+- **Continuous:** independent ⇔ $f(x, y) = f_X(x)f_Y(y)$ everywhere.
+- **Factorization shortcut (WMS Theorem 5.5):** independent ⇔ (1) $f(x, y) = g(x)h(y)$ (a function of $x$ alone times a function of $y$ alone), **and** (2) the support is a **rectangle** (constant bounds: $a < x < b$, $c < y < d$). A support like $x < 2y$ or $x\le y\le x + 1$ makes them **dependent**, whatever the formula looks like.
+:::
+
+**Basic example** (table from Section 15).
+
+[Step 1: pick one cell.]{.step} $p(0, 0) = 0.2$.
+
+[Step 2: multiply its margins.]{.step} $p_X(0)p_Y(0) = 0.3(0.5) = 0.15$.
+
+[Step 3: compare.]{.step} $0.2\ne0.15$, so **dependent**. One failing cell is enough.
+
+For $f = x + y$ on the square: the support is a rectangle, but $x + y$ is a **sum**, and a sum can't be written as $g(x)h(y)$, so the variables are **dependent**. (Check: $f_X f_Y = (x + \frac12)(y + \frac12)\ne x + y$.)
+
+::: {.src .final}
+[Problem 1 (h)]{.box-title}
+
+Are $X$ (aspirin) and $Y$ (ibuprofen) independent? Justify.
+:::
+
+[Step 1: pick a cell.]{.step} $p(0, 0) = \frac16\approx0.167$.
+
+[Step 2: multiply its margins.]{.step} From Section 16: $p_X(0)p_Y(0) = \frac{15}{36}\cdot\frac{21}{36} = \frac{315}{1296}\approx0.243$.
+
+[Step 3: compare.]{.step} Not equal → **dependent**.
+
+A faster cell: $p(2, 1) = 0$, while $p_X(2)p_Y(1) = \frac1{12}\cdot\frac{14}{36} > 0$. With only two caplets drawn, two aspirin leave no room for an ibuprofen, so knowing $X$ changes what $Y$ can be.
+
+::: {.src .final}
+[Problem 2 (c)]{.box-title}
+
+$f(x, y) = \frac18xe^{-(x + y)/2}$ for $x > 0$, $y > 0$. Are $X$ and $Y$ independent?
+:::
+
+[Step 1: try to factor the formula.]{.step} $e^{-(x + y)/2} = e^{-x/2}e^{-y/2}$, so
+$$f(x, y) = \underbrace{\tfrac18xe^{-x/2}}_{g(x)}\cdot\underbrace{e^{-y/2}}_{h(y)}.$$
+
+[Step 2: check the support.]{.step} $0 < x < \infty$ and $0 < y < \infty$: constant bounds, a (infinite) rectangle.
+
+[Step 3: conclude.]{.step} Both conditions hold → **independent**. (In fact $X\sim$ gamma$(2, 2)$ and $Y\sim$ exponential$(2)$: $\frac14xe^{-x/2}\cdot\frac12e^{-y/2}$.)
+
+::: {.src .final}
+[Problem 4 (k)]{.box-title}
+
+Are $X$ and $Y$ independent for $f(x, y) = \frac27xy$ on $0\le x\le2$, $x < 2y$, $y < 2$?
+:::
+
+[Step 1: check the support.]{.step} $y$'s lower limit is $\frac x2$, which **depends on $x$**: the support is not a rectangle. By the factorization theorem, that alone makes $X$ and $Y$ **dependent**, even though the formula $\frac27xy$ factors.
+
+[Step 2: confirm with the marginals.]{.step} For $0 < y\le1$: $f_X(x)f_Y(y) = \left(\frac47x - \frac1{28}x^3\right)\frac47y^3$, which is not $\frac27xy$. → **Dependent.**
+
+Why the support matters: at $x = 2$, $y$ must exceed 1, but at $x = 0$ any $y$ in $(0, 2)$ is possible. Knowing $X$ changes the possible values of $Y$.
+
+::: {.cheat}
+Independent ⇔ joint = product of marginals (check one cell / one point to show **dependent**). Continuous shortcut: $f = g(x)h(y)$ **and** rectangular support. Non-constant bounds ⇒ dependent.
+:::
+
+## 21. Expected values of functions of two variables {#ef}
+
+### The idea
+
+To average any function $g(X, Y)$, weight each pair by its probability:
+$$E[g(X, Y)] = \sum_x\sum_yg(x, y)\,p(x, y)\quad\text{or}\quad\iint g(x, y)f(x, y)\,dx\,dy.$$
+
+::: {.thm}
+[Rules (WMS §5.5–5.6)]{.box-title}
+
+- $E[X]$ can come from the **marginal** ($\sum x\,p_X(x)$, $\int x f_X(x)\,dx$) or from the joint ($\iint xf(x, y)$): same answer.
+- **Linearity (always):** $E[aX + bY + c] = aE[X] + bE[Y] + c$. So $E[X + Y] = E[X] + E[Y]$, even for dependent variables.
+- **Independent only:** $E[XY] = E[X]E[Y]$ (more generally $E[g(X)h(Y)] = E[g(X)]E[h(Y)]$).
+:::
+
+**Basic example** (table from Section 15).
+
+[Step 1: means from the margins.]{.step} $E[X] = 0(0.3) + 1(0.7) = 0.7$; $E[Y] = 0(0.5) + 1(0.5) = 0.5$.
+
+[Step 2: linearity.]{.step} $E[X + Y] = 0.7 + 0.5 = 1.2$. No double sum needed.
+
+[Step 3: $E[XY]$ needs the joint.]{.step} Multiply $xy$ by each cell. Any cell with $x = 0$ or $y = 0$ contributes 0, so only $(1, 1)$ counts: $E[XY] = 1\cdot1\cdot0.4 = 0.4$.
+
+::: {.src .final}
+[Problem 1 (f), (g)]{.box-title}
+
+(f) Find the expected number of ibuprofen selected. (g) Find $E[X + Y]$.
+:::
+
+**(f)** [Step 1: use the margin.]{.step} $E[Y]$ only involves $Y$, so use its marginal from Section 16: $p_Y(0) = \frac{21}{36}$, $p_Y(1) = \frac{14}{36}$, $p_Y(2) = \frac1{36}$.
+
+[Step 2: weighted sum.]{.step} $E[Y] = 0\cdot\frac{21}{36} + 1\cdot\frac{14}{36} + 2\cdot\frac1{36} = \frac{16}{36} = \frac49\approx0.444$. (The joint double sum gives the same, as the key shows.)
+
+**(g)** [Step 1: $E[X]$ from its margin.]{.step} $E[X] = 0\cdot\frac{15}{36} + 1\cdot\frac12 + 2\cdot\frac1{12} = \frac12 + \frac16 = \frac23$.
+
+[Step 2: linearity.]{.step} $E[X + Y] = E[X] + E[Y] = \frac23 + \frac49 = \frac{10}9\approx1.111$. Linearity works even though $X$ and $Y$ are dependent.
+
+[Step 3: check with the double sum.]{.step} Weight $x + y$ by each cell: $(0 + 1)\frac29 + (0 + 2)\frac1{36} + (1 + 0)\frac13 + (1 + 1)\frac16 + (2 + 0)\frac1{12} = \frac{8 + 2 + 12 + 12 + 6}{36} = \frac{40}{36}$ ✓. (The key's 0.94 counts the (1, 1) cell as $\frac16$ instead of $2\cdot\frac16$.)
+
+::: {.src .final}
+[Problem 4 (i)]{.box-title}
+
+For $f(x, y) = \frac27xy$ on the Problem 4 region, find $E[X]$, $E[Y]$, $E[XY]$ and $E[X^2/Y]$.
+:::
+
+[Step 1: $E[X]$ from the marginal.]{.step} $E[X]$ involves only $X$, so use $f_X$ from Section 18 (one single integral instead of a double one):
+$$\begin{aligned}E[X] &= \int_0^2x\left(\frac47x - \frac1{28}x^3\right)dx = \left[\frac4{21}x^3 - \frac1{140}x^5\right]_0^2\\ &= \frac{32}{21} - \frac{32}{140} = \frac{136}{105}\approx1.295.\end{aligned}$$
+
+[Step 2: $E[Y]$ from the marginal.]{.step} $f_Y$ has two pieces, so split the integral at 1:
+$$E[Y] = \int_0^1y\cdot\frac47y^3dy + \int_1^2y\cdot\frac47y\,dy = \frac4{35} + \frac4{21}(8 - 1) = \frac4{35} + \frac43 = \frac{152}{105}\approx1.448.$$
+
+[Step 3: $E[XY]$ from the joint.]{.step} $XY$ involves both variables, so we need the double integral, with the support's bounds ($x$ from 0 to 2, $y$ from $\frac x2$ to 2). Inner: $\int_{x/2}^2\frac27x^2y^2\,dy = \frac2{21}x^2\left(8 - \frac{x^3}{8}\right)$. Outer:
+$$E[XY] = \frac2{21}\int_0^2\left(8x^2 - \frac{x^5}{8}\right)dx = \frac2{21}\left[\frac83x^3 - \frac{x^6}{48}\right]_0^2 = \frac2{21}\left(\frac{64}3 - \frac43\right) = \frac{40}{21}\approx1.905.$$
+
+[Step 4: $E[X^2/Y]$ from the joint.]{.step} Same bounds. The $y$ in the denominator cancels the $y$ in the density: $\frac{x^2}{y}\cdot\frac27xy = \frac27x^3$. Inner: $\int_{x/2}^2\frac27x^3\,dy = \frac27x^3\left(2 - \frac x2\right)$. Outer:
+$$E\!\left[\frac{X^2}Y\right] = \frac27\int_0^2\left(2x^3 - \frac{x^4}{2}\right)dx = \frac27\left[\frac{x^4}2 - \frac{x^5}{10}\right]_0^2 = \frac27(8 - 3.2) = \frac{48}{35}\approx1.371.$$
+(The key's $E[XY] = 1.9127$ has an arithmetic slip in the last line: $\frac{16}{63}\cdot8 - \frac{2\cdot64}{1008} = 2.0317 - 0.1270 = 1.9048$.)
+
+::: {.cheat}
+$E[g(X,Y)] = \sum\sum g\,p$ or $\iint g\,f$ (support bounds). $E[X+Y] = E[X] + E[Y]$ always; $E[XY] = E[X]E[Y]$ only if independent. Get $E[X]$ from the marginal.
+:::
+
+## 22. Covariance and correlation {#cov}
+
+### The idea
+
+**Covariance** measures whether $X$ and $Y$ tend to be large together (positive), move oppositely (negative) or neither (near 0). **Correlation** rescales it to $[-1, 1]$ so the units disappear.
+
+::: {.thm}
+[Formulas (WMS §5.7)]{.box-title}
+
+$$\operatorname{Cov}(X, Y) = E[XY] - E[X]E[Y],\qquad\rho = \operatorname{Cor}(X, Y) = \frac{\operatorname{Cov}(X, Y)}{\sigma_X\sigma_Y},\quad-1\le\rho\le1.$$
+
+- Independent ⇒ $\operatorname{Cov} = 0$. The converse is **false**: zero covariance doesn't prove independence.
+- $V(aX + bY) = a^2V(X) + b^2V(Y) + 2ab\operatorname{Cov}(X, Y)$; $\operatorname{Cov}(X, X) = V(X)$.
+- For $\rho$ you need both variances: $V(X) = E[X^2] - (E[X])^2$, same for $Y$.
+:::
+
+**Basic example** (table from Section 15).
+
+[Step 1: the pieces.]{.step} From Section 21: $E[X] = 0.7$, $E[Y] = 0.5$, $E[XY] = 0.4$.
+
+[Step 2: covariance.]{.step} $\operatorname{Cov} = 0.4 - 0.7(0.5) = 0.05$, slightly positive.
+
+[Step 3: variances.]{.step} $X$ and $Y$ only take 0 and 1, so $X^2 = X$ and $E[X^2] = E[X]$: $V(X) = 0.7 - 0.49 = 0.21$; $V(Y) = 0.5 - 0.25 = 0.25$.
+
+[Step 4: correlation.]{.step} $\rho = \frac{0.05}{\sqrt{0.21}\sqrt{0.25}} = \frac{0.05}{0.229} = 0.218$.
+
+**Advanced example** ($f = x + y$ on the unit square).
+
+[Step 1: means.]{.step} From $f_X(x) = x + \frac12$: $E[X] = \int_0^1x(x + \frac12)\,dx = \frac13 + \frac14 = \frac7{12}$; by symmetry $E[Y] = \frac7{12}$.
+
+[Step 2: $E[XY]$.]{.step} $\int_0^1\int_0^1xy(x + y)\,dy\,dx = \int_0^1\int_0^1(x^2y + xy^2)\,dy\,dx = \frac13\cdot\frac12 + \frac12\cdot\frac13 = \frac16 + \frac16 = \frac13$.
+
+[Step 3: covariance.]{.step} $\frac13 - \left(\frac7{12}\right)^2 = \frac{48}{144} - \frac{49}{144} = -\frac1{144}$.
+
+[Step 4: correlation.]{.step} $E[X^2] = \int_0^1x^2(x + \frac12)\,dx = \frac14 + \frac16 = \frac5{12}$, so $V(X) = \frac{60}{144} - \frac{49}{144} = \frac{11}{144}$; $V(Y)$ is the same. $\rho = \frac{-1/144}{\sqrt{11/144}\sqrt{11/144}} = \frac{-1/144}{11/144} = -\frac1{11}$.
+
+::: {.src .final}
+[Problem 1 (i)]{.box-title}
+
+Find the covariance of $X$ (aspirin) and $Y$ (ibuprofen).
+:::
+
+[Step 1: $E[XY]$.]{.step} Weight $xy$ by each cell. Every cell with $x = 0$ or $y = 0$ contributes 0, and the cells (1, 2), (2, 1), (2, 2) have probability 0, so only (1, 1) counts: $E[XY] = 1\cdot1\cdot\frac16 = \frac16$.
+
+[Step 2: the means.]{.step} From Section 21: $E[X] = \frac23$, $E[Y] = \frac49$.
+
+[Step 3: covariance.]{.step}
+$$\operatorname{Cov}(X, Y) = \frac16 - \frac23\cdot\frac49 = \frac9{54} - \frac{16}{54} = -\frac7{54}\approx-0.130.$$
+
+[Step 4: interpret.]{.step} Negative, as it should be: with only two caplets drawn, more aspirin means less room for ibuprofen. (The key writes $E[X] = \frac12 + \frac2{12} = \frac34$; that sum is $\frac{8}{12} = \frac23$, so its $-\frac16$ should be $-\frac7{54}$.)
+
+::: {.src .final}
+[Problem 4 (j)]{.box-title}
+
+Find $\operatorname{Cov}(X, Y)$ and $\operatorname{Cor}(X, Y)$ for Problem 4.
+:::
+
+[Step 1: covariance.]{.step} Reuse Section 21's three expectations: $\operatorname{Cov} = E[XY] - E[X]E[Y] = \frac{40}{21} - \frac{136}{105}\cdot\frac{152}{105} = 1.9048 - 1.8750 = 0.0298$.
+
+[Step 2: second moments.]{.step} Correlation needs both SDs, so we need $E[X^2]$ and $E[Y^2]$; use the marginals again:
+$$E[X^2] = \int_0^2x^2\left(\frac47x - \frac1{28}x^3\right)dx = \frac{16}7 - \frac{64}{168} = \frac{40}{21}\approx1.905,$$
+$$E[Y^2] = \int_0^1\frac47y^5dy + \int_1^2\frac47y^3dy = \frac2{21} + \frac{15}7 = \frac{47}{21}\approx2.238.$$
+
+[Step 3: variances.]{.step} $V(X) = 1.9048 - 1.2952^2 = 0.2271$; $V(Y) = 2.2381 - 1.4476^2 = 0.1425$.
+
+[Step 4: correlation.]{.step} $\rho = \dfrac{0.0298}{\sqrt{0.2271}\sqrt{0.1425}} = \dfrac{0.0298}{0.1799}\approx0.165$: a weak positive relationship. (Key: 0.03754 and 0.2093, both from its $E[XY]$ slip.)
+
+::: {.cheat}
+$\operatorname{Cov} = E[XY] - E[X]E[Y]$ · $\rho = \operatorname{Cov}/(\sigma_X\sigma_Y)$ · indep ⇒ Cov 0 (not ⇐) · $V(aX+bY) = a^2V_X + b^2V_Y + 2ab\operatorname{Cov}$.
+:::
+
+## Wrapping up {#wrap}
+
+The last three sections collect the calculus moves, your personal error list and a plan for the cheat sheet.
+
+## 23. The integration toolkit for Chapter 5 {#toolkit}
+
+Most lost points on joint densities are calculus, not probability. Five moves cover every practice problem.
+
+| Move | Example |
+|:---|:---|
+| **Inner integral: the outer variable is a constant.** | $\int_{x/2}^2\frac27xy\,dy = \frac27x\left[\frac{y^2}2\right]_{x/2}^2 = \frac17x\left(4 - \frac{x^2}4\right)$ |
+| **Plug curve limits in, then simplify before the outer integral.** | $\left(2 - \frac x2\right)^2 - \frac{x^2}4 = 4 - 2x$ |
+| **Split exponentials** so each factor holds one variable. | $e^{-(x + y)/2} = e^{-x/2}e^{-y/2}$ |
+| **Exponential integrals.** | $\int_c^\infty e^{-y/2}dy = 2e^{-c/2}$; $\int_0^\infty xe^{-x/2}dx = 1!\cdot2^2 = 4$ (gamma integral: $\int_0^\infty x^ne^{-x/\beta}dx = n!\,\beta^{n + 1}$) |
+| **Switch the order** if the region's left/right edges are simpler than its top/bottom (or vice versa). | Problem 4(c): horizontal slices need a split at $y = 1$; Problem 4(h): outer $y$, inner $x$ from 1 to $2y$ |
+
+**Which order?** Pick the order that gives the **fewest pieces**. If a vertical line always enters and leaves the region through the same two curves, integrate $dy$ inside. If a horizontal line does, integrate $dx$ inside.
+
+::: {.cheat}
+Gamma integral $\int_0^\infty x^ne^{-x/\beta}dx = n!\beta^{n+1}$. Inner integral: treat the outer variable as a constant. Fewest pieces decides $dy\,dx$ vs $dx\,dy$.
+:::
+
+## 24. Exam-day checklist {#checklist}
+
+::: {.keyidea}
+[Do these every time]{.box-title}
+
+1. **Write "Want: …"** in symbols before computing ($P(S\cap\bar R)$, $P(Y < 1\mid X > 1)$).
+2. **Name every parameter** when identifying a distribution (NB needs $r$ **and** $p$).
+3. **CDFs have three kinds of pieces:** 0 on the left, the integral in the middle (accumulating), 1 on the right.
+4. **For joint densities, sketch the support first**, shade the event, then write bounds (outer constant, inner curves).
+5. **Marginals and conditionals:** state the support and check $\int = 1$ (or $\sum = 1$).
+6. **Independence:** justify with numbers (one cell for "dependent") or with factorization + rectangular support.
+7. **Re-check every antiderivative by differentiating it** (Exam 2 #5 lost points to $\int y^3 = y^5/5$).
+8. **Use linear rules instead of re-deriving:** $E[aY + b] = aE[Y] + b$, $SD(aY + b) = |a|SD(Y)$.
+:::
+
+::: {.callout-warning}
+## Your own slips from the quizzes and Exam 2 (each is a free point next time)
+
+| Where | What happened | Fix |
+|:---|:---|:---|
+| Quiz 1 #1 | unsure about relative frequency | **True**: stable in the long run |
+| Quiz 1 #3b | said "yes" although 45 + 15 + 25 = 85% | probabilities must sum to 1 → **can't assign** |
+| Quiz 2 #1 | $\frac{22!}{3!3!}$ | distinct songs → $P^{22}_3 = 22\cdot21\cdot20$ |
+| Quiz 2 #3 | $\binom{13}5/\binom{52}5$ | × 4 for choosing the suit |
+| Quiz 3 #3 | solved for the rejection branch | $P(S)P(\bar R\mid S) = 0.55(0.8)$ |
+| Quiz 9 #2 | stopped at the formula | $k = 9/3 = 3$ → $\ge\frac89$ |
+| Quiz 9 #3a | "0 elsewhere" in a CDF | right piece is **1** |
+| Exam 2 #1b | NB without $r$ | NB$(r = 5, p = 0.42)$ |
+| Exam 2 #4c | budget mean 1050 | $500(0) + 50 = 50$ |
+| Exam 2 #5 | $\int\frac{y^3}4 = \frac{y^5}{20}$ | $\frac{y^4}{16}$ → $V = \frac{11}{36}$ |
+| Exam 2 #6b–c | missing $y < 0$ piece; PDF slope | four CDF pieces; PDF rises to 1 at $y = 1$ |
+:::
+
+## 25. A one-page cheat-sheet plan {#cheatplan}
+
+Your sheet is **one side, handwritten**. The distribution table and normal table are provided, so the page should hold the procedures and traps from the ✎ boxes. A layout that fits in small handwriting:
+
+::: {.thm}
+[Suggested layout (top to bottom, two columns)]{.box-title}
+
+**Left column: Chapters 2–4**
+
+1. **Counting** (3 lines): $P^n_r = \frac{n!}{(n-r)!}$ (order), $\binom nr$ (no order), $\frac{n!}{n_1!\cdots n_k!}$ (groups); multiply separate choices; flush $= 4\binom{13}5/\binom{52}5$.
+2. **Probability laws** (4 lines): $P(A|B) = \frac{P(A\cap B)}{P(B)}$; $P(A\cap B) = P(B)P(A|B)$; $P(A\cup B) = P(A) + P(B) - P(A\cap B)$; independence $P(A\cap B) = P(A)P(B)$; De Morgan; "at least one" $= 1 - P(\text{none})$; Bayes with a tiny tree.
+3. **Expectation** (3 lines): $V = E[Y^2] - \mu^2$; $E[aY+b] = aE[Y]+b$; $V(aY+b) = a^2V$.
+4. **MGF** (2 lines): $m'(0) = \mu$, $m''(0) = E[Y^2]$; term $ce^{at}$ ⇒ $P(Y = a) = c$.
+5. **Tchebysheff** (1 line): $k$ = half-width ÷ σ; $\ge1 - 1/k^2$.
+6. **PDF/CDF** (3 lines): valid = $f\ge0$, $\int f = 1$; CDF pieces 0 | ∫ | 1 (accumulate across pieces); $f = F'$; discrete $P(Y\ge a) = 1 - F(a-1)$.
+7. **Identification cues** (4 lines): fixed $n$ → Bin; first success → Geo; $r$th → NB$(r,p)$; w/o replacement → Hyper; rate → Pois (rescale λ); const → Unif (length ratio); $y^{\alpha-1}e^{-y/\beta}$ → Gamma; $y^{\alpha-1}(1-y)^{\beta-1}$ → Beta; $\Gamma(n) = (n-1)!$, $\Gamma(\frac12) = \sqrt\pi$.
+
+**Right column: Chapter 5** (the bulk of the exam)
+
+8. **Bounds recipe** with a small sketch of Problem 4's region: draw support → shade event → outer constant → inner curves → split if an edge changes. Joint uniform → area ratio.
+9. **Marginals:** $f_X = \int f\,dy$ (vertical line), $f_Y = \int f\,dx$ (horizontal line); discrete = row/column sums.
+10. **Conditionals:** $f(y|x) = f(x,y)/f_X(x)$ + slice support; interval condition → $P(A\cap B)/P(B)$.
+11. **Independence:** product of marginals; factorization **and** rectangle; one bad cell ⇒ dependent.
+12. **Expectations:** $E[g] = \iint g f$; $E[X+Y] = E[X] + E[Y]$; $E[XY] = E[X]E[Y]$ if independent.
+13. **Covariance:** $\operatorname{Cov} = E[XY] - E[X]E[Y]$; $\rho = \operatorname{Cov}/(\sigma_X\sigma_Y)$; $V(aX+bY) = a^2V_X + b^2V_Y + 2ab\operatorname{Cov}$.
+14. **Traps box:** the eleven slips in the table above, one short line each.
+:::
+
+Writing the sheet is itself the best review: copy each ✎ box in your own words, and redo the gold final-practice boxes once without looking.

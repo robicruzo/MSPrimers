@@ -1,0 +1,312 @@
+# Measures of Spread & Boxplots
+
+```{r}
+#| include: false
+source("_common.R")
+```
+
+::: {.exam}
+[On Exam 1 · from the exam guide]{.box-title}
+
+- Calculate the **range, interquartile range, variance, and standard deviation** by hand. → [Four measures of spread](#four-measures-of-spread)
+- Determine which points are **outliers by the 1.5 IQR rule**. → [Five-number summary and outliers](#the-five-number-summary-and-outliers)
+- **Construct a boxplot by hand.** → [Boxplots](#boxplots)
+
+Practice Exam 1 question on this page: Short answer 2 (rabbit litters). → [jump](#from-practice-exam-1)
+:::
+
+Two data sets can share the same center and look nothing alike. The three normal curves below all have mean 10, but their standard deviations are 1, 2, and 3. To describe a distribution fully we need **shape, center, and spread**.
+
+```{r}
+#| label: f-samemean
+#| fig-cap: "Same center, different spread."
+#| fig-asp: 0.4
+xs <- seq(0, 20, length.out = 500)
+d <- do.call(rbind, lapply(1:3, function(s) data.frame(x = xs, f = dnorm(xs, 10, s), sd = paste("SD =", s))))
+ggplot(d, aes(x, f, colour = sd)) + geom_line(linewidth = 0.9) +
+  scale_colour_manual(values = c(ink, rust, sage)) + labs(x = "y", y = NULL, colour = NULL) +
+  theme(axis.text.y = element_blank())
+```
+
+## Four measures of spread
+
+::: {.defn}
+[Definitions · Measures of spread (variability)]{.box-title}
+
+- **Range:** $R = y_{\max} - y_{\min}$.
+- **Quartiles:** $Q_1$ = 25th percentile, $Q_2$ = 50th percentile = median, $Q_3$ = 75th percentile. They split the ordered data into four equal parts.
+- **Interquartile range:** $\text{IQR} = Q_3 - Q_1$, the spread of the middle 50% of the data.
+- **Sample variance:** the sum of squared deviations from the mean, (almost) averaged:
+$$s^2 = \frac{\sum_{i=1}^{n}(y_i - \bar y)^2}{n - 1}.$$
+- **Sample standard deviation:** $s = \sqrt{s^2}$, in the same units as the data.
+:::
+
+How the measures compare:
+
+- The **range** is simple, but a single extreme value can inflate it drastically.
+- The **IQR** ignores the top and bottom quarters, so it is **resistant** to outliers. It pairs naturally with the median.
+- The **variance and standard deviation** use every data point. They are the most commonly reported measures of spread, but they are sensitive to outliers and skew, so they pair naturally with the mean for roughly symmetric data.
+
+::: {.callout-note collapse="true"}
+## Why divide by $n-1$ and not $n$?
+The deviations $y_i - \bar y$ always sum to zero, so once you know $n-1$ of them, the last one is determined: only $n-1$ deviations are "free" (we say $n-1$ **degrees of freedom**). Measuring deviations from $\bar y$ instead of the unknown $\mu$ also makes them slightly too small on average, and dividing by $n-1$ exactly corrects that, so that $s^2$ is an unbiased estimate of $\sigma^2$.
+:::
+
+Some properties of $s$: it is never negative, and **$s = 0$ only when every value is identical**, since a single nonzero deviation makes the sum of squares positive. Notation follows the usual pattern:
+
+| | Population (parameter) | Sample (statistic) |
+|:---|:---:|:---:|
+| variance | $\sigma^2$ ("sigma squared") | $s^2$ |
+| standard deviation | $\sigma$ | $s$ |
+
+::: {.example}
+[Example 1 · Slides: copperhead snakes, continued]{.box-title}
+
+For the lengths 9, 9, 6, 20, 15, 12, 14, 40 (inches), find the range, IQR, variance, and standard deviation.
+
+[Solution]{.solution-label}
+
+**Range:** $R = 40 - 6 = 34$ inches.
+
+**IQR.** Ordered: 6, 9, 9, 12 | 14, 15, 20, 40.
+
+[Step 1.]{.step} Split the ordered data into lower and upper halves.
+
+[Step 2.]{.step} $Q_1$ = median of the lower half = $(9 + 9)/2 = 9$; $Q_3$ = median of the upper half = $(15 + 20)/2 = 17.5$.
+
+[Step 3.]{.step} $\text{IQR} = 17.5 - 9 = 8.5$ inches.
+
+**Variance and SD.** With $\bar y = 15.625$:
+
+| $y_i$ | $y_i - \bar y$ | $(y_i - \bar y)^2$ |
+|---:|---:|---:|
+| 6 | −9.625 | 92.64 |
+| 9 | −6.625 | 43.89 |
+| 9 | −6.625 | 43.89 |
+| 12 | −3.625 | 13.14 |
+| 14 | −1.625 | 2.64 |
+| 15 | −0.625 | 0.39 |
+| 20 | 4.375 | 19.14 |
+| 40 | 24.375 | 594.14 |
+| | sum = 0 | **809.875** |
+
+$$s^2 = \frac{809.875}{8 - 1} = 115.7\ \text{in}^2,\qquad s = \sqrt{115.7} = 10.8\ \text{inches}.$$
+
+Notice that the single 40-inch snake contributes 594 of the 810 total. That is exactly why $s$ is sensitive to outliers.
+:::
+
+```{r}
+#| echo: true
+diff(range(snakes <- c(9, 9, 6, 20, 15, 12, 14, 40)))   # range: max - min
+IQR(snakes, type = 2)
+var(snakes); sd(snakes)
+```
+
+::: {.callout-warning}
+## `range()` in R doesn't return the range
+`range(x)` returns the minimum and maximum as a pair. Use `diff(range(x))` or `max(x) - min(x)` for the statistical range.
+:::
+
+## The five-number summary and outliers
+
+::: {.defn}
+[Definition · Five-number summary]{.box-title}
+
+The **five-number summary** is (minimum, $Q_1$, median, $Q_3$, maximum). In R, `summary(x)` gives these plus the mean; `quantile(x, type = 2)` gives just the five numbers.
+:::
+
+::: {.thm}
+[Rule · The 1.5 × IQR outlier rule]{.box-title}
+
+Compute the **fences**
+$$\text{lower fence} = Q_1 - 1.5\,\text{IQR},\qquad \text{upper fence} = Q_3 + 1.5\,\text{IQR}.$$
+Any observation below the lower fence or above the upper fence is flagged as an **outlier**. Observations more than $3\,\text{IQR}$ beyond the quartiles are sometimes called **extreme outliers**.
+:::
+
+For the snakes: $9 - 1.5(8.5) = -3.75$ and $17.5 + 1.5(8.5) = 30.25$. The 40-inch snake is an outlier.
+
+## Boxplots
+
+A **boxplot** (box-and-whisker plot) draws the five-number summary, with outliers shown individually.
+
+::: {.defn}
+[Construction · Drawing a boxplot by hand]{.box-title}
+
+1. Draw an axis spanning the data. Draw a **box** from $Q_1$ to $Q_3$, with a line inside at the **median**.
+2. Compute the **fences** $Q_1 - 1.5\,\text{IQR}$ and $Q_3 + 1.5\,\text{IQR}$. They help with construction but are **not drawn** in the final plot.
+3. Draw **whiskers** from the box out to the most extreme data values that are still *inside* the fences.
+4. Plot each value beyond a fence as an individual point (an outlier), often with a different symbol for extreme outliers.
+:::
+
+```{r}
+#| label: f-boxanat
+#| fig-cap: "Anatomy of a boxplot, using the snake data. The fences (dotted) guide construction but are not part of the final plot."
+#| fig-asp: 0.38
+q <- quantile(snakes, type = 2); iqr <- q[4] - q[2]
+ggplot() +
+  geom_boxplot(aes(x = snakes, y = 0), width = 0.4, fill = "#dfe8f2", colour = ink, outlier.colour = rust, outlier.size = 3, coef = 1.5) +
+  geom_vline(xintercept = c(q[2] - 1.5 * iqr, q[4] + 1.5 * iqr), linetype = 3, colour = "grey40") +
+  annotate("text", x = c(6, 9, 13, 17.5, 20, 40), y = 0.36,
+           label = c("lower\nwhisker\n(6)", "Q1 = 9", "median\n= 13", "Q3 = 17.5", "upper\nwhisker\n(20)", "outlier\n(40)"),
+           family = "serif", size = 3.4, lineheight = 0.9, vjust = 0) +
+  annotate("text", x = c(q[2] - 1.5 * iqr, q[4] + 1.5 * iqr), y = -0.42,
+           label = c("lower fence\n-3.75", "upper fence\n30.25"), family = "serif", size = 3.2, colour = "grey30") +
+  scale_y_continuous(limits = c(-0.55, 0.62)) + labs(x = "snake length (in)", y = NULL) +
+  theme(axis.text.y = element_blank(), panel.grid.major.y = element_blank())
+```
+
+::: {.example}
+[Example 2 · HW 1 #8(b): boxplot of blood-donor counts, by hand]{.box-title}
+
+Construct a boxplot of the 20 volunteer counts from the [histograms page](03-02-quantitative-graphs.qmd).
+
+[Solution]{.solution-label}
+
+[Step 1.]{.step} **Order:** 222 240 248 248 250 | 251 260 270 274 295 | 301 315 320 325 330 | 332 333 334 334 356.
+
+[Step 2.]{.step} **Quartiles.** $n = 20$, so each half has 10 values.
+
+- $Q_2 = (295 + 301)/2 = 298$ (the 10th and 11th values).
+- $Q_1$ = median of the lower 10 = $(250 + 251)/2 = 250.5$.
+- $Q_3$ = median of the upper 10 = $(330 + 332)/2 = 331$.
+
+[Step 3.]{.step} $\text{IQR} = 331 - 250.5 = 80.5$.
+
+[Step 4.]{.step} **Fences:** $250.5 - 1.5(80.5) = 129.75$ and $331 + 1.5(80.5) = 451.75$. Nothing lies outside, so there are **no outliers**, and the whiskers run to the minimum (222) and maximum (356).
+
+[Step 5.]{.step} Draw the box from 250.5 to 331 with a median line at 298, and whiskers to 222 and 356.
+
+The boxplot looks perfectly ordinary, even though the histogram showed two modes.
+:::
+
+```{r}
+#| echo: true
+vol <- c(320, 334, 325, 334, 222, 301, 270, 274, 315, 240, 332, 260, 295, 356, 333, 250, 251, 248, 248, 330)
+q <- quantile(vol, type = 2); q
+fences <- c(q[["25%"]] - 1.5 * IQR(vol, type = 2), q[["75%"]] + 1.5 * IQR(vol, type = 2)); fences
+any(vol < fences[1] | vol > fences[2])
+```
+
+### Comparing distributions with side-by-side boxplots
+
+Boxplots hide detail (modes, gaps) but are ideal for **comparing several groups**: line them up on a common axis and compare medians (center), box lengths (IQR), whiskers (overall spread), symmetry (where the median sits in the box), and outliers. The slides' gas-vs-diesel example showed diesel roughly symmetric and gas right-skewed, with an outlier that might have been a typo (99 for 9), worth investigating before removing.
+
+::: {.example}
+[Example 3 · HW 1 #7(d): which therapy is more variable?]{.box-title}
+
+Compute the variance of the survival times for each heart-failure therapy (data on the [histograms page](03-02-quantitative-graphs.qmd)).
+
+[Solution]{.solution-label}
+
+`var(new)` = 96.21 and `var(old)` = 79.45 (months²), so $s_{\text{new}} = 9.81$ and $s_{\text{old}} = 8.91$ months. Survival under the **new** therapy is more variable, consistent with its possibly bimodal shape.
+:::
+
+::: {.example}
+[Example 4 · HW 1 #10 = Ott 3.27: wheelchair racers' ages]{.box-title}
+
+The ages of eight wheelchair racers were 39, 38, 31, 26, 18, 36, 20, 31. (a) Find the sample standard deviation. (b) For eight values, would you report the 5th and 95th percentiles or the range?
+
+[Solution]{.solution-label}
+
+(a) $\bar y = 239/8 = 29.875$; $\sum (y_i - \bar y)^2 = 442.875$; $s^2 = 442.875/7 = 63.27$; $s = 7.95$ years.
+
+(b) The **range**. With only 8 observations, the 5th and 95th percentiles are essentially the minimum and maximum anyway, and they are highly sensitive to which percentile method is used. Estimating extreme percentiles requires much more data.
+:::
+
+## Practice problems
+
+**Ott 3.26.** Years of racing experience for the eight racers: 6, 3, 10, 4, 4, 2, 4, 7. (a) Verify $\bar y = 5$. (b) Verify $\sum (y_i - \bar y)^2 = 46$. (c) Find $s^2$ and $s$.
+
+::: {.callout-tip collapse="true"}
+## Solution
+(a) $\sum y_i = 40$, so $\bar y = 40/8 = 5$.
+
+(b) The deviations are 1, −2, 5, −1, −1, −3, −1, 2, with squares 1, 4, 25, 1, 1, 9, 1, 4. These sum to **46**.
+
+(c) $s^2 = 46/7 = 6.57$ years², $s = 2.56$ years. Typical racers' experience lies within about 2.5 years of the 5-year mean.
+:::
+
+**Ott 3.33.** Construct a boxplot for: 33, 31, 19, 25, 23, 27, 11, 9, 29, 3, 17, 9, 2, 5, 8, 2, 9, 1, 3.
+
+::: {.callout-tip collapse="true"}
+## Solution
+Ordered ($n = 19$): 1 2 2 3 3 5 8 9 9 | **9** | 11 17 19 23 25 27 29 31 33.
+
+- Median = 10th value = **9**.
+- $Q_1$ = median of the 9 values below it = **3**; $Q_3$ = median of the 9 values above it = **25**.
+- IQR = 22; fences $3 - 33 = -30$ and $25 + 33 = 58$. No outliers; whiskers run to 1 and 33.
+
+The box is long on the upper side (9 to 25) and short on the lower side (3 to 9), so the data are **right-skewed**.
+:::
+
+**Ott 3.34(b, c).** Resting pulse rates of 30 runners at a 10K race have ordered values 40 41 46 49 49 49 49 51 52 54 54 55 55 55 55 55 55 56 56 57 57 58 59 59 60 61 63 65 70 72. Construct a boxplot and describe the shape.
+
+::: {.callout-tip collapse="true"}
+## Solution
+$Q_1 = 51$ (the median of the lower 15 is the 8th value), median $= (55 + 55)/2 = 55$, $Q_3 = 59$ (the 23rd value). IQR = 8; fences $51 - 12 = 39$ and $59 + 12 = 71$. **72 is an outlier**; the upper whisker ends at 70 and the lower at 40.
+
+The shape is roughly symmetric (the median sits mid-box), with one high outlier at 72. The population this describes is runners at this 10K, not adults in general.
+
+```{r}
+#| echo: true
+#| fig-asp: 0.3
+pulse <- c(49,40,59,56,55,70,49,59,55,49,58,54,55,72,51,54,56,55,65,57,61,41,52,60,49,57,46,55,63,55)
+quantile(pulse, type = 2)
+ggplot(data.frame(pulse), aes(pulse, "")) + geom_boxplot(width = .4) + labs(y = NULL)
+```
+:::
+
+**Ott 3.31.** Daily room rates: luxury hotels \$175, 180, 120, 150, 120, 125; budget hotels \$50, 50, 49, 45, 36, 45, 50, 50, 40. (a) Find the mean and SD of each. (b) Which is more variable? (d) Is another measure better for comparing them?
+
+::: {.callout-tip collapse="true"}
+## Solution
+(a) Luxury: $\bar y = 145$, $s = 27.57$. Budget: $\bar y = 46.11$, $s = 5.13$.
+
+(b) Luxury rates are more variable in absolute dollars: $27.57 > 5.13$.
+
+(d) Because the means differ so much, compare **relative** variability with the **coefficient of variation** $CV = s/\bar y$ (Ott §3.5): luxury $27.57/145 = 19.0\%$, budget $5.13/46.11 = 11.1\%$. Luxury hotels are still more variable, but the gap is much smaller than the raw SDs suggest.
+:::
+
+## From Practice Exam 1
+
+These questions come from Dr. Roth's Practice Exam 1. Answer first, then open the solution. No R: on the exam you have only a calculator, the z-table, and your cheat sheet.
+
+**Short answer 2.** Babies born in single rabbit litters at a breeding center: 11, 6, 5, 1, 2, 4, 2, 5, 4, 7, 6, 4. (a) Create a boxplot, marking outliers with stars and labeling the median, $Q_1$, and $Q_3$. (b) Are there outliers? Ignoring them, is the distribution right-skewed, symmetric, or left-skewed?
+
+::: {.callout-tip collapse="true"}
+## Solution
+(a) **Order:** 1, 2, 2, 4, 4, 4 | 5, 5, 6, 6, 7, 11 ($n = 12$).
+
+- Median: average of the 6th and 7th values, $(4 + 5)/2 = 4.5$.
+- $Q_1$: median of the lower six, $(2 + 4)/2 = 3$ (the 3rd and 4th values).
+- $Q_3$: median of the upper six, $(6 + 6)/2 = 6$ (the 9th and 10th values).
+- IQR $= 6 - 3 = 3$. Fences: $3 - 4.5 = -1.5$ and $6 + 4.5 = 10.5$.
+- Whiskers run to the most extreme values inside the fences, **1** and **7**. **11** is beyond the upper fence, so mark it with a star.
+
+```{r}
+#| fig-asp: 0.3
+#| out-width: "85%"
+rab <- c(11, 6, 5, 1, 2, 4, 2, 5, 4, 7, 6, 4)
+ggplot(data.frame(rab), aes(rab, "")) +
+  geom_boxplot(width = .35, fill = "#dfe8f2", colour = ink, outlier.shape = 8, outlier.size = 3, outlier.colour = rust) +
+  annotate("text", x = c(3, 4.5, 6), y = 1.32, label = c("Q1 = 3", "median = 4.5", "Q3 = 6"), family = "serif", size = 3.6) +
+  scale_x_continuous(breaks = 1:11) + labs(x = "babies per litter", y = NULL)
+```
+
+(b) **Yes, 11 is an outlier** (more than 1.5 IQRs above $Q_3$). Ignoring it, the distribution is **fairly symmetric**: the median sits near the middle of the box, and the whiskers (1 to 3, and 6 to 7) are comparable.
+:::
+
+## Further practice
+
+::: {.further}
+1. **Ott 3.28.** Compute the CV for the racers' ages and years of experience. Then estimate each SD as range/4 and compare with the actual SDs.
+2. **Ott 3.35.** In the side-by-side boxplot of daily dog-food costs, canned food has median about \$1.65, $Q_1 \approx 1.45$, $Q_3 \approx 2.4$, with several high outliers; dry food has median about \$0.60, $Q_1 \approx 0.55$, $Q_3 \approx 0.70$. Compare the distributions.
+3. Without computing: which has the larger SD, {10, 10, 10, 10} or {9, 10, 10, 11}? {1, 2, 3} or {101, 102, 103}?
+
+::: {.callout-note collapse="true"}
+## Answers
+1. CV(age) $= 7.95/29.875 = 26.6\%$; CV(experience) $= 2.56/5 = 51.3\%$. Experience is relatively twice as variable, even though its SD is much smaller. Range/4: age $21/4 = 5.25$ (actual 7.95); experience $8/4 = 2$ (actual 2.56). The rule of thumb is rough for $n = 8$.
+2. Canned food is far more expensive (median about 2.75× dry), much more variable (IQR about 0.95 vs 0.15), and right-skewed with high outliers. Dry food is tightly clustered and slightly left-skewed.
+3. {9, 10, 10, 11} (the first set has SD 0). {1, 2, 3} and {101, 102, 103} have the **same** SD: shifting every value doesn't change spread.
+:::
+:::

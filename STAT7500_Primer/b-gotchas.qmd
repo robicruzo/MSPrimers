@@ -1,0 +1,90 @@
+# Common errors & gotchas {#sec-gotchas}
+
+A field guide to the mistakes everyone makes, what R says when you make them, and the fix.
+
+## Error messages, decoded
+
+| R says | Usually means | Fix |
+|:---|:---|:---|
+| `could not find function "ggplot"` | package not attached (or typo) | `library(tidyverse)` in a chunk *above*; check spelling |
+| `object 'x' not found` | object created in Console, a later chunk, or never; or a typo/case mismatch | create it earlier in the document; check capitalization |
+| `object 'bill_length_mm' not found` | wrong dataset (e.g. base R's `penguins` in R ≥ 4.5) or misspelled column | `library(palmerpenguins)`; `names(df)` to check |
+| `unexpected symbol` / `unexpected ')'` | missing comma, bracket, or quote | match every `(` with `)`, separate arguments with commas |
+| `Error in ... : `mapping` must be created by `aes()`` | used `|>` where ggplot needs `+` | layers are joined with `+` |
+| `non-numeric argument to binary operator` from `df + select()` | used `+` where dplyr needs `|>` | pipe with `|>` |
+| `argument is not numeric or logical: returning NA` | `mean()` of a character column | fix the import (`na = ...`) or recode the text, then `as.numeric()` |
+| `NAs introduced by coercion` (warning) | `as.numeric()` met text it couldn't convert | find those values with `filter(is.na(new) & !is.na(old))` and recode them deliberately |
+| `` `case_when()` / `if_else()` ... must be ... compatible types `` | outcomes of different types (`2` vs a character column) | recode in the column's current type (`"2"`), then convert |
+| `Syntax error in regex pattern` | a special character (`?`, `(`, `[`, `+`) in a pattern | wrap it: `fixed("?")` |
+| `Expected 2 pieces ... values were too long/short` | `separate_wider_delim()` got a different number of pieces | `too_many = "merge"` / `too_few = "align_start"`; or check for invisible characters |
+| `Can't combine <datetime> and <character>` in `bind_rows()` | files were read with different column types | parse each file's dates (or set `col_types`) before stacking |
+| `n failed to parse` (lubridate warning) | parser doesn't match the input order | check the format; `mdy()` vs `dmy()` etc. |
+| `Joining with by = join_by(...)` (message) | natural join chose the keys for you | read it; supply `by =` explicitly |
+| `Detected an unexpected many-to-many relationship` | duplicated keys in both tables | check uniqueness with `count(key) |> filter(n > 1)` |
+| `summarise() has grouped output by 'x'` (message) | result is still grouped | `.groups = "drop"` or `ungroup()` |
+| `Returning more (or less) than 1 row per summarise() group` | a summary returned several values (e.g. `quantile(x, c(.25, .75))`) | one value per summary, or use `reframe()` |
+| `Removed n rows containing missing values` (warning) | ggplot dropped rows with `NA` in mapped variables | informational; check which rows and why |
+
+## Quiet mistakes (no error, wrong answer)
+
+**`=` vs `==`.** `filter(x = 5)` errors helpfully in modern dplyr, but in base R `if (x = 5)` assigns. Tests use `==`.
+
+**Comparing to `NA`.** `x == NA` is always `NA`. Use `is.na(x)`.
+
+**Forgetting `na.rm = TRUE`.** A single missing value turns a mean into `NA`.
+
+**Not saving the result.** `flights |> mutate(hours = air_time / 60)` prints a new column and then forgets it. Assign with `<-`.
+
+**Mapping a constant.** `aes(colour = "blue")` makes a legend and a salmon colour. Constants go *outside* `aes()`.
+
+**Counts vs proportions.** A stacked bar chart answers "how many"; `position = "fill"` answers "what share". Pick the one that matches the question.
+
+**Leftover grouping.** A data frame that is still grouped makes later `mutate()`/`summarise()` operate per group. `ungroup()` at the end of grouped pipelines.
+
+**Wrong denominator.** `mean(on_time, na.rm = TRUE)` and `sum(on_time, na.rm = TRUE) / n()` differ when there are `NA`s. Decide what the proportion is *of*.
+
+**Text dates.** A date built with `unite()` or `paste()` is character and sorts alphabetically (August before July). Parse it with `ymd()`/`mdy()`.
+
+**`arrange()` to order bars.** It sorts rows, not factor levels. Use `fct_infreq()`, `fct_relevel()` or `fct_reorder()`.
+
+**`as.numeric()` on a factor.** Returns the level codes. Use `as.numeric(as.character(f))`.
+
+**Factor levels lost in a CSV.** `write_csv()` keeps only text; use `write_rds()` to keep levels.
+
+**`df$var` inside a function.** It looks for a column literally named `var`. Use `{{ var }}` in tidyverse verbs.
+
+**Copy-paste edits.** The bug in duplicated code is usually the one line you forgot to change. Write a function.
+
+**Seed in the wrong place.** `set.seed()` once at the top; resetting it before every draw makes every draw identical.
+
+**`lower.tail = FALSE` is strictly greater.** P(X ≥ 4) is `pbinom(3, ..., lower.tail = FALSE)`.
+
+**Trusting a borderline simulation.** Near a cutoff, simulation noise can flip the answer; compare with the exact value or simulate more.
+
+**Case-sensitive matching.** `str_detect(name, "liz")` misses "Liz...". Lower-case first.
+
+**`.` in a pattern.** It means *any character*, so `str_detect(x, ".")` is always `TRUE` for non-empty strings. Use `fixed(".")`.
+
+**Rows vs babies.** In `babynames`, `nrow()` counts name-years; `sum(n)` counts babies.
+
+**Unpicked `difftime` units.** `end - start` chooses its own units. Use `difftime(..., units = "mins")`.
+
+**Forgetting `tz`.** `ymd_hms()` assumes UTC, which shifts hour-of-day by 4–5 hours for Philadelphia data.
+
+**`count()` on data that are already counts.** It counts *rows*. Use `summarise(n = sum(n))` or `count(..., wt = n)`.
+
+**Natural joins on coincidental names.** `flights` and `planes` both have `year`, meaning different things. Always join with explicit `by =`.
+
+**`inner_join()` silently drops rows.** Check row counts before and after any join; `anti_join()` shows what failed to match.
+
+**Leftover non-key columns in `pivot_wider()`.** Every column that isn't `names_from`/`values_from` identifies rows; drop extras first.
+
+## Quarto & project gotchas
+
+- **`install.packages()` in a `.qmd`.** It reinstalls on every render (or fails). Install in the Console; only `library()` goes in the document.
+- **Absolute paths.** `"/Users/me/Desktop/..."` breaks on any other computer. Use project-relative paths: `"data/file.csv"`.
+- **Console vs render environments.** Rendering starts fresh; everything must be created *in the document*, top to bottom.
+- **YAML indentation.** Two spaces per level, no tabs; options nest under `html:`.
+- **Chunk options inside braces.** Modern Quarto style is `#| option: value` lines inside the chunk; the code starts on a new line.
+- **`View()` in a `.qmd`.** It opens a viewer interactively but is meaningless (or errors) when rendering. Use it in the Console.
+- **`%>%` vs `|>`.** Both work; don't mix them confusingly in one pipeline. The keyboard shortcut types whichever you've configured.

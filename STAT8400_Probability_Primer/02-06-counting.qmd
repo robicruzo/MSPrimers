@@ -1,0 +1,476 @@
+# 2.6 Tools for Counting Sample Points
+
+```{r}
+#| include: false
+source("_common.R")
+```
+
+In most of our experiments so far, we started by listing every outcome. That is not always possible: 5-card poker hands number in the millions, and birthday sequences for 20 people number $365^{20}$. **Combinatorics**, the mathematics of counting, lets us find the number of sample points in $S$ and in an event $A$ *without listing them*. When the points are equally likely, that is all we need, since
+
+$$
+P(A) = \frac{n_A}{N} = \frac{\text{number of points in } A}{\text{number of points in } S}.
+$$
+
+Counting also double-checks a listing: if you listed 23 orderings of four babies, the count $4! = 24$ tells you that you missed one.
+
+## The *mn* rule
+
+::: {.example}
+[Example 1 · Worksheet p. 14: sandwiches]{.box-title}
+
+A sandwich shop offers 3 types of bread and 4 meats. How many different sandwiches are possible?
+
+[Solution]{.solution-label}
+
+Think in **slots**: one slot for the bread, one for the meat. The first slot can be filled in 3 ways; *for each* of those, the second can be filled in 4 ways. So there are $3\times 4 =$ [12]{.answer} sandwiches. A **tree diagram** makes the multiplication visible: 3 branches, each splitting into 4.
+:::
+
+```{r}
+#| label: f-tree
+#| fig-cap: "A tree diagram for 3 breads × 4 meats: every path from the root to a leaf is one sandwich, so there are 3 × 4 = 12 paths."
+#| fig-asp: 0.55
+#| out-width: "75%"
+breads <- c("Rye", "Wheat", "Sourdough"); meats <- c("Ham", "Turkey", "Salami", "Tuna")
+b <- data.frame(x = 1, y = c(9, 5, 1), lab = breads)
+m <- expand.grid(meat = meats, bread = breads, stringsAsFactors = FALSE)
+m$x <- 2; m$y <- rev(seq(-0.5, 10.5, length.out = 12)); m$by <- b$y[match(m$bread, breads)]
+ggplot() +
+  geom_segment(data = b, aes(x = 0, y = 5, xend = x, yend = y), colour = grey) +
+  geom_segment(data = m, aes(x = 1, y = by, xend = x, yend = y), colour = grey) +
+  geom_label(data = b, aes(x, y, label = lab), family = "serif", fill = "white", colour = ink, size = 3.6) +
+  geom_text(data = m, aes(x + 0.08, y, label = paste(bread, "+", meat)), hjust = 0, family = "serif", size = 3.2) +
+  geom_point(aes(0, 5), size = 3, colour = ink) +
+  scale_x_continuous(limits = c(-0.1, 3)) + theme_void()
+```
+
+::: {.thm}
+[Theorem 2.1 · the *mn* rule]{.box-title}
+
+With $m$ elements $a_1,\dots,a_m$ and $n$ elements $b_1,\dots,b_n$, it is possible to form $mn = m\times n$ pairs (composite outcomes) containing one element from each group.
+:::
+
+The proof is a rectangle: put the $a$'s along the top and the $b$'s down the side; there is one cell per pair, so $m\times n$ cells. The rule **extends to any number of sets**: with $m$, $n$, $p$ choices for three slots there are $mnp$ triples, and so on.
+
+::: {.example}
+[Example 2 · Worksheet p. 15: sandwiches continued]{.box-title}
+
+The shop also offers 4 cheeses. How many sandwiches (one bread, one meat, one cheese) are possible?
+
+[Solution]{.solution-label}
+
+Three slots: $3 \times 4 \times 4 =$ [48]{.answer}.
+:::
+
+::: {.example}
+[Example 3 · WMS Examples 2.5 & 2.6]{.box-title}
+
+(a) How many sample points are there when a pair of dice is tossed? (b) Confirm that three coin tosses have 8 sample points.
+
+[Solution]{.solution-label}
+
+(a) Each die has 6 outcomes, so there are $6\times6 = 36$ ordered pairs $(x, y)$.
+
+(b) Three slots, each H or T: $2\times2\times2 = 2^3 = 8$. ✓
+:::
+
+## Factorials and permutations
+
+::: {.defn}
+[Factorial]{.box-title}
+
+$n! = n(n-1)(n-2)\cdots(2)(1)$ is the total number of ways to **order $n$ distinct things**.
+
+Useful identities: $\;0! = 1,\quad 1! = 1,\quad n! = n\,(n-1)!$.
+:::
+
+Why is the number of orderings $n!$? It's the $mn$ rule with shrinking slots: $n$ choices for the first position, then $n-1$ for the second (one item is used up), and so on down to 1. And $0! = 1$ is not arbitrary: there is exactly one way to arrange nothing, and the convention keeps formulas like $\frac{n!}{(n-r)!}$ valid when $r = n$.
+
+::: {.example}
+[Example 4 · Worksheet pp. 15–16: seating]{.box-title}
+
+In how many ways can (a) Art, Bud and Carl sit in 3 seats? (b) Art, Bud, Carl and Dave sit in 4 seats? (c) 10 people sit in 10 seats? (d) 10 people fill only 3 seats?
+
+[Solution]{.solution-label}
+
+(a) List them: ABC, ACB, BAC, BCA, CAB, CBA. That's $3! = 6$.
+
+(b) Slots: 4 choices for seat 1, then 3 for seat 2, 2 for seat 3, 1 for seat 4: $4! = 24$.
+
+(c) $10! = 3{,}628{,}800$. (Listing is now hopeless; counting is the only way.)
+
+(d) Only three slots: $10 \times 9 \times 8 = 720$. We stop after three seats are filled.
+:::
+
+Part (d) is an ordered arrangement of 3 out of 10. In general:
+
+::: {.defn}
+[Definition 2.7 & Theorem 2.2 · Permutations]{.box-title}
+
+An ordered arrangement of $r$ distinct objects is called a **permutation**. The number of ways of ordering $n$ distinct objects taken $r$ at a time is
+$$P_r^n = n(n-1)(n-2)\cdots(n-r+1) = \frac{n!}{(n-r)!}.$$
+:::
+
+- The permutation formula is **based on the $mn$ rule**: $n$ ways to fill the first slot, $n-1$ the second, ..., $n-r+1$ the $r$-th.
+- **When $r = n$**: $P_n^n = n!/0! = n!$, the number of orderings of all $n$ objects.
+- Useful identities: $P_1^n = n$, $\;P_0^n = 1$.
+
+::: {.example}
+[Example 5 · Worksheet p. 16: sampling **without** replacement]{.box-title}
+
+Use the formula for the 10 people and 3 seats.
+
+[Solution]{.solution-label}
+
+$$P_3^{10} = \frac{10!}{(10-3)!} = \frac{10!}{7!} = 10\cdot9\cdot8 = 720.$$
+Once a person is seated they can't be seated again, which is sampling **without replacement**.
+:::
+
+::: {.example}
+[Example 6 · WMS Example 2.8]{.box-title}
+
+Three names are drawn without replacement from 30 employees; the first wins \$100, the second \$50, the third \$25. How many sample points are there?
+
+[Solution]{.solution-label}
+
+The prizes differ, so **order matters**: $P_3^{30} = 30\cdot29\cdot28 = 24{,}360$.
+:::
+
+::: {.example}
+[Example 7 · Worksheet p. 17: sampling **with** replacement]{.box-title}
+
+Ten people, 3 prizes, and a person may win more than one prize. How many ways are there to choose the 3 winners?
+
+[Solution]{.solution-label}
+
+Draw the first winner, then **put the name back in the hat** before each subsequent draw. Every slot again has all 10 choices, so by the $mn$ rule there are $10\times10\times10 = 10^3 =$ [1000]{.answer} outcomes. In general, $r$ ordered draws with replacement from $n$ items give $n^r$ outcomes.
+:::
+
+### The birthday problem
+
+::: {.example}
+[Example 8 · Worksheet p. 17 & WMS Examples 2.7, 2.18]{.box-title}
+
+Randomly select $n$ people and record their birthdays $(b_1, b_2, \dots, b_n)$. Ignore leap years, so there are 365 possible birthdays, and assume every sequence of birthdays is equally likely. (a) How many points are in $S$? (b) Find the probability that all $n$ birthdays are different. (c) Find the probability of at least one shared birthday.
+
+[Solution]{.solution-label}
+
+[(a) Count $S$.]{.step} A sample point is an ordered $n$-tuple; each position can be any of 365 days (with replacement, since people can share), so
+$$N = 365^n.$$
+
+[(b) Count $A$ = no repeats.]{.step} Fill the $n$ positions without repeating a day: 365 choices for the first person, 364 for the second, ..., $365 - n + 1$ for the $n$-th. That's a permutation:
+$$n_A = 365 \times 364 \times \cdots \times (365-n+1) = P_n^{365}.$$
+Since all points are equally likely,
+$$P(A) = \frac{P_n^{365}}{365^n} = \frac{365}{365}\cdot\frac{364}{365}\cdots\frac{365-n+1}{365}.$$
+
+[(c) Complement.]{.step} "At least one duplicate" is $\bar A$, so $P(\bar A) = 1 - P(A)$.
+
+For $n = 20$ (the textbook's case), $P(A) = .5886$ and $P(\text{shared birthday}) = 1 - .5886 = .4114$. Most people guess far lower.
+:::
+
+```{r}
+#| label: f-birthday
+#| fig-cap: "Probability that at least two of n people share a birthday. It passes 1/2 at n = 23 and is about 0.97 by n = 50."
+#| fig-asp: 0.5
+#| out-width: "80%"
+bd <- data.frame(n = 1:70)
+bd$p <- sapply(bd$n, function(n) 1 - prod((365 - n + 1):365 / 365))
+ggplot(bd, aes(n, p)) +
+  geom_hline(yintercept = 0.5, linetype = "dashed", colour = grey) +
+  geom_line(colour = ink, linewidth = 0.9) +
+  geom_point(data = bd[bd$n %in% c(20, 23, 50), ], colour = rust, size = 2.5) +
+  geom_text(data = bd[bd$n %in% c(20, 23, 50), ], aes(label = sprintf("n = %d: %.3f", n, p)),
+            hjust = -0.1, vjust = 1.3, family = "serif", size = 3.4) +
+  labs(x = "Number of people, n", y = "P(at least one shared birthday)")
+```
+
+```{r}
+#| echo: true
+n <- 23
+1 - prod((365 - n + 1):365) / 365^n       # careful: 365^n overflows for large n
+1 - prod((365:(365 - n + 1)) / 365)       # the stable way: multiply ratios
+```
+
+## Combinations
+
+Often the order of the symbols in a sample point is irrelevant; all that matters is *which* objects are selected.
+
+::: {.example}
+[Example 9 · Worksheet p. 18: identical prizes]{.box-title}
+
+Ten people and 3 **identical** prizes: how many sets of winners are possible?
+
+[Solution]{.solution-label}
+
+Start from the 720 *ordered* arrangements of Example 5. Each set of three winners, say {Ann, Bo, Cy}, appears in $3! = 6$ different orders (ABC, ACB, ...), and with identical prizes those 6 are really the same outcome. Divide out the redundant orderings:
+$$\frac{720}{3!} = \frac{720}{6} = 120.$$
+:::
+
+::: {.defn}
+[Definition 2.8 & Theorem 2.4 · Combinations]{.box-title}
+
+The number of **combinations** of $n$ objects taken $r$ at a time, the number of (unordered) subsets of size $r$ that can be formed from $n$ distinct objects, is
+$$\binom{n}{r} = C_r^n = \frac{P_r^n}{r!} = \frac{n!}{r!\,(n-r)!}.$$
+Read $\binom nr$ as "$n$ choose $r$".
+:::
+
+We "divide out" the $r!$ orderings of each subset. Useful identities:
+
+$$
+\binom{n}{0} = \binom nn = 1, \qquad \binom n1 = n, \qquad \binom{n}{r} = \binom{n}{n-r}.
+$$
+
+The last one says choosing the $r$ objects to *take* is the same as choosing the $n - r$ to *leave*.
+
+::: {.example}
+[Example 10 · Worksheet p. 18 & WMS Examples 2.11–2.12]{.box-title}
+
+(a) Use combinations for the 10 people/3 identical prizes. (b) How many ways are there to select two applicants out of five? (c) Find P(exactly one of the two best applicants is selected).
+
+[Solution]{.solution-label}
+
+(a) $\binom{10}{3} = \dfrac{10!}{3!\,7!} = \dfrac{10\cdot9\cdot8}{3\cdot2\cdot1} = 120$. ✓
+
+(b) $\binom52 = \dfrac{5\cdot4}{2} = 10$, matching the ten pairs listed in §2.5.
+
+(c) Use the $mn$ rule on two separate choices: one of the 2 best, $\binom21 = 2$ ways, *and* one of the 3 others, $\binom31 = 3$ ways, giving $n_A = 2\times 3 = 6$. Then $P(A) = 6/10 = 0.6$.
+:::
+
+::: {.example}
+[Example 11 · Worksheet p. 19: at least one spade]{.box-title}
+
+How many 5-card poker hands contain at least one spade? (52 cards: 4 suits of 13.) What is the probability of being dealt such a hand?
+
+[Solution]{.solution-label}
+
+[Step 1. Count $S$.]{.step} A hand is an unordered set of 5 cards: $N = \binom{52}{5} = 2{,}598{,}960$.
+
+[Step 2. Count the complement.]{.step} "At least one spade" is messy (exactly 1, or 2, or ... 5), but "**no** spades" is easy: all 5 cards come from the 39 non-spades,
+$$\binom{39}{5} = 575{,}757.$$
+
+[Step 3. Subtract.]{.step} Hands with at least one spade: $2{,}598{,}960 - 575{,}757 =$ [2,023,203]{.answer}, so
+
+$$P(\text{at least one spade}) = \frac{2{,}023{,}203}{2{,}598{,}960} = 1 - \frac{\binom{39}{5}}{\binom{52}{5}} \approx 0.7785.$$
+:::
+
+::: {.callout-warning}
+## A tempting wrong answer
+"Choose one spade ($13$ ways), then any 4 of the remaining 51 cards ($\binom{51}{4}$ ways)": $13\binom{51}{4} = 3{,}248{,}700$, which is *more than the whole sample space*. A hand with two spades gets counted twice (once for each spade playing the role of "the" spade). When "at least one" appears, go to the complement.
+:::
+
+### Binomial coefficients and Pascal's triangle
+
+The numbers $\binom nr$ are called **binomial coefficients** because they are the coefficients in the expansion of a binomial power:
+
+::: {.thm}
+[The Binomial Theorem]{.box-title}
+
+$$(x+y)^n = \binom n0 x^n y^0 + \binom n1 x^{n-1}y^1 + \cdots + \binom nn x^0 y^n = \sum_{i=0}^{n}\binom ni x^{n-i}y^i.$$
+:::
+
+Why? Expanding $(x+y)^n$ means choosing $x$ or $y$ from each of the $n$ factors. The coefficient of $x^{n-i}y^i$ is the number of ways to choose *which* $i$ factors contribute a $y$, i.e. $\binom ni$. (We return to this in Chapter 3: it's why the binomial distribution's probabilities add to 1.)
+
+Setting $x = y = 1$ gives a lovely identity: $\sum_{i=0}^{n}\binom ni = 2^n$, the total number of subsets of an $n$-element set.
+
+The coefficients form **Pascal's triangle**: row $n$ (the top is row 0) lists $\binom n0, \binom n1, \dots, \binom nn$, and each entry is the sum of the two above it, $\binom{n+1}{k} = \binom nk + \binom n{k-1}$.
+
+```{r}
+#| label: f-pascal
+#| fig-cap: "Pascal's triangle, rows 0–7. Entry k of row n is n choose k; each entry is the sum of the two above it."
+#| fig-asp: 0.55
+#| out-width: "70%"
+pt <- do.call(rbind, lapply(0:7, function(n) data.frame(n = n, k = 0:n, v = choose(n, 0:n))))
+pt$x <- pt$k - pt$n / 2
+ggplot(pt, aes(x, -n)) +
+  geom_point(aes(colour = n == 5), size = 9, shape = 21, fill = "white", show.legend = FALSE) +
+  geom_text(aes(label = v), family = "serif", size = 3.6) +
+  scale_colour_manual(values = c(`FALSE` = "grey75", `TRUE` = rust)) +
+  annotate("text", x = -4.6, y = -(0:7), label = paste("row", 0:7), family = "serif", size = 3, colour = grey) +
+  coord_fixed(xlim = c(-5.2, 4)) + theme_void()
+```
+
+Row 5 (highlighted) gives $(x+y)^5 = x^5 + 5x^4y + 10x^3y^2 + 10x^2y^3 + 5xy^4 + y^5$. For more, see the [TED-Ed lesson on Pascal's triangle](https://ed.ted.com/lessons/the-mathematical-secrets-of-pascal-s-triangle-wajdi-mohamed-ratemi) and [Seeing Theory](https://seeing-theory.brown.edu/compound-probability/index.html#section2).
+
+## Partitions and multinomial coefficients
+
+Choosing $r$ of $n$ objects splits them into *two* groups: chosen and not chosen. What if we split into $k$ groups of specified sizes?
+
+::: {.thm}
+[Theorem 2.3 · Partitions]{.box-title}
+
+The number of ways of **partitioning** $n$ distinct objects into $k$ distinct groups containing $n_1, n_2, \dots, n_k$ objects respectively, where each object appears in exactly one group and $\sum_{i=1}^{k} n_i = n$, is
+$$N = \binom{n}{n_1\; n_2\; \cdots\; n_k} = \frac{n!}{n_1!\,n_2!\cdots n_k!}.$$
+:::
+
+**Why?** Line all $n$ objects up in a row ($n!$ ways) and put the first $n_1$ in group 1, the next $n_2$ in group 2, and so on. Rearranging objects *within* a group doesn't change the partition, and there are $n_1!\,n_2!\cdots n_k!$ such rearrangements, so divide them out. With $k=2$ this is exactly $\binom{n}{r}$.
+
+These numbers are the **multinomial coefficients**, because
+$$(y_1+y_2+\cdots+y_k)^n = \sum \binom{n}{n_1\; n_2\;\cdots\; n_k} y_1^{n_1}y_2^{n_2}\cdots y_k^{n_k},$$
+summed over all $n_i \in\{0,1,\dots,n\}$ with $n_1+\cdots+n_k = n$. (We'll meet this again in Chapter 5.)
+
+::: {.example}
+[Example 12 · Worksheet p. 21: dorm rooms]{.box-title}
+
+Twenty-five students are assigned at random to rooms on 4 floors: the 1st floor has 9 vacancies, the 2nd 6, the 3rd 2, and the top (4th, the "best") 8. What is the probability that you and your 3 friends all get top-floor rooms?
+
+[Solution]{.solution-label}
+
+[Step 1. Count $S$.]{.step} A sample point is a partition of the 25 students into groups of sizes $9, 6, 2, 8$:
+$$N = \binom{25}{9\;6\;2\;8} = \frac{25!}{9!\,6!\,2!\,8!}.$$
+
+[Step 2. Count $A$.]{.step} Put the 4 friends on the top floor (one way: $\binom{4}{0\,0\,0\,4} = 1$), then partition the other 21 students into the remaining vacancies, $9, 6, 2$ and $8-4 = 4$:
+$$n_A = \binom{21}{9\;6\;2\;4} = \frac{21!}{9!\,6!\,2!\,4!}.$$
+
+[Step 3. Divide.]{.step} Most factorials cancel:
+$$P(A) = \frac{n_A}{N} = \frac{21!/(9!\,6!\,2!\,4!)}{25!/(9!\,6!\,2!\,8!)} = \frac{21!\;8!}{25!\;4!} = \frac{8\cdot7\cdot6\cdot5}{25\cdot24\cdot23\cdot22} = \frac{1680}{303{,}600} \approx 0.0055.$$
+
+A quick intuition check: the first friend lands on the top floor with probability $8/25$, the second (given the first did) $7/24$, and so on, which is exactly the product above. That's the multiplicative law of §2.7–2.8 in disguise.
+:::
+
+::: {.example}
+[Example 13 · WMS Example 2.10]{.box-title}
+
+Twenty laborers are randomly assigned to four jobs needing 6, 4, 5, 5 workers. All 4 members of a particular ethnic group were assigned to job 1, the least desirable. Find the probability of this if assignments are random.
+
+[Solution]{.solution-label}
+
+$N = \dfrac{20!}{6!\,4!\,5!\,5!}$. For the event, place the 4 group members in job 1 and partition the other 16 into the remaining slots $2, 4, 5, 5$: $n_A = \dfrac{16!}{2!\,4!\,5!\,5!}$. Then
+$$P(A) = \frac{n_A}{N} \approx 0.0031.$$
+So unlikely under random assignment that the mediation panel had reason to doubt the assignments were random. This is inference via probability, exactly as in §2.2.
+:::
+
+## Choosing the right counting tool
+
+```{mermaid}
+%%| fig-width: 7
+flowchart TD
+  Q{Does order matter?} -->|yes| R1{Repetition allowed?}
+  Q -->|no| R2{Splitting into more<br/>than two groups?}
+  R1 -->|"yes (with replacement)"| A["n<sup>r</sup>"]
+  R1 -->|"no (without replacement)"| B["P(n,r) = n!/(n−r)!<br/>(n! if r = n)"]
+  R2 -->|no| C["n choose r = n!/(r!(n−r)!)"]
+  R2 -->|yes| D["multinomial n!/(n₁!⋯n_k!)"]
+```
+
+When several independent choices are made in sequence (one bread *and* one meat, one of the best *and* one of the rest), **multiply** the counts with the $mn$ rule.
+
+## Practice problems
+
+**WMS 2.35.** An airline has six flights from New York to California and seven from California to Hawaii per day. How many New York–Hawaii flight arrangements are possible?
+
+::: {.callout-tip collapse="true"}
+## Solution
+Two slots (first leg, second leg): $6 \times 7 = 42$ by the $mn$ rule.
+:::
+
+**WMS 2.37.** A businesswoman will visit six cities. (a) How many itineraries are possible? (b) If she picks one at random, what is the probability she visits Denver before San Francisco?
+
+::: {.callout-tip collapse="true"}
+## Solution
+(a) An itinerary is an ordering of 6 cities: $6! = 720$.
+
+(b) Pair each itinerary with the one where Denver and San Francisco swap places. This pairing is one-to-one, and exactly one itinerary of each pair has Denver first. So half the itineraries qualify: $P = 360/720 = 1/2$. (Symmetry arguments like this can save a lot of counting.)
+:::
+
+**WMS 2.41.** How many seven-digit telephone numbers can be formed if the first digit cannot be zero?
+
+::: {.callout-tip collapse="true"}
+## Solution
+Seven slots: 9 choices for the first (1–9), 10 for each of the remaining six (repetition allowed): $9 \times 10^6 = 9{,}000{,}000$.
+:::
+
+**WMS 2.43.** Nine taxis are dispatched so that 3 go to airport A, 5 to airport B, and 1 to airport C. In how many ways can this be done?
+
+::: {.callout-tip collapse="true"}
+## Solution
+A partition of 9 distinct taxis into groups of sizes 3, 5, 1:
+$$\binom{9}{3\;5\;1} = \frac{9!}{3!\,5!\,1!} = \frac{362{,}880}{6 \cdot 120 \cdot 1} = 504.$$
+:::
+
+**WMS 2.45.** What is the coefficient of $x^2y^5z^{10}$ in the expansion of $(x+y+z)^{17}$?
+
+::: {.callout-tip collapse="true"}
+## Solution
+By the multinomial theorem it is the multinomial coefficient with $n_1 = 2, n_2 = 5, n_3 = 10$ (which sum to 17):
+$$\frac{17!}{2!\,5!\,10!} = 408{,}408.$$
+:::
+
+**WMS 2.51.** Fifty raffle tickets are sold, one per person, and three (identical) prizes are drawn. The four organizers each buy a ticket. Find the probability that the organizers win (a) all of the prizes; (b) exactly two; (c) exactly one; (d) none.
+
+::: {.callout-tip collapse="true"}
+## Solution
+A sample point is the set of 3 winning tickets: $N = \binom{50}{3} = 19{,}600$, all equally likely. Split the tickets into the 4 organizers and the 46 others, and use the $mn$ rule.
+
+(a) All three winners are organizers: $\binom43\binom{46}{0} = 4$, so $P = 4/19{,}600 \approx .0002$.
+
+(b) $\binom42\binom{46}{1} = 6\cdot46 = 276$, so $P = 276/19{,}600 \approx .0141$.
+
+(c) $\binom41\binom{46}{2} = 4\cdot1035 = 4140$, so $P = 4140/19{,}600 \approx .2112$.
+
+(d) $\binom40\binom{46}{3} = 15{,}180$, so $P = 15{,}180/19{,}600 \approx .7745$.
+
+Check: $4 + 276 + 4140 + 15{,}180 = 19{,}600$. ✓
+:::
+
+**WMS 2.55.** Ten nurses are sampled from the 90 at a hospital, 20 of whom are male. (a) How many samples are possible? (b) Find P(exactly 4 male and 6 female nurses).
+
+::: {.callout-tip collapse="true"}
+## Solution
+(a) $\binom{90}{10} \approx 5.72\times10^{12}$.
+
+(b) Choose 4 of the 20 men *and* 6 of the 70 women:
+$$P = \frac{\binom{20}{4}\binom{70}{6}}{\binom{90}{10}} \approx 0.111.$$
+(This is a hypergeometric probability; see §3.7.)
+:::
+
+**WMS 2.56.** A student can solve 6 of 10 study problems. The exam uses 5 of the 10, chosen at random. Find P(she can solve all five).
+
+::: {.callout-tip collapse="true"}
+## Solution
+All five exam problems must come from her 6: $P = \dfrac{\binom65\binom40}{\binom{10}{5}} = \dfrac{6}{252} = \dfrac{1}{42} \approx .0238$.
+:::
+
+**WMS 2.58.** Five cards are dealt. Find P(a) 3 aces and 2 kings; (b) a full house (3 of one kind, 2 of another).
+
+::: {.callout-tip collapse="true"}
+## Solution
+$N = \binom{52}{5} = 2{,}598{,}960$.
+
+(a) $\binom43\binom42 = 4\cdot6 = 24$ hands, so $P = 24/2{,}598{,}960 \approx 9.2\times10^{-6}$.
+
+(b) Choose the kind for the triple (13 ways), the kind for the pair (12 remaining ways; order matters here because "three kings and two aces" differs from "three aces and two kings"), then the suits: $13\cdot12\cdot\binom43\binom42 = 3744$ hands, so $P = 3744/2{,}598{,}960 \approx .00144$.
+:::
+
+**WMS 2.59(a).** Five cards are dealt. Find P(one ace, one two, one three, one four, one five).
+
+::: {.callout-tip collapse="true"}
+## Solution
+One card of each rank, with 4 suit choices for each: $4^5 = 1024$ hands. $P = 1024/2{,}598{,}960 \approx .000394$.
+:::
+
+## Further practice
+
+::: {.further}
+1. **WMS 2.36.** In how many ways can a three-step assembly be performed in any order?
+2. **WMS 2.38.** A prix fixe menu has 4 appetizers, 3 salads, 4 entrées and 5 desserts. How many dinners are possible?
+3. **WMS 2.39.** Two dice are tossed. Count $S$ and find P(sum = 7).
+4. **WMS 2.44.** In Exercise 2.43, taxis are allocated at random. (a) If one taxi needs repair, find P(it goes to airport C). (b) If three need repair, find P(each airport gets one).
+5. **WMS 2.48.** Find the coefficients of $x^5y^3$ and $x^3y^5$ in $(x+y)^8$.
+6. **WMS 2.53.** Five firms bid on three distinct contracts; a firm gets at most one. (a) How many sample points? (b) Find P(firm $F_3$ gets a contract).
+7. **WMS 2.57.** Two cards are drawn. Find P(an ace and a face card).
+8. **WMS 2.60–2.61.** (a) Find the smallest $n$ for which P(some shared birthday) $\ge .5$. (b) How many people must you ask so that P(someone shares *your* birthday) $\ge .5$?
+9. **WMS 2.63.** A board of 5 women and 3 men voted 5–3 along sex lines. If any 5 members were equally likely to form the majority, find P(the split is exactly the 5 women).
+10. **WMS 2.64.** A die is tossed six times. Find P(the numbers 1–6 each appear once).
+11. **WMS 2.68–2.69.** Prove $\binom nr = \binom n{n-r}$, $\sum_i\binom ni = 2^n$, and Pascal's rule $\binom{n+1}{k} = \binom nk + \binom n{k-1}$.
+
+::: {.callout-note collapse="true"}
+## Answers
+1. $3! = 6$. 2. $4\cdot3\cdot4\cdot5 = 240$. 3. 36; $6/36 = 1/6$.
+4. (a) $1/9$. (b) $\dfrac{3!\cdot\frac{6!}{2!\,4!\,0!}}{504} = \dfrac{90}{504} \approx .179$.
+5. $\binom85 = \binom83 = 56$ for both.
+6. (a) $P_3^5 = 60$. (b) $36/60 = .6$.
+7. $\dfrac{4 \cdot 12}{\binom{52}{2}} = \dfrac{48}{1326} \approx .0362$.
+8. (a) $n = 23$. (b) $1 - (364/365)^n \ge .5$ first holds at $n = 253$ (probability $.5005$).
+9. $1/\binom85 = 1/56$. 10. $6!/6^6 \approx .0154$.
+11. Use the factorial formula, the binomial theorem with $x = y = 1$, and common denominators.
+:::
+:::

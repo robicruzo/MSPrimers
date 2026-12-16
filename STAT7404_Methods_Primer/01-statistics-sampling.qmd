@@ -1,0 +1,331 @@
+# Statistics, Populations & Samples
+
+```{r}
+#| include: false
+source("_common.R")
+```
+
+::: {.exam}
+[On Exam 1 · from the exam guide]{.box-title}
+
+- Given a scenario, identify the **population, sample, parameter, statistic, and variable** (and whether the variable is quantitative or categorical), and justify each choice. → [Parameters and statistics](#parameters-and-statistics)
+- Identify **types of potential bias** (selection, voluntary response, nonresponse, convenience, measurement). → [Getting a good sample](#getting-a-good-sample)
+- Explain what conclusions we can and cannot draw from a study.
+
+Practice Exam 1 questions on this page: T/F 5, 8, 12 and Short answer 1 (Hormel). → [jump](#from-practice-exam-1)
+:::
+
+Statistics is the science of **learning from data**. Ott & Longnecker's longer definition is worth reading twice:
+
+> The science of designing studies or experiments, collecting data, and modeling/analyzing data for the purpose of decision making and scientific discovery when the available information is both limited and variable.
+
+The last clause is the heart of it. If information were unlimited (we could measure everyone) and not variable (everyone were identical), we wouldn't need statistics at all. All of statistics is about reasoning carefully when we see only *part* of a world that *varies*.
+
+## The statistical process
+
+Every study, from a clinical trial to a class survey, runs through the same four steps.
+
+```{mermaid}
+flowchart LR
+  A["<b>1. Define the problem</b><br/>What do we want<br/>to find out?"] --> B["<b>2. Collect the data</b><br/>Observational study<br/>or experiment?"]
+  B --> C["<b>3. Summarize the data</b><br/>Numbers and graphs<br/>(Chapter 3)"]
+  C --> D["<b>4. Analyze & interpret</b><br/>Inference and decisions<br/>(Chapters 4–5 onward)"]
+  D -. "often: need more or<br/>different data" .-> B
+  B -. "often: can't get the data,<br/>so redefine the question" .-> A
+```
+
+In practice the loop is messy: you may discover at step 2 that the data you need can't be collected and have to redefine the question, or finish step 4 and realize you need more data.
+
+## Populations, samples, and variables
+
+::: {.defn}
+[Definitions · Population, sample, variable]{.box-title}
+
+- A **population** is the entire group of interest. The *researcher* decides what it is, based on the research question.
+- A **sample** is any subset of the population selected by the researcher.
+- A **variable** is a characteristic that differs from unit to unit in the population (height, income bracket, tire tread depth).
+:::
+
+Why sample at all? Usually because measuring everyone is impractical or impossible:
+
+1. the population is too large (all US permanent residents);
+2. the population can't be located or listed in full (all Indiana bats);
+3. each measurement is expensive or destructive (testing tire tread to failure).
+
+The goal is always to **use the sample to learn about the population**.
+
+### Two types of variables
+
+| | Quantitative | Categorical (qualitative) |
+|:---|:---|:---|
+| values | numbers with numerical meaning | groups or labels |
+| per individual | one measurement or count | one category |
+| typical summary | means, medians, SDs | proportions, percentages |
+| examples | height (66.3 in), tread depth (6/32″) | eye color; income > \$100K? (yes/no) |
+
+A quick test: does averaging the values make sense? The average of heights is meaningful; the "average" of eye colors is not. (Zip codes and jersey numbers are numbers but categorical.)
+
+## Parameters and statistics
+
+::: {.defn}
+[Definitions · Parameter and statistic]{.box-title}
+
+- A **parameter** is a numerical summary of the *entire population*. It is fixed but almost always unknown. Examples: the true mean height $\mu$ of all Villanova students; the true proportion $\pi$ of US residents earning more than \$100K.
+- A **statistic** is a numerical summary computed from *sample data*. It is known once we have the sample, and it is used to **estimate** a parameter. Examples: the sample mean $\bar y$ of 100 students' heights; the sample proportion $\hat\pi$ among 1,000 surveyed residents.
+:::
+
+Memory aid: **P**arameter ↔ **P**opulation, **S**tatistic ↔ **S**ample.
+
+The whole subject of inference fits in one picture:
+
+```{mermaid}
+flowchart LR
+  P["<b>Population</b><br/>(parameter: fixed, unknown)"] -- "sampling method" --> S["<b>Sample</b>"]
+  S -- "measure" --> D["<b>Sample data</b>"]
+  D -- "summarize" --> T["<b>Statistic</b><br/>(known, varies by sample)"]
+  T -- "inference" --> P
+```
+
+::: {.example}
+[Example 1 · Slides: CNN and the Supreme Court]{.box-title}
+
+CNN statisticians were asked to find the proportion of adult Americans who think the Supreme Court's decisions "always reflect the intentions of the Constitution." They surveyed 1,000 adults by home phone; 380 agreed. Identify the population, sample, variable, parameter, and statistic.
+
+[Solution]{.solution-label}
+
+- **Population:** all adult Americans.
+- **Sample:** the 1,000 adults surveyed.
+- **Variable:** agree or disagree with the statement (categorical).
+- **Parameter:** the proportion of *all* adult Americans who agree (unknown).
+- **Statistic:** the proportion of the 1,000 who agree, $\hat\pi = 380/1000 = 0.38$.
+
+(Note the phone method: people without a landline, or who don't pick up, can't be in the sample. Hold that thought until the section on bias.)
+:::
+
+::: {.example}
+[Example 2 · Slides: Indiana bats]{.box-title}
+
+Scientists studying the declining Indiana bat population want the mean lifespan. Field researchers tag 20 bats in one cave in Bradford County, PA; after 10 years all have died, with a mean lifespan of 6.4 years. Identify the population, variable, parameter, and statistic.
+
+[Solution]{.solution-label}
+
+- **Population:** Indiana bats.
+- **Variable:** lifespan in years (quantitative).
+- **Parameter:** the mean lifespan $\mu$ of all Indiana bats.
+- **Statistic:** $\bar y = 6.4$ years, the mean of the 20 tagged bats.
+
+A critical eye: all 20 bats came from *one* cave. Is that cave representative of all Indiana bats? Possibly not.
+:::
+
+::: {.example}
+[Example 3 · HW 1 #1: shrimp diets]{.box-title}
+
+A researcher wants the mean weight of shrimp kept on a specific diet for 6 months. Five shrimp are randomly selected from an artificial pond and weighed; their mean weight is 9.3 g. (a) Identify the population, sample, variable, parameter, and statistic. (b) Would you be surprised if another sample of five had a very different mean? (c) What if both samples had size 1,000?
+
+[Solution]{.solution-label}
+
+(a) **Population:** all shrimp on this diet for 6 months. **Sample:** the 5 shrimp selected. **Variable:** weight after 6 months on the diet (quantitative). **Parameter:** the mean weight $\mu$ of all such shrimp. **Statistic:** $\bar y = 9.3$ g.
+
+(b) No. With $n = 5$, one unusually heavy or light shrimp moves the mean a lot, so **sampling variability** is large.
+
+(c) Yes, that would be surprising. With $n = 1{,}000$, each individual barely affects the mean, so two such sample means should be close.
+:::
+
+## Sampling variability and sample size
+
+::: {.defn}
+[Definition · Sampling variability]{.box-title}
+
+**Sampling variability** is the natural variation in a statistic from one sample to another. It is *always* present. Larger samples reduce its impact.
+:::
+
+The simulation below makes this concrete. Imagine a population of student heights with mean 67 in and SD 4 in. We draw 200 different samples of size $n=5$ and 200 of size $n=100$, and compute $\bar y$ for each.
+
+```{r}
+#| label: f-sampvar
+#| fig-cap: "Each dot is the mean of one sample. Both sets of sample means center on the true mean (dashed line), but means of size-100 samples cluster far more tightly."
+#| fig-asp: 0.42
+set.seed(7404)
+d <- rbind(
+  data.frame(n = "n = 5",   ybar = replicate(200, mean(rnorm(5, 67, 4)))),
+  data.frame(n = "n = 100", ybar = replicate(200, mean(rnorm(100, 67, 4)))))
+d$n <- factor(d$n, levels = c("n = 5", "n = 100"))
+ggplot(d, aes(ybar, n)) +
+  geom_jitter(height = 0.15, alpha = 0.5, colour = ink, size = 1.6) +
+  geom_vline(xintercept = 67, linetype = 2, colour = rust) +
+  labs(x = "sample mean height (in)", y = NULL)
+```
+
+Two cautions from the slides:
+
+- **Larger is better, but representative is essential.** A huge biased sample is still biased. As long as the sample is representative, any $n$ gives a valid (if imprecise) answer.
+- A large $n$ "reduces the influence of individual observations": one basketball player barely moves the average height of 300 students.
+
+## Getting a good sample
+
+The best way to get a representative sample is **randomness**.
+
+::: {.defn}
+[Definitions · Simple random sample and sampling frame]{.box-title}
+
+- A **simple random sample (SRS)** of size $n$ is one in which *every group of $n$ units* in the population has the same chance of being the sample. (Ott, §4.11, puts it the same way: every different sample of size $n$ is equally likely.)
+- The **sampling frame** is the list of individuals from which the sample is actually drawn.
+:::
+
+To take an SRS you need a frame: number every unit, then let a random number generator pick. That's easy for a class roster, and time-consuming or impossible for "all trees on campus".
+
+```{r}
+#| echo: true
+# SRS of 5 students from a roster of 40
+set.seed(1)
+sample(1:40, size = 5)
+```
+
+::: {.callout-note collapse="true"}
+## Optional: other random sampling designs (Ott §2.3)
+The slides mark these as optional, but the textbook exercises use them.
+
+- **Stratified random sample:** divide the population into homogeneous groups (*strata*), such as class years, then take an SRS *within each stratum*. It guarantees every stratum is represented.
+- **Cluster sample:** divide the population into groups (*clusters*), such as hospitals or city blocks, randomly select some clusters, and measure *everyone* in the chosen clusters. It is cheap when units are geographically spread out.
+- **Systematic sample:** pick a random start, then take every $k$th unit from the list.
+
+Distinguish stratified from cluster sampling by asking: *do we sample within every group (stratified), or do we sample whole groups (cluster)?*
+:::
+
+### Bias: when samples go wrong
+
+::: {.defn}
+[Definition · Selection bias]{.box-title}
+
+**Selection bias** exists whenever there is a *systematic* tendency to over- or under-represent some part of the population. Common named forms:
+
+- **Voluntary response:** the sample consists of volunteers (online polls, call-in shows). People with strong opinions self-select.
+- **Nonresponse:** people selected for the sample don't respond, and non-responders may differ from responders.
+- **Convenience:** the sample is chosen because it's easy to reach, not at random.
+:::
+
+Two key facts: **a biased sample usually cannot be fixed afterward**, and a bigger biased sample is just a more confident wrong answer.
+
+Problems also arise when **measuring** the variable, even with a perfect sample: people lie or misremember on surveys, questions can be leading, instruments can be faulty, and humans make recording errors.
+
+::: {.example}
+[Example 4 · Slides: raise your hand if you're a first-year]{.box-title}
+
+A professor wants the percentage of first-years in *all* statistics classes. He uses his intro class as the sample and asks first-years to raise their hands; only 2 do, although 12 are present. Is the sample biased?
+
+[Solution]{.solution-label}
+
+Yes, on two counts.
+
+- **Selection (convenience) bias:** one intro class is not representative of all statistics classes. Intro classes probably have *more* first-years than advanced ones.
+- **Measurement problem / response bias:** only 2 of the 12 first-years raised their hands (shyness, inattention), so the variable was measured incorrectly.
+:::
+
+::: {.example}
+[Example 5 · HW 1 #2 = Ott 2.9: the average Yaleman]{.box-title}
+
+*Time* reported in the late 1950s that "the average Yaleman, class of 1924, makes \$25,111 a year," based on replies to a questionnaire mailed to class members whose addresses were on file with Yale in 1950. (a) What is the population? (b) What are possible sources of bias? (c) Is the estimate likely too high, too low, or about right? (d) Name the parameter and statistic.
+
+[Solution]{.solution-label}
+
+(a) All members of Yale's class of 1924.
+
+(b) Several:
+
+- **Nonresponse bias:** alumni who earn less may be less inclined to report their income.
+- **Selection bias (frame problem):** alumni whose addresses Yale kept on file are likely donors or otherwise engaged, and probably wealthier than average. The frame is not the population.
+- **Convenience:** mailing to addresses already on file is easy, not random.
+- **Measurement (response) bias:** respondents may exaggerate their income.
+
+(c) Every one of these pushes the same direction, so the estimate is likely **too high**.
+
+(d) **Parameter:** the mean 1950 salary of *all* 1924 Yale graduates. **Statistic:** the mean of those who responded, \$25,111.
+:::
+
+## Practice problems
+
+**Ott 2.7.** County judges consider changing jury-pool eligibility from "all registered voters" to "all registered voters plus all residents with a current driver's license." The court administrator mails questionnaires to a random sample of 1,000 people from the list of registered voters and receives 253 responses. (a) What is the population of interest? (b) What is the sampling frame? (c) What biases could be present?
+
+::: {.callout-tip collapse="true"}
+## Solution
+(a) All county residents, in particular everyone who would be affected by the change: registered voters *and* licensed drivers who aren't registered.
+
+(b) The list of registered voters.
+
+(c) The frame **excludes exactly the group the change affects**: licensed drivers who aren't registered to vote. That is selection bias (undercoverage). There is also severe **nonresponse**: only 253/1000 = 25.3% responded, and those who did may have stronger opinions.
+:::
+
+**Ott 2.10.** The NYC school district wants to survey 1,000 of its 250,000 parents about drug testing. Identify the sampling method: (a) every name is randomly numbered and numbers 1–1,000 are selected; (b) schools are split into five grade-level groups and an SRS of 200 parents is drawn from each; (c) as in (a), but each parent fills out a separate survey for each enrolled child.
+
+::: {.callout-tip collapse="true"}
+## Solution
+(a) Simple random sampling.
+(b) Stratified sampling: the strata are grade-level groups, with an SRS within each.
+(c) Still a simple random sample of *parents*. But because each parent answers once per child, the child-level responses come in clusters (siblings share a parent), so they are not independent.
+:::
+
+**Ott 2.11.** A society of 45,000 members surveys satisfaction with its annual meeting. Identify the method: (a) a computer picks 1,250 random numbers from the numbered membership list; (b) the US is split into nine regions and 450 members are randomly chosen from each; (c) 20 of the 450 hospitals where members work are randomly chosen and every member at those hospitals is interviewed.
+
+::: {.callout-tip collapse="true"}
+## Solution
+(a) Simple random sample. (b) Stratified random sample (strata = regions). (c) Cluster sample (clusters = hospitals; everyone in the chosen clusters is interviewed).
+:::
+
+## From Practice Exam 1
+
+These questions come from Dr. Roth's Practice Exam 1. Answer first, then open the solution. No R: on the exam you have only a calculator, the z-table, and your cheat sheet.
+
+**T/F 5.** If I stand outside the library and recruit participants for a study, I am taking a simple random sample.
+
+::: {.callout-tip collapse="true"}
+## Answer
+**False.** That is a **convenience** sample (and partly voluntary response: only people who agree take part). In an SRS every group of $n$ units in the population has the same chance of being chosen, which requires a sampling frame and random selection.
+:::
+
+**T/F 8.** Your license plate number is a quantitative variable.
+
+::: {.callout-tip collapse="true"}
+## Answer
+**False.** It's a **categorical** identifier. Averaging license plates (or subtracting them) has no meaning, even though they contain digits.
+:::
+
+**T/F 12.** A parameter is a summary measure calculated from sample data.
+
+::: {.callout-tip collapse="true"}
+## Answer
+**False.** That's a **statistic**. A parameter summarizes the entire **population** (P ↔ population, S ↔ sample).
+:::
+
+**Short answer 1.** Hormel wants to know what proportion of *all supermarket customers* like its ham more than a few competitors'. It sets up a stand at the nearest grocery store and gives a blind taste test to customers who stop by; 60% of those who sampled liked Hormel's best. (a) Population? (b) Sample? (c) Variable? (d) Parameter? (e) Statistic? (f) Why might the sample be biased?
+
+::: {.callout-tip collapse="true"}
+## Solution
+(a) All supermarket customers.
+(b) The customers at the nearest grocery store who stopped by the stand.
+(c) Ham brand preference (categorical).
+(d) The proportion of *all* supermarket customers who prefer Hormel's ham.
+(e) The sample proportion who preferred Hormel's, $\hat\pi = 0.60$.
+(f) Two reasons, either accepted:
+
+1. **Convenience sample (selection bias):** only the nearest store was used, and its shoppers may differ systematically from supermarket customers in general.
+2. **Voluntary response bias:** customers *chose* to stop at the stand, and those who did may differ systematically. For example, they may already like Hormel and recognize it by taste.
+:::
+
+## Further practice
+
+::: {.further}
+1. **Ott 2.5.** For a citywide electricity-demand survey, discuss the merits of individual families, dwelling units, and city blocks as sampling units.
+2. **Ott 2.6.** A national auto-parts supplier wants employees' acceptable health-insurance deductible; plans differ by state. What sampling plan would you suggest?
+3. **Ott 2.8.** In one survey people are simply asked whether they use biodegradable detergent; in another, those who say yes are asked to show the box. What differences do you expect, and what biases are at work?
+4. **Ott 4.73.** Homes are chosen with a random number table, but a home is skipped if nobody answers the door. Is this close to random sampling?
+5. For each, identify the population, sample, parameter, and statistic: a pollster calls 1,200 likely voters and finds 54% support a ballot measure.
+
+::: {.callout-note collapse="true"}
+## Answers
+1. Families give the most specific information but are hardest to list. Dwelling units are easier to list but mix many households. City blocks are cheapest to sample (they act as clusters) but give the least detail per unit.
+2. Stratified sampling with states (or plan regions) as strata, so each insurance-plan type is represented.
+3. The first survey will likely show a *higher* percentage: **response bias**, since people want to look environmentally responsible. Asking to see the box reduces it, though it may introduce nonresponse.
+4. No. It is biased toward people who are often home, such as retirees and people who work from home (nonresponse bias).
+5. **Population:** all likely voters. **Sample:** the 1,200 called. **Parameter:** the true proportion of likely voters supporting the measure. **Statistic:** $\hat\pi = 0.54$.
+:::
+:::

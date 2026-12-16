@@ -1,0 +1,297 @@
+# 4.3 & 4.9 Expected Values for Continuous Random Variables
+
+```{r}
+#| include: false
+source("_common.R")
+```
+
+Here is the good news: **nothing conceptually new happens.** Mean, variance, $E[g(Y)]$ and the moment-generating function have exactly the same definitions as in [Chapter 3](03-03-expectation.qmd). The only change is mechanical: the probability $p(y)$ becomes the density $f(y)\,dy$, and sums become integrals.
+
+| | Discrete | Continuous |
+|:---|:---|:---|
+| $E(Y)$ | $\sum_y y\,p(y)$ | $\int_{-\infty}^{\infty}y\,f(y)\,dy$ |
+| $E[g(Y)]$ | $\sum_y g(y)\,p(y)$ | $\int_{-\infty}^{\infty}g(y)\,f(y)\,dy$ |
+| $V(Y)$ | $E[(Y - \mu)^2] = E(Y^2) - \mu^2$ | same |
+| $m(t)$ | $E(e^{tY}) = \sum_y e^{ty}p(y)$ | $E(e^{tY}) = \int_{-\infty}^{\infty}e^{ty}f(y)\,dy$ |
+
+(WMS covers the mean and variance in §4.3 and the MGF in §4.9; the course notes treat them together, and so does this page.)
+
+## Expected value
+
+::: {.defn}
+[Definition 4.5 · Expected value]{.box-title}
+
+The **expected value** of a continuous random variable $Y$ with density $f(y)$ is
+$$E(Y) = \int_{-\infty}^{\infty}y\,f(y)\,dy,$$
+provided the integral exists (converges absolutely).
+:::
+
+$E(Y)$ is still the **mean**: the long-run average of many independent observations of $Y$, and the balance point of the density. In practice you only integrate over the **support** (where $f > 0$), since $f = 0$ elsewhere contributes nothing.
+
+::: {.thm}
+[Theorem 4.4 · Expected value of a function of $Y$ (notes: Theorem 4.5)]{.box-title}
+
+If $g(Y)$ is a function of $Y$, then
+$$E[g(Y)] = \int_{-\infty}^{\infty}g(y)\,f(y)\,dy,$$
+provided the integral exists.
+:::
+
+You don't need the distribution of $g(Y)$; just weight $g(y)$ by the density of $Y$. This is the "law of the unconscious statistician" again.
+
+::: {.thm}
+[Theorem 4.5 · Properties of expectation]{.box-title}
+
+For constants $c, c_1, c_2$ and functions $g_1, g_2$:
+
+1. $E(c) = c$.
+2. $E[c\,g(Y)] = c\,E[g(Y)]$.
+3. $E[c_1g_1(Y) + c_2g_2(Y)] = c_1E[g_1(Y)] + c_2E[g_2(Y)]$.
+
+All three follow from linearity of the integral. Consequences you'll use constantly:
+$$V(Y) = E(Y^2) - [E(Y)]^2,\qquad\sigma = \sqrt{V(Y)},$$
+$$E(aY + b) = aE(Y) + b,\qquad V(aY + b) = a^2V(Y).$$
+:::
+
+::: {.defn}
+[Definition · Variance]{.box-title}
+
+The **variance** of a continuous random variable $Y$ with mean $\mu$ is
+$$V(Y) = E[(Y - \mu)^2] = \int_{-\infty}^{\infty}(y - \mu)^2f(y)\,dy,$$
+and the **standard deviation** is $\sigma = \sqrt{V(Y)}$. In practice, compute $E(Y^2)$ and use the shortcut $V(Y) = E(Y^2) - \mu^2$.
+:::
+
+::: {.example}
+[Example 1 · Class notes / WMS Example 4.3: mean and variance of $f(y) = 3y^2$]{.box-title}
+
+Let $f(y) = 3y^2$ for $0\le y\le1$, and $0$ elsewhere. Find $E(Y)$ and $V(Y)$ by definition.
+
+[Solution]{.solution-label}
+
+[Step 1. Mean.]{.step}
+$$E(Y) = \int_0^1y\cdot3y^2\,dy = 3\int_0^1y^3\,dy = 3\left[\frac{y^4}{4}\right]_0^1 = \frac34.$$
+
+[Step 2. Second moment.]{.step}
+$$E(Y^2) = \int_0^1y^2\cdot3y^2\,dy = 3\left[\frac{y^5}{5}\right]_0^1 = \frac35.$$
+
+[Step 3. Variance.]{.step}
+$$V(Y) = \frac35 - \left(\frac34\right)^2 = \frac{48 - 45}{80} = \frac{3}{80} = 0.0375,\qquad\sigma = 0.194.$$
+
+The density piles up near 1, so the mean (0.75) sits right of the midpoint. Compare the [median](04-02-continuous.qmd#quantiles), $0.794$: for a left-skewed density, the mean is pulled toward the long left tail, below the median.
+:::
+
+::: {.example}
+[Example 2 · WMS Example 4.6: $f(y) = (3/8)y^2$ on $[0, 2]$]{.box-title}
+
+Find $\mu$ and $\sigma^2$.
+
+[Solution]{.solution-label}
+
+$$E(Y) = \frac38\int_0^2y^3\,dy = \frac38\cdot\frac{16}{4} = 1.5,\qquad E(Y^2) = \frac38\int_0^2y^4\,dy = \frac38\cdot\frac{32}{5} = 2.4,$$
+$$\sigma^2 = 2.4 - 1.5^2 = 0.15.$$
+:::
+
+```{r}
+#| echo: true
+f  <- function(y) 3/8 * y^2
+mu <- integrate(function(y) y   * f(y), 0, 2)$value
+m2 <- integrate(function(y) y^2 * f(y), 0, 2)$value
+c(mean = mu, var = m2 - mu^2)
+```
+
+## Moment-generating functions
+
+::: {.defn}
+[Definition 4.14 · Moment-generating function]{.box-title}
+
+The **moment-generating function** (MGF) of a continuous random variable $Y$ with density $f(y)$ is
+$$m(t) = E(e^{tY}) = \int_{-\infty}^{\infty}e^{ty}f(y)\,dy,$$
+when the integral is finite for all $t$ in some interval $-b < t < b$ around 0.
+:::
+
+Every fact from the [discrete MGF page](03-09-mgf.qmd) carries over:
+
+::: {.keyidea}
+[MGF toolkit (unchanged from Chapter 3)]{.box-title}
+
+- **Moments:** $E(Y^k) = m^{(k)}(0) = \left.\dfrac{d^k}{dt^k}m(t)\right|_{t=0}$.
+- **Variance:** $V(Y) = m''(0) - [m'(0)]^2$.
+- **Check:** $m(0) = E(e^0) = 1$ always.
+- **Linear transformations:** if $U = aY + b$, then $m_U(t) = e^{bt}m_Y(at)$ (WMS 4.137).
+- **Uniqueness:** an MGF identifies its distribution. If two random variables have the same MGF, they have the same distribution.
+:::
+
+::: {.example}
+[Example 3 · Class notes / WMS 4.145: an MGF on the negative half-line]{.box-title}
+
+$f(y) = e^y$ for $y < 0$, and $0$ elsewhere. Find the MGF, then use it to find the mean and variance. (WMS also asks for $E(e^{3Y/2})$.)
+
+[Solution]{.solution-label}
+
+[Step 1. MGF.]{.step} Combine the exponents:
+$$m(t) = \int_{-\infty}^0e^{ty}e^y\,dy = \int_{-\infty}^0e^{(t+1)y}\,dy = \left[\frac{e^{(t+1)y}}{t+1}\right]_{-\infty}^0 = \frac{1}{1+t},$$
+which requires $t + 1 > 0$, i.e. $t > -1$ (otherwise $e^{(t+1)y}$ blows up as $y\to-\infty$). Since that interval contains 0, the MGF exists. Check: $m(0) = 1$ ✓.
+
+[Step 2. Moments.]{.step}
+$$m'(t) = -(1+t)^{-2}\Rightarrow E(Y) = m'(0) = -1;\qquad m''(t) = 2(1+t)^{-3}\Rightarrow E(Y^2) = m''(0) = 2.$$
+
+[Step 3. Variance.]{.step} $V(Y) = 2 - (-1)^2 = 1$.
+
+**Bonus (WMS 4.145a).** $E(e^{3Y/2})$ is just the MGF at $t = 3/2$: $m(1.5) = 1/2.5 = 0.4$.
+
+**Sanity check.** $-Y$ has density $e^{-w}$ for $w > 0$, the exponential with mean 1. So $E(Y) = -1$ and $V(Y) = 1$ make sense.
+:::
+
+::: {.example}
+[Example 4 · Class notes: repair times, a mixture density]{.box-title}
+
+The time $Y$ (hours) to complete a repair has density
+$$f(y) = \frac13e^{-y} + \frac43e^{-2y},\quad y > 0.$$
+(a) Find the MGF. (b) Use it to find $E(Y)$ and $V(Y)$. (c) A repair costs \$60 per hour plus a flat \$10 fee. Find the expected total cost and its standard deviation.
+
+[Solution]{.solution-label}
+
+First, a check that $f$ is valid: $\int_0^\infty\frac13e^{-y}dy + \int_0^\infty\frac43e^{-2y}dy = \frac13 + \frac43\cdot\frac12 = 1$ ✓.
+
+**(a)** The integral splits, using $\int_0^\infty e^{-cy}\,dy = 1/c$ for $c > 0$:
+$$m(t) = \frac13\int_0^\infty e^{-(1-t)y}\,dy + \frac43\int_0^\infty e^{-(2-t)y}\,dy = \frac{1}{3(1-t)} + \frac{4}{3(2-t)},\qquad t < 1.$$
+(Both integrals need positive rates, so $t < 1$ and $t < 2$; the binding one is $t < 1$.) Check: $m(0) = \frac13 + \frac46 = 1$ ✓.
+
+**(b)** Differentiate each piece:
+$$m'(t) = \frac{1}{3(1-t)^2} + \frac{4}{3(2-t)^2}\Rightarrow E(Y) = \frac13 + \frac{4}{12} = \frac23\text{ hour (40 minutes)}.$$
+$$m''(t) = \frac{2}{3(1-t)^3} + \frac{8}{3(2-t)^3}\Rightarrow E(Y^2) = \frac23 + \frac{8}{24} = 1.$$
+$$V(Y) = 1 - \left(\frac23\right)^2 = \frac59,\qquad\sigma_Y = 0.745\text{ hours}.$$
+
+**(c)** The cost is $C = 60Y + 10$. By linearity:
+$$E(C) = 60\cdot\frac23 + 10 = \$50,\qquad V(C) = 60^2\cdot\frac59 = 2000,\qquad\sigma_C = 60(0.745) = \$44.72.$$
+The flat fee shifts the mean but adds nothing to the spread.
+
+**A shortcut you'll see soon.** $f$ is a **mixture**: with probability $\frac13$ the repair time is exponential with mean 1, and with probability $\frac23$ it's exponential with mean $\frac12$ (since $\frac43e^{-2y} = \frac23\cdot2e^{-2y}$). The MGF is the same mixture of exponential MGFs, $\frac13\cdot\frac{1}{1-t} + \frac23\cdot\frac{1}{1-t/2}$, and the mean is $\frac13(1) + \frac23\left(\frac12\right) = \frac23$.
+:::
+
+```{r}
+#| echo: true
+f  <- function(y) exp(-y)/3 + 4/3 * exp(-2*y)
+EY  <- integrate(function(y) y   * f(y), 0, Inf)$value
+EY2 <- integrate(function(y) y^2 * f(y), 0, Inf)$value
+c(EY = EY, VY = EY2 - EY^2, E_cost = 60*EY + 10, sd_cost = 60*sqrt(EY2 - EY^2))
+```
+
+::: {.callout-tip}
+## Integration tricks that come up constantly
+- $\int_0^\infty e^{-cy}\,dy = \dfrac1c$ and $\int_0^\infty y^ne^{-cy}\,dy = \dfrac{n!}{c^{n+1}}$ for $c > 0$ (the gamma integral, coming in §4.6).
+- Split a sum inside an integral; pull constants out.
+- Always find **where the MGF exists** ($t < 1$ above): an MGF without its domain is incomplete.
+:::
+
+## Practice problems
+
+**WMS 4.20.** $f(y) = \frac12(2 - y)$ for $0\le y\le2$. Find the mean and variance.
+
+::: {.callout-tip collapse="true"}
+## Solution
+$$E(Y) = \frac12\int_0^2(2y - y^2)\,dy = \frac12\left[y^2 - \frac{y^3}{3}\right]_0^2 = \frac12\left(4 - \frac83\right) = \frac23.$$
+$$E(Y^2) = \frac12\int_0^2(2y^2 - y^3)\,dy = \frac12\left(\frac{16}{3} - 4\right) = \frac23,\qquad V(Y) = \frac23 - \frac49 = \frac29.$$
+:::
+
+**WMS 4.21 & 4.27.** $f(y) = \frac32y^2 + y$ for $0\le y\le1$. (a) Find the mean and variance. (b) Ore samples have impurity proportion $Y$ with this density, and dollar value $W = 5 - 0.5Y$. Find the mean and variance of $W$.
+
+::: {.callout-tip collapse="true"}
+## Solution
+**(a)**
+$$E(Y) = \int_0^1\left(\tfrac32y^3 + y^2\right)dy = \frac38 + \frac13 = \frac{17}{24} = 0.7083,$$
+$$E(Y^2) = \int_0^1\left(\tfrac32y^4 + y^3\right)dy = \frac{3}{10} + \frac14 = \frac{11}{20} = 0.55,$$
+$$V(Y) = 0.55 - (17/24)^2 = 0.55 - 0.5017 = 0.0483.$$
+
+**(b)** By linearity: $E(W) = 5 - 0.5(0.7083) = \$4.646$ and $V(W) = (-0.5)^2(0.0483) = 0.0121$. The minus sign disappears when squared.
+:::
+
+**WMS 4.28.** The proportion of time all checkout counters are busy has $f(y) = cy^2(1 - y)^4$ on $[0, 1]$. (a) Find $c$. (b) Find $E(Y)$.
+
+::: {.callout-tip collapse="true"}
+## Solution
+**(a)** Expand $(1 - y)^4 = 1 - 4y + 6y^2 - 4y^3 + y^4$ and integrate $y^2(1-y)^4$ term by term:
+$$\int_0^1(y^2 - 4y^3 + 6y^4 - 4y^5 + y^6)\,dy = \frac13 - 1 + \frac65 - \frac23 + \frac17 = \frac{1}{105}.$$
+So $c = 105$. (With the beta function of §4.7: $\int_0^1y^{2}(1-y)^{4}dy = \frac{2!\,4!}{7!} = \frac{1}{105}$.)
+
+**(b)** $E(Y) = 105\int_0^1y^3(1-y)^4\,dy = 105\cdot\frac{3!\,4!}{8!} = 105\cdot\frac{1}{280} = \frac38 = 0.375.$
+:::
+
+**WMS 4.30.** The proportion of time $Y$ a robot operates in a 40-hour week has $f(y) = 2y$ on $[0, 1]$. (a) Find $E(Y)$ and $V(Y)$. (b) Weekly profit is $X = 200Y - 60$; find $E(X)$ and $V(X)$. (c) Find an interval in which the profit lies for at least 75% of weeks.
+
+::: {.callout-tip collapse="true"}
+## Solution
+**(a)** $E(Y) = \int_0^12y^2\,dy = \frac23$; $E(Y^2) = \int_0^12y^3\,dy = \frac12$; $V(Y) = \frac12 - \frac49 = \frac{1}{18} = 0.0556$.
+
+**(b)** $E(X) = 200\cdot\frac23 - 60 = \$73.33$; $V(X) = 200^2\cdot\frac{1}{18} = 2222.2$, so $\sigma_X = \$47.14$.
+
+**(c)** Tchebysheff with $k = 2$ guarantees at least $1 - 1/k^2 = 75\%$ within $2\sigma$: $73.33\pm2(47.14) = (-\$20.95,\ \$167.61)$. (Profit can't actually exceed $200 - 60 = \$140$, so the useful interval is $(-\$20.95,\ \$140]$.)
+:::
+
+**WMS 4.32.** Weekly CPU time (hours) has $f(y) = \frac{3}{64}y^2(4 - y)$ on $[0, 4]$. (a) Find the mean and variance. (b) CPU time costs \$200/hour; find the mean and variance of the weekly cost. (c) Would you expect the cost to exceed \$600 very often?
+
+::: {.callout-tip collapse="true"}
+## Solution
+**(a)** $E(Y) = \frac{3}{64}\int_0^4(4y^3 - y^4)\,dy = \frac{3}{64}\left(256 - \frac{1024}{5}\right) = 2.4$; $E(Y^2) = \frac{3}{64}\int_0^4(4y^4 - y^5)\,dy = \frac{3}{64}\left(\frac{4096}{5} - \frac{4096}{6}\right) = 6.4$; $V(Y) = 6.4 - 5.76 = 0.64$, $\sigma = 0.8$.
+
+**(b)** $C = 200Y$: $E(C) = \$480$, $V(C) = 200^2(0.64) = 25{,}600$, $\sigma_C = \$160$.
+
+**(c)** \$600 is only $(600 - 480)/160 = 0.75$ SDs above the mean, so it isn't rare. Exactly, $P(C > 600) = P(Y > 3) = \frac{3}{64}\int_3^4y^2(4 - y)\,dy = 0.262$: about one week in four.
+:::
+
+**WMS 4.136.** The waiting time for the first customer after 9:00 A.M. has $f(y) = \frac1\theta e^{-y/\theta}$ for $y > 0$. (a) Find the MGF. (b) Use it to find $E(Y)$ and $V(Y)$.
+
+::: {.callout-tip collapse="true"}
+## Solution
+**(a)** $m(t) = \dfrac1\theta\int_0^\infty e^{-y(1/\theta - t)}\,dy = \dfrac{1}{\theta}\cdot\dfrac{1}{1/\theta - t} = \dfrac{1}{1 - \theta t}$, for $t < 1/\theta$.
+
+**(b)** $m'(t) = \theta(1 - \theta t)^{-2}$, so $E(Y) = \theta$. $m''(t) = 2\theta^2(1 - \theta t)^{-3}$, so $E(Y^2) = 2\theta^2$ and $V(Y) = 2\theta^2 - \theta^2 = \theta^2$. This is the **exponential** distribution (§4.6): its mean and standard deviation are both $\theta$.
+:::
+
+**WMS 4.144.** $f(y) = ke^{-y^2/2}$ for $-\infty < y < \infty$. (a) Find $k$. (b) Find the MGF. (c) Find $E(Y)$ and $V(Y)$.
+
+::: {.callout-tip collapse="true"}
+## Solution
+**(a)** The Gaussian integral is $\int_{-\infty}^\infty e^{-y^2/2}dy = \sqrt{2\pi}$, so $k = 1/\sqrt{2\pi}$. This is the **standard normal** density.
+
+**(b)** Complete the square: $ty - \frac{y^2}{2} = -\frac12(y - t)^2 + \frac{t^2}{2}$. Then
+$$m(t) = e^{t^2/2}\int_{-\infty}^\infty\frac{1}{\sqrt{2\pi}}e^{-(y-t)^2/2}\,dy = e^{t^2/2},$$
+because the remaining integrand is a normal density (centered at $t$), which integrates to 1.
+
+**(c)** $m'(t) = te^{t^2/2}\Rightarrow E(Y) = 0$; $m''(t) = (1 + t^2)e^{t^2/2}\Rightarrow E(Y^2) = 1$, so $V(Y) = 1$.
+:::
+
+**WMS 4.140.** Identify the distributions with these MGFs: (a) $(1 - 4t)^{-2}$; (b) $1/(1 - 3.2t)$; (c) $e^{-5t + 6t^2}$.
+
+::: {.callout-tip collapse="true"}
+## Solution
+By uniqueness, match each to a known MGF:
+
+- **(a)** Gamma with $\alpha = 2$, $\beta = 4$ (the gamma MGF is $(1 - \beta t)^{-\alpha}$, §4.6).
+- **(b)** Exponential with $\beta = 3.2$ (WMS 4.136 with $\theta = 3.2$).
+- **(c)** Normal: $e^{\mu t + \sigma^2t^2/2}$ with $\mu = -5$ and $\sigma^2/2 = 6$, so $\sigma^2 = 12$ ([§4.5](04-05-normal.qmd)).
+:::
+
+## Further practice
+
+::: {.further}
+1. **WMS 4.22.** $f(y) = 0.2$ on $(-1, 0]$ and $0.2 + 1.2y$ on $(0, 1]$. Find the mean and variance.
+2. **WMS 4.25.** $F(y) = y/8$ on $(0, 2)$ and $y^2/16$ on $[2, 4)$. Find the mean and variance. (Differentiate first.)
+3. **WMS 4.26.** Use Theorem 4.5 to prove $E(aY + b) = a\mu + b$ and $V(aY + b) = a^2\sigma^2$.
+4. **WMS 4.29.** A thermostatic switch turns on at temperature $Y$ with $f(y) = 1/2$ on $[59, 61]$. Find $E(Y)$ and $V(Y)$.
+5. **WMS 4.31.** Lake pH has $f(y) = \frac38(7 - y)^2$ on $[5, 7]$. Find $E(Y)$ and $V(Y)$; give an interval shorter than $(5, 7)$ containing at least 75% of pH readings; would a pH below 5.5 be common?
+6. **WMS 4.33.** Solar radiation has $f(y) = \frac{3}{32}(y - 2)(6 - y)$ on $[2, 6]$. Find its expected value.
+7. **WMS 4.34.** For $Y\ge0$, show $E(Y) = \int_0^\infty[1 - F(y)]\,dy$. Check it on WMS 4.136.
+8. **WMS 4.137.** If $U = aY + b$, show $m_U(t) = e^{bt}m_Y(at)$, and use it to derive $E(U)$ and $V(U)$.
+
+::: {.callout-note collapse="true"}
+## Answers
+1. $E(Y) = 0.4$, $E(Y^2) = 0.4333$, $V(Y) = 0.2733$.
+2. $f(y) = 1/8$ on $(0, 2)$, $y/8$ on $[2, 4)$; $E(Y) = 31/12 = 2.583$, $E(Y^2) = 47/6 = 7.833$, $V(Y) = 1.160$.
+3. $E(aY + b) = \int(ay + b)f(y)\,dy = a\int yf + b\int f = a\mu + b$. Then $V(aY + b) = E[(aY + b - a\mu - b)^2] = a^2E[(Y - \mu)^2] = a^2\sigma^2$.
+4. $E(Y) = 60$ (symmetry), $V(Y) = 1/3$ (a uniform on an interval of length 2: $2^2/12$).
+5. $E(Y) = 5.5$, $V(Y) = 0.15$, $\sigma = 0.387$. Tchebysheff ($k = 2$): $(4.73,\ 6.27)$, intersected with the support: $(5,\ 6.27)$. $P(Y < 5.5) = 0.578$: below 5.5 is actually *more* common than not, since the density is highest at 5.
+6. The density is symmetric about 4, so $E(Y) = 4$ (400 calories).
+7. Swap the order of integration: $\int_0^\infty\left(\int_0^y dt\right)f(y)\,dy = \int_0^\infty\int_t^\infty f(y)\,dy\,dt = \int_0^\infty[1 - F(t)]\,dt$. For the exponential, $\int_0^\infty e^{-y/\theta}\,dy = \theta$ ✓.
+8. $m_U(t) = E(e^{t(aY+b)}) = e^{bt}E(e^{(at)Y}) = e^{bt}m_Y(at)$. Differentiating: $m_U'(0) = b + am_Y'(0) = a\mu + b$, and $V(U) = a^2\sigma^2$.
+:::
+:::

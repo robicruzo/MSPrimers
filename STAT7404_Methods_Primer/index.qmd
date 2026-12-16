@@ -1,0 +1,98 @@
+# Welcome {.unnumbered}
+
+```{r}
+#| include: false
+source("_common.R")
+```
+
+This is a step-by-step companion to **Ott & Longnecker, *An Introduction to Statistical Methods and Data Analysis* (7th ed.)** as it is taught in STAT 7404 (Statistical Methods) at Villanova. It follows the lecture slides in order, from "what is a population?" through comparing two means and two variances, to inference for proportions, and stops where the slides currently stop (Chapter 10, day 2: one and two proportions, and the $\chi^2$ goodness-of-fit test). Every slide example is worked in full, every Homework 1 and Homework 3 problem is solved, and each section adds more textbook exercises with complete solutions.
+
+The spirit is borrowed from Paul's Online Math Notes: short sections, one idea at a time, examples where every step is shown *and justified*, and practice problems at the end of every page.
+
+## How each page is organized
+
+1. **The ideas.** Definitions and key results appear in shaded boxes.
+
+::: {.defn}
+[Definition · what a definition box looks like]{.box-title}
+
+Blue boxes hold definitions: the vocabulary you should be able to state and *apply* on an exam.
+:::
+
+::: {.thm}
+[Result · what a result box looks like]{.box-title}
+
+Red boxes hold formulas and results: the things you *compute with*.
+:::
+
+2. **Worked examples.** Slide examples come first (tagged *Slides*), then homework problems (*HW 1*, *HW 3*), then textbook problems (*Ott 3.14*, etc.). Solutions follow immediately, step by step.
+
+3. **Practice problems.** Textbook exercises with full solutions folded underneath. Try first, then open.
+
+4. **Further practice.** More exercises for independent work, with final answers folded at the end.
+
+::: {.exam}
+[Exam 1]{.box-title}
+
+Studying for the **final**? Start at the [Final exam primer](00-final-primer.qmd), which covers the whole course and every practice problem, then drill with the [Final exam question bank](00-final-qbank.qmd). Studying for Exam 2? Start at the [Exam 2 primer](00-exam2-primer.qmd). Studying for Exam 1? Start at the [Exam 1 guide](00-exam1-guide.qmd). Gold boxes like this one mark what's on the exam on every page, and each page's **From Practice Exam 1** section holds the practice-exam questions on that topic.
+:::
+
+## Map of the course so far
+
+| Primer page | Ott & Longnecker | Slides |
+|:---|:---|:---|
+| [**Exam 1 guide**](00-exam1-guide.qmd) | Ch 1–5.4 | exam topics sheet + Practice Exam 1 |
+| [**Exam 2 primer**](00-exam2-primer.qmd) | Ch 5–7, 10 | exam topics sheet + Practice Exam 2, every concept from scratch |
+| [**Final exam primer**](00-final-primer.qmd) | Ch 1–11 (cumulative) | both topic sheets + final information sheet; Practice Exams 1 & 2, extra problems and Exam 2 worked in Dr. Roth's style, with cheat-sheet references |
+| [**Final exam question bank**](00-final-qbank.qmd) | Ch 1–11 (cumulative) | 88 questions built from the final information sheet: every test and interval in the multiple choice, every short-answer type from every angle; folded solutions and cheat-sheet references |
+| [Statistics, populations & samples](01-statistics-sampling.qmd) | §1.1–1.3, 2.1, 2.3 | Ch 1 & 2 |
+| [Observational studies & experiments](02-experiments.qmd) | §2.2, 2.4–2.6 | Ch 1 & 2 |
+| [Categorical data: tables & bar charts](03-01-categorical.qmd) | §3.3, 3.7 | Ch 3 |
+| [Quantitative data: histograms & shape](03-02-quantitative-graphs.qmd) | §3.3 | Ch 3 |
+| [Measures of center & percentiles](03-03-center.qmd) | §3.4 | Ch 3 |
+| [Measures of spread & boxplots](03-04-spread-boxplots.qmd) | §3.5–3.6 | Ch 3 |
+| [Scatterplots & correlation](03-05-scatter-correlation.qmd) | §3.7 | Ch 3 |
+| [Probability rules](04-01-probability.qmd) | §4.1–4.4 | Ch 4 day 1 |
+| [Bayes' rule](04-02-bayes.qmd) | §4.5 | Ch 4 day 1 |
+| [Random variables & the binomial](04-03-binomial.qmd) | §4.6–4.8 | Ch 4 days 1–2 |
+| [The normal distribution](04-04-normal.qmd) | §4.9–4.10 | Ch 4 day 2 |
+| [Sampling distributions & the CLT](04-05-sampling-distributions.qmd) | §4.11–4.13 | Ch 4 days 2–3 |
+| [Confidence intervals for μ](05-01-confidence-intervals.qmd) | §5.1–5.3 | Ch 5 day 1 |
+| [Hypothesis tests for μ](05-02-hypothesis-tests.qmd) | §5.4, 5.6 | Ch 5 days 1–2 |
+| [Errors, power & sample size](05-03-power.qmd) | §5.4–5.5 | Ch 5 day 2 |
+| [The t distribution: CI & t-test](05-04-t-inference.qmd) | §5.7 | Ch 5 day 2 |
+| [Two means: independent samples](06-01-two-sample-t.qmd) | §6.1–6.3, 6.6 | Ch 6 day 1 |
+| [Two means: paired data](06-02-paired-t.qmd) | §6.4–6.6 | Ch 6 day 1 |
+| [Inference for variances](07-01-variances.qmd) | §7.2–7.3 | Ch 7 |
+| [Inference for proportions](10-01-proportions.qmd) | §10.2–10.3 | Ch 10 days 1–2 + R script |
+| [Goodness of fit](10-02-goodness-of-fit.qmd) | §10.4 | Ch 10 day 2 |
+| [Independence & homogeneity](10-03-contingency-tables.qmd) | §10.5–10.6 | Ch 10 slides + Homework 8 |
+| [One-way ANOVA & Tukey's HSD](08-01-anova.qmd) | Ch 8 (§8.1–8.4), Ch 9 | ANOVA slides (day 1) |
+| [Simple linear regression](11-01-simple-regression.qmd) | §11.1–11.4, 11.6 | Ch 11 part 2 slides |
+| [Formula & R sheet](a-formula-sheet.qmd) | — | — |
+
+## Notation
+
+| Quantity | Population (parameter) | Sample (statistic) |
+|:---|:---:|:---:|
+| mean | $\mu$ | $\bar y$ |
+| median | $M$ | $\tilde y$ |
+| variance | $\sigma^2$ | $s^2$ |
+| standard deviation | $\sigma$ | $s$ |
+| proportion / success probability | $\pi$ | $\hat\pi$ |
+| correlation | $\rho$ | $r$ |
+
+- $n$ is the sample size; $y_1, \dots, y_n$ are the observations; $y_{(i)}$ is the $i$th smallest.
+- $A^c$ is the complement of the event $A$; $P(A\mid B)$ is "the probability of $A$ given $B$".
+- $N(\mu, \sigma)$: in this course (and this primer) the second number is the **standard deviation**, as in the slides. Some books write $N(\mu, \sigma^2)$, so always check.
+- $z_{a}$ is the value with area $a$ **to its right** under the standard normal curve (so $z_{.025} = 1.96$).
+
+## About R
+
+R is the course software, and every page shows the relevant commands in "Check in R" blocks. The slides use base-R graphics (`hist`, `boxplot`, `plot`); the figures in this primer are drawn with **ggplot2**, which the homework solutions also use. Exams are R-free, so every computation is also done by hand (with a z-table where needed).
+
+```{r}
+#| echo: true
+pnorm(1.96)          # P(Z < 1.96), the left-tail area
+qnorm(0.975)         # the z with 97.5% of the area below it
+```

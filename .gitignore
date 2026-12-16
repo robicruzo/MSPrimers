@@ -1,0 +1,17 @@
+# Publish only the landing page and the three primer books.
+/*
+!/index.html
+!/.gitignore
+!/.nojekyll
+!/README.md
+!/STAT7404_Methods_Primer/
+!/STAT7500_Primer/
+!/STAT8400_Probability_Primer/
+
+.DS_Store
+*.zip
+*.bak
+.quarto/
+.Rproj.user/
+*_cache/
+.Rhistory

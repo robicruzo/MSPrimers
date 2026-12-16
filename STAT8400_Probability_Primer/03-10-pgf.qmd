@@ -1,0 +1,107 @@
+# 3.10 Probability-Generating Functions (Optional)
+
+```{r}
+#| include: false
+source("_common.R")
+```
+
+::: {.callout-note}
+## Optional section
+WMS marks §3.10 as optional, and the class notes go straight from §3.9 to §3.11. This short page is here for completeness. It's a natural companion to the MGF and makes some factorial-moment tricks from §3.4–3.8 look less magical. Skip it if it isn't assigned.
+:::
+
+Many discrete random variables are **counts**, taking values $0, 1, 2, \dots$: the binomial, geometric, hypergeometric and Poisson all qualify. For integer-valued random variables there's a close cousin of the MGF whose coefficients are the **probabilities themselves**.
+
+## Definition
+
+::: {.defn}
+[Definition 3.15 · Probability-generating function]{.box-title}
+
+Let $Y$ be integer-valued with $P(Y = i) = p_i$, $i = 0, 1, 2, \dots$. The **probability-generating function** of $Y$ is
+$$P(t) = E\big(t^Y\big) = p_0 + p_1t + p_2t^2 + \cdots = \sum_{i=0}^\infty p_i\,t^i,$$
+for all $t$ where the sum is finite.
+:::
+
+The name explains itself: **the coefficient of $t^y$ is $p(y)$**. If you can expand $P(t)$ as a power series, you can read off the whole PMF. Compare the MGF, where the coefficient of $t^k$ is $\mu'_k/k!$, a moment rather than a probability.
+
+The two are related by a change of variable, $t\leftrightarrow e^t$:
+$$P(t) = E(t^Y) = m(\ln t)\qquad\text{and}\qquad m(t) = P(e^t).$$
+
+## Factorial moments
+
+Differentiating $P(t)$ produces falling products $y(y-1)(y-2)\cdots$ rather than powers $y^k$.
+
+::: {.defn}
+[Definition 3.16 · $k$th factorial moment]{.box-title}
+
+$$\mu_{[k]} = E\big[Y(Y-1)(Y-2)\cdots(Y-k+1)\big],\qquad k = 1, 2, \dots$$
+:::
+
+So $\mu_{[1]} = E(Y) = \mu$ and $\mu_{[2]} = E[Y(Y-1)]$. That second one is exactly the quantity we computed in §3.4 (binomial), §3.5 (geometric, Exercise 3.85) and §3.8 (Poisson, Exercise 3.138) to get variances, because
+$$V(Y) = E[Y(Y-1)] + E(Y) - [E(Y)]^2 = \mu_{[2]} + \mu - \mu^2.$$
+
+::: {.thm}
+[Theorem 3.13 · Generating factorial moments]{.box-title}
+
+If $P(t)$ is the PGF of an integer-valued $Y$, then
+$$\mu_{[k]} = \left.\frac{d^k P(t)}{dt^k}\right|_{t=1} = P^{(k)}(1).$$
+:::
+
+**Why.** Differentiating $P(t) = \sum_y p(y)t^y$ term by term $k$ times gives $\sum_y y(y-1)\cdots(y-k+1)\,p(y)\,t^{y-k}$. At $t = 1$ every power of $t$ becomes 1, leaving $E[Y(Y-1)\cdots(Y-k+1)]$.
+
+::: {.callout-important}
+## Evaluate at $t = 1$, not $t = 0$
+MGF derivatives are evaluated at $t = 0$ (where $e^{t} = 1$); PGF derivatives at $t = 1$. In both cases you're evaluating where the "base" equals 1, which is what makes all the extra factors disappear. Also note $P(1) = \sum p(y) = 1$, just as $m(0) = 1$.
+:::
+
+## Examples
+
+::: {.example}
+[Example 1 · WMS Examples 3.26–3.27: the geometric PGF and mean]{.box-title}
+
+Find the PGF of a geometric random variable, and use it to find the mean.
+
+[Solution]{.solution-label}
+
+[Step 1.]{.step} $p_0 = 0$ since $Y\ge1$. Then
+$$P(t) = \sum_{y=1}^\infty t^yq^{y-1}p = \frac pq\sum_{y=1}^\infty (qt)^y = \frac pq\cdot\frac{qt}{1 - qt} = \frac{pt}{1 - qt},\qquad t < 1/q,$$
+using the geometric series $\sum_{y\ge1}x^y = x/(1-x)$.
+
+[Step 2.]{.step} Quotient rule:
+$$P'(t) = \frac{(1 - qt)p - pt(-q)}{(1 - qt)^2} = \frac{p}{(1 - qt)^2}.$$
+
+[Step 3.]{.step} $\mu = P'(1) = \dfrac{p}{(1-q)^2} = \dfrac p{p^2} = \dfrac1p$. ✓
+:::
+
+::: {.example}
+[Example 2 · WMS 3.165–3.166: the Poisson PGF]{.box-title}
+
+For $Y\sim\text{Pois}(\lambda)$, find the PGF and use it to find $E(Y)$, $V(Y)$ and $E(Y^3)$.
+
+[Solution]{.solution-label}
+
+[Step 1.]{.step} $P(t) = \sum_{y\ge0}t^y\dfrac{\lambda^ye^{-\lambda}}{y!} = e^{-\lambda}\sum_{y\ge0}\dfrac{(\lambda t)^y}{y!} = e^{-\lambda}e^{\lambda t} = e^{\lambda(t-1)}$.
+
+[Step 2.]{.step} Each derivative pulls down one factor of $\lambda$: $P^{(k)}(t) = \lambda^ke^{\lambda(t-1)}$, so $\mu_{[k]} = P^{(k)}(1) = \lambda^k$.
+
+[Step 3.]{.step} $E(Y) = \lambda$ and $E[Y(Y-1)] = \lambda^2$, so $V(Y) = \lambda^2 + \lambda - \lambda^2 = \lambda$.
+
+[Step 4.]{.step} For $E(Y^3)$, expand the third factorial moment: $Y(Y-1)(Y-2) = Y^3 - 3Y^2 + 2Y$. Taking expectations,
+$$\lambda^3 = E(Y^3) - 3E(Y^2) + 2E(Y) = E(Y^3) - 3(\lambda^2 + \lambda) + 2\lambda,$$
+so $E(Y^3) = \lambda^3 + 3\lambda^2 + \lambda$.
+
+Notice how much tidier the Poisson PGF is than its MGF $e^{\lambda(e^t-1)}$: the factorial moments fall out with no chain-rule clutter. That's the PGF's selling point for counts.
+:::
+
+## Practice
+
+**WMS 3.164.** Let $Y\sim b(n, p)$. Find the PGF of $Y$ and use it to find $E(Y)$.
+
+::: {.callout-tip collapse="true"}
+## Solution
+By the binomial theorem,
+$$P(t) = \sum_{y=0}^n t^y\binom ny p^yq^{n-y} = \sum_{y=0}^n\binom ny (pt)^yq^{n-y} = (q + pt)^n.$$
+Then $P'(t) = np(q + pt)^{n-1}$, so $E(Y) = P'(1) = np(q + p)^{n-1} = np$.
+
+As a bonus, $P''(t) = n(n-1)p^2(q + pt)^{n-2}$ gives $E[Y(Y-1)] = n(n-1)p^2$, the very quantity §3.4 needed for the binomial variance. And $P(t) = m(\ln t) = (pe^{\ln t} + q)^n = (pt + q)^n$ ✓, consistent with the MGF from §3.9.
+:::

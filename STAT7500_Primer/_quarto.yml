@@ -1,0 +1,90 @@
+project:
+  type: book
+  output-dir: _book
+
+book:
+  title: "The STAT 7500 Primer"
+  subtitle: "A companion to STAT 7500 · Statistical programming in R and Python, from first chunk to tidy pipelines"
+  date: today
+  date-format: "MMMM D, YYYY"
+  search:
+    location: sidebar
+    type: textbox
+  page-navigation: true
+  reader-mode: true
+  sidebar:
+    style: docked
+    collapse-level: 2
+  chapters:
+    - index.qmd
+    - part: "Foundations"
+      chapters:
+        - 01-r-rstudio-quarto.qmd
+        - 02-data-basics.qmd
+        - 03-import.qmd
+    - part: "Visualization"
+      chapters:
+        - 04-ggplot-grammar.qmd
+        - 05-viz-types.qmd
+    - part: "Wrangling"
+      chapters:
+        - 06-dplyr.qmd
+        - 07-joins.qmd
+        - 08-pivoting.qmd
+        - 09-cleaning.qmd
+        - 10-strings-dates.qmd
+    - part: "Programming"
+      chapters:
+        - 11-statistical-programming.qmd
+    - part: "Python"
+      chapters:
+        - 12-python-foundations.qmd
+        - 13-python-wrangling-1.qmd
+        - 14-python-wrangling-2.qmd
+  appendices:
+    - a-reference.qmd
+    - b-gotchas.qmd
+
+format:
+  html:
+    theme:
+      dark: [cosmo, theme-dark.scss]
+      light: [cosmo, theme-light.scss]
+    css: styles.css
+    grid:
+      sidebar-width: 290px
+      body-width: 880px
+      margin-width: 290px
+      gutter-width: 2rem
+    toc: true
+    toc-depth: 3
+    toc-title: "On this page"
+    number-sections: true
+    number-depth: 2
+    code-link: true
+    code-copy: hover
+    code-overflow: wrap
+    highlight-style: github
+    fig-align: center
+    fig-responsive: true
+    lightbox: auto
+    link-external-icon: false
+    link-external-newwindow: true
+    callout-icon: true
+    smooth-scroll: true
+    anchor-sections: true
+    crossref:
+      chapters: true
+
+execute:
+  message: false
+  warning: false
+
+knitr:
+  opts_chunk:
+    comment: "#>"
+    collapse: true
+    fig.width: 7
+    fig.asp: 0.618
+    out.width: "88%"
+    dpi: 160

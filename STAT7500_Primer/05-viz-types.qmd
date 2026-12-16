@@ -1,0 +1,597 @@
+# Variable types & plot types {#sec-viztypes}
+
+::: {.lesson-overview}
+## Lesson overview {.unnumbered}
+
+By the end of this lesson you should be able to:
+
+- Classify a variable as numerical (continuous/discrete) or categorical (nominal/ordinal).
+- Describe a numerical distribution by shape, centre, spread and unusual observations.
+- Choose an appropriate plot for one, two, or more variables, and justify the choice.
+- Tune histograms (`binwidth`, `bins`) and density plots (`adjust`) and explain what the tuning reveals or hides.
+- Compare a numerical variable across groups with facets, overlaid densities, ridges, box and violin plots.
+- Distinguish count from proportion bar charts (`position = "fill"`), and say which question each answers.
+:::
+
+```{r}
+#| include: false
+library(tidyverse)
+library(patchwork)
+theme_set(theme_gray(base_size = 12))
+```
+
+## Thinking in variables
+
+How many variables does your question involve?
+
+- **Univariate**: the distribution of a single variable.
+- **Bivariate**: the relationship between two.
+- **Multivariate**: relationships among many, usually the relationship between two *while conditioning on* others (via colour, facets...).
+
+And what *type* is each one?
+
+| Type | Subtype | Definition | Examples |
+|:---|:---|:---|:---|
+| **Numerical** | continuous | any value in an interval | height, kills per set, population density |
+| | discrete | countable whole numbers | number of children, goals scored |
+| **Categorical** | nominal | categories with no order | species, region, conference |
+| | ordinal | categories with a natural order | education level, Likert opinion, 7-point ideology |
+
+Type drives plot choice. The flowchart below is a rule of thumb, not a law.
+
+```{mermaid}
+%%| fig-width: 7.5
+flowchart TD
+  Q{How many variables?} -->|one| O{Type?}
+  Q -->|two| T{Types?}
+  Q -->|three or more| M[Add colour, size or facets<br/>to a two-variable plot]
+  O -->|numerical| N1[histogram · density · box plot]
+  O -->|categorical| C1[bar chart]
+  T -->|num + num| NN[scatterplot · hex plot]
+  T -->|num + cat| NC[side-by-side box/violin · ridges<br/>faceted histograms · overlaid densities]
+  T -->|cat + cat| CC[stacked or filled bar chart]
+```
+
+## Data: NCAA volleyball
+
+Season-level statistics for every NCAA Division I women's volleyball team, 2022–23.
+
+```{r}
+volleyball <- read_csv("data/volleyball_ncaa_div1_2022_23_clean.csv")
+glimpse(volleyball)
+```
+
+## One numerical variable
+
+### Describing a distribution
+
+Every description of a numerical distribution should touch on:
+
+- **Shape**: *skewness* (right-skewed, left-skewed or symmetric; the skew is named for the side of the *longer tail*) and *modality* (unimodal, bimodal, multimodal, uniform).
+- **Centre**: mean (`mean()`), median (`median()`).
+- **Spread**: range (`range()`), standard deviation (`sd()`), interquartile range (`IQR()`).
+- **Unusual observations**: outliers, gaps, spikes.
+
+For skewed distributions prefer the **median and IQR**: they resist the pull of the long tail, whereas the mean and SD chase it.
+
+### Histogram
+
+A histogram bins the number line and counts observations per bin.
+
+```{r}
+#| fig-width: 6
+#| out-width: "70%"
+ggplot(volleyball, aes(x = kills_per_set)) +
+  geom_histogram(color = "white")
+```
+
+`color = "white"` outlines the bars so adjacent bins are distinguishable. The default is 30 bins, and ggplot2 nudges you (with a message) to choose deliberately, via `binwidth` (width of each bin, in data units) or `bins` (number of bins):
+
+```{r}
+#| fig-asp: 0.3
+#| out-width: "100%"
+#| fig-width: 10
+h <- function(bw) {
+  ggplot(volleyball, aes(x = kills_per_set)) +
+    geom_histogram(color = "white", binwidth = bw) +
+    labs(subtitle = paste("binwidth =", bw), x = NULL, y = NULL)
+}
+h(0.1) + h(0.5) + h(1)
+```
+
+Too narrow and you see noise; too wide and you lose structure. Here 0.5 shows a unimodal, left-skewed distribution centred around 12.5 kills per set, with a long tail of weak-attacking teams.
+
+### Density plot
+
+A density plot is a smoothed histogram (a kernel density estimate) scaled so the area under the curve is 1. Its smoothing knob is `adjust`, a multiplier on the default bandwidth:
+
+```{r}
+#| fig-asp: 0.3
+#| out-width: "100%"
+#| fig-width: 10
+d <- function(a) {
+  ggplot(volleyball, aes(x = kills_per_set)) +
+    geom_density(adjust = a) +
+    labs(subtitle = paste("adjust =", a), x = NULL, y = NULL)
+}
+d(0.5) + d(1) + d(2)
+```
+
+### Box plot
+
+A box plot draws the **five-number summary**: the box spans Q1 to Q3 (the IQR) with a line at the median, the whiskers reach the most extreme points within 1.5 × IQR of the box, and points beyond are drawn individually as potential outliers.
+
+```{r}
+#| fig-width: 6
+#| fig-asp: 0.35
+#| out-width: "70%"
+ggplot(volleyball, aes(x = kills_per_set)) +
+  geom_boxplot() +
+  labs(x = "Kills per set", y = NULL,
+       title = "Kills per set is left-skewed with a median around 12.5") +
+  theme(axis.ticks.y = element_blank(),
+        axis.text.y  = element_blank())
+```
+
+The `theme()` call removes the meaningless y-axis ticks and labels. `element_blank()` is how you delete any theme element. Notice the title states the *finding*, not merely the variable: a good habit.
+
+## One numerical + one categorical
+
+How does a numerical variable differ across groups? Five options, each with a different strength:
+
+```{r}
+#| out-width: "100%"
+#| fig-width: 10
+#| fig-asp: 0.75
+library(ggridges)
+
+p_facet <- ggplot(volleyball, aes(x = kills_per_set)) +
+  geom_histogram(color = "white", binwidth = 1) +
+  facet_wrap(~ region, ncol = 5) +
+  scale_x_continuous(breaks = c(6, 10, 14)) +
+  labs(subtitle = "Faceted histograms")
+
+p_dens <- ggplot(volleyball, aes(x = kills_per_set, fill = region, color = region)) +
+  geom_density(alpha = 0.3) +
+  labs(subtitle = "Overlapping densities")
+
+p_ridge <- ggplot(volleyball, aes(x = kills_per_set, y = region)) +
+  geom_density_ridges() +
+  labs(subtitle = "Ridge plot (ggridges)")
+
+p_box <- ggplot(volleyball, aes(x = kills_per_set, y = region)) +
+  geom_boxplot() +
+  labs(subtitle = "Side-by-side box plots")
+
+p_violin <- ggplot(volleyball, aes(x = kills_per_set, y = region)) +
+  geom_violin() +
+  labs(subtitle = "Violin plots")
+
+p_facet / (p_dens + p_ridge) / (p_box + p_violin)
+```
+
+- **Faceted histograms**: honest counts per group; comparison across panels takes effort.
+- **Overlapping densities**: direct comparison of shape on one axis; cluttered beyond 3–4 groups. Note `fill` *and* `color` mapped, with `alpha` *set* so overlaps show through.
+- **Ridges**: overlapping densities given room to breathe; scale well to many groups.
+- **Box plots**: crisp comparison of medians, IQRs and outliers; hide modality (a bimodal group looks unimodal).
+- **Violins**: a mirrored density; show modality, but no explicit quartiles unless you add them.
+
+Putting the categorical variable on the **y-axis** (`y = region`) keeps long category labels horizontal and readable.
+
+## One categorical variable
+
+`geom_bar()` counts rows per category for you (its built-in stat is `count`). Compare `color` and `fill`, set to constants:
+
+```{r}
+#| layout-ncol: 3
+#| fig-width: 3.6
+#| fig-asp: 0.9
+#| out-width: "100%"
+ggplot(volleyball, aes(y = region)) +
+  geom_bar(color = "navyblue")
+
+ggplot(volleyball, aes(y = region)) +
+  geom_bar(fill = "navyblue")
+
+ggplot(volleyball, aes(y = region)) +
+  geom_bar(fill = "navyblue", color = "pink")
+```
+
+For areas (bars, boxes, densities) **`color` is the outline and `fill` is the interior**. For points and lines, `color` is the whole mark.
+
+::: {.callout-tip}
+## Already have the counts?
+`geom_bar()` counts rows. If your data already contain a count column `n`, use `geom_col(aes(x = category, y = n))`, which draws bar heights straight from the data.
+:::
+
+## Two categorical variables
+
+Map the second categorical variable to `fill`:
+
+```{r}
+#| layout-ncol: 2
+#| fig-width: 6
+#| fig-asp: 1
+#| out-width: "100%"
+ggplot(volleyball, aes(y = conference, fill = winning_season)) +
+  geom_bar() +
+  labs(title = "Stacked: counts")
+
+ggplot(volleyball, aes(y = conference, fill = winning_season)) +
+  geom_bar(position = "fill") +
+  labs(x = "proportion", title = "Filled: proportions")
+```
+
+The **stacked** chart answers *how many* (in which conferences are there the most winning teams?). The **filled** chart, with every bar stretched to height 1, answers *what share* (in which conferences are winning seasons most common?), because it removes differences in group size. `position = "dodge"` places the segments side by side instead.
+
+Choose by the question: counts compare sizes, proportions compare compositions.
+
+## Two numerical variables
+
+```{r}
+#| layout-ncol: 2
+#| fig-width: 5.5
+#| out-width: "100%"
+ggplot(volleyball, aes(x = digs_per_set, y = kills_per_set)) +
+  geom_point()
+
+ggplot(volleyball, aes(x = digs_per_set, y = kills_per_set)) +
+  geom_hex()
+```
+
+The **scatterplot** is the default. When thousands of points overplot, a **hex plot** (requires the **hexbin** package) tiles the plane and colours each hexagon by how many points fall inside. Add a trend with `geom_smooth()`: `method = "lm"` for a straight line, the default loess curve otherwise; `se = FALSE` hides the confidence band.
+
+When describing a relationship, cover **direction** (positive/negative), **form** (linear/curved), **strength** (tight/loose) and **unusual observations**.
+
+## More than two variables
+
+Layer a third variable onto a scatterplot with colour (continuous here, so a gradient), and a fourth with facets:
+
+```{r}
+#| out-width: "100%"
+#| fig-width: 10
+#| fig-asp: 0.45
+ggplot(volleyball, aes(x = hitting_pctg, y = opp_hitting_pctg, color = win_pctg)) +
+  geom_point() +
+  facet_wrap(~ region, ncol = 5) +
+  scale_color_viridis_c() +
+  labs(x = "Hitting %", y = "Opponent hitting %", color = "Win %")
+```
+
+Winning teams sit at the lower right in every region (they hit well and hold opponents down), and the colour gradient makes that legible at a glance.
+
+For a gallery of everything else, see Claus Wilke's [directory of visualizations](https://clauswilke.com/dataviz/directory-of-visualizations.html).
+
+::: {.assignment}
+## Assignment {.unnumbered}
+
+### In class: `week_03.qmd` (Midwest counties) {.unnumbered}
+
+```{r}
+glimpse(midwest)
+```
+
+Each row is a county in one of five Midwestern states (IL, IN, MI, OH, WI).
+
+**Cycle 1.** How does population density vary? Then explore `percbelowpoverty` with at least two bin widths.
+
+::: {.callout-tip collapse="true"}
+## Solution
+```{r}
+#| layout-ncol: 2
+#| fig-width: 5.5
+#| out-width: "100%"
+ggplot(midwest, aes(x = popdensity)) +
+  geom_histogram(color = "white", bins = 30) +
+  labs(title = "Most counties are sparse; a handful are very dense",
+       x = "Population density (people per unit area)", y = "Number of counties")
+
+ggplot(midwest, aes(x = percbelowpoverty)) +
+  geom_histogram(color = "white", binwidth = 2) +
+  labs(title = "County poverty rates are right-skewed",
+       x = "% of population below poverty line", y = "Number of counties")
+```
+
+Population density is extremely right-skewed: most counties are rural, while a few urban counties (Cook, Milwaukee, Wayne) stretch the axis enormously. Poverty rates are unimodal and right-skewed, centred near 12% (median 11.8%), with a tail of high-poverty counties reaching almost 49%. A `binwidth` of 1 is jagged; 5 hides the shape of the peak; 2 balances the two.
+:::
+
+**Cycle 2.** Do some states have geographically larger counties? Create `metro`, then compare *counts* and *proportions* of metro counties by state.
+
+::: {.callout-tip collapse="true"}
+## Solution
+```{r}
+#| fig-width: 6
+#| out-width: "70%"
+ggplot(midwest, aes(x = area, y = state)) +
+  geom_boxplot() +
+  labs(title = "Wisconsin and Michigan have the largest counties",
+       x = "County area", y = "State")
+```
+
+`area` is numerical and `state` categorical, so side-by-side box plots fit. Wisconsin's counties are typically largest (median 0.046) and Indiana's smallest; Michigan has the most extreme large-county outliers. Comparing only means would hide these spreads and outliers.
+
+```{r}
+midwest <- midwest |>
+  mutate(metro = if_else(inmetro == 1, "Metro", "Non-metro"))
+```
+
+```{r}
+#| layout-ncol: 2
+#| fig-width: 5.5
+#| out-width: "100%"
+ggplot(midwest, aes(x = state, fill = metro)) +
+  geom_bar() +
+  scale_fill_viridis_d() +
+  labs(title = "Number of counties by metro status",
+       x = "State", y = "Number of counties", fill = "County type")
+
+ggplot(midwest, aes(x = state, fill = metro)) +
+  geom_bar(position = "fill") +
+  scale_fill_viridis_d() +
+  labs(title = "Share of counties that are metropolitan",
+       x = "State", y = "Proportion of counties", fill = "County type")
+```
+
+Illinois has the most counties overall and the most non-metro ones (a *count* question); Ohio has the largest *proportion* of metro counties (about 45%). Reading proportions off the count plot is error-prone: Illinois's tall bar might suggest it is "more metropolitan", when its metro share (27%) is actually the lowest.
+:::
+
+**Cycle 3.** Relationship between `percollege` and `percbelowpoverty`; revise; then facet by state with smooths.
+
+::: {.callout-tip collapse="true"}
+## Solution
+```{r}
+#| layout-ncol: 2
+#| fig-width: 5.5
+#| out-width: "100%"
+ggplot(midwest, aes(x = percollege, y = percbelowpoverty)) +
+  geom_point(alpha = 0.6) +
+  labs(x = "% college educated", y = "% below poverty",
+       title = "First look")
+
+# Revision: does metro status explain some variation?
+ggplot(midwest, aes(x = percollege, y = percbelowpoverty, color = metro)) +
+  geom_point(alpha = 0.6) +
+  scale_color_viridis_d(end = 0.8) +
+  labs(x = "% college educated", y = "% below poverty", color = NULL,
+       title = "Revised: coloured by metro status")
+```
+
+```{r}
+#| fig-asp: 0.35
+#| out-width: "100%"
+#| fig-width: 10
+ggplot(midwest, aes(x = percollege, y = percbelowpoverty)) +
+  geom_point(alpha = 0.5) +
+  geom_smooth(se = FALSE) +
+  facet_wrap(~ state, ncol = 5) +
+  labs(x = "% college educated", y = "% below poverty",
+       title = "More-educated counties tend to have less poverty, in every state")
+```
+
+The relationship is weakly negative overall ($r \approx -0.28$) and fan-shaped, with high-poverty outliers among low-education counties; metro counties cluster at higher education. Faceting shows the negative trend holds within each state (strongest in WI and MI). It becomes easier to see within-state patterns, harder to compare levels across states.
+:::
+
+### R HW 03: the 2020 American National Election Study {.unnumbered}
+
+```{r}
+library(viridis)
+anes <- read_csv("data/anes2020_subset.csv")
+```
+
+The variables are coded numerically. To make plots readable, it helps to attach labels following the ANES codebook (check it to confirm the coding):
+
+```{r}
+ideology_labels <- c("Extremely liberal", "Liberal", "Slightly liberal", "Moderate",
+                     "Slightly conservative", "Conservative", "Extremely conservative")
+
+anes <- anes |>
+  mutate(ideology_f = factor(ideology, levels = 1:7, labels = ideology_labels))
+```
+
+**Exercise 1.** Who collected the data, when, and from whom?
+
+::: {.callout-tip collapse="true"}
+## Solution
+The ANES is run by researchers at Stanford University and the University of Michigan with funding from the National Science Foundation. The 2020 Time Series Study interviewed a fresh, address-based probability sample of U.S. citizens aged 18+ (plus re-interviews of 2016 panelists) before the election (August 18 – November 3, 2020) and again afterwards (November 8, 2020 – January 4, 2021). Because of COVID-19 the interviews were conducted by web, live video and telephone rather than face to face. Important for interpretation: responses are self-reports; the sample design means survey **weights** are needed to generalize to the U.S. population (this subset has none, so our plots describe *respondents*); and nonresponse is coded as missing. Confirm details on the [study page](https://electionstudies.org/data-center/2020-time-series-study/).
+:::
+
+**Exercise 2.** Rows, columns, unit of observation.
+
+::: {.callout-tip collapse="true"}
+## Solution
+```{r}
+dim(anes)
+glimpse(anes)
+```
+
+8,280 rows and 6 original columns (7 once we added `ideology_f`); each row is one survey respondent, identified by `CASEID`.
+:::
+
+**Exercise 3.** Bar chart of ideology. Most common category? Moderate or extreme? Missing categories?
+
+::: {.callout-tip collapse="true"}
+## Solution
+```{r}
+#| fig-width: 7
+ggplot(anes, aes(y = ideology_f)) +
+  geom_bar(fill = "#2a6f97") +
+  labs(title = "Self-reported political ideology of ANES 2020 respondents",
+       x = "Number of respondents", y = NULL)
+```
+
+"Moderate" is the most common response (1,818). Respondents lean toward the middle-to-mild categories, but there are substantial "Liberal" (1,210) and "Conservative" (1,492) groups, and the extremes are smallest. Importantly, 1,224 respondents (15%) have no ideology recorded (the `NA` bar): people who declined or said they "haven't thought much about it". They are not a random subset, so excluding them could bias conclusions.
+:::
+
+**Exercise 4.** Filled bar chart: ideology vs. community type.
+
+::: {.callout-tip collapse="true"}
+## Solution
+```{r}
+#| fig-width: 8
+ggplot(anes, aes(y = ideology_f, fill = urbanrural)) +
+  geom_bar(position = "fill") +
+  scale_fill_viridis_d(na.value = "grey70") +
+  scale_x_continuous(labels = scales::percent) +
+  labs(title = "Liberals cluster in cities, conservatives in rural areas",
+       x = "Share of respondents", y = NULL, fill = "Community type") +
+  theme(legend.position = "bottom")
+```
+
+The gradient is striking: 47% of extremely liberal respondents live in cities, vs 12% of extremely conservative ones; rural shares run the other way (7% → 29%). Suburbs are steady across the spectrum (~21–32%). Proportions make these *compositional* comparisons possible despite very different group sizes (369 extremely liberal vs 1,818 moderates); a count chart would be dominated by the large groups. Nonresponse on community type (grey) is fairly stable at 8–12% across ideologies, slightly higher toward the conservative end and among ideology non-responders (14%).
+:::
+
+**Exercise 5.** Histogram of feelings toward scientists.
+
+::: {.callout-tip collapse="true"}
+## Solution
+```{r}
+#| fig-width: 7
+ggplot(anes, aes(x = scientists)) +
+  geom_histogram(binwidth = 5, color = "white", fill = "#2a6f97") +
+  labs(title = "Most respondents feel warmly toward scientists",
+       x = "Feeling thermometer toward scientists (0 = coldest, 100 = warmest)",
+       y = "Number of respondents")
+```
+
+Strongly left-skewed with a median of 85 and a large spike at 100 (2,192 respondents, the mode); Q1 is 70, so the middle half lies between 70 and 100. The distribution is "spiky": people favour round numbers (50, 60, 70, 85, 100), which a `binwidth` of 1 exposes as isolated bars, whereas `binwidth = 10` blurs the spikes into a smooth-looking shape. A small tail goes down to 0, and 908 respondents are missing.
+:::
+
+**Exercise 6.** Ideology of those who did and didn't hunt or fish: box plots.
+
+::: {.callout-tip collapse="true"}
+## Solution
+```{r}
+#| fig-width: 7
+#| fig-asp: 0.4
+anes |>
+  drop_na(hunt_fish) |>
+  mutate(hunted_fished = if_else(hunt_fish == 0,
+                                 "Did Not Hunt or Fish", "Hunted or Fished")) |>
+  ggplot(aes(x = ideology, y = hunted_fished)) +
+  geom_boxplot() +
+  scale_x_continuous(breaks = 1:7) +
+  labs(title = "Hunters and fishers lean more conservative",
+       x = "Ideology (1 = extremely liberal, 7 = extremely conservative)", y = NULL)
+```
+:::
+
+**Exercise 7.** The same comparison with a ridge plot.
+
+::: {.callout-tip collapse="true"}
+## Solution
+```{r}
+#| fig-width: 7
+#| fig-asp: 0.45
+library(ggridges)
+anes |>
+  drop_na(hunt_fish) |>
+  mutate(hunted_fished = if_else(hunt_fish == 0,
+                                 "Did Not Hunt or Fish", "Hunted or Fished")) |>
+  ggplot(aes(x = ideology, y = hunted_fished, fill = hunted_fished)) +
+  geom_density_ridges(alpha = 0.7) +
+  scale_fill_viridis_d(end = 0.8, guide = "none") +
+  scale_x_continuous(breaks = 1:7) +
+  labs(title = "Ideology distributions for hunters/fishers vs others",
+       x = "Ideology (1 = extremely liberal, 7 = extremely conservative)", y = NULL)
+```
+:::
+
+**Exercise 8.** Compare the two visualizations.
+
+::: {.callout-tip collapse="true"}
+## Solution
+Both show hunters/fishers leaning conservative: their median is 5 ("slightly conservative") vs 4 ("moderate"), and their middle 50% spans 4–6 rather than 2–5. The **box plots** make the medians and IQRs precise and easy to compare. The **ridges** reveal the *shape*: both groups have bumps at "Liberal", "Moderate" and "Conservative" (respondents seem to avoid the "slightly" categories), but the hunters' mass shifts rightward: 29% of them call themselves "Conservative" vs 18% of non-hunters, and only 9% "Liberal" vs 21%. Ridges also expose that ideology is discrete (seven values), which the smoothing papers over. To communicate the *difference in typical ideology*, use box plots; to show *how the groups are distributed*, use ridges.
+:::
+
+**Exercise 9.** Scatterplot of education vs. warmth toward scientists with a linear fit: evaluate it.
+
+::: {.callout-tip collapse="true"}
+## Solution
+```{r}
+#| fig-width: 7
+ggplot(anes, aes(x = education, y = scientists)) +
+  geom_point() +
+  geom_smooth(method = "lm") +
+  labs(title = "A scatterplot hides most of these 8,000 points",
+       x = "Education (1 = less than HS ... 8 = professional/doctorate)",
+       y = "Feeling toward scientists")
+```
+
+Not very useful. Both variables take few distinct values, so the 7,000+ points collapse onto a grid where each dot may represent hundreds of people (massive **overplotting**). Education is **ordinal**, coded 1–8: a linear fit treats the gap between "high school" and "some college" as equal to that between "master's" and "doctorate", which is an assumption, not a fact. The upward line is roughly sensible (mean warmth rises from 72 to 86) but the plot gives no visual evidence for it. Better: box plots (or mean-with-error-bars) of `scientists` for each education level, or `geom_jitter()`/`geom_count()` to reveal density.
+
+```{r}
+#| fig-width: 7
+#| fig-asp: 0.5
+anes |>
+  drop_na(education) |>
+  ggplot(aes(x = factor(education), y = scientists)) +
+  geom_boxplot() +
+  labs(title = "A better alternative: one box per education level",
+       x = "Education level (1–8)", y = "Feeling toward scientists")
+```
+:::
+
+**Exercise 10.** Pose and investigate your own question.
+
+::: {.callout-tip collapse="true"}
+## Solution (one example)
+**Question:** Does warmth toward scientists differ by political ideology? Variables: `scientists` (numerical) and `ideology` (ordinal), so ridges or box plots fit; ridges show the full shape of each distribution.
+
+```{r}
+#| fig-width: 7
+anes |>
+  drop_na(ideology_f) |>
+  ggplot(aes(x = scientists, y = ideology_f, fill = after_stat(x))) +
+  geom_density_ridges_gradient(scale = 1.5) +
+  scale_fill_viridis_c(guide = "none") +
+  labs(title = "Warmth toward scientists falls steadily from left to right",
+       x = "Feeling thermometer toward scientists", y = NULL)
+```
+
+The decline is monotone: median warmth is 100 among extremely liberal respondents, 85 among moderates and 60 among the extremely conservative, whose distribution is much more spread out and has a visible mass near 50 and below.
+:::
+
+**Exercise 11.** Synthesis.
+
+::: {.callout-tip collapse="true"}
+## Solution (model paragraph)
+Political ideology is the thread running through these plots. Liberal respondents are concentrated in cities and conservative ones in rural areas and small towns; people who hunt or fish lean conservative; and warmth toward scientists, high overall (median 85), declines steadily from the liberal to the conservative end. These are associations among *respondents*: without survey weights we can't generalize to all U.S. adults, ideology is missing for 15% of respondents (not at random), the thermometer is a single self-reported item with heavy rounding, and nothing here supports causal claims (hunting doesn't make anyone conservative; education may correlate with warmth toward scientists for many reasons). Useful additional data would include survey weights, income, age, religion and region, and repeated waves (e.g., 2016 and 2024) to see whether these gaps are widening.
+:::
+:::
+
+::: {.knowledge-check}
+## Knowledge check {.unnumbered}
+
+<details><summary>A distribution has a long tail to the left. What is it called, and which is larger, mean or median?</summary>
+Left-skewed (the skew is named by the tail). The mean is pulled toward the tail, so the mean is less than the median.
+</details>
+
+<details><summary>Which plot would you use to compare the distribution of one numerical variable across 12 groups, and why?</summary>
+Ridges or side-by-side box plots: both stay readable with many groups. Overlapping densities would be a tangle.
+</details>
+
+<details><summary>What does `position = "fill"` change, and what question does it answer?</summary>
+It rescales every bar to height 1, so segments show proportions within each bar; it answers questions about composition ("what share..."), not size ("how many...").
+</details>
+
+<details><summary>For bars, what is the difference between `color` and `fill`?</summary>
+`fill` colours the interior; `color` colours the outline.
+</details>
+
+<details><summary>When would you reach for `geom_hex()` instead of `geom_point()`?</summary>
+When there are so many points that they overplot into a solid blob; hexagonal binning shows where points are densest.
+</details>
+
+<details><summary>Why describe a skewed distribution with median and IQR rather than mean and SD?</summary>
+Median and IQR are resistant to extreme values in the tail; the mean and SD are dragged by them.
+</details>
+:::
+
+::: {.resources}
+## Additional resources {.unnumbered}
+
+- R4DS: [Ch. 1.4–1.5 Visualizing distributions and relationships](https://r4ds.hadley.nz/data-visualize.html#visualizing-distributions), [Ch. 10 Exploratory data analysis](https://r4ds.hadley.nz/EDA.html).
+- MDSR: [Ch. 3 A grammar for graphics](https://mdsr-book.github.io/mdsr3e/03-datavizII.html).
+- Claus Wilke, [*Fundamentals of Data Visualization*: Directory of visualizations](https://clauswilke.com/dataviz/directory-of-visualizations.html).
+- [Introduction to ggridges](https://cran.r-project.org/web/packages/ggridges/vignettes/introduction.html).
+:::

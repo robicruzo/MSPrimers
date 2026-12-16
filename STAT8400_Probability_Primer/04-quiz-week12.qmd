@@ -1,0 +1,705 @@
+---
+reference-location: margin
+---
+
+# Quiz Primer: §4.5–4.7 and §5.2 (Joint Probability Functions)
+
+```{r}
+#| include: false
+source("_common.R")
+```
+
+::: {.callout-note}
+## Read this first
+**Covers:** §4.5 (normal), §4.6 (exponential, gamma, chi-square), §4.7 (beta), and §5.2 *through joint probability mass functions*. Your class notes stop the quiz material at the joint distribution function; joint *density* functions (notes p. 6 onward) are not on it.
+
+**How this page predicts the quiz.** Your instructor's notes are the outline: every theorem, exercise and example in them appears below, filled in. The assigned homework (4.58, 4.62, 4.80, 4.88, 4.94, 4.104, 4.128, 4.144\*, 5.2, 5.4) is worked as the "exam-level" example in the matching section. A [practice quiz](#practice) in the same style comes at the end. These are predictions, not leaked questions.
+
+WMS is the textbook (Wackerly, Mendenhall & Scheaffer, 7th edition). Side calculations live in the margin.
+:::
+
+## What the notes say you'll be asked {#predict}
+
+| Likely question type | Where it comes from in the notes | Homework | Section |
+|:---|:---|:---|:---|
+| **A. Normal probabilities with the table** (between two values, a tail) | fries example; table rules | 4.58 | [1](#normal) |
+| **B. Normal "reverse" question:** find the value for a given probability | fries: "at least $z_0$ fries with probability 0.4" | — | [1](#normal) |
+| **C. Empirical rule** (68–95–99.7) | SAT example | — | [1](#normal) |
+| **D. Show $E(Z) = 0$, $V(Z) = 1$; $Z^2\sim\chi^2(1)$** | standardization exercise; chi-square theorem | 4.62 | [1](#normal), [4](#chisq) |
+| **E. $E[g(Y)]$ using $E(Y^2) = V(Y) + \mu^2$** | — | 4.80 | [1](#normal) |
+| **F. Derive the exponential from the Poisson** | first exercise of §4.6 | — | [2](#expo) |
+| **G. Exponential probabilities** ($P(Y > a)$, $P(Y\le a)$) | shopkeeper example | 4.88, 4.94 | [2](#expo) |
+| **H. Exponential inside a binomial** (a system of components) | — | 4.104 | [2](#expo) |
+| **I. Gamma from a story:** find $\alpha, \beta$; write the probability as an integral; mean and SD | 10th-customer example | — | [3](#gamma) |
+| **J. "Integrate like a statistician":** derive $E(Y)$ with the kernel trick | gamma and beta derivations | — | [0](#tools), [3](#gamma), [5](#beta) |
+| **K. Chi-square mean and variance from the gamma** | chi-square exercise | — | [4](#chisq) |
+| **L. Beta function values; beta probabilities by integration; mean and variance** | $B(2,5)$, $B(6,3)$; gasoline example | 4.128 | [5](#beta) |
+| **M. Joint PMF from a table:** read and add cells, check validity | spam email example | 5.4 | [6](#joint) |
+| **N. Build a joint PMF from a sample space** | checkout-counter Example 5.1 | 5.2 | [6](#joint) |
+| **O. Joint PMF in function form:** table, validity, $P(X > Y)$, $F(x, y)$ | $p(x,y) = (x+y)/21$ | 5.2b, 5.4b | [6](#joint) |
+
+## 0. "Integrate like a statistician" {#tools}
+
+### The gamma and beta functions
+
+::: {.defn}
+[Gamma function]{.box-title}
+
+$$\Gamma(\alpha) = \int_0^\infty y^{\alpha-1}e^{-y}\,dy,\qquad\alpha > 0.$$
+- $\Gamma(1) = 1$.
+- $\Gamma(\alpha) = (\alpha-1)\,\Gamma(\alpha-1)$.
+- $\Gamma(n) = (n-1)!$ when $n$ is a positive integer. For example $\Gamma(4) = 3! = 6$, $\Gamma(10) = 9!$.
+:::
+
+::: {.defn}
+[Beta function]{.box-title}
+
+$$B(\alpha,\beta) = \int_0^1 y^{\alpha-1}(1-y)^{\beta-1}\,dy = \frac{\Gamma(\alpha)\Gamma(\beta)}{\Gamma(\alpha+\beta)}.$$
+:::
+
+**Notes exercise: compute $B(\alpha,\beta)$.**
+
+- $B(2, 5) = \dfrac{\Gamma(2)\Gamma(5)}{\Gamma(7)} = \dfrac{1!\,4!}{6!} = \dfrac{24}{720} = \dfrac1{30}$.
+- $B(6, 3) = \dfrac{\Gamma(6)\Gamma(3)}{\Gamma(9)} = \dfrac{5!\,2!}{8!} = \dfrac{240}{40320} = \dfrac1{168}\approx0.00595$.
+
+**Trap:** $\Gamma(n) = (n-1)!$, *not* $n!$. That's why $\Gamma(7)$ is $6!$.
+
+### The kernel trick
+
+A density = **normalizing constant** × **kernel** (the part with $y$ in it). A density integrates to 1, so **the integral of a kernel equals 1 ÷ its constant**:
+$$\int_0^\infty y^{\alpha-1}e^{-y/\beta}\,dy = \Gamma(\alpha)\,\beta^\alpha\qquad\text{(gamma kernel)},$$
+$$\int_0^1 y^{\alpha-1}(1-y)^{\beta-1}\,dy = B(\alpha,\beta)\qquad\text{(beta kernel)}.$$
+
+**The recipe the notes use** (for $E(Y)$, $E(Y^2)$, and the like):
+
+1. Write the definition, $E(Y) = \int y\,f(y)\,dy$, and combine powers of $y$.
+2. Spot the kernel of a *known* density with **new parameters** (for example $\alpha + 1$ in place of $\alpha$).
+3. Multiply and divide by that density's normalizing constant.
+4. The integral is now 1; simplify the constants using $\Gamma(\alpha+1) = \alpha\Gamma(\alpha)$.
+
+**Basic example.** $\int_0^\infty y^2e^{-y/3}\,dy$ is a gamma kernel with $\alpha = 3$, $\beta = 3$, so it equals $\Gamma(3)\,3^3 = 2\cdot27 = 54$.^[Integration by parts twice gives the same 54, but takes five lines instead of one.]
+
+**Advanced example.** $\int_0^1 y^3(1-y)\,dy$ is a beta kernel with $\alpha = 4$, $\beta = 2$, so it equals $B(4, 2) = \dfrac{3!\,1!}{5!} = \dfrac1{20}$.^[Check: $\int_0^1(y^3 - y^4)\,dy = \frac14 - \frac15 = \frac1{20}$ ✓. This is exactly the constant in the notes' gasoline example: $f(y) = 20y^3(1-y)$.]
+
+## 1. The normal distribution (§4.5) {#normal}
+
+::: {.defn}
+[Definition 4.8 · Theorem 4.7 · MGF]{.box-title}
+
+$Y\sim N(\mu,\sigma^2)$, with $-\infty<\mu<\infty$ and $\sigma^2 > 0$:
+$$f(y) = \frac{1}{\sigma\sqrt{2\pi}}e^{-(y-\mu)^2/(2\sigma^2)},\quad-\infty<y<\infty;\qquad E(Y) = \mu,\quad V(Y) = \sigma^2;\qquad m(t) = e^{\mu t + \sigma^2t^2/2}.$$
+The normal is unusual: its parameters *are* its mean and variance. That's not true for the gamma or the beta.
+:::
+
+### Empirical rule (68–95–99.7)
+
+About 68% of the probability lies within $1\sigma$ of $\mu$, about 95% within $2\sigma$, and about 99.7% within $3\sigma$.
+
+**Notes exercise (SAT, $\mu = 1000$, $\sigma = 200$).** About 68% score between **800 and 1200**, about 95% between **600 and 1400**, and about 99.7% between **400 and 1600**.
+
+### Standardizing
+
+::: {.thm}
+[Theorem: standardizing]{.box-title}
+
+If $Y\sim N(\mu,\sigma^2)$, then $Z = \dfrac{Y-\mu}{\sigma}\sim N(0, 1)$, the **standard normal**. Its CDF is written $\Phi(z) = P(Z\le z)$.
+:::
+
+**Notes exercise: show $E(Z) = 0$ and $V(Z) = 1$.** Write $Z = \frac1\sigma Y - \frac\mu\sigma$, a linear function $aY + b$:
+$$E(Z) = \frac1\sigma E(Y) - \frac\mu\sigma = \frac\mu\sigma - \frac\mu\sigma = 0,\qquad V(Z) = \frac1{\sigma^2}V(Y) = \frac{\sigma^2}{\sigma^2} = 1.$$
+(The constant $-\mu/\sigma$ doesn't change the variance, and $a = 1/\sigma$ gets squared.)
+
+**Z-score blanks from the notes.** Below the mean → *negative* $z$. Above the mean → *positive* $z$. Nearly all $z$-scores fall between *−3 and 3* (the empirical rule). $z$-scores are centered at *0*.
+
+### Using WMS's table (page 848)
+
+::: {.callout-important}
+## The table gives right-tail areas, $P(Z > z)$, for $z > 0$
+- Symmetry: $P(Z > z) = P(Z < -z)$, and $P(Z > 0) = P(Z < 0) = 0.5$.
+- Complement: $P(Z < z) = 1 - P(Z > z)$.
+- Between: $P(a < Z < b) = P(Z > a) - P(Z > b)$.
+- Symmetric band: $P(-z < Z < z) = 1 - 2P(Z > z)$.
+
+**Sketch and shade first, every time.** On a TI-84: `normalcdf(a, b, μ, σ)`.
+:::
+
+### Notes example: McDonald's fries, $Y\sim N(50, 8^2)$
+
+::: {.callout-tip collapse="true"}
+## (a) $P(55 < Y < 65)$
+$z = \frac{55-50}{8} = 0.625\approx0.63$ and $z = \frac{65-50}{8} = 1.875\approx1.88$.
+
+$P(0.63 < Z < 1.88) = P(Z > 0.63) - P(Z > 1.88) = 0.2643 - 0.0301 = \mathbf{0.2342}$.^[Software, without rounding the $z$'s, gives 0.2356. With a table, round $z$ to two decimals.]
+:::
+
+::: {.callout-tip collapse="true"}
+## (b) $P(30 < Y < 40)$
+$z = -2.5$ and $z = -1.25$, both on the negative side. Use the mirror image:
+
+$P(-2.5 < Z < -1.25) = P(1.25 < Z < 2.5) = 0.1056 - 0.0062 = \mathbf{0.0994}$.
+:::
+
+::: {.callout-tip collapse="true"}
+## (c) The probability of at least $y_0$ fries is 0.4. Find $y_0$.
+This is the **reverse** problem: you know the area and want the value.
+
+1. "At least" is a right tail: $P(Z > z_0) = 0.40$.
+2. Find 0.40 *inside* the table: it sits between $z = 0.25$ (0.4013) and $0.26$ (0.3974), so $z_0\approx0.25$.
+3. Un-standardize: $y_0 = \mu + z_0\sigma = 50 + 0.25(8) = \mathbf{52}$ fries.
+:::
+
+### Homework 4.58: table look-ups
+
+> Find (a) $P(0\le Z\le1.2)$; (b) $P(-0.9\le Z\le0)$; (c) $P(0.3\le Z\le1.56)$; (d) $P(-0.2\le Z\le0.2)$; (e) $P(-1.56\le Z\le-0.2)$.
+
+::: {.callout-tip collapse="true"}
+## Solution
+| Part | Rule | Value |
+|:---|:---|:---|
+| (a) | $0.5 - P(Z > 1.2) = 0.5 - 0.1151$ | **0.3849** |
+| (b) | mirror: $0.5 - P(Z > 0.9) = 0.5 - 0.1841$ | **0.3159** |
+| (c) | $P(Z > 0.3) - P(Z > 1.56) = 0.3821 - 0.0594$ | **0.3227** |
+| (d) | $1 - 2P(Z > 0.2) = 1 - 2(0.4207)$ | **0.1586** |
+| (e) | mirror of $(0.2, 1.56)$: $0.4207 - 0.0594$ | **0.3613** |
+:::
+
+### Homework 4.62: squares of $Z$
+
+> What is (a) $P(Z^2 < 1)$? (b) $P(Z^2 < 3.84146)$?
+
+::: {.callout-tip collapse="true"}
+## Solution
+Undo the square with **both signs**: $Z^2 < c\iff-\sqrt c < Z < \sqrt c$.
+
+(a) $P(-1 < Z < 1) = 1 - 2(0.1587) = \mathbf{0.6826}$.
+
+(b) $\sqrt{3.84146} = 1.96$, so $1 - 2(0.025) = \mathbf{0.95}$.
+
+This is the notes' theorem $Z^2\sim\chi^2(1)$ in action: 3.84146 is the 95th percentile of a chi-square with 1 degree of freedom.
+:::
+
+### Homework 4.80: an expected area
+
+> $Y\sim N(\mu,\sigma^2)$. A rectangle has length $|Y|$ and width $3|Y|$. Find the expected area $E(A)$.
+
+::: {.callout-tip collapse="true"}
+## Solution
+$A = |Y|\cdot3|Y| = 3Y^2$. From $V(Y) = E(Y^2) - [E(Y)]^2$ we get $E(Y^2) = \sigma^2 + \mu^2$, so
+$$E(A) = \mathbf{3(\sigma^2 + \mu^2)}.$$
+**Trap:** $E(Y^2)\neq\mu^2$.
+:::
+
+## 2. The exponential distribution (§4.6) {#expo}
+
+### Notes exercise: deriving it from the Poisson
+
+Let $T$ be the waiting time until the **first** event of a Poisson process with $\lambda$ events per unit time. The number of events in $(0, t)$ is Poisson with mean $\lambda t$. "The first event comes before $t$" means "at least one event in $(0, t)$":
+$$F(t) = P(T < t) = P(Y\ge1) = 1 - P(Y = 0) = 1 - \frac{(\lambda t)^0e^{-\lambda t}}{0!} = 1 - e^{-\lambda t}.$$
+Differentiate to get the density: $f(t) = \dfrac{d}{dt}\left(1 - e^{-\lambda t}\right) = \lambda e^{-\lambda t}$.
+
+Then **re-parameterize** with $\lambda = 1/\beta$, so that $\beta$ is the *mean wait time*.
+
+::: {.defn}
+[Definition 4.11 · Theorem 4.10 · MGF: $Y\sim\text{Exp}(\beta)$]{.box-title}
+
+$$f(y) = \frac1\beta e^{-y/\beta},\ y\ge0;\qquad F(y) = \begin{cases}0, & y < 0,\\1 - e^{-y/\beta}, & y\ge0;\end{cases}$$
+$$E(Y) = \beta,\qquad V(Y) = \beta^2,\qquad m(t) = \frac{1}{1-\beta t}.$$
+Handy: $P(Y > a) = e^{-a/\beta}$ and $P(a < Y < b) = e^{-a/\beta} - e^{-b/\beta}$.
+:::
+
+**Converting a rate.** If events happen at **rate** $\lambda$ per unit, the mean wait is $\beta = 1/\lambda$. "2 calls per hour" means $\beta = 1/2$ hour.
+
+**Memoryless.** $P(Y > a + b\mid Y > a) = P(Y > b)$: a component that has already lasted $a$ hours is as good as new.
+
+### Notes example: the shopkeeper ($\beta = 3$ minutes)
+
+::: {.callout-tip collapse="true"}
+## (a) $P(\text{wait more than 5 min})$; (b) $P(\text{wait 3 min or less})$
+(a) $P(Y > 5) = \int_5^\infty\frac13e^{-y/3}\,dy = \left[-e^{-y/3}\right]_5^\infty = 0 + e^{-5/3} = \mathbf{0.189}$.
+
+(b) $P(Y\le3) = \int_0^3\frac13e^{-y/3}\,dy = 1 - e^{-1} = \mathbf{0.632}$.
+
+Note that (b) is the probability of waiting *less than the mean*: it's 0.632, not 0.5, because the exponential is right-skewed.
+:::
+
+### Homework 4.88: earthquakes, exponential with mean 2.4
+
+> Find the probability a quake (a) exceeds 3.0; (b) falls between 2.0 and 3.0.
+
+::: {.callout-tip collapse="true"}
+## Solution
+(a) $e^{-3/2.4} = e^{-1.25} = \mathbf{0.2865}$.
+
+(b) $e^{-2/2.4} - e^{-3/2.4} = 0.4346 - 0.2865 = \mathbf{0.1481}$.
+:::
+
+### Homework 4.94: carbon monoxide, exponential with mean 3.6 ppm
+
+> (a) Find $P(Y > 9)$. (b) A traffic-control strategy reduced the mean to 2.5 ppm. Now find $P(Y > 9)$.
+
+::: {.callout-tip collapse="true"}
+## Solution
+(a) $e^{-9/3.6} = e^{-2.5} = \mathbf{0.0821}$. (b) $e^{-9/2.5} = e^{-3.6} = \mathbf{0.0273}$.
+:::
+
+### Homework 4.104: a "2-out-of-3" system
+
+> A component's lifetime $Y$ (hours) has density $f(y) = \frac1{100}e^{-y/100}$. Three of them operate independently, and the equipment fails if at least two fail. Find the probability that the equipment operates for at least 200 hours.
+
+::: {.callout-tip collapse="true"}
+## Solution
+*Layer 1 (one component).* $p = P(Y > 200) = e^{-2} = 0.1353$.
+
+*Layer 2 (three components).* $X$ = number still working at 200 h, so $X\sim\text{Binomial}(3, p)$. The equipment works if at least two are working:
+$$P(X\ge2) = 3p^2(1-p) + p^3 = 0.0475 + 0.0025 = \mathbf{0.0500}.$$
+**Trap:** don't stop at $p$ (one component) or at $p^3$ (all three).
+:::
+
+## 3. The gamma distribution (§4.6) {#gamma}
+
+The exponential is the wait for the **1st** event. The gamma is the wait for the **$\alpha$-th** event of a Poisson process. More generally, it models anything non-negative and right-skewed.
+
+::: {.defn}
+[Definition 4.9 · Theorem 4.8 · MGF: $Y\sim\text{Gamma}(\alpha,\beta)$, shape $\alpha$, scale $\beta$]{.box-title}
+
+$$f(y) = \frac{1}{\Gamma(\alpha)\beta^\alpha}y^{\alpha-1}e^{-y/\beta},\ y\ge0;\qquad E(Y) = \alpha\beta,\qquad V(Y) = \alpha\beta^2,\qquad m(t) = \frac{1}{(1-\beta t)^\alpha}.$$
+The exponential is the special case $\alpha = 1$.
+:::
+
+```{r}
+#| label: f-gamma-shapes
+#| fig-cap: "Gamma densities with β = 1. α = 1 is the exponential; larger α moves the peak right and makes the curve more symmetric."
+#| fig-asp: 0.42
+#| fig-width: 7.5
+#| out-width: "85%"
+y <- seq(0, 12, length.out = 600)
+d <- expand.grid(y = y, a = c(1, 2, 4)) |>
+  dplyr::mutate(f = dgamma(y, shape = a, scale = 1),
+                lab = factor(paste0("α = ", a), levels = paste0("α = ", c(1, 2, 4))))
+ggplot(d, aes(y, f, colour = lab)) +
+  geom_line(linewidth = 0.9) +
+  scale_colour_manual(values = c(ink, rust, sage), name = NULL) +
+  labs(x = "y", y = "f(y)") +
+  theme(legend.position = "top")
+```
+
+**Gamma probabilities are "intractable"** (the notes' word): $\int_c^d\frac{1}{\Gamma(\alpha)\beta^\alpha}y^{\alpha-1}e^{-y/\beta}\,dy$ has no simple antiderivative in general. The notes list three ways out:
+
+1. **$\alpha$ is a whole number: use a sum of Poissons.** "The $\alpha$-th event comes after $y$" means "at most $\alpha - 1$ events by time $y$":
+$$P(Y > y) = \sum_{k=0}^{\alpha-1}\frac{e^{-y/\beta}(y/\beta)^k}{k!}.$$
+2. **$\alpha = 1$:** it's the exponential, which you can integrate.
+3. **Software or a calculator.**
+
+On a quiz, the notes' example only asks you to **write the integral expression**, so practice setting it up.
+
+### Notes exercise: derive $E(Y)$ for the gamma
+
+::: {.callout-tip collapse="true"}
+## Derivation (the kernel trick)
+$$E(Y) = \int_0^\infty y\cdot\frac{1}{\Gamma(\alpha)\beta^\alpha}y^{\alpha-1}e^{-y/\beta}\,dy = \frac{1}{\Gamma(\alpha)\beta^\alpha}\int_0^\infty y^{\alpha}e^{-y/\beta}\,dy.$$
+The integrand is a $\text{Gamma}(\alpha+1, \beta)$ kernel, so the integral equals $\Gamma(\alpha+1)\beta^{\alpha+1}$:
+$$E(Y) = \frac{\Gamma(\alpha+1)\beta^{\alpha+1}}{\Gamma(\alpha)\beta^\alpha} = \frac{\alpha\,\Gamma(\alpha)\,\beta}{\Gamma(\alpha)} = \alpha\beta.\ \blacksquare$$
+**Same trick for $E(Y^2)$:** the kernel is $\text{Gamma}(\alpha+2,\beta)$, so $E(Y^2) = \frac{\Gamma(\alpha+2)\beta^{\alpha+2}}{\Gamma(\alpha)\beta^\alpha} = \alpha(\alpha+1)\beta^2$. Then $V(Y) = \alpha(\alpha+1)\beta^2 - \alpha^2\beta^2 = \alpha\beta^2$.
+:::
+
+### Notes example: the 10th customer
+
+> Customers arrive at an average rate of $1/3$ per minute. Let $Y$ be the wait (in minutes) for the 10th customer. (a) Write an expression for $P(\text{wait more than an hour})$. (b) Find the mean and standard deviation of the wait.
+
+::: {.callout-tip collapse="true"}
+## Solution
+**Identify the parameters.** "The 10th event" gives $\alpha = 10$. A rate of $\lambda = \frac13$ per minute gives $\beta = 1/\lambda = 3$ minutes. So $Y\sim\text{Gamma}(10, 3)$.
+
+(a) One hour is 60 minutes:
+$$P(Y > 60) = \int_{60}^\infty\frac{1}{\Gamma(10)\,3^{10}}y^{9}e^{-y/3}\,dy,\qquad\Gamma(10) = 9!.$$
+(Its value, from the Poisson sum with $y/\beta = 20$, is $\sum_{k=0}^{9}e^{-20}20^k/k!\approx0.0050$.)
+
+(b) $E(Y) = \alpha\beta = 30$ minutes. $V(Y) = \alpha\beta^2 = 10(9) = 90$, so $\text{SD} = \sqrt{90}\approx\mathbf{9.49}$ minutes.
+:::
+
+## 4. The chi-square distribution (§4.6) {#chisq}
+
+::: {.defn}
+[Definition 4.10 · Theorem 4.9 · MGF: $Y\sim\chi^2(\nu)$, $\nu$ degrees of freedom]{.box-title}
+
+The chi-square is a gamma with $\alpha = \nu/2$ and $\beta = 2$ ($\nu$, "nu," a positive integer):
+$$f(y) = \frac{1}{\Gamma(\nu/2)\,2^{\nu/2}}y^{\nu/2-1}e^{-y/2},\ y\ge0;\qquad E(Y) = \nu,\qquad V(Y) = 2\nu,\qquad m(t) = (1-2t)^{-\nu/2}.$$
+:::
+
+**Notes exercise: mean and variance from the gamma.** Plug $\alpha = \nu/2$, $\beta = 2$ into the gamma formulas: $E(Y) = \alpha\beta = \frac\nu2(2) = \nu$, and $V(Y) = \alpha\beta^2 = \frac\nu2(4) = 2\nu$.
+
+::: {.thm}
+[Theorem: squaring a standard normal]{.box-title}
+
+If $Y\sim N(\mu,\sigma^2)$, then $Z^2 = \dfrac{(Y-\mu)^2}{\sigma^2}\sim\chi^2(1)$.
+:::
+
+This is why the chi-square drives confidence intervals for $\sigma^2$ in your methods course, and why 4.62(b)'s 3.84146 is a chi-square cutoff.
+
+## 5. The beta distribution (§4.7) {#beta}
+
+The beta lives on $[0, 1]$, so it models **proportions**: the share of impurities, of time a machine is under repair, of stock sold. (The notes mention it's also the conjugate prior in Bayesian statistics.)
+
+::: {.defn}
+[Definition 4.12 · Theorem 4.11: $Y\sim\text{Beta}(\alpha,\beta)$, two shape parameters]{.box-title}
+
+$$f(y) = \frac{y^{\alpha-1}(1-y)^{\beta-1}}{B(\alpha,\beta)},\quad0\le y\le1;\qquad E(Y) = \frac{\alpha}{\alpha+\beta},\qquad V(Y) = \frac{\alpha\beta}{(\alpha+\beta)^2(\alpha+\beta+1)}.$$
+**The beta's MGF has no closed form.**
+:::
+
+```{r}
+#| label: f-beta-shapes
+#| fig-cap: "Beta densities. Beta(2, 2) is the symmetric hump of Homework 4.128; Beta(4, 2) is the notes' gasoline example, leaning toward 1."
+#| fig-asp: 0.42
+#| fig-width: 7.5
+#| out-width: "85%"
+y <- seq(0, 1, length.out = 400)
+pars <- data.frame(a = c(1, 2, 4, 2), b = c(1, 2, 2, 5))
+d <- do.call(rbind, lapply(seq_len(nrow(pars)), function(i)
+  data.frame(y = y, f = dbeta(y, pars$a[i], pars$b[i]),
+             lab = sprintf("Beta(%g, %g)", pars$a[i], pars$b[i]))))
+d$lab <- factor(d$lab, levels = unique(d$lab))
+ggplot(d, aes(y, f, colour = lab)) +
+  geom_line(linewidth = 0.9) +
+  scale_colour_manual(values = c(grey, ink, rust, sage), name = NULL) +
+  labs(x = "y", y = "f(y)") +
+  theme(legend.position = "top")
+```
+
+**The normalizing constant.** $\dfrac1{B(\alpha,\beta)} = \dfrac{\Gamma(\alpha+\beta)}{\Gamma(\alpha)\Gamma(\beta)}$. For whole numbers this is $\dfrac{(\alpha+\beta-1)!}{(\alpha-1)!\,(\beta-1)!}$. Example: $\text{Beta}(4, 2)$ has constant $\frac{5!}{3!\,1!} = 20$.
+
+### Notes exercise: derive $E(Y)$ for the beta
+
+::: {.callout-tip collapse="true"}
+## Derivation (the kernel trick)
+$$E(Y) = \int_0^1 y\cdot\frac{\Gamma(\alpha+\beta)}{\Gamma(\alpha)\Gamma(\beta)}y^{\alpha-1}(1-y)^{\beta-1}\,dy = \frac{\Gamma(\alpha+\beta)}{\Gamma(\alpha)\Gamma(\beta)}\int_0^1y^{\alpha}(1-y)^{\beta-1}\,dy.$$
+The integrand is a $\text{Beta}(\alpha+1, \beta)$ kernel, so the integral is $B(\alpha+1,\beta) = \frac{\Gamma(\alpha+1)\Gamma(\beta)}{\Gamma(\alpha+\beta+1)}$:
+$$E(Y) = \frac{\Gamma(\alpha+\beta)}{\Gamma(\alpha)\Gamma(\beta)}\cdot\frac{\alpha\,\Gamma(\alpha)\,\Gamma(\beta)}{(\alpha+\beta)\,\Gamma(\alpha+\beta)} = \frac{\alpha}{\alpha+\beta}.\ \blacksquare$$
+:::
+
+### Notes example: gasoline sold, $Y\sim\text{Beta}(4, 2)$
+
+> $Y$ is the proportion of the weekly supply that is sold. (a) Find $P(\text{sell at least 90\%})$. (b) Find $P(\text{sell at most 50\%})$. (c) Find the mean and variance.
+
+::: {.callout-tip collapse="true"}
+## Solution
+$f(y) = \frac{1}{B(4,2)}y^3(1-y) = 20y^3(1-y) = 20y^3 - 20y^4$, with antiderivative $5y^4 - 4y^5$.
+
+(a) $P(Y\ge0.9) = \left[5y^4 - 4y^5\right]_{0.9}^1 = (5 - 4) - \left(5(0.9)^4 - 4(0.9)^5\right) = 1 - 0.91854 = \mathbf{0.0815}$.
+
+(b) $P(Y\le0.5) = 5(0.5)^4 - 4(0.5)^5 = 0.3125 - 0.125 = \mathbf{0.1875}$.
+
+(c) $E(Y) = \frac{4}{6} = \frac23$. $V(Y) = \frac{4\cdot2}{6^2\cdot7} = \frac{8}{252}\approx\mathbf{0.0317}$.
+:::
+
+### Homework 4.128: a Beta(2, 2) distribution function
+
+> $f(y) = 6y(1-y)$ for $0\le y\le1$. (a) Find $F(y)$. (b) Graph $F$ and $f$. (c) Find $P(0.5\le Y\le0.8)$.
+
+::: {.callout-tip collapse="true"}
+## Solution
+This is $\text{Beta}(2,2)$, with constant $\frac{3!}{1!\,1!} = 6$ ✓.
+
+(a) $F(y) = \int_0^y6t(1-t)\,dt = 3y^2 - 2y^3$. In full, all three pieces:
+$$F(y) = \begin{cases}0, & y < 0,\\3y^2 - 2y^3, & 0\le y\le1,\\1, & y > 1.\end{cases}$$
+(b) See the figure below: $f$ is a symmetric hump peaking at $f(0.5) = 1.5$; $F$ is an S-curve from 0 to 1 with $F(0.5) = 0.5$.
+
+(c) $F(0.8) - F(0.5) = 0.896 - 0.5 = \mathbf{0.396}$.
+:::
+
+```{r}
+#| label: f-4128
+#| fig-cap: "Homework 4.128: f(y) = 6y(1 − y) (left) and F(y) = 3y² − 2y³ (right). The shaded area is P(0.5 ≤ Y ≤ 0.8) = 0.396."
+#| fig-asp: 0.38
+#| fig-width: 8
+#| out-width: "90%"
+y <- seq(-0.2, 1.2, length.out = 600)
+f <- ifelse(y >= 0 & y <= 1, 6 * y * (1 - y), 0)
+Fy <- ifelse(y < 0, 0, ifelse(y > 1, 1, 3 * y^2 - 2 * y^3))
+d <- data.frame(y, f, Fy)
+p1 <- ggplot(d, aes(y, f)) +
+  geom_area(data = subset(d, y >= 0.5 & y <= 0.8), fill = gold, alpha = 0.5) +
+  geom_line(colour = ink, linewidth = 0.9) + labs(title = "f(y)", y = NULL)
+p2 <- ggplot(d, aes(y, Fy)) + geom_line(colour = rust, linewidth = 0.9) +
+  geom_segment(aes(x = 0.5, xend = 0.5, y = 0, yend = 0.5), linetype = 2, colour = grey) +
+  geom_segment(aes(x = 0.8, xend = 0.8, y = 0, yend = 0.896), linetype = 2, colour = grey) +
+  labs(title = "F(y)", y = NULL)
+p1 + p2
+```
+
+## 6. Joint probability mass functions (§5.1–5.2) {#joint}
+
+### Why two variables at once?
+
+So far each problem had one random variable. Often we care about **two measured on the same outcome**: blood pressure *and* heart rate, spam *and* HTML. A random sample $Y_1,\dots,Y_n$ is itself several random variables, so joint distributions are what statistical inference is built on. (The notes use $X, Y$; the book's homework uses $Y_1, Y_2$. They mean the same thing.)
+
+### Notes example: spam and HTML emails
+
+> | | $H = 0$ | $H = 1$ |
+> |:---|:---:|:---:|
+> | $S = 0$ | 0.25 | 0.65 |
+> | $S = 1$ | 0.06 | 0.04 |
+>
+> $S = 1$ if spam; $H = 1$ if sent as HTML. (a) $P(\text{HTML and spam})$? (b) $P(S = 0, H = 0)$? (c) $P(\text{spam})$? (d) Is this a valid joint PMF?
+
+::: {.callout-tip collapse="true"}
+## Solution
+(a) $p(1, 1) = \mathbf{0.04}$: a single cell.
+
+(b) $p(0, 0) = \mathbf{0.25}$.
+
+(c) "Spam" puts no condition on $H$, so **add across the $S = 1$ row**: $0.06 + 0.04 = \mathbf{0.10}$.
+
+(d) Every cell is $\ge0$ ✓ and $0.25 + 0.65 + 0.06 + 0.04 = 1$ ✓. Valid.
+:::
+
+::: {.defn}
+[Definition 5.1 / Theorem 5.1: joint probability mass function]{.box-title}
+
+For discrete $X$ and $Y$, $p(x, y) = P(X = x, Y = y)$, with:
+
+1. $p(x, y)\ge0$ for all $x, y$;
+2. $\sum_x\sum_y p(x, y) = 1$, summing over all pairs in the support.
+
+A joint PMF can be shown as a **table** (best), a **function** or a 3D graph (hard to read; not recommended).
+:::
+
+::: {.defn}
+[Definition 5.2: joint distribution function (joint CDF)]{.box-title}
+
+$$F(x, y) = P(X\le x,\ Y\le y) = \sum_{s\le x}\ \sum_{t\le y}p(s, t).$$
+In a table: add every cell with **both** coordinates at or below $(x, y)$, the "lower-left rectangle."
+:::
+
+### Notes Example 5.1: two customers, three checkout counters
+
+> Two customers each choose one of three counters at random, independently. $X$ = number who choose counter 1, $Y$ = number who choose counter 2. Find the joint PMF and verify it's valid. Then find: (a) $P(\text{both counters get at least one customer})$; (b) $P(\text{counter 2 gets more than counter 1})$; (c) $P(\text{counter 1 gets none})$.
+
+::: {.callout-tip collapse="true"}
+## Solution
+**Sample space.** A sample point is the pair (customer 1's counter, customer 2's counter), so $n_S = 3\times3 = 9$ equally likely points:
+
+| Point | (1,1) | (1,2) | (1,3) | (2,1) | (2,2) | (2,3) | (3,1) | (3,2) | (3,3) |
+|:---|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|
+| $(x, y)$ | (2,0) | (1,1) | (1,0) | (1,1) | (0,2) | (0,1) | (1,0) | (0,1) | (0,0) |
+
+**Joint PMF table** (each point is worth $\frac19$):
+
+| | $x = 0$ | $x = 1$ | $x = 2$ |
+|:---|:---:|:---:|:---:|
+| $y = 0$ | 1/9 | 2/9 | 1/9 |
+| $y = 1$ | 2/9 | 2/9 | 0 |
+| $y = 2$ | 1/9 | 0 | 0 |
+
+**Valid:** all cells $\ge0$, and $1 + 2 + 1 + 2 + 2 + 1 = 9$ ninths $= 1$ ✓. ($x + y\le2$, since there are only two customers, which is why three cells are 0.)
+
+(a) Both counters busy means $x\ge1$ and $y\ge1$; only $(1,1)$ qualifies: $\mathbf{2/9}$.
+
+(b) $Y > X$: cells $(0,1)$ and $(0,2)$: $\frac29 + \frac19 = \mathbf{1/3}$.
+
+(c) $X = 0$: the whole $x = 0$ column: $\frac19 + \frac29 + \frac19 = \mathbf{4/9}$.^[Check (c) directly: each customer avoids counter 1 with probability $\frac23$, so $P = \left(\frac23\right)^2 = \frac49$ ✓.]
+:::
+
+### Notes example: a joint PMF in function form
+
+> $p(x, y) = \dfrac{x+y}{21}$ for $x = 1, 2, 3$ and $y = 1, 2$. (a) Write it as a table. (b) Confirm it's a valid PMF. (c) Find $P(X > Y)$. (d) Find $F(2, 2)$.
+
+::: {.callout-tip collapse="true"}
+## Solution
+(a) Plug in each pair:
+
+| | $x = 1$ | $x = 2$ | $x = 3$ |
+|:---|:---:|:---:|:---:|
+| $y = 1$ | 2/21 | 3/21 | 4/21 |
+| $y = 2$ | 3/21 | 4/21 | 5/21 |
+
+(b) All $\ge0$ ✓; the sum is $(2+3+4+3+4+5)/21 = 21/21 = 1$ ✓.
+
+(c) $X > Y$: the pairs $(2,1)$, $(3,1)$, $(3,2)$: $\frac{3+4+5}{21} = \frac{12}{21} = \mathbf{\frac47}$.
+
+(d) $F(2,2) = P(X\le2, Y\le2)$: every cell with $x\le2$ (all $y$ qualify): $\frac{2+3+3+4}{21} = \frac{12}{21} = \mathbf{\frac47}$.
+:::
+
+### Homework 5.2: heads and a side bet
+
+> Three coins are tossed. $Y_1$ = number of heads. $Y_2$ = winnings: \$1, \$2 or \$3 if the first head is on toss 1, 2 or 3, and $-\$1$ if there are no heads. (a) Find the joint probability function. (b) Find $F(2, 1)$.
+
+::: {.callout-tip collapse="true"}
+## Solution
+| Outcome | HHH | HHT | HTH | HTT | THH | THT | TTH | TTT |
+|:---|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|
+| $(y_1, y_2)$ | (3,1) | (2,1) | (2,1) | (1,1) | (2,2) | (1,2) | (1,3) | (0,−1) |
+
+| | $y_1 = 0$ | $y_1 = 1$ | $y_1 = 2$ | $y_1 = 3$ |
+|:---|:---:|:---:|:---:|:---:|
+| $y_2 = -1$ | 1/8 | 0 | 0 | 0 |
+| $y_2 = 1$ | 0 | 1/8 | 2/8 | 1/8 |
+| $y_2 = 2$ | 0 | 1/8 | 1/8 | 0 |
+| $y_2 = 3$ | 0 | 1/8 | 0 | 0 |
+
+(b) $F(2,1) = P(Y_1\le2, Y_2\le1) = p(0,-1) + p(1,1) + p(2,1) = \frac18 + \frac18 + \frac28 = \mathbf{\frac12}$.
+:::
+
+### Homework 5.4: child car-seat study
+
+> $Y_1 = 1$ if the child died, 0 if the child survived; $Y_2$ = number of belts in use (0, 1 or 2).
+>
+> | | $y_1 = 0$ | $y_1 = 1$ |
+> |:---|:---:|:---:|
+> | $y_2 = 0$ | .38 | .17 |
+> | $y_2 = 1$ | .14 | .02 |
+> | $y_2 = 2$ | .24 | .05 |
+>
+> (a) Verify Theorem 5.1. (b) Find $F(1, 2)$ and interpret it.
+
+::: {.callout-tip collapse="true"}
+## Solution
+(a) All cells $\ge0$ and they sum to $1.00$ ✓.
+
+(b) $Y_1\le1$ and $Y_2\le2$ cover every possible pair, so $F(1,2) = \mathbf{1}$: it's certain that there is at most one fatality per child and at most two belts in use.
+:::
+
+## Bonus: Homework 4.144\* {#bonus}
+
+::: {.callout-tip collapse="true"}
+## $f(y) = ke^{-y^2/2}$ on the whole line. Find (a) $k$, (b) the MGF, (c) $E(Y)$ and $V(Y)$.
+This is the $N(0, 1)$ kernel, so (a) $k = 1/\sqrt{2\pi}$, and (b) from the notes' normal MGF with $\mu = 0$, $\sigma^2 = 1$, $m(t) = e^{t^2/2}$.
+
+(c) $m'(t) = te^{t^2/2}$, so $E(Y) = m'(0) = 0$. $m''(t) = (1+t^2)e^{t^2/2}$, so $E(Y^2) = 1$ and $V(Y) = 1$.
+:::
+
+## 7. Formula card {#card}
+
+::: {.keyidea}
+[Have these cold]{.box-title}
+
+| Distribution | Density | Support | Mean | Variance | MGF |
+|:---|:---|:---|:---|:---|:---|
+| $N(\mu,\sigma^2)$ | $\frac{1}{\sigma\sqrt{2\pi}}e^{-(y-\mu)^2/2\sigma^2}$ | $\mathbb R$ | $\mu$ | $\sigma^2$ | $e^{\mu t+\sigma^2t^2/2}$ |
+| $\text{Exp}(\beta)$ | $\frac1\beta e^{-y/\beta}$ | $y\ge0$ | $\beta$ | $\beta^2$ | $(1-\beta t)^{-1}$ |
+| $\text{Gamma}(\alpha,\beta)$ | $\frac{y^{\alpha-1}e^{-y/\beta}}{\Gamma(\alpha)\beta^\alpha}$ | $y\ge0$ | $\alpha\beta$ | $\alpha\beta^2$ | $(1-\beta t)^{-\alpha}$ |
+| $\chi^2(\nu)$ | Gamma($\nu/2$, 2) | $y\ge0$ | $\nu$ | $2\nu$ | $(1-2t)^{-\nu/2}$ |
+| $\text{Beta}(\alpha,\beta)$ | $\frac{y^{\alpha-1}(1-y)^{\beta-1}}{B(\alpha,\beta)}$ | $[0,1]$ | $\frac{\alpha}{\alpha+\beta}$ | $\frac{\alpha\beta}{(\alpha+\beta)^2(\alpha+\beta+1)}$ | none |
+
+$\Gamma(n) = (n-1)!$; $B(\alpha,\beta) = \Gamma(\alpha)\Gamma(\beta)/\Gamma(\alpha+\beta)$. Rate $\lambda$ → $\beta = 1/\lambda$. Exponential: $F(y) = 1 - e^{-y/\beta}$. $Z = (Y-\mu)/\sigma$; $Z^2\sim\chi^2(1)$. Table: $P(Z > z)$. Joint: $p\ge0$, $\sum\sum p = 1$, $F(x,y) = P(X\le x, Y\le y)$.
+:::
+
+## 8. Practice quiz {#practice}
+
+Built in the notes' style. Try each before opening the solution.
+
+**Q1.** IQ scores are $N(100, 15^2)$. (a) Find $P(Y > 120)$. (b) Find $P(85 < Y < 130)$. (c) Between which two scores do about 95% of people fall?
+
+::: {.callout-tip collapse="true"}
+## Solution
+(a) $z = 20/15 = 1.33$, so $P(Z > 1.33) = \mathbf{0.0918}$.
+
+(b) $z = -1$ and $z = 2$: $1 - P(Z > 1) - P(Z > 2) = 1 - 0.1587 - 0.0228 = \mathbf{0.8185}$.
+
+(c) Empirical rule: $100\pm2(15)$, so **70 and 130**.
+:::
+
+**Q2.** For the same IQ distribution, the top 25% score above $y_0$. Find $y_0$.
+
+::: {.callout-tip collapse="true"}
+## Solution
+We need $P(Z > z_0) = 0.25$, so $z_0\approx0.67$ (the table shows 0.2514 at 0.67). Then $y_0 = 100 + 0.67(15) = \mathbf{110.05}$.
+:::
+
+**Q3.** Calls arrive as a Poisson process at 2 per hour. Let $T$ be the time to the first call. (a) Derive $P(T\le t)$. (b) Find $P(T > 1\text{ hour})$. (c) What are $\beta$, $E(T)$ and $V(T)$?
+
+::: {.callout-tip collapse="true"}
+## Solution
+(a) $P(T\le t) = P(\text{at least one call in }(0,t)) = 1 - P(\text{none}) = 1 - e^{-2t}$.
+
+(b) $e^{-2} = \mathbf{0.1353}$.
+
+(c) $\beta = 1/\lambda = 1/2$ hour, so $E(T) = 0.5$ h (30 minutes) and $V(T) = 0.25$ h².
+:::
+
+**Q4.** Customers arrive one every 4 minutes on average. Let $Y$ be the wait for the **2nd** customer. (a) Name its distribution and parameters. (b) Write $P(Y > 8)$ as an integral, then evaluate it. (c) Find $E(Y)$ and $\text{SD}(Y)$.
+
+::: {.callout-tip collapse="true"}
+## Solution
+(a) The 2nd event gives $\alpha = 2$; a mean gap of 4 minutes gives $\beta = 4$. So $Y\sim\text{Gamma}(2, 4)$.
+
+(b) $P(Y > 8) = \displaystyle\int_8^\infty\frac{1}{\Gamma(2)\,4^2}\,y\,e^{-y/4}\,dy$. By the Poisson sum with $y/\beta = 2$: $e^{-2}(1 + 2) = 3e^{-2} = \mathbf{0.4060}$.
+
+(c) $E(Y) = 8$ min; $V(Y) = 2(16) = 32$, so $\text{SD} = \sqrt{32} = \mathbf{5.66}$ min.
+:::
+
+**Q5.** Evaluate $\displaystyle\int_0^\infty y^4e^{-y/2}\,dy$ without integrating by parts.
+
+::: {.callout-tip collapse="true"}
+## Solution
+It's a gamma kernel with $\alpha - 1 = 4$, so $\alpha = 5$, and $\beta = 2$. The integral is $\Gamma(5)\,2^5 = 24\cdot32 = \mathbf{768}$.
+:::
+
+**Q6.** Use the kernel trick to derive $E(Y^2)$ and then $V(Y)$ for $Y\sim\text{Gamma}(\alpha,\beta)$.
+
+::: {.callout-tip collapse="true"}
+## Solution
+$E(Y^2) = \frac{1}{\Gamma(\alpha)\beta^\alpha}\int_0^\infty y^{\alpha+1}e^{-y/\beta}\,dy$. The integrand is a $\text{Gamma}(\alpha+2,\beta)$ kernel, so
+$$E(Y^2) = \frac{\Gamma(\alpha+2)\beta^{\alpha+2}}{\Gamma(\alpha)\beta^\alpha} = (\alpha+1)\alpha\beta^2.$$
+Then $V(Y) = \alpha(\alpha+1)\beta^2 - (\alpha\beta)^2 = \alpha\beta^2$ ✓.
+:::
+
+**Q7.** $Y\sim\chi^2(8)$. Which gamma is this? Find $E(Y)$, $V(Y)$ and the MGF.
+
+::: {.callout-tip collapse="true"}
+## Solution
+It's $\text{Gamma}(4, 2)$. $E(Y) = 8$, $V(Y) = 16$, and $m(t) = (1-2t)^{-4}$.
+:::
+
+**Q8.** $Y\sim\text{Beta}(2, 3)$. (a) Find $B(2, 3)$ and write $f(y)$. (b) Find $P(Y < 0.4)$. (c) Find $E(Y)$ and $V(Y)$.
+
+::: {.callout-tip collapse="true"}
+## Solution
+(a) $B(2,3) = \frac{1!\,2!}{4!} = \frac{2}{24} = \frac1{12}$, so $f(y) = 12y(1-y)^2 = 12(y - 2y^2 + y^3)$ on $[0, 1]$.
+
+(b) $F(y) = 6y^2 - 8y^3 + 3y^4$, so $F(0.4) = 0.96 - 0.512 + 0.0768 = \mathbf{0.5248}$.
+
+(c) $E(Y) = \frac25$, and $V(Y) = \frac{6}{25\cdot6} = \mathbf{0.04}$.
+:::
+
+**Q9.** An urn holds 2 red, 1 white and 1 blue ball. Draw 2 without replacement. $X$ = number of red, $Y$ = number of white. (a) Find the joint PMF and check it. (b) Find $F(1, 0)$ and $P(X + Y = 2)$.
+
+::: {.callout-tip collapse="true"}
+## Solution
+There are $\binom42 = 6$ equally likely pairs: RR → (2,0); R₁W, R₂W → (1,1); R₁B, R₂B → (1,0); WB → (0,1).
+
+| | $x = 0$ | $x = 1$ | $x = 2$ |
+|:---|:---:|:---:|:---:|
+| $y = 0$ | 0 | 2/6 | 1/6 |
+| $y = 1$ | 1/6 | 2/6 | 0 |
+
+The cells sum to $6/6 = 1$ ✓. (b) $F(1,0) = 0 + \frac26 = \mathbf{\frac13}$; $P(X+Y = 2) = \frac16 + \frac26 = \mathbf{\frac12}$.
+:::
+
+**Q10.** $p(x, y) = c\,xy$ for $x = 1, 2$ and $y = 1, 2, 3$. (a) Find $c$. (b) Find $P(X = Y)$. (c) Find $F(1, 2)$.
+
+::: {.callout-tip collapse="true"}
+## Solution
+(a) $\sum\sum xy = (1+2)(1+2+3) = 18$, so $c = \mathbf{\frac1{18}}$.
+
+(b) $X = Y$: $(1,1)$ and $(2,2)$: $\frac{1 + 4}{18} = \mathbf{\frac5{18}}$.
+
+(c) $F(1,2) = p(1,1) + p(1,2) = \frac{1 + 2}{18} = \mathbf{\frac16}$.
+:::
+
+## 9. Last-minute checklist {#checklist}
+
+::: {.callout-warning}
+## The mistakes that cost the most points
+1. **Reading the table as a left-tail area.** WMS's table gives $P(Z > z)$. Sketch first.
+2. **Reverse normal problems:** find the *area* inside the table, then $y = \mu + z\sigma$.
+3. **Forgetting both signs** when undoing a square (4.62).
+4. **Rate vs mean:** a rate of $\lambda$ per unit means $\beta = 1/\lambda$. "1/3 per minute" gives $\beta = 3$.
+5. **$\Gamma(n) = (n-1)!$**, not $n!$.
+6. **The gamma's $\alpha$ is the event count** ("the 10th customer" gives $\alpha = 10$); gamma probabilities need a Poisson sum, so set up the integral even if you can't evaluate it.
+7. **Gamma mean vs variance:** $\alpha\beta$ vs $\alpha\beta^2$. Chi-square: $\alpha = \nu/2$, $\beta = 2$.
+8. **Beta constant:** $1/B(\alpha,\beta)$, *not* $B(\alpha,\beta)$.
+9. **A full $F(y)$** has all its pieces: $0$ below the support, the formula, $1$ above.
+10. **Joint PMF:** check that the cells sum to 1; for $F(x,y)$, include every cell with **both** coordinates small enough; for $P(\text{one variable})$, add the whole row or column.
+11. **System problems (4.104):** find one component's $p$, then count with a binomial.
+:::

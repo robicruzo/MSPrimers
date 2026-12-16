@@ -1,0 +1,279 @@
+# Inference for μ with σ Unknown: the t Distribution
+
+```{r}
+#| include: false
+source("_common.R")
+```
+
+::: {.not-exam}
+**Not on Exam 1.** The exam guide ends at hypothesis tests for μ with σ known. Inference with the $t$ distribution comes after the exam.
+:::
+
+Everything so far has assumed we know the population standard deviation $\sigma$. In practice we almost never do. The natural move is to plug in the sample standard deviation $s$:
+$$\frac{\bar Y - \mu}{\sigma/\sqrt n} \sim N(0, 1)\qquad\longrightarrow\qquad \frac{\bar Y - \mu}{s/\sqrt n} \sim\ ?$$
+Replacing a fixed $\sigma$ with a random $s$ adds extra variability, and for small samples that extra variability matters.
+
+::: {.callout-note}
+## Story time: "Student"
+William Gosset was a chemist at the Guinness brewery in Dublin, judging whether batches of beer met mean standards from small samples. He noticed that using the $z$-statistic with $s$ in place of $\sigma$ rejected good batches too often. He worked out the correct distribution and published it in 1908 under the pen name "Student" (Guinness didn't let employees publish under their own names), hence **Student's $t$ distribution**.
+:::
+
+## The t distribution
+
+::: {.defn}
+[Definition · The t statistic and its distribution]{.box-title}
+
+If $Y$ is normal (or $n$ is large) and $H_0: \mu = \mu_0$ is true, then
+$$t = \frac{\bar Y - \mu_0}{s/\sqrt n} \sim t_{n-1},$$
+a **$t$ distribution with $df = n - 1$ degrees of freedom**.
+:::
+
+::: {.thm}
+[Properties · The t distribution]{.box-title}
+
+- Bell-shaped, symmetric, and centered at 0, like $Z$.
+- Its exact shape is set by the **degrees of freedom**, here $df = n - 1$.
+- **Heavier tails** than the standard normal: $\text{Var}(t) = \dfrac{df}{df - 2} > 1$ (for $df > 2$). Extreme values are more likely, which reflects the extra uncertainty from estimating $\sigma$.
+- As $df \to \infty$, $t_{df} \to N(0, 1)$. **For $n \ge 30$ the $t$ and $z$ distributions are very close**, so we often just use $z$.
+:::
+
+```{r}
+#| label: f-tdist
+#| fig-cap: "t densities (colored) against the standard normal (black, dashed). With 1 or 3 degrees of freedom the tails are much heavier; by 30 the t is nearly indistinguishable from Z."
+#| fig-asp: 0.5
+xs <- seq(-4.5, 4.5, length.out = 600)
+td <- do.call(rbind, lapply(c(1, 3, 10, 30), function(k) data.frame(x = xs, f = dt(xs, k), df = paste("df =", k))))
+td$df <- factor(td$df, levels = paste("df =", c(1, 3, 10, 30)))
+ggplot(td, aes(x, f, colour = df)) + geom_line(linewidth = .9) +
+  stat_function(fun = dnorm, colour = "black", linetype = 2, inherit.aes = FALSE) +
+  scale_colour_manual(values = c(rust, gold, sage, ink)) + labs(x = "t", y = NULL, colour = NULL) +
+  theme(axis.text.y = element_blank())
+```
+
+## Critical values from a t-table
+
+The $t$ critical value $t_{\alpha/2,\,df}$ is the value with area $\alpha/2$ **to its right** under the $t_{df}$ curve.
+
+::: {.callout-warning}
+## The t-table works the other way round
+The z-table gives areas *to the left* of $z$ (probabilities in the body). The t-table lists **upper-tail areas in the column headings** and **critical values in the body**. The body entries are *not* probabilities.
+:::
+
+**To read it:** go to the row $df = n - 1$ and the column headed $\alpha/2$ (two-sided) or $\alpha$ (one-sided).
+
+- $n = 15$, $\alpha = 0.05$: row 14, column .025, gives $t_{0.025,14} = 2.145$.
+- $n = 61$, $\alpha = 0.05$: row 60, column .025, gives $t_{0.025,60} = 2.000$. Already close to $z_{0.025} = 1.96$.
+- If your $df$ isn't in the table, use the **next row up (smaller df)**. That gives a slightly larger critical value, the conservative choice.
+
+Here is an excerpt (upper-tail areas across the top):
+
+```{r}
+a <- c(.25, .10, .05, .025, .01, .005, .001)
+dfs <- c(1:10, 14, 15, 16, 17, 19, 20, 30, 40, 60, 120)
+tab <- t(sapply(dfs, function(k) sprintf("%.3f", qt(1 - a, k))))
+tab <- rbind(tab, sprintf("%.3f", qnorm(1 - a)))
+knitr::kable(cbind(df = c(dfs, "∞ (z)"), tab), col.names = c("df", a), align = "r")
+```
+
+In R, `qt()` gives exact critical values for any df:
+
+```{r}
+#| echo: true
+alpha <- 0.05; n <- 15
+qt(1 - alpha/2, df = n - 1)                       # 2.145
+qt(alpha/2, df = n - 1, lower.tail = FALSE)       # same thing
+```
+
+## Confidence interval for μ (σ unknown)
+
+Repeat the [z-interval derivation](05-01-confidence-intervals.qmd) with $s$ for $\sigma$ and $t$ for $z$:
+$$P\!\left(-t_{\alpha/2,\,n-1} < \frac{\bar Y - \mu}{s/\sqrt n} < t_{\alpha/2,\,n-1}\right) = 1-\alpha \quad\Longrightarrow\quad P\!\left(\bar Y - t_{\alpha/2,\,n-1}\tfrac{s}{\sqrt n} < \mu < \bar Y + t_{\alpha/2,\,n-1}\tfrac{s}{\sqrt n}\right) = 1-\alpha.$$
+
+::: {.thm}
+[Procedure · Confidence interval for $\mu$, $\sigma$ unknown]{.box-title}
+
+1. **Assumptions:** (a) random sample; (b) $Y$ approximately normal (this matters most for small $n$).
+2. **Compute:**
+   - if $n < 30$: $\;\bar y \pm t_{\alpha/2,\,n-1}\,\dfrac{s}{\sqrt n}$
+   - if $n \ge 30$: $\;\bar y \pm z_{\alpha/2}\,\dfrac{s}{\sqrt n}$ (the course's convention; using $t$ is also fine and slightly more accurate)
+3. **Interpret** exactly as for the z-interval.
+:::
+
+::: {.example}
+[Example 1 · Ch 5 day 2 slides: GPA with a small sample]{.box-title}
+
+A random sample of 20 Villanova students has $\bar y = 3.05$ and $s = 0.3$. GPAs are only slightly left-skewed, so normality of $\bar Y$ is reasonable with $n = 20$. Construct and interpret a 95% CI for the mean GPA.
+
+[Solution]{.solution-label}
+
+[Step 1.]{.step} Random sample ✓; $Y$ close enough to normal ✓; $\sigma$ unknown and $n = 20 < 30$, so use $t$.
+
+[Step 2.]{.step} $df = 19$ and $t_{0.025,19} = 2.093$:
+$$3.05 \pm 2.093\,\frac{0.3}{\sqrt{20}} = 3.05 \pm 2.093(0.0671) = 3.05 \pm 0.140 = (2.91,\ 3.19).$$
+(The slides round to (2.9, 3.2).)
+
+[Step 3.]{.step} We are 95% confident that the true mean GPA of Villanova students is between 2.91 and 3.19. "95% confident" means that if we repeated this sampling many times, 95% of intervals built this way would contain the true mean.
+
+For comparison, $z_{0.025} = 1.96$ would give $3.05 \pm 0.131$: slightly too narrow, because it ignores the uncertainty in $s$.
+:::
+
+```{r}
+#| echo: true
+ybar <- 3.05; s <- 0.3; n <- 20
+ybar + c(-1, 1) * qt(0.975, df = n - 1) * s / sqrt(n)
+# with raw data, t.test() does it all:  t.test(gpa, conf.level = 0.95)$conf.int
+```
+
+## Hypothesis test for μ (σ unknown): the one-sample t-test
+
+The hypotheses and the five steps are **exactly the same as the z-test**. Only the sampling distribution changes.
+
+::: {.thm}
+[Procedure · One-sample t-test]{.box-title}
+
+- **Hypotheses:** $H_0: \mu \ge \mu_0$ vs $H_a: \mu < \mu_0$; $\;H_0: \mu \le \mu_0$ vs $H_a: \mu > \mu_0$; $\;H_0: \mu = \mu_0$ vs $H_a: \mu \ne \mu_0$.
+- **Assumptions:** random sample; $Y$ approximately normal.
+- **Test statistic:** $t = \dfrac{\bar y - \mu_0}{s/\sqrt n}$, with $df = n - 1$.
+- **Rejection region:**
+
+| $H_a$ | reject $H_0$ if |
+|:---|:---|
+| $\mu > \mu_0$ | $t > t_{\alpha,\,n-1}$ |
+| $\mu < \mu_0$ | $t < -t_{\alpha,\,n-1}$ |
+| $\mu \ne \mu_0$ | $\lvert t\rvert > t_{\alpha/2,\,n-1}$ |
+
+- **p-value:** same definitions as before, with $t_{n-1}$ in place of $Z$. By table you can only **bound** it; R gives it exactly.
+:::
+
+### Bounding a p-value with the t-table
+
+[Step 1.]{.step} Go to the row $df = n - 1$ and ignore the sign of $t$ for now.
+
+[Step 2.]{.step} Find the two body values that $|t|$ falls between. The **column headings** above them bound the one-tailed p-value. (If $|t|$ is beyond the last column, p is smaller than that column's area; if it's before the first, p is larger.)
+
+[Step 3.]{.step} For a **two-tailed** test, double both bounds.
+
+[Step 4.]{.step} **Exception:** if the statistic points *away* from $H_a$ (an upper-tailed test with $t < 0$, or a lower-tailed test with $t > 0$), the p-value is **1 minus** those bounds. It will be large, and you won't reject.
+
+Slide example: $t = 2.43$, $df = 40$, *lower*-tailed test. In row 40, 2.43 sits between 2.423 (.01) and 2.704 (.005). The statistic points the wrong way, so
+$$\text{p-value} = P(t_{40} < 2.43) = 1 - P(t_{40} > 2.43) \in (1 - 0.01,\ 1 - 0.005) = (0.99,\ 0.995).$$
+
+```{r}
+#| echo: true
+pt(2.43, df = 40)                 # exact: 0.990
+```
+
+::: {.example}
+[Example 2 · Ch 5 day 2 slides: is Villanova's mean GPA different from 3.00? (t-test)]{.box-title}
+
+A random sample of 20 students has $\bar y = 3.15$ and $s = 0.3$ (same normality assumption as Example 1). At $\alpha = 0.05$, can we conclude that the mean GPA differs from 3.00? Use the rejection-region method, then bound the p-value.
+
+[Solution]{.solution-label}
+
+**Step 1.** $H_0: \mu = 3.00$ vs $H_a: \mu \ne 3.00$ (two-tailed).
+
+**Step 2.** Random sample ✓; $Y$ approximately normal ✓; $\sigma$ unknown with $n = 20$, so use $t$.
+
+**Step 3.** $t = \dfrac{3.15 - 3.00}{0.3/\sqrt{20}} = \dfrac{0.15}{0.0671} = 2.24$, with $df = 19$.
+
+**Step 4a.** RR: $|t| > t_{0.025,19} = 2.093$. Since $2.24 > 2.093$, $t$ is in the RR.
+
+**Step 4b.** In row 19, 2.24 lies between 2.093 (.025) and 2.539 (.01). So the one-tailed area is between .01 and .025, and the two-tailed p-value is between **0.02 and 0.05** (exact: 0.0375).
+
+**Step 5.** Reject $H_0$. We have enough evidence at the 0.05 level to conclude that the mean GPA at Villanova is not equal to 3.00.
+:::
+
+```{r}
+#| echo: true
+t_stat <- (3.15 - 3.00) / (0.3 / sqrt(20)); t_stat
+qt(0.975, df = 19)                                  # RR cutoff
+2 * pt(abs(t_stat), df = 19, lower.tail = FALSE)    # exact two-tailed p-value
+# with raw data: t.test(gpa, mu = 3, alternative = "two.sided")
+```
+
+```{r}
+#| label: f-ttest
+#| fig-cap: "The GPA t-test: rejection regions (|t| > 2.093) under t₁₉, with the observed t = 2.24 just inside the upper region."
+#| fig-asp: 0.42
+xs <- seq(-4, 4, length.out = 600); d <- data.frame(x = xs, f = dt(xs, 19)); tc <- qt(.975, 19)
+ggplot(d, aes(x, f)) + geom_area(data = subset(d, x >= tc), fill = rust, alpha = .45) +
+  geom_area(data = subset(d, x <= -tc), fill = rust, alpha = .45) + geom_line() +
+  geom_vline(xintercept = 2.236, colour = ink, linewidth = 1) +
+  annotate("text", x = 2.3, y = .3, label = "observed t = 2.24", hjust = 0, family = "serif", colour = ink) +
+  scale_x_continuous(breaks = c(-tc, 0, tc), labels = c("−2.093", "0", "2.093")) +
+  labs(x = "t (df = 19)", y = NULL) + theme(axis.text.y = element_blank())
+```
+
+## Practice problems
+
+**Ott 5.34.** Give the t rejection region for each: (a) $H_a: \mu < 28$, $n = 11$, $\alpha = .05$; (b) $H_a: \mu > 28$, $n = 21$, $\alpha = .025$; (c) $H_a: \mu < 28$, $n = 8$, $\alpha = .001$; (d) $H_a: \mu \ne 28$, $n = 13$, $\alpha = .01$.
+
+::: {.callout-tip collapse="true"}
+## Solution
+(a) $df = 10$: reject if $t < -1.812$.
+(b) $df = 20$: reject if $t > 2.086$.
+(c) $df = 7$: reject if $t < -4.785$.
+(d) $df = 12$, $\alpha/2 = .005$: reject if $|t| > 3.055$.
+:::
+
+**Ott 5.35.** A study asks whether a population mean exceeds 9. A random sample of $n = 17$ gives $\bar y = 10.1$, $s = 3.1$. (a) Is there evidence at $\alpha = .05$? (b) Bound the p-value.
+
+::: {.callout-tip collapse="true"}
+## Solution
+(a) $H_0: \mu \le 9$ vs $H_a: \mu > 9$. $t = \dfrac{10.1 - 9}{3.1/\sqrt{17}} = \dfrac{1.1}{0.752} = 1.46$, $df = 16$. RR: $t > 1.746$. Not in the RR, so **fail to reject**.
+
+(b) In row 16, 1.46 lies between 1.337 (.10) and 1.746 (.05), so $0.05 < p < 0.10$ (exact 0.081).
+:::
+
+**Ott 5.36(b, d) and 5.37.** Twenty incoming freshmen in a reading pilot had reading times $\bar y = 9.10$, $s = 2.573$ minutes and comprehension scores $\bar y = 82.05$, $s = 10.88$. (5.36) Give and interpret a 95% CI for the mean reading time. (5.37) Is there evidence the mean comprehension exceeds the statewide 80?
+
+::: {.callout-tip collapse="true"}
+## Solution
+**5.36:** $9.10 \pm 2.093\,(2.573/\sqrt{20}) = 9.10 \pm 1.20 = (7.90,\ 10.30)$ minutes. We're 95% confident that the mean reading time for all incoming freshmen in the district would be between 7.9 and 10.3 minutes.
+
+**5.37:** $H_0: \mu \le 80$ vs $H_a: \mu > 80$. $t = \dfrac{82.05 - 80}{10.88/\sqrt{20}} = 0.84$, $df = 19$. In row 19, 0.84 lies between 0.688 (.25) and 1.328 (.10), so $0.10 < p < 0.25$ (exact 0.205). **Fail to reject**: no significant evidence that the program raises mean comprehension above 80.
+:::
+
+**Ott 5.39.** Tire miles (thousands) for 15 test cars: 25, 27, 35, 42, 28, 37, 40, 31, 29, 33, 30, 26, 31, 28, 30 ($\bar y = 31.47$, $s = 5.04$). The maker claims at least 35. (a) Find a 99% CI for $\mu$. (b) Is there evidence at $\alpha = .01$ that the claim is false? Bound the p-value.
+
+::: {.callout-tip collapse="true"}
+## Solution
+(a) $t_{0.005,14} = 2.977$: $31.47 \pm 2.977\,(5.04/\sqrt{15}) = 31.47 \pm 3.87 = (27.59,\ 35.34)$.
+
+(b) $H_0: \mu \ge 35$ vs $H_a: \mu < 35$. $t = \dfrac{31.47 - 35}{5.04/\sqrt{15}} = -2.71$, $df = 14$. RR: $t < -t_{.01,14} = -2.624$. In the RR, so **reject $H_0$**. In row 14, 2.71 lies between 2.624 (.01) and 2.977 (.005), so $0.005 < p < 0.01$ (exact 0.0084). There is significant evidence that the mean tread life is below 35,000 miles.
+
+```{r}
+#| echo: true
+miles <- c(25, 27, 35, 42, 28, 37, 40, 31, 29, 33, 30, 26, 31, 28, 30)
+t.test(miles, mu = 35, alternative = "less")$p.value
+t.test(miles, conf.level = 0.99)$conf.int
+```
+:::
+
+**Ott 5.42.** Recycled-paper volumes over 18 two-week periods have $\bar y = 1718.3$, $s = 137.8$ cubic feet. (a) Is there evidence that $\mu > 1600$? (b) Give a 95% CI. (c) Bound the p-value.
+
+::: {.callout-tip collapse="true"}
+## Solution
+(a) $t = \dfrac{1718.3 - 1600}{137.8/\sqrt{18}} = \dfrac{118.3}{32.48} = 3.64$, $df = 17$. RR: $t > 1.740$. **Reject $H_0$**: the mean volume exceeds 1,600 cubic feet.
+
+(b) $1718.3 \pm 2.110(32.48) = (1649.8,\ 1786.8)$.
+
+(c) In row 17, 3.64 lies between 2.898 (.005) and 3.646 (.001), so $0.001 < p < 0.005$ (exact 0.0010). Very strong evidence.
+:::
+
+## Further practice
+
+::: {.further}
+1. **Ott 5.41.** Dissolved oxygen in 8 river samples: $\bar y = 4.95$, $s = 0.45$ ppm. Give a 95% CI for $\mu$ and test $H_a: \mu < 5$.
+2. **Ott 5.40(c).** In 5.39, the 99% CI contains 35, yet the $\alpha = .01$ test rejects $\mu \ge 35$. Is that a contradiction?
+3. **Ott 5.61.** Order-fill times (minutes) for 15 recent orders: 28, 25, 27, 31, 10, 26, 30, 15, 55, 12, 24, 32, 28, 42, 38. Has the mean increased above 25? Use $\alpha = 0.05$.
+4. Find $t_{0.05,\,8}$, $t_{0.01,\,25}$, and $t_{0.025,\,45}$ (by table, using the conservative row if needed).
+
+::: {.callout-note collapse="true"}
+## Answers
+1. $4.95 \pm 2.365(0.159) = (4.57,\ 5.33)$, which contains 5. $t = -0.31$, $df = 7$, $p > 0.25$ (exact 0.38): no evidence the mean is below 5.
+2. No. The 99% *two-sided* interval leaves .005 in each tail; it matches a two-sided test at $\alpha = .01$, or a one-sided test at $\alpha = .005$. The one-sided test at $\alpha = .01$ corresponds to a 98% interval, $(28.05, 34.88)$ by $t_{.01,14} = 2.624$, which excludes 35. No contradiction.
+3. $\bar y = 28.2$, $s = 11.44$, $t = \dfrac{3.2}{2.954} = 1.08$, $df = 14$; RR $t > 1.761$, so fail to reject ($0.10 < p < 0.25$, exact 0.148). The outlier at 55 also makes normality questionable.
+4. 1.860; 2.485; 2.021 (using row 40), exact 2.014.
+:::
+:::

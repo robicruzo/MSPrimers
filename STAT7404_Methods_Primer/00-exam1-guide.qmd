@@ -1,0 +1,102 @@
+# Exam 1 Guide {.unnumbered}
+
+```{r}
+#| include: false
+source("_common.R")
+```
+
+This page is Dr. Roth's **Exam 1 Topics & What to Expect** sheet, linked into the primer. On every page in the book, a gold **"On Exam 1"** box at the top lists exactly which guide items that page covers, and a **"From Practice Exam 1"** section before *Further practice* holds the practice-exam questions on that topic, with full solutions.
+
+::: {.exam}
+[Exam 1 at a glance]{.box-title}
+
+- **Covers:** Chapters 1 & 2 (statistics & gathering data), 3 (summarizing data), 4 (probability), and 5 (inference for a mean). The **last topic is hypothesis testing for a population mean when σ is known**.
+- **Question types:** short answer, multiple choice, true/false, matching.
+- **Bring:** the z-table from class; a calculator (**not** a phone, computer, or tablet); and a cheat sheet, both sides of one 8.5″ × 11″ page, with any class notes you choose.
+:::
+
+::: {.not-exam}
+**Not on Exam 1:** [Errors, power & sample size for tests](05-03-power.qmd) and [the t distribution](05-04-t-inference.qmd) (Chapter 5, day 2, after the GPA z-test).
+:::
+
+## Topic checklist
+
+Tick these off as you study. Each links to where the primer covers it.
+
+### Chapters 1 & 2: data collection, surveys, designed experiments
+
+Given a scenario, identify (and **justify** your choice of):
+
+- the population, sample, parameter, statistic, and variable, and the variable's type → [Statistics, populations & samples](01-statistics-sampling.qmd#parameters-and-statistics)
+- experimental vs observational study → [Observational studies & experiments](02-experiments.qmd)
+- types of potential bias → [Getting a good sample](01-statistics-sampling.qmd#getting-a-good-sample)
+- the factors, response, factor levels, treatments, control/placebo, blinding, measurement unit, experimental unit, and replication → [Vocabulary of designed experiments](02-experiments.qmd#the-vocabulary-of-designed-experiments)
+- potential lurking variables, and what conclusions we can and cannot make → [Why observational studies can't prove causation](02-experiments.qmd#why-observational-studies-cant-prove-causation)
+
+### Chapter 3: summarizing data
+
+- Quantitative vs categorical, and an appropriate summary for each → [Categorical data](03-01-categorical.qmd)
+- Given data:
+  - choose appropriate graphs and numerical summaries;
+  - **construct a bar graph and a boxplot by hand** → [bar charts](03-01-categorical.qmd#pie-charts-and-bar-charts) · [boxplots](03-04-spread-boxplots.qmd#boxplots)
+  - calculate the **mean, median, mode, percentiles** → [Center & percentiles](03-03-center.qmd); and the **range, IQR, variance, SD** → [Spread](03-04-spread-boxplots.qmd#four-measures-of-spread)
+  - find outliers with the **1.5 IQR rule** → [Outliers](03-04-spread-boxplots.qmd#the-five-number-summary-and-outliers)
+- Given a graph or table:
+  - identify its type, the variables shown, and its shortcomings; answer questions about the data → [Tables & bar charts](03-01-categorical.qmd)
+  - describe **shape, center, and spread** → [Histograms & shape](03-02-quantitative-graphs.qmd#describing-shape)
+  - compare multiple graphs
+- Given a scatterplot: describe the linearity, strength, and direction; decide whether Pearson's $r$ is appropriate; and say which $r$ values it could produce → [Scatterplots](03-05-scatter-correlation.qmd#reading-a-scatterplot-three-questions)
+- Given a value of $r$: describe it, know that it's limited to **linear** relationships, and pick a matching scatterplot → [Pearson's correlation](03-05-scatter-correlation.qmd#pearsons-correlation-coefficient)
+
+### Chapter 4: probability
+
+- **Classical** probability (ways to get $A$ ÷ total outcomes) and the **relative-frequency** approach (times $A$ happened ÷ trials) → [Three ways to assign probability](04-01-probability.qmd#three-ways-to-assign-probability)
+- Mutually exclusive, complement, union, intersection, conditional probability, independence → [Probability rules](04-01-probability.qmd#the-basic-rules)
+- **Bayes' rule** → [Bayes' rule](04-02-bayes.qmd)
+- Decide whether an experiment is **binomial**; if so, compute probabilities of values or ranges of $Y$ → [Binomial](04-03-binomial.qmd#bernoulli-trials-and-the-binomial-distribution)
+- Normal data:
+  - the **empirical rule** → [Empirical rule](04-04-normal.qmd#the-empirical-rule)
+  - probabilities for ranges of $y$ **by hand**, via z-scores and the z-table → [z-scores](04-04-normal.qmd#finding-normal-probabilities-z-scores)
+  - **percentiles**: probability → z → $y$ → [Working backward](04-04-normal.qmd#working-backward-percentiles)
+  - the **CLT**: the sampling distribution of $\bar Y$, probabilities for $\bar Y$ and for **sums** $\sum Y_i = n\bar Y$ → [Sampling distributions & CLT](04-05-sampling-distributions.qmd)
+  - the **normal approximation to the binomial** → [Normal approximation](04-05-sampling-distributions.qmd#the-normal-approximation-to-the-binomial)
+
+### Chapter 5: inference for μ when σ is known
+
+- Describe a confidence interval and a hypothesis test.
+- Know how **sample size** and **confidence level** change a CI's width → [Confidence intervals](05-01-confidence-intervals.qmd)
+- Construct a $100(1-\alpha)\%$ CI (**all 3 steps**) and interpret "confidence" in context → [What "95% confident" means](05-01-confidence-intervals.qmd#what-95-confident-means)
+- Find the **minimum sample size** for a given margin of error → [Choosing a sample size](05-01-confidence-intervals.qmd#choosing-a-sample-size)
+- Conduct a hypothesis test, **steps 1–5 including both 4a and 4b** → [Hypothesis tests](05-02-hypothesis-tests.qmd#the-procedure)
+- **Interpret a p-value** → [GPA example](05-02-hypothesis-tests.qmd#a-two-tailed-example-villanova-gpa)
+
+## Where the Practice Exam 1 questions live
+
+| Question | Topic | Page |
+|:---|:---|:---|
+| T/F 1, 3 | independence; additive rule | [Probability rules](04-01-probability.qmd#from-practice-exam-1) |
+| T/F 2, 4, 7, 11 | causation; replications; lurking variables; experimental unit | [Experiments](02-experiments.qmd#from-practice-exam-1) |
+| T/F 5, 8, 12; SA 1 | SRS; variable types; parameter; Hormel taste test | [Populations & samples](01-statistics-sampling.qmd#from-practice-exam-1) |
+| T/F 6; MC 2 | correlation; scatterplots | [Scatterplots & correlation](03-05-scatter-correlation.qmd#from-practice-exam-1) |
+| T/F 9 | pie vs bar chart | [Categorical data](03-01-categorical.qmd#from-practice-exam-1) |
+| T/F 10; SA 6(a) | standard error; CLT with skewed data | [Sampling distributions](04-05-sampling-distributions.qmd#from-practice-exam-1) |
+| MC 1 | skew and mean/median/mode | [Center](03-03-center.qmd#from-practice-exam-1) |
+| MC 3; SA 5 | binomial or not; paper toss | [Binomial](04-03-binomial.qmd#from-practice-exam-1) |
+| MC 4; SA 6(b, c) | sample size; 98% CI | [Confidence intervals](05-01-confidence-intervals.qmd#from-practice-exam-1) |
+| SA 2 | rabbit-litter boxplot | [Spread & boxplots](03-04-spread-boxplots.qmd#from-practice-exam-1) |
+| SA 3 | Bryce Harper (Bayes) | [Bayes' rule](04-02-bayes.qmd#from-practice-exam-1) |
+| SA 4 | normal probability & percentile | [Normal distribution](04-04-normal.qmd#from-practice-exam-1) |
+| SA 6(d–g) | two- vs one-sided z-test | [Hypothesis tests](05-02-hypothesis-tests.qmd#from-practice-exam-1) |
+
+## Cheat-sheet suggestions
+
+The [Formula & R sheet](a-formula-sheet.qmd) collects everything; these are the items most worth copying onto your page, since you won't have R:
+
+- **Hand computations:** median position $(n+1)/2$; quartiles as medians of the halves; fences $Q_1 - 1.5\,\text{IQR}$ and $Q_3 + 1.5\,\text{IQR}$; $s^2 = \sum(y_i - \bar y)^2/(n-1)$.
+- **Probability:** $P(A\cup B) = P(A) + P(B) - P(A\cap B)$; $P(A\mid B) = P(A\cap B)/P(B)$; independence $P(A\cap B) = P(A)P(B)$; Bayes with the total-probability denominator.
+- **Binomial:** $\binom ny \pi^y(1-\pi)^{n-y}$, mean $n\pi$, SD $\sqrt{n\pi(1-\pi)}$; normal approximation when $n\pi \ge 5$ and $n(1-\pi) \ge 5$.
+- **Normal:** $z = (y-\mu)/\sigma$, $y = \mu + z\sigma$; empirical rule 68/95/99.7.
+- **CLT:** $\bar Y \sim N(\mu, \sigma/\sqrt n)$; sums via $\bar Y > c/n$.
+- **CI and sample size:** $\bar y \pm z_{\alpha/2}\sigma/\sqrt n$; $n = (z_{\alpha/2}\sigma/ME)^2$ rounded **up**.
+- **z-test:** $z = (\bar y - \mu_0)/(\sigma/\sqrt n)$; RR and p-value for each $H_a$; the conclusion and p-value sentences.
+- **Critical values:** $z_{.05} = 1.645$, $z_{.025} = 1.96$, $z_{.02} = 2.054$, $z_{.01} = 2.326$, $z_{.005} = 2.576$.

@@ -1,0 +1,605 @@
+# Comparing Two Means: Independent Samples
+
+```{r}
+#| include: false
+source("_common.R")
+```
+
+Chapter 5 asked one question about one population: is its mean $\mu$ equal to some value? Most real questions are **comparisons**. Does engine B get better mileage than engine A? Do the men's and women's soccer teams take different numbers of shots? Does a drug raise blood pressure relative to a placebo? This page covers comparing two population means with **two independent samples** (Ott & Longnecker §6.2 and §6.6). The [next page](06-02-paired-t.qmd) handles **paired** data.
+
+## The setup
+
+::: {.defn}
+[Definition · Two independent samples]{.box-title}
+
+Population 1 has mean $\mu_1$ and standard deviation $\sigma_1$; population 2 has $\mu_2$ and $\sigma_2$. We take **two independent random samples**, one from each, and compute $\bar y_1, s_1$ (from $n_1$ observations) and $\bar y_2, s_2$ (from $n_2$).
+
+- The **parameter of interest** is the difference in means, $\mu_1 - \mu_2$.
+- Its **point estimate** is the difference in sample means, $\bar y_1 - \bar y_2$.
+:::
+
+::: {.example}
+[Example 1 · Ch 6 slides: engines A and B]{.box-title}
+
+Two engine types were compared on gas mileage, with the gasoline and other conditions held constant: 50 runs with engine A and 75 with engine B. The average mileage was 36 mpg for A and 42 mpg for B. Is engine B better, or could this be chance? What if instead the means had been 42.01 and 42.03?
+
+[Solution]{.solution-label}
+
+The observed differences are $\bar y_B - \bar y_A = 42 - 36 = 6$ mpg in the first case and $42.03 - 42.01 = 0.02$ mpg in the second.
+
+If the engines were truly identical ($\mu_B - \mu_A = 0$), we'd expect $\bar y_B - \bar y_A$ to be **close to 0**, but not exactly 0, because sample means vary. A 0.02 mpg difference looks like ordinary noise; 6 mpg looks like a real difference. "Close" can't be judged by eye, though: it depends on how much $\bar y_B - \bar y_A$ varies from sample to sample. That's exactly what its **sampling distribution** tells us.
+:::
+
+## The sampling distribution of $\bar Y_1 - \bar Y_2$
+
+::: {.thm}
+[Theorem · Differences of independent normals]{.box-title}
+
+If $Y_1\sim N(\mu_1, \sigma_1)$ and $Y_2\sim N(\mu_2, \sigma_2)$ are **independent**, then
+$$Y_1 - Y_2 \sim N\!\left(\mu_1 - \mu_2,\ \sqrt{\sigma_1^2 + \sigma_2^2}\right).$$
+:::
+
+The means subtract, but the **variances add**. Subtracting a random quantity doesn't cancel its variability; it piles on more. ($\text{Var}(Y_1 - Y_2) = \text{Var}(Y_1) + (-1)^2\text{Var}(Y_2)$.)
+
+Apply the theorem to the two sample means. Each $\bar Y_i$ is normal with SD $\sigma_i/\sqrt{n_i}$ (exactly, if the population is normal, or approximately, by the CLT, if $n_i$ is large), so:
+$$\bar Y_1 - \bar Y_2 \;\sim\; N\!\left(\mu_1 - \mu_2,\ \sqrt{\frac{\sigma_1^2}{n_1} + \frac{\sigma_2^2}{n_2}}\right).$$
+
+**Implications.**
+
+- Inference about $\mu_1 - \mu_2$ follows the **same recipe as one mean**: (estimate) ± (critical value)(standard error), and (estimate − hypothesized value)/(standard error).
+- The **biggest challenge** is estimating the standard error, because $\sigma_1$ and $\sigma_2$ are unknown. How we estimate them splits the method into two cases.
+
+## Which test? The road map
+
+```{mermaid}
+flowchart LR
+  A{"How many<br/>populations?"} -- "1" --> B{"σ known?"}
+  B -- "yes" --> Z1["one-sample z-test"]
+  B -- "no" --> T1["one-sample t-test"]
+  A -- "2" --> C{"Independent<br/>samples?"}
+  C -- "no" --> P["<b>paired t-test</b><br/>(next page)"]
+  C -- "yes" --> D{"σ's known?"}
+  D -- "yes" --> Z2["two-sample z-test"]
+  D -- "no" --> E{"Equal<br/>variances?"}
+  E -- "yes" --> C1["<b>Case 1:</b> pooled<br/>two-sample t-test"]
+  E -- "no" --> C2["<b>Case 2:</b> Welch<br/>two-sample t-test"]
+  A -- "2+" --> AN["ANOVA (later)"]
+```
+
+## Conditions, and the two cases
+
+Both cases need:
+
+- **independent, random samples** (independent *within* each sample and *between* the two samples);
+- $Y_1$ and $Y_2$ both **normal**, OR $n_1$ and $n_2$ both **large enough** ($n\ge30$ is fine here).
+
+Case 1 adds a third condition: **equal population variances**, $\sigma_1 = \sigma_2$.
+
+::: {.keyidea}
+[Rule of thumb · Checking "equal variance"]{.box-title}
+
+$$\text{larger sample SD}\ \le\ 2\times\text{smaller sample SD}$$
+(equivalently, the larger variance is less than 4 times the smaller; Ott §6.2).
+
+- **If yes → Case 1** (*pooled* t). The SDs are similar enough to treat as one common $\sigma$, estimated by **pooling** both samples into $s_p$.
+- **If no → Case 2** (*Welch* t). Estimate **each** variance separately.
+
+Side-by-side boxplots are the visual check: compare the box widths (IQRs).
+:::
+
+Case 2 is **more realistic**: it doesn't assume something you rarely know. It's the default in R's `t.test()`. When the variances really are equal, the two methods give nearly identical answers anyway.
+
+## Confidence interval for $\mu_1 - \mu_2$
+
+::: {.thm}
+[Procedure · CI for $\mu_1 - \mu_2$ (independent samples)]{.box-title}
+
+**Step 1. Check conditions** (above), and decide Case 1 or Case 2.
+
+**Step 2. Compute** $(\bar y_1 - \bar y_2)\pm t_{df,\,\alpha/2}\,SE$:
+
+| | Case 1: $\sigma_1 = \sigma_2$ (pooled) | Case 2: $\sigma_1\ne\sigma_2$ (Welch) |
+|:---|:---|:---|
+| $SE$ | $s_p\sqrt{\dfrac1{n_1} + \dfrac1{n_2}}$ | $\sqrt{\dfrac{s_1^2}{n_1} + \dfrac{s_2^2}{n_2}}$ |
+| | $s_p = \sqrt{\dfrac{(n_1-1)s_1^2 + (n_2-1)s_2^2}{n_1 + n_2 - 2}}$ | |
+| $df$ | $n_1 + n_2 - 2$ | $\dfrac{(n_1-1)(n_2-1)}{(1-c)^2(n_1-1) + c^2(n_2-1)}$, with $c = \dfrac{s_1^2/n_1}{s_1^2/n_1 + s_2^2/n_2}$ |
+| by hand | **hard SE, easy df** | **easy SE, hard df** |
+
+**Step 3. Interpret:** "We are $100(1-\alpha)\%$ confident that the **difference in mean** [response] (group 1 − group 2) lies between [lower] and [upper] [units]."
+:::
+
+Why the pieces look the way they do:
+
+- **$s_p$** is a *weighted average* of the two sample variances, weighted by their degrees of freedom $n_i - 1$, so the larger sample counts more. It always lands between $s_1$ and $s_2$.
+- **Welch's df** is usually not an integer. For a t-table, **round down** (the conservative choice). It always lies between $\min(n_1, n_2) - 1$ and $n_1 + n_2 - 2$.
+
+::: {.callout-tip}
+## CI ↔ two-sided test
+- If **0 is inside** the $100(1-\alpha)\%$ CI: at level $\alpha$ we would **fail to reject** $H_0$ that there is no difference between the two population means.
+- If **0 is outside**: at level $\alpha$ we would **reject** $H_0$.
+
+So a two-sided test at $\alpha = 0.2$ matches an **80%** CI.
+:::
+
+::: {.example}
+[Example 2 · Ch 6 slides: soccer shots, equal variances]{.box-title}
+
+Shots per game for Villanova's soccer teams in 2021:
+
+- Men's: $n_1 = 21$, $\bar y_1 = 10.21$, $s_1 = 5.21$
+- Women's: $n_2 = 18$, $\bar y_2 = 11.17$, $s_2 = 7.03$
+
+Assuming equal variances, find and interpret a 90% CI for the difference in mean number of shots.
+
+[Solution]{.solution-label}
+
+[Step 1.]{.step} **Conditions.** Independent random samples: the two teams' games are separate, and we treat the 2021 games as representative ✓. Normality: $n_1, n_2 < 30$, so we need roughly normal data. The slides' histograms are somewhat skewed but without extreme outliers, so we proceed with caution. Equal variance: $7.03 \le 2(5.21) = 10.42$ ✓.
+
+[Step 2.]{.step} **Pooled SD:**
+$$s_p = \sqrt{\frac{20(5.21^2) + 17(7.03^2)}{21 + 18 - 2}} = \sqrt{\frac{542.88 + 840.15}{37}} = \sqrt{37.38} = 6.114.$$
+**SE:** $6.114\sqrt{\frac1{21} + \frac1{18}} = 6.114(0.3212) = 1.964$.
+
+**Critical value:** $df = 37$, $\alpha/2 = 0.05$. The table's row 37 isn't always printed; row 30 gives 1.697 (conservative), and R gives $t_{37,\,0.05} = 1.687$.
+
+**Interval:**
+$$(10.21 - 11.17)\pm 1.687(1.964) = -0.96\pm3.31 = (-4.27,\ 2.35).$$
+
+[Step 3.]{.step} We are 90% confident that the difference in mean shots per game (men − women) lies between −4.27 and 2.35 shots. Because **0 is inside** the interval, the data are consistent with no difference in mean shots.
+:::
+
+::: {.example}
+[Example 3 · Ch 6 slides: soccer shots, unequal variances]{.box-title}
+
+Repeat Example 2 without assuming equal variances (conditions already checked).
+
+[Solution]{.solution-label}
+
+[Step 2.]{.step} **SE:** $\sqrt{\frac{5.21^2}{21} + \frac{7.03^2}{18}} = \sqrt{1.2926 + 2.7456} = \sqrt{4.0382} = 2.010$.
+
+**df:** first $c = \dfrac{1.2926}{1.2926 + 2.7456} = 0.3201$, then
+$$df = \frac{(20)(17)}{(1 - 0.3201)^2(20) + 0.3201^2(17)} = \frac{340}{9.245 + 1.742} = \frac{340}{10.99} = 30.94.$$
+Round down to 30 for the table: $t_{30,\,0.05} = 1.697$ (exact $t_{30.94,\,0.05} = 1.696$).
+
+**Interval:** $-0.96\pm1.696(2.010) = -0.96\pm3.41 = (-4.37,\ 2.45)$.
+
+[Step 3.]{.step} We are 90% confident that the difference in mean shots per game (men − women) is between −4.37 and 2.45. The interval is slightly wider than the pooled one (a larger SE and fewer df), but the conclusion is the same.
+:::
+
+```{r}
+#| echo: true
+n1 <- 21; ybar1 <- 10.21; s1 <- 5.21      # men
+n2 <- 18; ybar2 <- 11.17; s2 <- 7.03      # women
+d  <- ybar1 - ybar2
+
+# Case 1: pooled
+sp  <- sqrt(((n1 - 1)*s1^2 + (n2 - 1)*s2^2) / (n1 + n2 - 2))
+se1 <- sp * sqrt(1/n1 + 1/n2)
+d + c(-1, 1) * qt(0.05, df = n1 + n2 - 2, lower.tail = FALSE) * se1
+
+# Case 2: Welch
+c_w <- (s1^2/n1) / (s1^2/n1 + s2^2/n2)
+df2 <- (n1 - 1)*(n2 - 1) / ((1 - c_w)^2*(n1 - 1) + c_w^2*(n2 - 1))
+se2 <- sqrt(s1^2/n1 + s2^2/n2)
+c(df = df2)
+d + c(-1, 1) * qt(0.05, df = df2, lower.tail = FALSE) * se2
+```
+
+::: {.callout-warning}
+## A typo in the course R script
+In `STAT4310_6_ComparingMeans_Code.R`, the Welch df line reads `c^2 * (n1-1)`; the formula (slides and Ott) has `c^2 * (n2-1)`. With the typo, df comes out 30.10 instead of 30.94. Here it barely changes the answer (both round down to 30 for a table), but with very unequal sample sizes it would matter. `t.test(..., var.equal = FALSE)` computes the df correctly.
+:::
+
+## Hypothesis test for $\mu_1 - \mu_2$
+
+The five steps are the same as Chapter 5's; only the test statistic and df change.
+
+::: {.thm}
+[Procedure · Two-sample t-test (independent samples)]{.box-title}
+
+**Step 1. Hypotheses** (the same in both cases). $D_0$ is the hypothesized difference $\mu_1 - \mu_2$, usually 0 ("no difference"):
+
+| Test | $H_0$ | $H_a$ | Reject if | p-value |
+|:---|:---|:---|:---|:---|
+| lower-tailed | $\mu_1 - \mu_2\ge D_0$ | $\mu_1 - \mu_2 < D_0$ | $t < -t_{df,\,\alpha}$ | $P(t_{df} < t)$ |
+| upper-tailed | $\mu_1 - \mu_2\le D_0$ | $\mu_1 - \mu_2 > D_0$ | $t > t_{df,\,\alpha}$ | $P(t_{df} > t)$ |
+| two-tailed | $\mu_1 - \mu_2 = D_0$ | $\mu_1 - \mu_2\ne D_0$ | $\lvert t\rvert > t_{df,\,\alpha/2}$ | $2P(t_{df} > \lvert t\rvert)$ |
+
+**Step 2. Conditions:** as for the CI.
+
+**Step 3. Test statistic:**
+$$t = \frac{(\bar y_1 - \bar y_2) - D_0}{SE},$$
+with the Case 1 (pooled) or Case 2 (Welch) $SE$ and $df$ from the CI table.
+
+**Steps 4a/4b.** Rejection region and p-value, from the table above.
+
+**Step 5. Conclude in context.** Reject $H_0$ if $t$ is in the RR ⇔ p-value $<\alpha$: "We have enough evidence at the $\alpha$ level to conclude that the mean [response] for [group 1] is [less than / greater than / different from] that of [group 2]." Otherwise: "We do not have enough evidence at the $\alpha$ level to conclude ..." Failing to reject never "proves" $H_0$.
+:::
+
+::: {.example}
+[Example 4 · Ch 6 slides: soccer shots test, both cases]{.box-title}
+
+At $\alpha = 0.2$, is there evidence that the mean number of shots per game differs between the men's and women's teams? Do it first assuming equal variances, then not.
+
+[Solution]{.solution-label}
+
+**Step 1.** $H_0: \mu_1 - \mu_2 = 0$ vs $H_a: \mu_1 - \mu_2\ne 0$ (two-tailed; $D_0 = 0$).
+
+**Step 2.** Independent random samples; each population roughly normal (both $n < 30$); and for Case 1, equal variances (checked in Example 2).
+
+**Case 1 (pooled).**
+
+- **Step 3.** $t = \dfrac{-0.96 - 0}{1.964} = -0.489$, $df = 37$.
+- **Step 4a.** RR: $|t| > t_{37,\,0.10} = 1.305$. Since $0.489 < 1.305$, $t$ is not in the RR.
+- **Step 4b.** p-value $= 2P(t_{37} > 0.489) = 0.628 > 0.2$.
+
+**Case 2 (Welch).**
+
+- **Step 3.** $t = \dfrac{-0.96}{2.010} = -0.478$, $df = 30.94$.
+- **Step 4a.** RR: $|t| > t_{30.94,\,0.10} = 1.310$. Not in the RR.
+- **Step 4b.** p-value $= 2P(t_{30.94} > 0.478) = 0.636 > 0.2$.
+
+**Step 5.** In both cases we fail to reject $H_0$. We do not have enough evidence at the 0.2 level to conclude that the mean number of shots per game differs between the men's and women's teams.
+
+**Check with the CI:** a two-sided test at $\alpha = 0.2$ pairs with an **80%** CI (the answer to the slides' multiple-choice question is **b**). The 90% CIs above contain 0, and an 80% CI is narrower but still contains 0 (pooled: $-0.96\pm1.305(1.964) = (-3.52, 1.60)$), so the conclusions agree.
+:::
+
+```{r}
+#| echo: true
+t1 <- (d - 0) / se1;  t2 <- (d - 0) / se2
+c(t_pooled = t1, p_pooled = 2 * pt(abs(t1), df = 37, lower.tail = FALSE),
+  t_welch  = t2, p_welch  = 2 * pt(abs(t2), df = df2, lower.tail = FALSE))
+```
+
+### With raw data: `t.test()`
+
+When you have the actual observations (not just summary statistics), R does everything:
+
+```{r}
+#| echo: true
+#| eval: false
+t.test(y1, y2, mu = 0, var.equal = TRUE)                 # Case 1: pooled
+t.test(y1, y2, mu = 0, var.equal = FALSE)                # Case 2: Welch (the default)
+t.test(y1, y2, alternative = "greater", conf.level = .99)
+t.test(response ~ group, data = df)                      # formula version
+```
+
+The order matters: `t.test(y1, y2)` estimates $\mu_1 - \mu_2$. The course script's apple example (Gala vs Fuji weights) runs `t.test(apples$gala, apples$fuji, mu = 0, paired = FALSE, var.equal = FALSE, conf.level = .99)`. The boxplot there shows a higher Gala mean but more spread in Fujis, which is exactly the situation where Welch is the right choice. (`apples.csv` wasn't included with the script, so its output isn't reproduced here.)
+
+## Sample sizes for comparing two means
+
+Planning a study means choosing $n$ **before** collecting data. Assume (i) a common sample size $n_1 = n_2 = n$, (ii) equal variances $\sigma_1 = \sigma_2 = \sigma$, and (iii) normal data.
+
+::: {.thm}
+[Formulas · Sample size per group (Ott §6.6)]{.box-title}
+
+- **CI with margin of error $E$** (half the width): the margin is $E = z_{\alpha/2}\sigma\sqrt{2/n}$, so
+$$n = \frac{2z_{\alpha/2}^2\,\sigma^2}{E^2}.$$
+- **Test with power $1-\beta$** to detect a difference $\Delta$:
+$$\text{one-tailed: } n = \frac{2\sigma^2(z_\alpha + z_\beta)^2}{\Delta^2},\qquad\text{two-tailed: } n\approx\frac{2\sigma^2(z_{\alpha/2} + z_\beta)^2}{\Delta^2}.$$
+
+These are the one-sample formulas **times 2**, because $\bar Y_1 - \bar Y_2$ has twice the variance of one mean. Always **round up**.
+:::
+
+::: {.example}
+[Example 5 · Ch 6 slides: planning a soccer study]{.box-title}
+
+Assume $\sigma = 3$. Find the per-group sample size to achieve both (1) a 95% CI for the difference in mean shots per game with **maximum width 0.5**, and (2) a two-tailed test at $\alpha = 0.05$ with **90% power** to detect a difference of $\Delta = 0.35$.
+
+[Solution]{.solution-label}
+
+**(1) CI.** Width 0.5 means margin $E = 0.25$; $z_{0.025} = 1.96$:
+$$n = \frac{2(1.96^2)(3^2)}{0.25^2} = \frac{69.15}{0.0625} = 1106.3\ \to\ 1107.$$
+
+**(2) Test.** Power $= 0.90$ means $\beta = 0.10$ and $z_{0.10} = 1.282$:
+$$n\approx\frac{2(3^2)(1.96 + 1.282)^2}{0.35^2} = \frac{18(10.51)}{0.1225} = 1544.4\ \to\ 1545.$$
+
+**Both goals:** take the larger, **1545 games per team**. That's an absurd number for one season, a useful reminder that detecting a small difference ($\Delta = 0.35$ shots, about a tenth of $\sigma$) with high power takes enormous samples.
+:::
+
+## When assumptions fail
+
+- **Normality fails** (small, clearly skewed samples), but samples are still independent: use a **nonparametric** method, the **Wilcoxon rank sum test** (equivalently the Mann–Whitney test; Ott §6.3). Nonparametric methods don't assume a particular distribution for the data.
+- **Independence fails:**
+  - **within groups**, e.g. clustered data: asking every member of 10 randomly chosen families their favorite food. Family members resemble each other, so the 40 answers carry less information than 40 independent people.
+  - **between groups**, e.g. serially or spatially correlated data: daily pollution in Philadelphia and Baltimore move together from day to day. When the two samples are linked, use a **paired** analysis ([next page](06-02-paired-t.qmd)).
+
+## Practice problems
+
+**Ott 6.2.** Set up the rejection region for each: (a) $H_0: \mu_1 = \mu_2$ vs $H_a: \mu_1\ne\mu_2$, $n_1 = 12$, $n_2 = 15$, $\alpha = .05$; (b) $H_0: \mu_1\le\mu_2 + 3$ vs $H_a: \mu_1 > \mu_2 + 3$, $n_1 = n_2 = 25$, $\alpha = .01$; (c) $H_0: \mu_1\ge\mu_2 - 9$ vs $H_a: \mu_1 < \mu_2 - 9$, $n_1 = 13$, $n_2 = 15$, $\alpha = .025$. (Use the pooled t.)
+
+::: {.callout-tip collapse="true"}
+## Solution
+Pooled $df = n_1 + n_2 - 2$:
+
+(a) $df = 25$, two-tailed: reject if $|t| > t_{25,\,.025} = 2.060$.
+
+(b) $df = 48$, upper-tailed with $D_0 = 3$: reject if $t > t_{48,\,.01} = 2.407$ (table row 40 gives 2.423, the conservative choice).
+
+(c) $df = 26$, lower-tailed with $D_0 = -9$: reject if $t < -t_{26,\,.025} = -2.056$.
+
+Rewriting the hypotheses as $\mu_1 - \mu_2$ vs $D_0$ makes the tail obvious: (b) is $\mu_1 - \mu_2 > 3$; (c) is $\mu_1 - \mu_2 < -9$.
+:::
+
+**Ott 6.3–6.4.** Test $H_0: \mu_1\ge\mu_2 - 2.3$ vs $H_a: \mu_1 < \mu_2 - 2.3$ at $\alpha = .01$, with $n_1 = 13$, $\bar y_1 = 50.3$, $s_1 = 7.23$ and $n_2 = 21$, $\bar y_2 = 58.6$, $s_2 = 6.98$. Find the p-value and a 99% CI for $\mu_1 - \mu_2$.
+
+::: {.callout-tip collapse="true"}
+## Solution
+In difference form: $H_0: \mu_1 - \mu_2\ge -2.3$ vs $H_a: \mu_1 - \mu_2 < -2.3$, so $D_0 = -2.3$ (lower-tailed). SDs are similar ($7.23\le2(6.98)$), so pool.
+
+$s_p = \sqrt{\dfrac{12(7.23^2) + 20(6.98^2)}{32}} = 7.075$, $SE = 7.075\sqrt{\frac1{13} + \frac1{21}} = 2.497$.
+
+$t = \dfrac{(50.3 - 58.6) - (-2.3)}{2.497} = \dfrac{-6.0}{2.497} = -2.403$, with $df = 32$.
+
+RR: $t < -t_{32,\,.01} = -2.449$. Since $-2.403 > -2.449$, it is **not** in the RR (just barely). p-value $= P(t_{32} < -2.403) = 0.011 > .01$. **Fail to reject** at $\alpha = .01$, though it would be rejected at .05.
+
+99% CI: $-8.3\pm t_{32,\,.005}(2.497) = -8.3\pm2.738(2.497) = (-15.14,\ -1.46)$.
+:::
+
+**Ott 6.5.** Blood pressure of rats kept at 26°C (152, 157, 179, 182, 176, 149) and at 5°C (384, 369, 354, 375, 366, 423). (a) Is there evidence that the cold environment raises mean blood pressure? Use $\alpha = .05$. (b) Evaluate the conditions. (c) Give a 95% CI for the difference.
+
+::: {.callout-tip collapse="true"}
+## Solution
+Summaries: cold $\bar y_1 = 378.5$, $s_1 = 23.96$; warm $\bar y_2 = 165.83$, $s_2 = 14.77$; $n_1 = n_2 = 6$.
+
+(a) $H_0: \mu_1 - \mu_2\le0$ vs $H_a: \mu_1 - \mu_2 > 0$. Since $23.96\le2(14.77) = 29.54$, pool: $s_p = 19.90$, $SE = 19.90\sqrt{2/6} = 11.49$.
+$t = 212.67/11.49 = 18.5$ with $df = 10$; RR $t > 1.812$. Reject, with $p\approx 2\times10^{-9}$. Overwhelming evidence that rats in the cold environment have higher mean blood pressure.
+
+(b) The rats were randomly sampled and held separately (independent ✓). With $n = 6$ per group, normality can't be checked well; the cold group's 423 sits a bit high, but nothing is extreme. The SD ratio is 1.6, so equal variance is reasonable ✓. With a difference this large, mild violations can't change the conclusion.
+
+(c) $212.67\pm t_{10,\,.025}(11.49) = 212.67\pm2.228(11.49) = (187.1,\ 238.3)$ mmHg.
+
+```{r}
+#| echo: true
+cold <- c(384, 369, 354, 375, 366, 423); warm <- c(152, 157, 179, 182, 176, 149)
+t.test(cold, warm, var.equal = TRUE, alternative = "greater")$p.value
+t.test(cold, warm, var.equal = TRUE)$conf.int
+```
+:::
+
+**Ott 6.6.** Dissolved oxygen (ppm) at 15 sites upstream and 15 downstream of a community suspected of releasing sewage:
+
+Upstream: 5.2, 4.8, 5.1, 5.0, 4.9, 4.8, 5.0, 4.7, 4.7, 5.0, 4.6, 5.2, 5.0, 4.9, 4.7.
+Downstream: 3.2, 3.4, 3.7, 3.9, 3.6, 3.8, 3.9, 3.6, 4.1, 3.3, 4.5, 3.7, 3.9, 3.8, 3.7.
+
+(a) Harm to fish requires a reduction of at least 0.5 ppm. Is there evidence the mean reduction exceeds 0.5 ppm? Use $\alpha = .01$. (b) Are the conditions met? (d) Give a 99% CI for the difference.
+
+::: {.callout-tip collapse="true"}
+## Solution
+Summaries: upstream $\bar y_1 = 4.907$, $s_1 = 0.187$; downstream $\bar y_2 = 3.740$, $s_2 = 0.320$.
+
+(a) $H_0: \mu_1 - \mu_2\le0.5$ vs $H_a: \mu_1 - \mu_2 > 0.5$ (**$D_0 = 0.5$, not 0**). The SD ratio is $0.320/0.187 = 1.71 < 2$, so pool: $s_p = 0.262$, $SE = 0.262\sqrt{2/15} = 0.0958$.
+$t = \dfrac{1.167 - 0.5}{0.0958} = 6.96$ with $df = 28$; RR $t > t_{28,\,.01} = 2.467$. Reject ($p\approx 7\times10^{-8}$). The mean reduction is significantly more than 0.5 ppm, large enough to harm fish.
+
+(b) Two separate sets of sites (independent ✓, though sites along one river could be spatially correlated). Both samples look roughly symmetric with no outliers (downstream's 4.5 is the most extreme), and the SDs are within a factor of 2 ✓.
+
+(d) $1.167\pm t_{28,\,.005}(0.0958) = 1.167\pm2.763(0.0958) = (0.90,\ 1.43)$ ppm. The whole interval is above 0.5, which agrees with (a).
+:::
+
+**Ott 6.9–6.10.** Over two months at the South Pole, 35 air samples were measured for magnesium ($\bar y = 1.0$, $s = 2.21$) and 35 others for europium ($\bar y = 17.0$, $s = 12.65$). (a) Is there significant evidence of a difference in means at $\alpha = .05$? (b) Using the magnesium mean and SD, explain why magnesium can't be normally distributed. Are the inferences still valid?
+
+::: {.callout-tip collapse="true"}
+## Solution
+(a) The SD ratio is $12.65/2.21 = 5.7 > 2$, so use **Welch**. $SE = \sqrt{2.21^2/35 + 12.65^2/35} = \sqrt{0.1395 + 4.572} = 2.171$; $t = (1.0 - 17.0)/2.171 = -7.37$. $c = 0.1395/4.712 = 0.0296$, $df = \dfrac{34(34)}{(0.9704)^2(34) + 0.0296^2(34)}\approx 36.1$. $|t| = 7.37\gg t_{36,\,.025}\approx2.03$, and $p < 0.0001$. Strong evidence of a difference.
+
+(b) A concentration can't be negative, yet $\bar y - 2s = 1.0 - 4.42 < 0$: a normal distribution with this mean and SD would put substantial probability on impossible negative values. The distribution must be strongly right-skewed. With $n = 35$ per group the CLT makes $\bar Y$ approximately normal, so the t-procedures are still roughly valid. With skew this severe, a rank-based test (Wilcoxon) is a sensible check. The difference is so large that the conclusion wouldn't change.
+:::
+
+**Ott 6.37 & 6.39(a).** A pilot study of systolic blood pressure gives SDs of about 18.5 (placebo) and 18.7 (drug). With equal group sizes, find (a) the sample size for a one-tailed $\alpha = .05$ test with power .80 to detect a 5 mmHg increase, and (b) the sample size for a 95% CI of width at most 5 mmHg.
+
+::: {.callout-tip collapse="true"}
+## Solution
+Use $\sigma\approx18.6$ (the average of the pilot SDs).
+
+(a) One-tailed: $z_{.05} = 1.645$, $z_{.20} = 0.842$:
+$$n = \frac{2(18.6^2)(1.645 + 0.842)^2}{5^2} = \frac{691.9(6.185)}{25} = 171.1\to\mathbf{172}\text{ per group}.$$
+
+(b) Width 5, so $E = 2.5$:
+$$n = \frac{2(1.96^2)(18.6^2)}{2.5^2} = 425.3\to\mathbf{426}\text{ per group}.$$
+Precise estimation demands even more data than detecting the effect.
+:::
+
+## Homework 5: independent samples and sample size {#hw5-independent}
+
+STAT 7404 Homework 5 (Comparing Means), **Problems 2–4, 6 and 7**. Problems 1, 5 and 8 are on the [paired-data page](06-02-paired-t.qmd#hw5-paired). As the assignment says, every test below writes out all five steps, and every CI all three.
+
+### Problem 2: rejection regions (equal variances)
+
+**2.** Set up the rejection region, assuming equal variances: (a) $H_0: \mu_1 = \mu_2$ vs $H_a: \mu_1\ne\mu_2$, $n_1 = 11$, $n_2 = 14$, $\alpha = 0.05$; (b) $H_0: \mu_1\le\mu_2$ vs $H_a: \mu_1 > \mu_2$, $n_1 = n_2 = 7$, $\alpha = 0.01$; (c) $H_0: \mu_1\ge\mu_2$ vs $H_a: \mu_1 < \mu_2$, $n_1 = 8$, $n_2 = 9$, $\alpha = 0.025$.
+
+::: {.callout-tip collapse="true"}
+## Solution
+Rearrange each pair of hypotheses into the class form with $D_0 = 0$ (e.g. $\mu_1 > \mu_2\iff\mu_1 - \mu_2 > 0$). Pooled, so $df = n_1 + n_2 - 2$, and $t = (\bar y_1 - \bar y_2)/\big(s_p\sqrt{1/n_1 + 1/n_2}\big)$.
+
+| | Form | $df$ | Tail | Reject $H_0$ if |
+|:---|:---|:---:|:---|:---|
+| (a) | $H_a: \mu_1 - \mu_2\ne0$ | 23 | two ($\alpha/2 = .025$) | $\lvert t\rvert > t_{.025,\,23} = 2.069$ |
+| (b) | $H_a: \mu_1 - \mu_2 > 0$ | 12 | upper ($\alpha = .01$) | $t > t_{.01,\,12} = 2.681$ |
+| (c) | $H_a: \mu_1 - \mu_2 < 0$ | 15 | lower ($\alpha = .025$) | $t < -t_{.025,\,15} = -2.131$ |
+:::
+
+### Problem 3: magnesium and europium
+
+**3.** At 10 sampling periods over two months, air at the South Pole was analyzed for metal concentrations: magnesium $n = 10$, $\bar y = 1.0$, $s = 2.21$; europium $n = 10$, $\bar y = 17.0$, $s = 12.65$. Note $s > \bar y$ for magnesium, and $s$ is fairly large relative to $\bar y$ for europium. (a) Would you expect the data to be normally distributed? Explain. (b) Would it be appropriate to run a t-test comparing the mean concentrations?
+
+::: {.callout-tip collapse="true"}
+## Solution
+**(a) No.** A concentration can't be negative. If magnesium were normal with mean 1.0 and SD 2.21, then $\bar y - s = -1.21 < 0$: about a third of the distribution would sit below zero ($z = -1.0/2.21 = -0.45$ puts 33% below 0), which is impossible. The only way to have $s > \bar y$ with values $\ge0$ is a **strongly right-skewed** distribution: most readings near 0, with a few large ones. Europium shows the same pattern, less extremely: 0 is only $17.0/12.65 = 1.34$ SDs below the mean, so a normal model would put about 9% of readings below zero. It is also likely right-skewed.
+
+**(b) No, not a t-test.** With only $n = 10$ per group, the CLT can't rescue strongly skewed data, so the normality condition fails. (Contrast Ott 6.9, where $n = 35$ per group made a t-test roughly acceptable.) Also, the SD ratio is $12.65/2.21 = 5.7 > 2$, so at the very least the pooled test is out. A **nonparametric test** such as the Wilcoxon rank sum test (Ott §6.3), which doesn't assume normality, would be more appropriate.
+:::
+
+### Problem 4: cold environments and blood pressure in rats
+
+**4.** Two random samples of 6 rats each: one held at 26°C, the other at 5°C. Blood pressures:
+
+| 26°C (rats 1–6) | 152 | 157 | 179 | 182 | 176 | 149 |
+|:---|---:|---:|---:|---:|---:|---:|
+| **5°C (rats 7–12)** | **384** | **369** | **354** | **375** | **366** | **423** |
+
+(a) At $\alpha = 0.05$, do the data show that rats at 5°C have a higher mean blood pressure? Test by hand, both assuming and not assuming equal variances. (b) Get both test statistics and p-values in R. (c) By hand, give 95% CIs for the difference, both ways. (d) Get both CIs in R. (e) Which test and CI are more appropriate here, and why?
+
+::: {.callout-tip collapse="true"}
+## Solution (a): the hypothesis test by hand
+Let population 1 = 5°C (cold) and population 2 = 26°C (normal).
+
+**Summary statistics** (by calculator):
+
+| | $n$ | $\bar y$ | $s$ | $s^2$ |
+|:---|:---:|:---:|:---:|:---:|
+| 5°C | 6 | 378.50 | 23.96 | 573.90 |
+| 26°C | 6 | 165.83 | 14.77 | 218.17 |
+
+$\bar y_1 - \bar y_2 = 212.67$ mmHg.
+
+**Step 1.** $H_0: \mu_1 - \mu_2\le0$ vs $H_a: \mu_1 - \mu_2 > 0$ (upper-tailed; cold rats have higher mean BP).
+
+**Step 2. Conditions.**
+
+- **Independent random samples:** two separate random samples of rats held in different environments ✓.
+- **Normality:** $n = 6$ per group is small, so we need roughly normal populations. Six values can't establish normality, but neither group shows an extreme outlier (the cold group's 423 is the most unusual, about 1.9 SDs above its mean). Blood pressure is plausibly roughly normal; proceed with caution.
+- **Equal variances (Case 1 only):** $23.96\le2(14.77) = 29.54$ ✓.
+
+**Case 1: equal variances (pooled).**
+
+**Step 3.**
+$$s_p = \sqrt{\frac{5(573.90) + 5(218.17)}{6 + 6 - 2}} = \sqrt{\frac{2869.5 + 1090.8}{10}} = \sqrt{396.03} = 19.90.$$
+$$SE = s_p\sqrt{\tfrac16 + \tfrac16} = 19.90(0.5774) = 11.49,\qquad t = \frac{212.67 - 0}{11.49} = 18.51,\qquad df = 10.$$
+
+**Step 4a.** RR: $t > t_{.05,\,10} = 1.812$. Since $18.51 > 1.812$, $t$ is in the RR.
+
+**Step 4b.** In row 10, 18.51 is beyond the last column (4.144 at .001), so $p < 0.001$ (exact $2.3\times10^{-9}$).
+
+**Case 2: unequal variances (Welch).**
+
+**Step 3.**
+$$SE = \sqrt{\frac{573.90}{6} + \frac{218.17}{6}} = \sqrt{95.65 + 36.36} = \sqrt{132.01} = 11.49,\qquad t = \frac{212.67}{11.49} = 18.51.$$
+(The same SE and $t$ as Case 1. That's not a coincidence: when $n_1 = n_2$, the pooled and Welch SEs are algebraically identical. Only the df differ.)
+$$c = \frac{95.65}{132.01} = 0.7246,\qquad df = \frac{(5)(5)}{(1 - 0.7246)^2(5) + 0.7246^2(5)} = \frac{25}{0.3793 + 2.6252} = \frac{25}{3.0045} = 8.32.$$
+
+**Step 4a.** Round df down to 8: RR $t > t_{.05,\,8} = 1.860$. $18.51 > 1.860$, in the RR.
+
+**Step 4b.** Row 8: 18.51 is beyond 4.501 (.001), so $p < 0.001$ (exact $2.3\times10^{-8}$).
+
+**Step 5 (both cases).** Reject $H_0$. We have enough evidence at the 0.05 level to conclude that the mean blood pressure of rats exposed to a 5°C environment is higher than that of rats exposed to a 26°C environment.
+:::
+
+::: {.callout-tip collapse="true"}
+## Solution (b): test statistics and p-values in R
+```{r}
+#| echo: true
+cold <- c(384, 369, 354, 375, 366, 423)    # 5°C, population 1
+warm <- c(152, 157, 179, 182, 176, 149)    # 26°C, population 2
+
+pooled <- t.test(cold, warm, mu = 0, alternative = "greater", var.equal = TRUE)
+welch  <- t.test(cold, warm, mu = 0, alternative = "greater", var.equal = FALSE)
+c(t_pooled = pooled$statistic, p_pooled = pooled$p.value, df_pooled = pooled$parameter)
+c(t_welch  = welch$statistic,  p_welch  = welch$p.value,  df_welch  = welch$parameter)
+```
+
+Both: $t = 18.51$. Pooled $p = 2.3\times10^{-9}$ ($df = 10$); Welch $p = 2.3\times10^{-8}$ ($df = 8.32$). These match the hand calculations.
+:::
+
+::: {.callout-tip collapse="true"}
+## Solution (c): 95% confidence intervals by hand
+**Step 1.** Conditions: as in part (a).
+
+**Step 2.**
+
+- *Equal variances:* $t_{.025,\,10} = 2.228$, so $212.67\pm2.228(11.49) = 212.67\pm25.60 = (187.07,\ 238.27)$.
+- *Unequal variances:* $df = 8.32$, rounded down to 8: $t_{.025,\,8} = 2.306$, so $212.67\pm2.306(11.49) = 212.67\pm26.50 = (186.17,\ 239.16)$. (With the exact df, R gives $(186.35,\ 238.98)$; rounding df down makes the hand interval slightly wider, the conservative direction.)
+
+**Step 3. Interpret.** We are 95% confident that the true difference in mean blood pressure (5°C − 26°C) is between about 187 and 238 mmHg (equal variances), or between about 186 and 239 mmHg (unequal variances). Both intervals are far above 0, matching the test.
+:::
+
+::: {.callout-tip collapse="true"}
+## Solution (d): both intervals in R
+```{r}
+#| echo: true
+t.test(cold, warm, var.equal = TRUE,  conf.level = 0.95)$conf.int
+t.test(cold, warm, var.equal = FALSE, conf.level = 0.95)$conf.int
+```
+
+The CI needs the **two-sided** `t.test()` (the default `alternative = "two.sided"`). The one-sided call in (b) returns a one-sided bound like $(191.8, \infty)$, which isn't what's asked.
+:::
+
+::: {.callout-tip collapse="true"}
+## Solution (e): which is more appropriate?
+**The equal-variance (pooled) versions are justified here.** By the class rule of thumb, the larger SD is not more than twice the smaller ($23.96/14.77 = 1.62 < 2$). Equal sample sizes also make the pooled test robust to moderately unequal variances. The pooled method uses $df = 10$ instead of 8.32, so its interval is a bit narrower.
+
+A defensible alternative answer: Welch is the safer default because it doesn't assume something we can't verify with six rats per group. Here the choice makes **no practical difference**: identical $t$, both $p < 0.001$, and intervals differing by about 1 mmHg. Whichever you choose, justify it with the SD ratio.
+:::
+
+### Problem 6: sample size for a blood-pressure study
+
+**6.** A pilot study of systolic blood pressure gives placebo $\bar y_1 = 129.9$, $s_1 = 18.5$ and drug users $\bar y_2 = 135.5$, $s_2 = 18.7$. Assume normal populations with $\sigma = 18.6$ and equal group sizes. (a) Find the sample size for an $\alpha = 0.05$ t-test with power 0.80 to detect an **increase** of 5 mmHg. (b) Find the sample size for a 95% CI for the mean difference with width at most 5 mmHg.
+
+::: {.callout-tip collapse="true"}
+## Solution
+**(a)** The researchers suspect the drug **raises** blood pressure, so the test is one-tailed ($H_a: \mu_2 - \mu_1 > 0$): $z_{.05} = 1.645$. Power $0.80$ gives $\beta = 0.20$ and $z_{.20} = 0.842$. $\Delta = 5$:
+$$n = \frac{2\sigma^2(z_\alpha + z_\beta)^2}{\Delta^2} = \frac{2(18.6^2)(1.645 + 0.842)^2}{5^2} = \frac{691.92(6.185)}{25} = 171.2\ \to\ \mathbf{172}\text{ per group}.$$
+
+**(b)** Width 5 means margin of error $E = 2.5$:
+$$n = \frac{2z_{\alpha/2}^2\sigma^2}{E^2} = \frac{2(1.96^2)(18.6^2)}{2.5^2} = \frac{2658.1}{6.25} = 425.3\ \to\ \mathbf{426}\text{ per group}.$$
+
+Always round **up**: rounding down would fall just short of the required power or precision.
+:::
+
+### Problem 7: SUV repair costs
+
+**7.** Repair costs are normal with common $\sigma = \$700$. (a) Find the sample size so that we're 95% confident the estimate of the difference in mean repair cost is within \$500 of the true difference. (b) For $H_a: \mu_{SUV} > \mu_{Mid}$, find the sample size for a test with $\alpha = 0.05$ and $\beta\le0.05$ when $\mu_{SUV} - \mu_{Mid}\ge\$500$.
+
+::: {.callout-tip collapse="true"}
+## Solution
+**(a)** "Within \$500" is the margin of error, $E = 500$ (the whole interval is \$1000 wide):
+$$n = \frac{2(1.96^2)(700^2)}{500^2} = \frac{2(3.8416)(490{,}000)}{250{,}000} = 15.06\ \to\ \mathbf{16}\text{ per vehicle type}.$$
+
+**(b)** One-tailed, with $z_{.05} = 1.645$ for $\alpha$ and also $z_{.05} = 1.645$ for $\beta = 0.05$ (power 0.95). $\Delta = 500$:
+$$n = \frac{2(700^2)(1.645 + 1.645)^2}{500^2} = \frac{980{,}000(10.82)}{250{,}000} = 42.4\ \to\ \mathbf{43}\text{ per vehicle type}.$$
+
+Both far exceed the criticized study's 8 per type.
+:::
+
+### Suggested practice (not turned in)
+
+The other assigned book problems on this page:
+
+- **Ott 6.6(a, d):** solved [above](#practice-problems) with the pooled test. The assignment also asks for the Welch versions:
+
+  ::: {.callout-tip collapse="true"}
+  ## Ott 6.6 with unequal variances
+  Welch: $SE = \sqrt{0.187^2/15 + 0.320^2/15} = 0.0958$ (equal $n$, so the same as pooled), $t = 6.96$, $df = 22.55$. RR (df 22): $t > t_{.01,\,22} = 2.508$. Reject; $p = 2.4\times10^{-7}$.
+  99% CIs: pooled $(0.902,\ 1.431)$ and Welch $(0.897,\ 1.436)$ ppm. Both lie entirely above 0.5, so the conclusion is the same.
+
+  ```{r}
+  #| echo: true
+  up <- c(5.2, 4.8, 5.1, 5.0, 4.9, 4.8, 5.0, 4.7, 4.7, 5.0, 4.6, 5.2, 5.0, 4.9, 4.7)
+  dn <- c(3.2, 3.4, 3.7, 3.9, 3.6, 3.8, 3.9, 3.6, 4.1, 3.3, 4.5, 3.7, 3.9, 3.8, 3.7)
+  t.test(up, dn, mu = 0.5, alternative = "greater", var.equal = TRUE)$p.value
+  t.test(up, dn, mu = 0.5, alternative = "greater")$p.value
+  t.test(up, dn, var.equal = TRUE, conf.level = 0.99)$conf.int
+  t.test(up, dn, conf.level = 0.99)$conf.int
+  ```
+  :::
+
+- **Ott 6.23(a), 6.27, 6.40, 6.41:** on the [paired-data page](06-02-paired-t.qmd#practice-problems).
+
+## Further practice
+
+::: {.further}
+1. **Ott 6.7.** Percent of products returned for 50 unsuccessful and 50 successful companies (data in the text): test whether successful businesses have a lower mean return percentage, check conditions, and test whether the difference is at least 5 percentage points.
+2. **Ott 6.8.** Current-events scores for 25 newspaper subscribers and 30 non-subscribers (stem-and-leaf plots in the text): is mean knowledge higher for subscribers? Evaluate all conditions.
+3. **Ott 6.11.** Mean PCB content at 13 Great Lakes sites in 1982 and 1996: treating the years as independent samples, test for a decrease and give a 95% CI. Is the independence condition plausible? (Revisit as paired data on the [next page](06-02-paired-t.qmd).)
+4. **Ott 6.13.** Bonus percentages for 24 female and 36 male managers: estimate the difference in mean bonus with a 95% CI.
+5. **Ott 6.38.** Redo 6.37(a) if the drug group must be twice the size of the placebo group.
+6. A colleague reports a two-sample t-test with $t = 2.10$ and $df = 18$, two-tailed. Bound the p-value with the t-table.
+
+::: {.callout-note collapse="true"}
+## Answers
+1. Unsuccessful $\bar y = 8.97\%$ ($s = 2.20$); successful $\bar y = 5.72\%$ ($s = 3.24$). Successful companies have a significantly lower mean ($p < .0001$), but there's no evidence the difference is at least 5 points ($p\approx .999$): the 95% CI for successful − unsuccessful is $(-4.35,\ -2.15)$. The SD ratio is 1.5, so pooled and Welch agree.
+2. The subscribers' scores look higher, but the non-subscribers' distribution is left-skewed with low outliers (0, 0, 0). With $n = 25$ and $30$ the t-test is borderline acceptable; consider Wilcoxon as a check.
+3. $\bar y_{82} = 54.3$, $\bar y_{96} = 15.5$; pooled $t = 8.35$; 95% CI $(29.2, 48.4)$. Independence is **violated**: the same 13 sites were measured both years, so the data are paired.
+4. $\bar y_M - \bar y_F = 9.68 - 8.53 = 1.15$; 95% CI $(0.58,\ 1.72)$ percentage points. (The textbook's "more than five units larger" is clearly not supported: the difference is about 1.)
+5. With $n_2 = 2n_1$, the variance term $\sigma^2(1/n_1 + 1/n_2) = \sigma^2(3/(2n_1))$ replaces $2\sigma^2/n$: $n_1 = \frac{3}{2}\sigma^2(z_\alpha + z_\beta)^2/\Delta^2 = 128.3\to129$ placebo and 258 drug patients.
+6. Row 18: 2.10 lies between 1.734 (.05) and 2.101 (.025), just below 2.101. So the one-tailed area is between .025 and .05, and the two-tailed p-value is between 0.05 and 0.10, right at the 0.05 edge (exact: 0.0501).
+:::
+:::

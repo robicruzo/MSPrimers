@@ -1,0 +1,514 @@
+# Inference for Variances
+
+```{r}
+#| include: false
+source("_common.R")
+```
+
+Until now every inference has been about a **center**: a mean $\mu$, or a difference $\mu_1 - \mu_2$. But often the question is about **consistency**:
+
+- A medication's concentration in the blood can't be too low or too high; high variability means a higher chance of dangerous extremes.
+- If your commute time is highly variable, you're likely to be late, even when the *average* time is fine.
+- A volatile investment has a higher chance of losing everything.
+
+This page covers inference about the population variance $\sigma^2$ (and standard deviation $\sigma$) for one population, and comparing two variances (Ott & Longnecker Chapter 7: pp. 366–371, 376–379).
+
+## Estimating a single variance
+
+::: {.defn}
+[Review · Measures of spread]{.box-title}
+
+| | Parameter | Statistic |
+|:---|:---:|:---:|
+| variance | $\sigma^2$ | $s^2 = \dfrac{\sum_{i=1}^n(y_i - \bar y)^2}{n - 1}$ |
+| standard deviation | $\sigma$ | $s$ |
+
+$s^2$ is the natural **point estimate** for $\sigma^2$. It's **unbiased**: the mean of its sampling distribution is exactly $\sigma^2$. (That's why we divide by $n - 1$, not $n$.)
+:::
+
+To build a confidence interval we need the **sampling distribution** of $s^2$. Could it be normal? No: $s^2 > 0$ always, while a normal random variable can take any value from $-\infty$ to $\infty$. We need a distribution that lives on the positive numbers.
+
+### Where the chi-square distribution comes from
+
+Assume $Y_1, \dots, Y_n$ are independent and $Y_i\sim N(\mu, \sigma)$. Then:
+
+1. Each standardized value $\dfrac{Y_i - \mu}{\sigma}\sim N(0, 1)$.
+2. **The sum of $n$ squared, independent standard normals follows a chi-square distribution with $n$ degrees of freedom:**
+$$\sum_{i=1}^n\left(\frac{Y_i - \mu}{\sigma}\right)^2\sim\chi^2_n.$$
+3. Replace the parameter $\mu$ with the statistic $\bar Y$. Estimating a parameter costs **one degree of freedom**:
+$$\sum_{i=1}^n\left(\frac{Y_i - \bar Y}{\sigma}\right)^2\sim\chi^2_{n-1}.$$
+4. That sum is exactly $(n-1)S^2/\sigma^2$, since $(n-1)S^2 = \sum(Y_i - \bar Y)^2$.
+
+::: {.thm}
+[Theorem · Sampling distribution of $S^2$]{.box-title}
+
+If $Y_1, \dots, Y_n$ is a random sample from a **normal** population with variance $\sigma^2$, then
+$$\frac{(n-1)S^2}{\sigma^2}\sim\chi^2_{n-1}.$$
+:::
+
+::: {.keyidea}
+[The chi-square distribution]{.box-title}
+
+- Takes only **positive** values (perfect for a variance).
+- **Right-skewed**, and less skewed as df grows.
+- Governed by its degrees of freedom, $df = n - 1$: **mean = df**, **variance = 2·df**.
+- The $\chi^2$ table gives **upper-tail** areas: $P(\chi^2_{df} > \chi^2_{df,\,\alpha}) = \alpha$.
+- **Not symmetric**, so the lower cutoff is **not** the negative of the upper one. You must look up both.
+:::
+
+```{r}
+#| label: f-chisq
+#| fig-cap: "Chi-square densities. They live on the positive axis, are right-skewed, and are centered at their df; skew fades as df grows."
+#| fig-asp: 0.45
+#| fig-width: 7
+#| out-width: "80%"
+x <- seq(0, 40, length.out = 600)
+d <- bind_rows(lapply(c(3, 8, 15, 25), \(k) data.frame(x = x, y = dchisq(x, k), df = paste("df =", k))))
+d$df <- factor(d$df, levels = paste("df =", c(3, 8, 15, 25)))
+ggplot(d, aes(x, y, colour = df)) + geom_line(linewidth = 0.9) +
+  scale_colour_manual(values = c(rust, gold, sage, ink)) +
+  labs(x = expression(chi^2), y = "density", colour = NULL)
+```
+
+::: {.example}
+[Example 1 · Ch 7 slides: reading the $\chi^2$ table]{.box-title}
+
+(a) $n = 11$, $\alpha = 0.01$: find $\chi^2_{df,\,\alpha}$. (b) $n = 22$, $\alpha = 0.05$.
+
+[Solution]{.solution-label}
+
+**(a)** $df = 10$; row 10, column .01: $\chi^2_{10,\,0.01} = 23.21$.
+
+**(b)** $df = 21$; row 21, column .05: $\chi^2_{21,\,0.05} = 32.67$.
+
+```{r}
+#| echo: true
+qchisq(0.01, df = 10, lower.tail = FALSE)
+qchisq(0.05, df = 21, lower.tail = FALSE)
+```
+:::
+
+## Confidence interval for $\sigma^2$ and $\sigma$
+
+Start from the middle $1 - \alpha$ of the $\chi^2_{n-1}$ distribution:
+$$P\left(\chi^2_{n-1,\,1-\alpha/2} < \frac{(n-1)s^2}{\sigma^2} < \chi^2_{n-1,\,\alpha/2}\right) = 1 - \alpha.$$
+Take reciprocals (which **flips** both inequalities) and multiply through by $(n-1)s^2$:
+$$P\left(\frac{(n-1)s^2}{\chi^2_{n-1,\,\alpha/2}} < \sigma^2 < \frac{(n-1)s^2}{\chi^2_{n-1,\,1-\alpha/2}}\right) = 1 - \alpha.$$
+
+::: {.thm}
+[Procedure · CI for a population variance (standard deviation)]{.box-title}
+
+**Step 1. Check conditions.** A random/representative sample, and **approximately normal** data.
+
+**Step 2. Construct the CI.**
+$$100(1-\alpha)\%\text{ CI for }\sigma^2:\quad\left(\frac{(n-1)s^2}{\chi^2_U},\ \frac{(n-1)s^2}{\chi^2_L}\right),$$
+where
+
+- $\chi^2_U = \chi^2_{n-1,\,\alpha/2}$, the **upper** cutoff (the $(1-\frac\alpha2)\times100$ percentile), and
+- $\chi^2_L = \chi^2_{n-1,\,1-\alpha/2}$, the **lower** cutoff (the $\frac\alpha2\times100$ percentile).
+
+For $\sigma$, take square roots of both endpoints.
+
+**Step 3. Interpret** in context and in the original units (for $\sigma$).
+:::
+
+::: {.callout-important}
+## The big $\chi^2$ goes under the lower endpoint
+Dividing by the **larger** cutoff gives the **smaller** number, so $\chi^2_U$ produces the *lower* endpoint. The interval is **not symmetric** about $s^2$, because the $\chi^2$ distribution isn't symmetric.
+:::
+
+::: {.callout-warning}
+## Normality really matters here
+The t-procedures for means are fairly robust to non-normality, thanks to the CLT. The $\chi^2$ procedures for variances are **not**: skewed or heavy-tailed data can make the true confidence level far from the stated one, *even with large $n$*. Always check a histogram or normal plot.
+:::
+
+::: {.example}
+[Example 2 · Ch 7 slides: McDonald's drink fills]{.box-title}
+
+McDonald's machines are designed to fill 16-oz cups with 12 oz of drink, but customers complain the fills are inconsistent. A random sample of 50 fills has mean 11.96 oz and standard deviation 0.25 oz, and the histogram looks approximately normal. Compute a 99% CI for the standard deviation of fills.
+
+[Solution]{.solution-label}
+
+**Step 1.** Random sample of drink fills ✓; fills approximately normal (given) ✓.
+
+**Step 2.** $\alpha = 0.01$, $n = 50$, so $df = 49$; $s = 0.25$ and $s^2 = 0.0625$.
+
+The table has no row for 49, so the slides use the closest row, **50**: $\chi^2_U = \chi^2_{50,\,0.005} = 79.49$ and $\chi^2_L = \chi^2_{50,\,0.995} = 27.99$.
+$$\text{CI for }\sigma^2 = \left(\frac{49(0.0625)}{79.49},\ \frac{49(0.0625)}{27.99}\right) = (0.039,\ 0.109)$$
+$$\text{CI for }\sigma = (\sqrt{0.039},\ \sqrt{0.109}) = (0.196,\ 0.331)\text{ oz.}$$
+
+With the exact df = 49 in R, $\chi^2_U = 78.23$ and $\chi^2_L = 27.25$, giving $(0.039,\ 0.112)$ for $\sigma^2$ and **$(0.198,\ 0.335)$ oz** for $\sigma$.
+
+**Step 3.** We are 99% confident that the true standard deviation of the amount of drink dispensed into a 16-oz cup at McDonald's is between about 0.20 and 0.33 oz.
+
+Notice $s = 0.25$ is *not* in the middle of $(0.198, 0.335)$: the interval stretches farther above $s$ than below it.
+:::
+
+```{r}
+#| echo: true
+n <- 50; s2 <- 0.25^2; alpha <- 0.01
+XU <- qchisq(alpha/2,     df = n - 1, lower.tail = FALSE)   # upper cutoff, 78.23
+XL <- qchisq(1 - alpha/2, df = n - 1, lower.tail = FALSE)   # lower cutoff, 27.25
+CI99 <- c((n - 1)*s2 / XU, (n - 1)*s2 / XL)
+CI99          # for the variance
+sqrt(CI99)    # for the standard deviation
+```
+
+There is also a hypothesis test for a single variance, with test statistic $(n-1)s^2/\sigma_0^2$ compared with $\chi^2_{n-1}$ cutoffs, but it **isn't covered in this course**.
+
+## Comparing two variances: the F-test
+
+### Why compare variances?
+
+**Equal means don't imply equal variances.** In the E. coli study in Ott's Chapter 7, two detection methods (HEC and HGMF) gave the same mean concentration, but the HEC readings were much more variable, which makes HEC much less reliable. Comparing variances matters when:
+
+- comparing two processes with similar means (two routes to work, two machines, two lab methods); and
+- checking the **equal-variance assumption** of the pooled two-sample t-test ([Chapter 6](06-01-two-sample-t.qmd)).
+
+### The F distribution
+
+::: {.thm}
+[Theorem · Sampling distribution of a variance ratio]{.box-title}
+
+For independent random samples of sizes $n_1$ and $n_2$ from two **normal** populations,
+$$\frac{s_1^2/\sigma_1^2}{s_2^2/\sigma_2^2} = \frac{s_1^2/s_2^2}{\sigma_1^2/\sigma_2^2}\sim F_{df_1,\,df_2},\qquad df_1 = n_1 - 1,\ df_2 = n_2 - 1.$$
+This holds because the ratio of two independent chi-square variables, each divided by its df, follows an F distribution.
+:::
+
+::: {.keyidea}
+[The F distribution]{.box-title}
+
+- Only **positive** values, and **right-skewed**.
+- Shape set by **two** degrees of freedom: the **numerator** $df_1 = n_1 - 1$ and the **denominator** $df_2 = n_2 - 1$. **Order matters**: $F_{8,12}\ne F_{12,8}$.
+- The F table gives **upper-tail** areas, $P(F > F_{df_1,\,df_2,\,\alpha}) = \alpha$. (It runs to many pages, one per combination of $\alpha$ and df.)
+- Under $H_0: \sigma_1^2 = \sigma_2^2$ the ratio $s_1^2/s_2^2$ should be **near 1**.
+:::
+
+::: {.example}
+[Example 3 · Ch 7 slides: reading the F table]{.box-title}
+
+(a) $\alpha = 0.05$, $n_1 = 9$, $n_2 = 13$. (b) $\alpha = 0.025$, $n_1 = 61$, $n_2 = 11$.
+
+[Solution]{.solution-label}
+
+**(a)** $df_1 = 8$, $df_2 = 12$: $F_{8,\,12,\,0.05} = 2.85$.
+
+**(b)** $df_1 = 60$, $df_2 = 10$: $F_{60,\,10,\,0.025} = 3.20$.
+
+```{r}
+#| echo: true
+qf(0.05,  df1 = 8,  df2 = 12, lower.tail = FALSE)
+qf(0.025, df1 = 60, df2 = 10, lower.tail = FALSE)
+```
+:::
+
+### The test
+
+::: {.thm}
+[Procedure · F-test for comparing two variances]{.box-title}
+
+**Step 1. Hypotheses.** **Label the populations so that $s_1^2 > s_2^2$** (population 1 has the larger sample variance).
+
+- One-tailed: $H_0: \sigma_1^2\le\sigma_2^2$ vs $H_a: \sigma_1^2 > \sigma_2^2$
+- Two-tailed: $H_0: \sigma_1^2 = \sigma_2^2$ vs $H_a: \sigma_1^2\ne\sigma_2^2$
+
+**Step 2. Conditions.** Independent random samples; **both** populations at least approximately normal.
+
+**Step 3. Test statistic:** $\;F = \dfrac{s_1^2}{s_2^2}$ (which is then always $> 1$).
+
+**Step 4. Rejection region:**
+
+- One-tailed: reject if $F > F_{df_1,\,df_2,\,\alpha}$
+- Two-tailed: reject if $F > F_{df_1,\,df_2,\,\alpha/2}$ (valid because $s_1^2 > s_2^2$, so only the upper tail can be reached)
+
+**Step 5. Conclude** in context.
+:::
+
+Why put the larger variance on top? Then $F\ge1$, so you only ever need the **upper-tail** F table. For a one-tailed question where the *claimed-larger* group actually has the *smaller* sample variance, $F < 1$ and the data point the wrong way: you cannot reject (see Example 5).
+
+::: {.example}
+[Example 4 · Ch 7 slides: flight delays at JFK and EWR]{.box-title}
+
+Random samples of 2013 domestic departures:
+
+| Airport | Mean delay (min) | SD | $n$ |
+|:---|:---:|:---:|:---:|
+| EWR | 18.5 | 41.7 | 178 |
+| JFK | 20.3 | 44.6 | 153 |
+
+Assume delays at both airports are approximately normal. At $\alpha = 0.05$, is the variance in departure delays greater at JFK than at EWR?
+
+[Solution]{.solution-label}
+
+JFK has the larger sample SD, so JFK = population 1.
+
+**Step 1.** $H_0: \sigma_1^2\le\sigma_2^2$ vs $H_a: \sigma_1^2 > \sigma_2^2$ (one-tailed).
+
+**Step 2.** Independent random samples from the two airports ✓; delays approximately normal (given). Realistically, delays are right-skewed (most flights leave on time, a few leave hours late), and the F-test is sensitive to that, so this assumption deserves skepticism.
+
+**Step 3.** $F = \dfrac{44.6^2}{41.7^2} = \dfrac{1989.16}{1738.89} = 1.144$, with $df_1 = 152$ and $df_2 = 177$.
+
+**Step 4.** RR: $F > F_{152,\,177,\,0.05} = 1.292$. Since $1.144 < 1.292$, $F$ is not in the RR. (p-value $= 0.19$.)
+
+**Step 5.** Fail to reject $H_0$. We have insufficient evidence at the 0.05 level to conclude that the variance in departure delays is greater at JFK than at EWR.
+:::
+
+```{r}
+#| echo: true
+s2_1 <- 44.6^2; n1 <- 153     # JFK (larger variance)
+s2_2 <- 41.7^2; n2 <- 178     # EWR
+F_stat <- s2_1 / s2_2
+c(F = F_stat,
+  F_crit = qf(0.05, n1 - 1, n2 - 1, lower.tail = FALSE),
+  p = pf(F_stat, n1 - 1, n2 - 1, lower.tail = FALSE))
+```
+
+::: {.example}
+[Example 5 · Course R script: heights at Villanova]{.box-title}
+
+Heights (inches) of 10 randomly selected men and 10 women at Villanova:
+
+- Men: 64, 72, 71, 66, 69, 70, 68, 74, 67, 75
+- Women: 66, 70, 60, 64, 65, 68, 62, 72, 64, 63
+
+Is the variance in men's heights higher than women's? Use $\alpha = 0.05$.
+
+[Solution]{.solution-label}
+
+$s_M = 3.50$ ($s_M^2 = 12.27$) and $s_W = 3.69$ ($s_W^2 = 13.60$). The research hypothesis is $H_a: \sigma_M^2 > \sigma_W^2$, but the sample variance for **men is smaller**. The data point the wrong way, so there's no way they can support $H_a$. Formally, `var.test()` puts men in the numerator, as asked:
+
+```{r}
+#| echo: true
+heightsM <- c(64, 72, 71, 66, 69, 70, 68, 74, 67, 75)
+heightsW <- c(66, 70, 60, 64, 65, 68, 62, 72, 64, 63)
+var.test(heightsM, heightsW, alternative = "greater", conf.level = 0.95)
+```
+
+$F = 0.90 < 1$, $p = 0.56$: fail to reject. There's no evidence that men's heights at Villanova are more variable than women's. (Conditions: random samples ✓; with $n = 10$ each, the histograms show no strong skew or outliers, though normality is hard to judge.)
+:::
+
+`var.test(x, y, alternative = ..., conf.level = ...)` needs the **raw data**; it always puts the first vector's variance in the numerator. With only summary statistics, compute $F$ and use `qf()`/`pf()` as in Example 4.
+
+## Practice problems
+
+**Ott 7.3.** Find these upper-tail percentiles of a chi-square distribution with $df = 18$: (a) $\chi^2_{.05}$, (b) $\chi^2_{.01}$, (c) $\chi^2_{.95}$, (d) $\chi^2_{.025}$.
+
+::: {.callout-tip collapse="true"}
+## Solution
+From the row for df = 18 (or `qchisq(a, 18, lower.tail = FALSE)`): (a) 28.87, (b) 34.81, (c) 9.39, (d) 31.53.
+
+Note (c): $\chi^2_{.95}$ has 95% of the area to its *right*, so it's in the lower part of the distribution. It is **not** $-28.87$.
+:::
+
+**Ott 7.5(b, c, d).** Orange juice containers labeled 64 oz should have fill SD at most 0.15 oz. A random sample of 24 containers:
+64.37, 64.26, 64.22, 64.42, 64.13, 64.44, 64.64, 64.19, 63.85, 64.17, 64.21, 64.23, 64.64, 64.12, 63.98, 64.34, 64.20, 64.31, 64.15, 64.09, 64.33, 64.19, 64.57, 64.19.
+(b) Construct a 95% CI for the process standard deviation. (c, optional: a test not covered in class) Is the SD greater than 0.15 oz at $\alpha = .05$? (d) What is the p-value?
+
+::: {.callout-tip collapse="true"}
+## Solution
+$n = 24$, $\bar y = 64.26$, $s = 0.1893$, $s^2 = 0.03584$, $df = 23$.
+
+**(b)** $\chi^2_U = \chi^2_{23,\,.025} = 38.08$ and $\chi^2_L = \chi^2_{23,\,.975} = 11.69$:
+$$\sigma^2\in\left(\frac{23(0.03584)}{38.08},\ \frac{23(0.03584)}{11.69}\right) = (0.0216,\ 0.0705),\qquad\sigma\in(0.147,\ 0.266)\text{ oz}.$$
+
+**(c)** $H_0: \sigma\le0.15$ vs $H_a: \sigma > 0.15$. The statistic is $\chi^2 = (n-1)s^2/\sigma_0^2 = 23(0.03584)/0.0225 = 36.63$; RR: $\chi^2 > \chi^2_{23,\,.05} = 35.17$. Reject: the process SD appears to exceed 0.15 oz.
+
+**(d)** $p = P(\chi^2_{23} > 36.63) = 0.036$.
+
+The CI's lower end (0.147) sits just below 0.15, while the one-sided test rejects: a two-sided 95% CI matches a two-sided test, not this one-sided test at .05. Check normality with a histogram: the values 63.85 and 64.64 are a bit spread, but nothing is extreme.
+:::
+
+**Ott 7.11(a–c).** Find $F_\alpha$: (a) $\alpha = .05$, $df_1 = 7$, $df_2 = 9$; (b) $\alpha = .025$, $df_1 = 9$, $df_2 = 7$; (c) $\alpha = .01$, $df_1 = 17$, $df_2 = 9$.
+
+::: {.callout-tip collapse="true"}
+## Solution
+(a) 3.29, (b) 4.82, (c) 4.89 (via `qf(alpha, df1, df2, lower.tail = FALSE)`). Parts (a) and (b) use the same two df in opposite order and give different values: always put the numerator df first.
+:::
+
+**Ott 7.14.** Random samples of $n_1 = 25$ and $n_2 = 20$ gave $s_1 = 5.2$ and $s_2 = 6.8$. (a) Is there evidence that the standard deviations differ, at $\alpha = .05$? (c) What conditions are needed?
+
+::: {.callout-tip collapse="true"}
+## Solution
+**(a)** Following the class convention, put the **larger** variance on top: population B ($s = 6.8$, $n = 20$) becomes "1". $H_0: \sigma_A^2 = \sigma_B^2$ vs $H_a: \sigma_A^2\ne\sigma_B^2$.
+$$F = \frac{6.8^2}{5.2^2} = \frac{46.24}{27.04} = 1.71,\qquad df_1 = 19,\ df_2 = 24.$$
+Two-tailed RR: $F > F_{19,\,24,\,.025} = 2.35$. Since $1.71 < 2.35$, fail to reject ($p = 0.21$). There's no significant evidence that the standard deviations differ.
+
+**(c)** Independent random samples from two **normal** populations. The F-test is very sensitive to non-normality, so check both samples' distributions.
+:::
+
+**Ott 7.16.** SAT math scores for 91 students tested by computer ($\bar y = 484.45$, $s = 53.77$) and 91 tested conventionally ($\bar y = 487.38$, $s = 36.94$). At $\alpha = .05$, are the standard deviations equal? What does that imply for comparing the means?
+
+::: {.callout-tip collapse="true"}
+## Solution
+Computer has the larger SD, so it's population 1. $H_0: \sigma_1^2 = \sigma_2^2$ vs $H_a: \sigma_1^2\ne\sigma_2^2$.
+$$F = \frac{53.77^2}{36.94^2} = 2.12,\qquad df_1 = df_2 = 90;\quad\text{RR: }F > F_{90,\,90,\,.025} = 1.52.$$
+Reject ($p = 0.0004$): computer-administered scores are significantly **more variable**. So the means should be compared with the **Welch** t-test, not the pooled one. That gives $t = (484.45 - 487.38)/\sqrt{53.77^2/91 + 36.94^2/91} = -0.43$, which is nowhere near significant: same average, different spread. That's exactly the E. coli lesson.
+:::
+
+## Homework 6: inference for variances {#hw6-variances}
+
+STAT 7404 Homework 6, the **variance problems** (the unnumbered Problem "a", and Problems 1, 3 and 4). Problem 5, on one proportion, is on the [proportions page](10-01-proportions.qmd#hw6-proportion). Per the assignment, step 0 is skipped, and each test shows at least one of steps 4a/4b.
+
+### Problem a: chi-square cutoffs for a CI on $\sigma^2$
+
+**a.** Use a chi-square table to find $\chi^2_U$ and $\chi^2_L$ for a CI for $\sigma^2$ when (a) $n = 13$, 90% confidence; (b) $n = 20$, 99% confidence.
+
+::: {.callout-tip collapse="true"}
+## Solution
+Recall $\chi^2_U = \chi^2_{n-1,\,\alpha/2}$ (upper cutoff, area $\alpha/2$ to its right) and $\chi^2_L = \chi^2_{n-1,\,1-\alpha/2}$ (lower cutoff, area $1 - \alpha/2$ to its right).
+
+**(a)** $df = 12$, $\alpha = 0.10$, $\alpha/2 = 0.05$. Row 12: column .05 gives $\chi^2_U = 21.03$; column .95 gives $\chi^2_L = 5.226$.
+
+**(b)** $df = 19$, $\alpha = 0.01$, $\alpha/2 = 0.005$. Row 19: column .005 gives $\chi^2_U = 38.58$; column .995 gives $\chi^2_L = 6.844$.
+
+```{r}
+#| echo: true
+c(U = qchisq(0.05, 12, lower.tail = FALSE),  L = qchisq(0.95, 12, lower.tail = FALSE))
+c(U = qchisq(0.005, 19, lower.tail = FALSE), L = qchisq(0.995, 19, lower.tail = FALSE))
+```
+:::
+
+### Problem 1: tomato juice fills (95% CI for $\sigma$)
+
+**1.** A packaging line fills nominal 32-oz tomato juice jars; fills are normal with mean 32.30 oz. The SD should be below 0.15 oz. A random sample of 50 jars is taken every hour. Construct a 95% CI for the standard deviation of fills.
+
+::: {.callout-warning}
+## The assignment doesn't give the sample standard deviation
+The handout never states $s$ for the hourly sample. (The Ott exercise it's adapted from summarizes the sample in a table or plot that didn't make it into the PDF.) The solution below is written in terms of $s$, so you can plug in whatever value your instructor intends, and it's illustrated with $s = 0.14$ oz, the value reported for the sample in a version of this exercise from another edition of Ott. **Check with your instructor before submitting.**
+:::
+
+::: {.callout-tip collapse="true"}
+## Solution
+**Step 1. Conditions.**
+
+- Random sample of jars ✓ (one hourly sample of 50).
+- Fills are **normal** (given in the problem) ✓. The $\chi^2$ interval relies heavily on this, so in practice you'd check a normal plot of the 50 fills.
+
+**Step 2. Construct the CI.** $n = 50$, $df = 49$, $\alpha = 0.05$.
+
+- The Ott table has no df = 49 row. As in the McDonald's example, use the **closest row, df = 50**: $\chi^2_U = \chi^2_{50,\,.025} = 71.42$ and $\chi^2_L = \chi^2_{50,\,.975} = 32.36$.
+- In R, the exact df = 49 values are $70.22$ and $31.55$.
+
+$$\text{CI for }\sigma^2:\ \left(\frac{(n-1)s^2}{\chi^2_U},\ \frac{(n-1)s^2}{\chi^2_L}\right) = \left(\frac{49s^2}{71.42},\ \frac{49s^2}{32.36}\right)\quad\Rightarrow\quad\text{CI for }\sigma:\ \left(s\sqrt{\tfrac{49}{71.42}},\ s\sqrt{\tfrac{49}{32.36}}\right) = (0.828s,\ 1.231s).$$
+
+(With the exact df = 49 cutoffs, the multipliers are $0.835$ and $1.246$.)
+
+**With $s = 0.14$ oz:** $s^2 = 0.0196$, so
+$$\sigma^2\in\left(\frac{49(0.0196)}{71.42},\ \frac{49(0.0196)}{32.36}\right) = (0.01345,\ 0.02968),\qquad\sigma\in(0.116,\ 0.172)\text{ oz}.$$
+(Exact df = 49: $(0.117,\ 0.174)$.)
+
+**Step 3. Interpret.** We are 95% confident that the true standard deviation of fills on this packaging line is between about 0.116 and 0.172 oz.
+
+The interval **contains 0.15**, so this sample can't establish that the process meets the "SD below 0.15 oz" standard, nor that it violates it.
+:::
+
+```{r}
+#| echo: true
+s <- 0.14; n <- 50; alpha <- 0.05     # replace s with the value your instructor gives
+XU <- qchisq(alpha/2,     n - 1, lower.tail = FALSE)
+XL <- qchisq(1 - alpha/2, n - 1, lower.tail = FALSE)
+sqrt((n - 1) * s^2 / c(XU, XL))       # CI for sigma
+```
+
+### Problem 3: F rejection regions
+
+**3.** Using the F table in the assignment, find the rejection region for: (a) $H_a: \sigma_1^2 > \sigma_2^2$ at $\alpha = 0.05$, $n_1 = 6$, $n_2 = 16$; (b) $H_a: \sigma_1^2\ne\sigma_2^2$ at $\alpha = 0.05$, $n_1 = n_2 = 16$.
+
+::: {.callout-tip collapse="true"}
+## Solution
+**(a)** One-tailed, so use $\alpha = 0.05$ in the upper tail. $df_1 = n_1 - 1 = 5$ (numerator) and $df_2 = n_2 - 1 = 15$ (denominator). The table gives $F_{5,\,15,\,0.05} = 2.901$.
+$$\text{RR: reject }H_0\text{ if }F = \frac{s_1^2}{s_2^2} > 2.901.$$
+
+**(b)** Two-tailed, so use $\alpha/2 = 0.025$. $df_1 = df_2 = 15$, and the table gives $F_{15,\,15,\,0.025} = 2.862$.
+$$\text{RR: reject }H_0\text{ if }F = \frac{s_1^2}{s_2^2} > 2.862,$$
+with the **larger** sample variance in the numerator (that's what lets a two-tailed test use only the upper tail).
+
+The traps here: using $n$ instead of $n - 1$ (which would wrongly send you to the $df = 6$ / $df = 16$ columns), and forgetting to halve $\alpha$ in (b).
+
+(Side note: the table's entry for $df_1 = 5$, $df_2 = 16$, $\alpha = .025$ reads 2.502, which looks like a typo for **3.502**. It isn't needed here.)
+
+```{r}
+#| echo: true
+qf(0.05,  df1 = 5,  df2 = 15, lower.tail = FALSE)
+qf(0.025, df1 = 15, df2 = 15, lower.tail = FALSE)
+```
+:::
+
+### Problem 4: old vs new canning machines
+
+**4.** A soft-drink firm wants the new canning machines' fill variability to be **no larger** than the old machines'. Random samples from each machine:
+
+| Machine | $n$ | Mean | SD |
+|:---|:---:|:---:|:---:|
+| Old | 61 | 12.284 | 0.231 |
+| New | 61 | 12.197 | 0.162 |
+
+(a) At $\alpha = 0.05$, is there sufficient evidence that the new machine has **less** variability than the old? (Don't do step 4b.) (b) Find the test statistic and p-value in R from the raw data.
+
+(The handout's table lists the new machine's sample size as 62, but its text says 61 cans from each machine, and the R data vector `new` has 61 values. The solution uses 61; with 62, $df_2$ would be 61, which makes no practical difference.)
+
+::: {.callout-tip collapse="true"}
+## Solution (a): F-test by hand
+The **old** machine has the larger sample variance, so it's population 1, and "new is less variable" becomes "old is more variable".
+
+**Step 1. Hypotheses.**
+$$H_0: \sigma_1^2\le\sigma_2^2\quad\text{vs}\quad H_a: \sigma_1^2 > \sigma_2^2\qquad(1 = \text{old},\ 2 = \text{new}),$$
+which is the same as $H_a: \sigma^2_{\text{new}} < \sigma^2_{\text{old}}$.
+
+**Step 2. Conditions.**
+
+- Independent random samples of cans from each machine ✓.
+- Both fill distributions approximately normal. The boxplots (and the normal plots below) show roughly symmetric fills with no extreme outliers; the new machine has one low value near 11.66. The F-test is sensitive to non-normality, so this matters; here it looks reasonable ✓.
+
+**Step 3. Test statistic.**
+$$F = \frac{s_1^2}{s_2^2} = \frac{0.231^2}{0.162^2} = \frac{0.05336}{0.02624} = 2.033,\qquad df_1 = 60,\ df_2 = 60.$$
+
+**Step 4a. Rejection region.** One-tailed at $\alpha = 0.05$: reject if $F > F_{60,\,60,\,0.05} = 1.53$. Since $2.033 > 1.53$, $F$ **is** in the RR.
+
+**Step 5. Conclusion.** Reject $H_0$. We have sufficient evidence at the 0.05 level to conclude that the new machine has less variability in fill amounts than the old machine. On variability, the new machines meet the firm's requirement.
+:::
+
+::: {.callout-tip collapse="true"}
+## Solution (b): in R
+`var.test()` puts its first argument in the numerator. Put `old` first, with `alternative = "greater"` (equivalently, `var.test(new, old, alternative = "less")`).
+
+```{r}
+#| echo: true
+old <- c(11.91975, 12.15822, 11.89716, 11.82334, 12.16427, 12.21118, 12.29645, 12.20772, 12.6, 12.23265, 12.10953, 12.63097, 12.63158, 12.45347, 11.94238, 12.29386, 12.37219, 12.52494, 12.17765, 12.33534, 12.53149, 12.65229, 12.07939, 12.20716, 12.36466, 12.08191, 12.35648, 12.89128, 12.74753, 12.26464, 12.14591, 12.31804, 12.24581, 12.17705, 12.16976, 12.43762, 11.90479, 12.52394, 12.31089, 12.22719, 12.38915, 12.33114, 12.24377, 12.51345, 12.58928, 12.15165, 12.25523, 12.03013, 11.98225, 12.36251, 12.2583, 12.33779, 12.2554, 12.34404, 12.48276, 12.10228, 12.45903, 12.41436, 12.53138, 11.83235, 11.85797)
+new <- c(12.09408, 12.0553, 12.21793, 12.16161, 12.33792, 12.2853, 12.52352, 12.26864, 12.28527, 12.06592, 12.17121, 12.39444, 12.25587, 12.1407, 12.24981, 12.02651, 12.0797, 12.36645, 12.32351, 12.22545, 12.3251, 12.2049, 12.18932, 12.36131, 12.13443, 12.30825, 12.16456, 12.43424, 12.12198, 12.16878, 12.38079, 12.02455, 12.19743, 12.07325, 12.46961, 11.89027, 12.15381, 12.41231, 12.43147, 11.93353, 12.06324, 12.03138, 12.20766, 12.06788, 11.96451, 11.66004, 12.29936, 11.96785, 11.96372, 12.32148, 12.31323, 12.3733, 12.01749, 12.1216, 12.26834, 12.19721, 12.35542, 12.09102, 12.35647, 12.21104, 12.22981)
+c(n_old = length(old), sd_old = sd(old), n_new = length(new), sd_new = sd(new))
+var.test(old, new, alternative = "greater", conf.level = 0.95)
+```
+
+**Test statistic $F = 2.049$ and p-value $= 0.0031$.** These are slightly different from part (a)'s 2.033 because the summary SDs were rounded to three decimals. Since $p = 0.0031 < 0.05$, reject $H_0$, matching part (a).
+
+```{r}
+#| label: f-hw6-cans
+#| fig-cap: "Normality check for both machines. The points follow the lines closely, with one low new-machine value."
+#| fig-asp: 0.4
+#| fig-width: 8
+#| out-width: "85%"
+d <- data.frame(fill = c(old, new), machine = rep(c("Old", "New"), c(length(old), length(new))))
+ggplot(d, aes(sample = fill)) + stat_qq(colour = ink, alpha = .7) + stat_qq_line(colour = rust) +
+  facet_wrap(~machine) + labs(x = "normal quantile", y = "fill (oz)")
+```
+:::
+
+## Further practice
+
+::: {.further}
+1. **Ott 7.6.** Vehicle speeds for 50 cars (data in the text): check the conditions, give a 95% CI for $\sigma$, and decide whether $\sigma$ exceeds 10 mph.
+2. **Ott 7.7(b).** Reading scores, $n = 150$, $s = 9.537$: give a 99% CI for $\sigma$. (The boxplot shows low outliers: does that worry you?)
+3. **Ott 7.15.** Old vs new canning machines, 40 cans each (data in the text): 95% CIs for each $\sigma$, and an F-test of whether the new machine is less variable.
+4. Explain why $\chi^2_{df,\,1-\alpha/2}\ne-\chi^2_{df,\,\alpha/2}$, while for the t distribution $t_{df,\,1-\alpha/2} = -t_{df,\,\alpha/2}$.
+5. A pooled t-test was used on two groups with $s_1 = 12$, $s_2 = 5$, $n_1 = n_2 = 15$. Run the F-test. Was pooling justified? Does the class rule of thumb (larger SD ≤ 2 × smaller) agree?
+
+::: {.callout-note collapse="true"}
+## Answers
+1. $\bar y = 60.39$, $s = 8.77$; 95% CI for $\sigma$: $(7.32,\ 10.92)$ mph. $\chi^2 = 49(8.77^2)/100 = 37.66 < 66.34$, $p = 0.88$: no evidence that $\sigma > 10$. The histogram is roughly mound-shaped; the sample covers one hour at one location, so the inference applies only to that stretch of road at similar times.
+2. With $\chi^2_{149}$ cutoffs from R: $\sigma\in(8.29,\ 11.19)$. The low outliers inflate $s$ and violate normality, so the $\chi^2$ interval is suspect.
+3. Compute each machine's $s$ in R, then `var.test(old, new, alternative = "greater")`. Interpret in terms of fill consistency.
+4. The $\chi^2$ distribution is right-skewed and positive-only: its lower cutoff is a small positive number, not the mirror image of the upper one. The t distribution is symmetric about 0.
+5. $F = 144/25 = 5.76$ with $df = (14, 14)$; $F_{14,\,14,\,.025}\approx2.98$, so reject equal variances. Pooling wasn't justified; use Welch. The rule of thumb agrees: $12 > 2(5)$.
+:::
+:::

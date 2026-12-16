@@ -1,0 +1,355 @@
+# Sampling Distributions & the Central Limit Theorem
+
+```{r}
+#| include: false
+source("_common.R")
+```
+
+::: {.exam}
+[On Exam 1 · from the exam guide]{.box-title}
+
+- Apply the **Central Limit Theorem**: find the sampling distribution of $\bar Y$, and calculate probabilities that $\bar Y$ falls in a range. → [Solving sampling-distribution problems](#solving-sampling-distribution-problems)
+- Calculate probabilities for a **sum** $\sum Y_i = n\bar Y$ using the sampling distribution of $\bar Y$. → [The CLT for sums](#the-clt-for-sums)
+- Calculate probabilities with the **normal approximation to the binomial**. → [Normal approximation](#the-normal-approximation-to-the-binomial)
+
+Practice Exam 1 questions on this page: T/F 10 and Short answer 6(a). → [jump](#from-practice-exam-1)
+:::
+
+This page is where probability becomes **inference**. Up to now we asked "how likely is one individual to fall in some range?" But our questions are really about *parameters*: the mean $\mu$, the proportion $\pi$. We estimate a parameter with a statistic computed from a random sample, and that statistic **changes from sample to sample**. To judge how far off it might be, we need to know how it varies: its **sampling distribution**.
+
+## Random samples and sampling distributions
+
+::: {.defn}
+[Definitions · Random sample and sampling distribution]{.box-title}
+
+- A sample of $n$ measurements is a **random sample** if every different sample of size $n$ has the same probability of being selected (the SRS idea from [Chapter 2](01-statistics-sampling.qmd)).
+- The **sampling distribution** of a statistic is its probability distribution: the pattern of values it takes over all possible random samples of size $n$.
+:::
+
+Every statistic ($\bar y$, $s$, $\tilde y$, …) has its own sampling distribution, and that distribution depends on $n$. Many statistics have sampling distributions that are mathematically convenient, above all the sample mean.
+
+```{mermaid}
+flowchart LR
+  P["<b>Population</b><br/>mean μ, SD σ"] --> S1["sample 1 → ȳ₁"]
+  P --> S2["sample 2 → ȳ₂"]
+  P --> S3["sample 3 → ȳ₃"]
+  P --> S4["… repeat many times"]
+  S1 --> H["<b>histogram of all the ȳ's</b><br/>= sampling distribution of Ȳ"]
+  S2 --> H
+  S3 --> H
+  S4 --> H
+```
+
+## The central limit theorem in pictures: averaging dice
+
+A single die roll is **uniform** on 1–6, as flat as a distribution gets. The course's `CLT_illustration_dice.Rmd` averages $n$ dice and repeats this 10,000 times for several values of $n$:
+
+```{r}
+#| label: f-cltdice
+#| fig-cap: "Histograms of 10,000 sample means of n dice. As n grows the distribution of the mean becomes bell-shaped and narrower, but stays centered at 3.5."
+#| fig-asp: 0.38
+#| out-width: "100%"
+#| fig-width: 9.5
+set.seed(30)
+dd <- do.call(rbind, lapply(c(1, 2, 5, 30), function(n)
+  data.frame(n = paste("n =", n), xbar = colMeans(matrix(sample(1:6, n * 10000, TRUE), nrow = n)))))
+dd$n <- factor(dd$n, levels = paste("n =", c(1, 2, 5, 30)))
+ggplot(dd, aes(xbar)) + geom_histogram(aes(y = after_stat(density)), binwidth = 0.1, center = 0, fill = ink) +
+  facet_wrap(~n, nrow = 1, scales = "free_y") + scale_x_continuous(breaks = 1:6) + coord_cartesian(xlim = c(0.8, 6.2)) +
+  labs(x = "sample mean of n dice", y = NULL) + theme(axis.text.y = element_blank())
+```
+
+Two things happen as $n$ grows: the distribution of $\bar Y$ becomes **more normal**, and it gets **tighter** around the population mean 3.5.
+
+::: {.thm}
+[Theorem · The sampling distribution of the sample mean]{.box-title}
+
+Let $\bar Y$ be the mean of a random sample of size $n$ from a population with mean $\mu$ and standard deviation $\sigma$. Then:
+
+1. $\mu_{\bar Y} = \mu$: the sample mean is centered at the population mean.
+2. $\sigma_{\bar Y} = \dfrac{\sigma}{\sqrt n}$. This is called the **standard error** of $\bar Y$.
+3. If the population is normal, $\bar Y$ is **exactly** normal for every $n$.
+4. **Central limit theorem (CLT):** for large $n$, $\bar Y$ is **approximately normal** even if the population is not.
+
+In short, when (3) or (4) applies:
+$$\bar Y \;\dot\sim\; N\!\left(\mu,\ \frac{\sigma}{\sqrt n}\right)\qquad\text{so}\qquad Z = \frac{\bar Y - \mu}{\sigma/\sqrt n}\;\dot\sim\;N(0,1).$$
+:::
+
+How large is "large enough"? It depends on the population's shape. Nearly normal populations need only small $n$; strongly skewed ones need more. For "paper problems," $n \ge 30$ is the usual rule of thumb.
+
+::: {.keyidea}
+[Key idea · Standard deviation vs. standard error]{.box-title}
+
+- The **standard deviation** $\sigma$ measures the spread of **individual observations**: uncertainty in one $Y$.
+- The **standard error** $\sigma/\sqrt n$ measures the spread of a **statistic** (here $\bar Y$) across samples: uncertainty in an estimate.
+
+Averages are much less variable than individuals, and the factor is $\sqrt n$: quadrupling the sample size halves the standard error.
+:::
+
+## Solving sampling-distribution problems
+
+::: {.thm}
+[Procedure · Probabilities about a sample mean]{.box-title}
+
+1. Recognize the question is about $\bar Y$ (a mean of several observations), not one individual.
+2. Check normality of $\bar Y$: the population is normal/bell-shaped **or** $n$ is large.
+3. Find the center $\mu$ and the standard error $\sigma/\sqrt n$.
+4. Standardize with $z = \dfrac{\bar y - \mu}{\sigma/\sqrt n}$ and use the z-table or `pnorm`.
+:::
+
+::: {.example}
+[Example 1 · Slides: hours studied]{.box-title}
+
+College students' weekly study hours have mean 10 and SD 4. A random sample of $n = 64$ is taken. (a) What is the approximate distribution of $\bar Y$? (b) Find $P(8 < \bar Y < 9)$.
+
+[Solution]{.solution-label}
+
+(a) $n = 64$ is large, so by the CLT $\bar Y \;\dot\sim\; N\!\left(10,\ 4/\sqrt{64}\right) = N(10,\ 0.5)$.
+
+(b) Standardize with SE $= 0.5$:
+$$P(8 < \bar Y < 9) = P\!\left(\frac{8-10}{0.5} < Z < \frac{9-10}{0.5}\right) = P(-4 < Z < -2) = 0.0228 - 0.0000 = 0.023.$$
+A sample *mean* that low is rare. For a single student, being in 8–9 hours would be quite ordinary ($P \approx 0.09$ if individual hours were normal).
+:::
+
+```{r}
+#| echo: true
+pnorm(9, mean = 10, sd = 4 / sqrt(64)) - pnorm(8, 10, 4 / sqrt(64))
+```
+
+## The CLT for sums
+
+Since $\sum Y_i = n\bar Y$, any question about a **sum** of $n$ observations can be rewritten as a question about the mean:
+$$P\Big(\sum_{i=1}^{n} Y_i > c\Big) = P\big(n\bar Y > c\big) = P\Big(\bar Y > \frac{c}{n}\Big).$$
+Equivalently, $\sum Y_i \;\dot\sim\; N\big(n\mu,\ \sqrt n\,\sigma\big)$. Either route gives the same answer.
+
+::: {.example}
+[Example 2 · Ch 4 day 3 slides: the Cliffhanger game]{.box-title}
+
+In *The Price Is Right*'s Cliffhanger, a player guesses three prices and wins if the total error is at most \$25. A player's error on one item is normal with mean \$7 and SD \$3. What is the probability they win?
+
+[Solution]{.solution-label}
+
+[Step 1.]{.step} Translate: total < 25 ⇔ average < $25/3 = 8.333$.
+
+[Step 2.]{.step} The errors are normal, so $\bar Y$ is exactly normal: $\bar Y \sim N(7,\ 3/\sqrt3) = N(7,\ 1.732)$.
+
+[Step 3.]{.step} $z = \dfrac{8.333 - 7}{1.732} = 0.77$, so $P(\bar Y < 8.333) = P(Z < 0.77) = 0.7794$.
+
+The player wins about 78% of the time.
+:::
+
+::: {.callout-note}
+## About the slide's answer
+The slide works the same steps but shows $z = 0.69$ and an answer of 0.7549. With $\sigma_{\bar Y} = 3/\sqrt3 = 1.732$, the z-score is $1.333/1.732 = 0.770$, giving $0.779$. The method is right; there appears to be an arithmetic slip at the z-score step.
+:::
+
+::: {.example}
+[Example 3 · Ch 4 day 3 slides: mail volume]{.box-title}
+
+A company receives on average 65 pieces of mail a day (SD 5). Treating 30 days as a random sample, what is the 95th percentile of the 30-day total?
+
+[Solution]{.solution-label}
+
+[Step 1.]{.step} We want $y$ with $P(\sum Y_i < y) = 0.95$, i.e. $P(\bar Y < y/30) = 0.95$.
+
+[Step 2.]{.step} $n = 30$, so by the CLT $\bar Y \;\dot\sim\; N(65,\ 5/\sqrt{30}) = N(65,\ 0.9129)$.
+
+[Step 3.]{.step} The 95th percentile of $Z$ is 1.645, so the 95th percentile of $\bar Y$ is $65 + 1.645(0.9129) = 66.502$.
+
+[Step 4.]{.step} Multiply back: $y = 30 \times 66.502 = 1995.05$ pieces.
+:::
+
+```{r}
+#| echo: true
+30 * qnorm(0.95, mean = 65, sd = 5 / sqrt(30))
+```
+
+## The normal approximation to the binomial
+
+A binomial count is a **sum** of $n$ independent 0/1 Bernoulli variables, so the CLT for sums applies to it.
+
+::: {.thm}
+[Result · Normal approximation to the binomial]{.box-title}
+
+If $Y\sim\text{Binomial}(n, \pi)$ with $n\pi \ge 5$ and $n(1-\pi) \ge 5$, then approximately
+$$Y \;\dot\sim\; N\!\left(n\pi,\ \sqrt{n\pi(1-\pi)}\right).$$
+:::
+
+::: {.example}
+[Example 4 · Ch 4 day 3 slides: a .294 hitter]{.box-title}
+
+A baseball player's true batting average is 0.294. Approximate the probability he gets more than 30 hits in 100 at-bats.
+
+[Solution]{.solution-label}
+
+[Step 1.]{.step} Check: $n\pi = 29.4 \ge 5$ and $n(1-\pi) = 70.6 \ge 5$. ✓
+
+[Step 2.]{.step} $Y\;\dot\sim\;N\!\big(29.4,\ \sqrt{100(0.294)(0.706)}\big) = N(29.4,\ 4.557)$.
+
+[Step 3.]{.step} $P(Y > 30) \approx P\!\left(Z > \dfrac{30 - 29.4}{4.557}\right) = P(Z > 0.13) = 1 - 0.5517 = 0.448$.
+:::
+
+```{r}
+#| label: f-normapprox
+#| fig-cap: "Binomial(100, 0.294) bars with the approximating normal curve."
+#| fig-asp: 0.42
+yy <- 10:50
+ggplot() + geom_col(aes(yy, dbinom(yy, 100, .294)), fill = ink, alpha = .6, width = .9) +
+  stat_function(fun = dnorm, args = list(mean = 29.4, sd = sqrt(100 * .294 * .706)), colour = rust, linewidth = 1, xlim = c(10, 50)) +
+  geom_vline(xintercept = 30, linetype = 2) + labs(x = "hits in 100 at-bats", y = NULL)
+```
+
+::: {.callout-note collapse="true"}
+## Going further: the continuity correction (Ott §4.13)
+The exact binomial answer is $P(Y > 30) = P(Y \ge 31) = 0.399$ (`pbinom(30, 100, .294, lower.tail = FALSE)`). The approximation gave 0.448 because it treats the discrete count as continuous: the bar for $y = 31$ really spans 30.5 to 31.5. Using $P(Y > 30.5)$ instead gives $P(Z > 0.24) = 0.405$, much closer. This adjustment by ½ is the **continuity correction**; Ott 4.88–4.90 practice it. The slides use the uncorrected version, so on exams follow the slides unless told otherwise.
+:::
+
+## Homework 3 problems
+
+::: {.example}
+[Example 5 · HW 3 #7 = Ott 4.77]{.box-title}
+
+A random sample of 16 is drawn from an approximately normal population with mean 60 and SD 5. (a) What is the sampling distribution of $\bar Y$? (b) Use R to find its 2.5th and 97.5th percentiles.
+
+[Solution]{.solution-label}
+
+(a) The population is normal, so $\bar Y \sim N(60,\ 5/\sqrt{16}) = N(60,\ 1.25)$ exactly.
+
+(b) `qnorm(c(0.025, 0.975), mean = 60, sd = 1.25)` gives **57.55 and 62.45**. About 95% of sample means fall within $60 \pm 1.96(1.25)$.
+:::
+
+::: {.example}
+[Example 6 · HW 3 #8(b) = Ott 4.82(b): TV viewing in 1998]{.box-title}
+
+The 1990 census found daily TV hours $\sim N(5, 1.3)$. A 1998 random sample of 500 adults had a mean above 5.5 hours. Is that consistent with the census?
+
+[Solution]{.solution-label}
+
+If the census values still held, $\bar Y \sim N(5,\ 1.3/\sqrt{500}) = N(5,\ 0.0581)$. Then
+$$P(\bar Y > 5.5) = P\!\left(Z > \frac{5.5 - 5}{0.0581}\right) = P(Z > 8.6) \approx 0.$$
+A sample mean of 5.5 would be essentially impossible if $\mu$ were still 5, so the results are **not consistent** with the 1990 census. Viewing time has very likely increased. (This reasoning is exactly a hypothesis test; see [Chapter 5](05-02-hypothesis-tests.qmd).)
+:::
+
+::: {.example}
+[Example 7 · HW 3 #9 = Ott 4.96: fabric breaking strength]{.box-title}
+
+Breaking strengths are $N(2250, 10.2)$ psi. A sample of 15 sections has mean 2,268 psi. How likely is a sample mean at least this high?
+
+[Solution]{.solution-label}
+
+$\bar Y \sim N(2250,\ 10.2/\sqrt{15}) = N(2250,\ 2.634)$, so $z = (2268 - 2250)/2.634 = 6.83$ and $P(Z \ge 6.83) \approx 0$. That is off the table entirely. This strongly suggests the new fabric's mean strength exceeds 2,250 psi (as the book's answer to 4.99 says).
+:::
+
+::: {.example}
+[Example 8 · HW 3 #10: how large must $n$ be?]{.box-title}
+
+The HW shows histograms of 10,000 sample means for $n = 1, 4, 10, 30, 100$ from a strongly right-skewed population. How large must $n$ be for $\bar Y$ to look approximately normal?
+
+[Solution]{.solution-label}
+
+At $n = 1$ the histogram is the population itself: steeply right-skewed. At $n = 4$ and $n = 10$ the skew remains visible (a long right tail). By $n = 30$ the histogram is close to symmetric and bell-shaped, and at $n = 100$ it is clearly normal. So **around $n = 30$** is needed. Skewed populations need larger samples than symmetric ones (compare the dice, which looked normal by $n = 5$).
+:::
+
+```{r}
+#| label: f-skewclt
+#| fig-cap: "Recreating HW 3 #10 with an exponential population (mean 1): the CLT works, but more slowly for skewed data."
+#| fig-asp: 0.38
+#| out-width: "100%"
+#| fig-width: 9.5
+set.seed(10)
+de <- do.call(rbind, lapply(c(1, 4, 10, 30), function(n)
+  data.frame(n = paste("n =", n), xbar = colMeans(matrix(rexp(n * 10000), nrow = n)))))
+de$n <- factor(de$n, levels = paste("n =", c(1, 4, 10, 30)))
+ggplot(de, aes(xbar)) + geom_histogram(bins = 40, fill = rust, colour = "white", linewidth = .1) +
+  facet_wrap(~n, nrow = 1, scales = "free") + labs(x = "sample mean", y = NULL) + theme(axis.text.y = element_blank())
+```
+
+## Practice problems
+
+**Ott 4.78.** In 4.77 (n = 16, μ = 60, σ = 5), describe the sampling distribution of the sum $\sum y_i$. Would a sum more than 70 units from 960 be unlikely?
+
+::: {.callout-tip collapse="true"}
+## Solution
+$\sum Y_i \sim N(n\mu,\ \sqrt n\,\sigma) = N(16 \cdot 60,\ 4 \cdot 5) = N(960,\ 20)$. A deviation of 70 is $70/20 = 3.5$ standard deviations: $P(|Z| > 3.5) = 0.0005$. Very unlikely.
+:::
+
+**Ott 4.79** (suggested practice on HW 3). Psychomotor retardation scores are $N(930, 130)$. For a random sample of 20 patients, find (a) $P(900 < \bar y < 960)$; (b) $P(\bar y > 960)$; (c) the 90th percentile of $\bar y$.
+
+::: {.callout-tip collapse="true"}
+## Solution
+SE $= 130/\sqrt{20} = 29.07$.
+
+(a) $z = \pm 30/29.07 = \pm 1.03$: $0.8485 - 0.1515 = 0.697$.
+(b) $1 - 0.8485 = 0.1515$.
+(c) $930 + 1.282(29.07) = 967.3$.
+
+```{r}
+#| echo: true
+se <- 130 / sqrt(20)
+c(a = pnorm(960, 930, se) - pnorm(900, 930, se), b = 1 - pnorm(960, 930, se), c = qnorm(.9, 930, se))
+```
+:::
+
+**Ott 4.85.** Baggage weight per passenger has mean 95 lb and SD 35 lb. A full 200-seat plane has a 20,000-lb limit. What is P(total baggage exceeds 20,000 lb)?
+
+::: {.callout-tip collapse="true"}
+## Solution
+By the CLT for sums, the total $\sim N(200 \cdot 95,\ \sqrt{200}\cdot 35) = N(19000,\ 494.97)$.
+$$P(\text{total} > 20000) = P\!\left(Z > \frac{1000}{494.97}\right) = P(Z > 2.02) = 0.0217.$$
+(Equivalently, $P(\bar Y > 100)$ with SE $35/\sqrt{200} = 2.475$ gives the same $z$.)
+:::
+
+**Ott 4.86.** A patient's systolic BP readings over a day are $N(160, 20)$; "high" means above 150. (a) P(a single reading fails to flag her, i.e. is below 150)? (b) P(the average of 5 readings is below 150)? (c) How many readings make the failure probability at most 1%?
+
+::: {.callout-tip collapse="true"}
+## Solution
+(a) $P(Z < -0.5) = 0.3085$.
+
+(b) SE $= 20/\sqrt5 = 8.944$: $P(Z < -10/8.944) = P(Z < -1.12) = 0.1314$. Averaging reduces the error rate.
+
+(c) Need $P\!\left(Z < \dfrac{-10}{20/\sqrt n}\right) \le 0.01$, i.e. $\dfrac{10\sqrt n}{20} \ge 2.326$, so $\sqrt n \ge 4.652$ and $n \ge 21.6$: **22 readings**.
+:::
+
+**Ott 4.89.** $Y\sim\text{Binomial}(10, 0.5)$. (a) Find $P(4 \le Y \le 6)$ exactly. (b) Approximate it with a normal (no continuity correction). How well does it work?
+
+::: {.callout-tip collapse="true"}
+## Solution
+(a) $\binom{10}{4}0.5^{10} + \binom{10}{5}0.5^{10} + \binom{10}{6}0.5^{10} = (210 + 252 + 210)/1024 = 0.6563$.
+
+(b) $\mu = 5$, $\sigma = \sqrt{2.5} = 1.58$: $P(-0.63 < Z < 0.63) = 0.7357 - 0.2643 = 0.4714$. **Poorly**: the error is 0.18, because with $n = 10$ each bar is wide relative to the curve. The continuity correction (Ott 4.90) fixes this: $P(3.5 < Y < 6.5)$ gives $P(-0.95 < Z < 0.95) = 0.657$.
+:::
+
+## From Practice Exam 1
+
+These questions come from Dr. Roth's Practice Exam 1. Answer first, then open the solution. No R: on the exam you have only a calculator, the z-table, and your cheat sheet.
+
+**T/F 10.** The standard deviation of the sampling distribution for the sample mean is the same as the population standard deviation.
+
+::: {.callout-tip collapse="true"}
+## Answer
+**False.** It's the **standard error** $\sigma/\sqrt n$, smaller than $\sigma$ by a factor of $\sqrt n$. Averages vary less than individuals.
+:::
+
+**Short answer 6(a).** US retirement ages are **left-skewed** with mean 62 and SD 5.52 years. For a random sample of 20 retirees, would you expect the sample mean to be normally distributed?
+
+::: {.callout-tip collapse="true"}
+## Solution
+**Not quite.** The population isn't normal, and $n = 20 < 30$. Depending on how skewed the distribution is, we may need more than 30 observations for the CLT to make $\bar Y$ approximately normal. (Parts b–g continue on the [confidence-interval](05-01-confidence-intervals.qmd#from-practice-exam-1) and [hypothesis-test](05-02-hypothesis-tests.qmd#from-practice-exam-1) pages.)
+:::
+
+## Further practice
+
+::: {.further}
+1. **Ott 4.80–4.81.** Weekly patient load is $N(125, 32)$. With 160-patient capacity, what fraction of weeks will demand exceed capacity? What capacity gives an overflow probability of 0.10?
+2. **Ott 4.84.** NOx per car is $N(2.1, 0.3)$ g/mile. Describe the distribution of the total for a fleet of 150 cars.
+3. **Ott 4.91.** 15% of people return a sweepstakes mailing; 10,000 are sent. Approximate P(fewer than 1,430 returned) and P(more than 1,600).
+4. If $\sigma = 12$, what sample size gives a standard error of 2? Of 1?
+
+::: {.callout-note collapse="true"}
+## Answers
+1. $P(Z > 35/32 = 1.09) = 0.1379$; capacity $125 + 1.282(32) = 166$ patients.
+2. $N(150 \times 2.1,\ \sqrt{150}\times0.3) = N(315,\ 3.67)$.
+3. $\mu = 1500$, $\sigma = 35.71$: $P(Z < -1.96) = 0.025$; $P(Z > 2.80) = 0.0026$.
+4. $12/\sqrt n = 2 \Rightarrow n = 36$; $12/\sqrt n = 1 \Rightarrow n = 144$. Halving the SE takes four times the data.
+:::
+:::

@@ -1,0 +1,1970 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en"><head>
+<meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.6.42">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+<title>Comparing Two Means: Paired Data – Statistical Methods, Step by Step</title>
+<style>
+code{white-space: pre-wrap;}
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: min(4vw, 1.5em);}
+div.column{flex: auto; overflow-x: auto;}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+/* CSS for syntax highlighting */
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { display: inline-block; text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+  { counter-reset: source-line 0; }
+pre.numberSource code > span
+  { position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+  { content: counter(source-line);
+    position: relative; left: -1em; text-align: right; vertical-align: baseline;
+    border: none; display: inline-block;
+    -webkit-touch-callout: none; -webkit-user-select: none;
+    -khtml-user-select: none; -moz-user-select: none;
+    -ms-user-select: none; user-select: none;
+    padding: 0 4px; width: 4em;
+  }
+pre.numberSource { margin-left: 3em;  padding-left: 4px; }
+div.sourceCode
+  {   }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+</style>
+
+<script src="site_libs/quarto-nav/quarto-nav.js"></script>
+<script src="site_libs/quarto-nav/headroom.min.js"></script>
+<script src="site_libs/clipboard/clipboard.min.js"></script>
+<script src="site_libs/quarto-search/autocomplete.umd.js"></script>
+<script src="site_libs/quarto-search/fuse.min.js"></script>
+<script src="site_libs/quarto-search/quarto-search.js"></script>
+<meta name="quarto:offset" content="./">
+<link href="./07-01-variances.html" rel="next">
+<link href="./06-01-two-sample-t.html" rel="prev">
+<script src="site_libs/quarto-html/quarto.js"></script>
+<script src="site_libs/quarto-html/popper.min.js"></script>
+<script src="site_libs/quarto-html/tippy.umd.min.js"></script>
+<script src="site_libs/quarto-html/anchor.min.js"></script>
+<link href="site_libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="site_libs/quarto-html/quarto-syntax-highlighting-38819cdb9cf6e2fcc9343c406aab1b58.css" rel="stylesheet" class="quarto-color-scheme" id="quarto-text-highlighting-styles">
+<link href="site_libs/quarto-html/quarto-syntax-highlighting-dark-373037fe2ef8dbcbedfb555a61f1fb86.css" rel="stylesheet" class="quarto-color-scheme quarto-color-alternate" id="quarto-text-highlighting-styles">
+<script src="site_libs/bootstrap/bootstrap.min.js"></script>
+<link href="site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="site_libs/bootstrap/bootstrap-6e0bb8214a87f236d818c1314e8b5a08.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
+<link href="site_libs/bootstrap/bootstrap-dark-2c3dc6d399de7097593b91fa2cd941ef.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
+<script src="site_libs/quarto-contrib/glightbox/glightbox.min.js"></script>
+<link href="site_libs/quarto-contrib/glightbox/glightbox.min.css" rel="stylesheet">
+<link href="site_libs/quarto-contrib/glightbox/lightbox.css" rel="stylesheet"><script id="quarto-search-options" type="application/json">{
+  "location": "sidebar",
+  "copy-button": false,
+  "collapse-after": 3,
+  "panel-placement": "start",
+  "type": "textbox",
+  "limit": 50,
+  "keyboard-shortcut": [
+    "f",
+    "/",
+    "s"
+  ],
+  "language": {
+    "search-no-results-text": "No results",
+    "search-matching-documents-text": "matching documents",
+    "search-copy-link-title": "Copy link to search",
+    "search-hide-matches-text": "Hide additional matches",
+    "search-more-match-text": "more match in this document",
+    "search-more-matches-text": "more matches in this document",
+    "search-clear-button-title": "Clear",
+    "search-text-placeholder": "",
+    "search-detached-cancel-button-title": "Cancel",
+    "search-submit-button-title": "Submit",
+    "search-label": "Search"
+  }
+}</script><style>html{ scroll-behavior: smooth; }</style>
+<script src="https://cdnjs.cloudflare.com/polyfill/v3/polyfill.min.js?features=es6"></script><script src="mathjax/tex-svg-full.js" type="text/javascript"></script><script type="text/javascript">
+const typesetMath = (el) => {
+  if (window.MathJax) {
+    // MathJax Typeset
+    window.MathJax.typeset([el]);
+  } else if (window.katex) {
+    // KaTeX Render
+    var mathElements = el.getElementsByClassName("math");
+    var macros = [];
+    for (var i = 0; i < mathElements.length; i++) {
+      var texText = mathElements[i].firstChild;
+      if (mathElements[i].tagName == "SPAN") {
+        window.katex.render(texText.data, mathElements[i], {
+          displayMode: mathElements[i].classList.contains('display'),
+          throwOnError: false,
+          macros: macros,
+          fleqn: false
+        });
+      }
+    }
+  }
+}
+window.Quarto = {
+  typesetMath
+};
+</script><link rel="stylesheet" href="styles.css">
+</head>
+<body class="nav-sidebar docked">
+
+<div id="quarto-search-results"></div>
+  <header id="quarto-header" class="headroom fixed-top"><nav class="quarto-secondary-nav"><div class="container-fluid d-flex">
+      <button type="button" class="quarto-btn-toggle btn" data-bs-toggle="collapse" role="button" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Toggle sidebar navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+        <i class="bi bi-layout-text-sidebar-reverse"></i>
+      </button>
+        <nav class="quarto-page-breadcrumbs" aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="./06-01-two-sample-t.html">Chapter 6 · Comparing Two Means</a></li><li class="breadcrumb-item"><a href="./06-02-paired-t.html"><span class="chapter-title">Comparing Two Means: Paired Data</span></a></li></ol></nav>
+        <a class="flex-grow-1" role="navigation" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Toggle sidebar navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">      
+        </a>
+      <button type="button" class="btn quarto-search-button" aria-label="Search" onclick="window.quartoOpenSearch();">
+        <i class="bi bi-search"></i>
+      </button>
+    </div>
+  </nav></header><!-- content --><div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article">
+<!-- sidebar -->
+  <nav id="quarto-sidebar" class="sidebar collapse collapse-horizontal quarto-sidebar-collapse-item sidebar-navigation docked overflow-auto"><div class="pt-lg-2 mt-2 text-left sidebar-header">
+    <div class="sidebar-title mb-0 py-0">
+      <a href="./">Statistical Methods, Step by Step</a> 
+        <div class="sidebar-tools-main">
+  <a href="" class="quarto-color-scheme-toggle quarto-navigation-tool  px-1" onclick="window.quartoToggleColorScheme(); return false;" title="Toggle dark mode"><i class="bi"></i></a>
+  <a href="" class="quarto-reader-toggle quarto-navigation-tool px-1" onclick="window.quartoToggleReader(); return false;" title="Toggle reader mode">
+  <div class="quarto-reader-toggle-btn">
+  <i class="bi"></i>
+  </div>
+</a>
+</div>
+    </div>
+      </div>
+        <div class="mt-2 flex-shrink-0 align-items-center">
+        <div class="sidebar-search">
+        <div id="quarto-search" class="" title="Search"></div>
+        </div>
+        </div>
+    <div class="sidebar-menu-container"> 
+    <ul class="list-unstyled mt-1">
+<li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./index.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Welcome</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./00-exam1-guide.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Exam 1 Guide</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./00-exam2-primer.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Exam 2 Primer: Every Concept, From Scratch</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./00-final-primer.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Final Exam Primer: The Whole Course, From Scratch</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./00-final-qbank.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Final Exam Question Bank</span></a>
+  </div>
+</li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-1" role="navigation" aria-expanded="true">
+ <span class="menu-text">Chapters 1–2 · Gathering Data</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-1" role="navigation" aria-expanded="true" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-1" class="collapse list-unstyled sidebar-section depth1 show">
+<li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./01-statistics-sampling.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">Statistics, Populations &amp; Samples</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./02-experiments.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">Observational Studies &amp; Experiments</span></a>
+  </div>
+</li>
+      </ul>
+</li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-2" role="navigation" aria-expanded="true">
+ <span class="menu-text">Chapter 3 · Summarizing Data</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-2" role="navigation" aria-expanded="true" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-2" class="collapse list-unstyled sidebar-section depth1 show">
+<li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./03-01-categorical.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">Categorical Data: Tables &amp; Bar Charts</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./03-02-quantitative-graphs.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">Quantitative Data: Histograms &amp; Shape</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./03-03-center.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">Measures of Center &amp; Percentiles</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./03-04-spread-boxplots.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">Measures of Spread &amp; Boxplots</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./03-05-scatter-correlation.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">Scatterplots &amp; Correlation</span></a>
+  </div>
+</li>
+      </ul>
+</li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-3" role="navigation" aria-expanded="true">
+ <span class="menu-text">Chapter 4 · Probability &amp; Distributions</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-3" role="navigation" aria-expanded="true" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-3" class="collapse list-unstyled sidebar-section depth1 show">
+<li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./04-01-probability.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">Probability Rules</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./04-02-bayes.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">Bayes’ Rule</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./04-03-binomial.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">Random Variables &amp; the Binomial</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./04-04-normal.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">The Normal Distribution</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./04-05-sampling-distributions.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">Sampling Distributions &amp; the Central Limit Theorem</span></a>
+  </div>
+</li>
+      </ul>
+</li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-4" role="navigation" aria-expanded="true">
+ <span class="menu-text">Chapter 5 · Inference for a Mean</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-4" role="navigation" aria-expanded="true" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-4" class="collapse list-unstyled sidebar-section depth1 show">
+<li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./05-01-confidence-intervals.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">Confidence Intervals for μ</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./05-02-hypothesis-tests.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">Hypothesis Tests for μ</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./05-03-power.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">Errors, Power &amp; Sample Size for Tests</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./05-04-t-inference.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">Inference for μ with σ Unknown: the t Distribution</span></a>
+  </div>
+</li>
+      </ul>
+</li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-5" role="navigation" aria-expanded="true">
+ <span class="menu-text">Chapter 6 · Comparing Two Means</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-5" role="navigation" aria-expanded="true" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-5" class="collapse list-unstyled sidebar-section depth1 show">
+<li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./06-01-two-sample-t.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">Comparing Two Means: Independent Samples</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./06-02-paired-t.html" class="sidebar-item-text sidebar-link active"><span class="chapter-title">Comparing Two Means: Paired Data</span></a>
+  </div>
+</li>
+      </ul>
+</li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-6" role="navigation" aria-expanded="true">
+ <span class="menu-text">Chapter 7 · Inference for Variances</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-6" role="navigation" aria-expanded="true" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-6" class="collapse list-unstyled sidebar-section depth1 show">
+<li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./07-01-variances.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">Inference for Variances</span></a>
+  </div>
+</li>
+      </ul>
+</li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-7" role="navigation" aria-expanded="true">
+ <span class="menu-text">Chapter 10 · Categorical Data</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-7" role="navigation" aria-expanded="true" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-7" class="collapse list-unstyled sidebar-section depth1 show">
+<li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./10-01-proportions.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">Inference for Proportions</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./10-02-goodness-of-fit.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">Several Proportions: the <span class="math inline">\(\chi^2\)</span> Goodness-of-Fit Test</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./10-03-contingency-tables.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">Two Categorical Variables: <span class="math inline">\(\chi^2\)</span> Tests of Independence and Homogeneity</span></a>
+  </div>
+</li>
+      </ul>
+</li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-8" role="navigation" aria-expanded="true">
+ <span class="menu-text">Chapters 8–9 · Comparing Several Means</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-8" role="navigation" aria-expanded="true" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-8" class="collapse list-unstyled sidebar-section depth1 show">
+<li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./08-01-anova.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">One-Way ANOVA: Comparing Several Means</span></a>
+  </div>
+</li>
+      </ul>
+</li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-9" role="navigation" aria-expanded="true">
+ <span class="menu-text">Chapter 11 · Regression</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-9" role="navigation" aria-expanded="true" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-9" class="collapse list-unstyled sidebar-section depth1 show">
+<li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./11-01-simple-regression.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">Simple Linear Regression</span></a>
+  </div>
+</li>
+      </ul>
+</li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-10" role="navigation" aria-expanded="true">
+ <span class="menu-text">Appendices</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-10" role="navigation" aria-expanded="true" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-10" class="collapse list-unstyled sidebar-section depth1 show">
+<li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./a-formula-sheet.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">Formula &amp; R Sheet</span></a>
+  </div>
+</li>
+      </ul>
+</li>
+    </ul>
+</div>
+</nav><div id="quarto-sidebar-glass" class="quarto-sidebar-collapse-item" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item"></div>
+<!-- margin-sidebar -->
+    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
+        <nav id="TOC" role="doc-toc" class="toc-active"><h2 id="toc-title">On this page</h2>
+   
+  <ul>
+<li><a href="#motivating-example" id="toc-motivating-example" class="nav-link active" data-scroll-target="#motivating-example">Motivating example</a></li>
+  <li><a href="#the-idea-analyze-the-differences" id="toc-the-idea-analyze-the-differences" class="nav-link" data-scroll-target="#the-idea-analyze-the-differences">The idea: analyze the differences</a></li>
+  <li><a href="#the-paired-t-test-and-interval" id="toc-the-paired-t-test-and-interval" class="nav-link" data-scroll-target="#the-paired-t-test-and-interval">The paired t-test and interval</a></li>
+  <li><a href="#sample-sizes-for-paired-designs" id="toc-sample-sizes-for-paired-designs" class="nav-link" data-scroll-target="#sample-sizes-for-paired-designs">Sample sizes for paired designs</a></li>
+  <li><a href="#when-the-normality-of-differences-fails" id="toc-when-the-normality-of-differences-fails" class="nav-link" data-scroll-target="#when-the-normality-of-differences-fails">When the normality of differences fails</a></li>
+  <li><a href="#which-test-quick-check" id="toc-which-test-quick-check" class="nav-link" data-scroll-target="#which-test-quick-check">Which test? Quick check</a></li>
+  <li><a href="#practice-problems" id="toc-practice-problems" class="nav-link" data-scroll-target="#practice-problems">Practice problems</a></li>
+  <li>
+<a href="#hw5-paired" id="toc-hw5-paired" class="nav-link" data-scroll-target="#hw5-paired">Homework 5: identifying the test, paired data, and sample size</a>
+  <ul class="collapse">
+<li><a href="#problem-1-which-test" id="toc-problem-1-which-test" class="nav-link" data-scroll-target="#problem-1-which-test">Problem 1: which test?</a></li>
+  <li><a href="#problem-5-ozone-and-lung-capacity" id="toc-problem-5-ozone-and-lung-capacity" class="nav-link" data-scroll-target="#problem-5-ozone-and-lung-capacity">Problem 5: ozone and lung capacity</a></li>
+  <li><a href="#problem-8-sample-size-for-a-paired-test" id="toc-problem-8-sample-size-for-a-paired-test" class="nav-link" data-scroll-target="#problem-8-sample-size-for-a-paired-test">Problem 8: sample size for a paired test</a></li>
+  <li><a href="#suggested-practice-not-turned-in" id="toc-suggested-practice-not-turned-in" class="nav-link" data-scroll-target="#suggested-practice-not-turned-in">Suggested practice (not turned in)</a></li>
+  </ul>
+</li>
+  <li><a href="#further-practice" id="toc-further-practice" class="nav-link" data-scroll-target="#further-practice">Further practice</a></li>
+  </ul></nav>
+    </div>
+<!-- main -->
+<main class="content" id="quarto-document-content"><header id="title-block-header" class="quarto-title-block default"><nav class="quarto-page-breadcrumbs quarto-title-breadcrumbs d-none d-lg-block" aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="./06-01-two-sample-t.html">Chapter 6 · Comparing Two Means</a></li><li class="breadcrumb-item"><a href="./06-02-paired-t.html"><span class="chapter-title">Comparing Two Means: Paired Data</span></a></li></ol></nav><div class="quarto-title">
+<h1 class="title"><span class="chapter-title">Comparing Two Means: Paired Data</span></h1>
+</div>
+
+
+
+<div class="quarto-title-meta">
+
+    
+  
+    
+  </div>
+  
+
+
+</header><p>The two-sample t-tests on the <a href="./06-01-two-sample-t.html">previous page</a> require the two samples to be <strong>independent</strong>. Many of the best study designs deliberately break that: measuring the <strong>same</strong> subjects twice (before/after), or <strong>matching</strong> subjects into similar pairs and treating one of each. Those designs need the <strong>paired t-test</strong> (Ott &amp; Longnecker §6.4, plus the paired sample size formulas from §6.6).</p>
+<section id="motivating-example" class="level2"><h2 class="anchored" data-anchor-id="motivating-example">Motivating example</h2>
+<div class="example">
+<p><span class="box-title">Example 1 · Ch 6 slides: is Penn’s Dynamical Systems final easier?</span></p>
+<p>Students think Villanova’s Dynamical Systems final is too hard. To show Penn’s exam is easier, eight students each take <strong>both</strong> finals:</p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 11%">
+<col style="width: 11%">
+<col style="width: 11%">
+<col style="width: 11%">
+<col style="width: 11%">
+<col style="width: 11%">
+<col style="width: 11%">
+<col style="width: 11%">
+<col style="width: 11%">
+</colgroup>
+<thead><tr class="header">
+<th style="text-align: left;">Student</th>
+<th style="text-align: right;">Lauren</th>
+<th style="text-align: right;">Zoe</th>
+<th style="text-align: right;">Clancy</th>
+<th style="text-align: right;">Jason</th>
+<th style="text-align: right;">Javier</th>
+<th style="text-align: right;">Emma</th>
+<th style="text-align: right;">Sierra</th>
+<th style="text-align: right;">Piper</th>
+</tr></thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">Penn</td>
+<td style="text-align: right;">79</td>
+<td style="text-align: right;">79</td>
+<td style="text-align: right;">65</td>
+<td style="text-align: right;">46</td>
+<td style="text-align: right;">85</td>
+<td style="text-align: right;">93</td>
+<td style="text-align: right;">73</td>
+<td style="text-align: right;">77</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Villanova</td>
+<td style="text-align: right;">72</td>
+<td style="text-align: right;">66</td>
+<td style="text-align: right;">72</td>
+<td style="text-align: right;">40</td>
+<td style="text-align: right;">81</td>
+<td style="text-align: right;">90</td>
+<td style="text-align: right;">68</td>
+<td style="text-align: right;">75</td>
+</tr>
+</tbody>
+</table>
+<p>Are the conditions for a pooled or Welch two-sample t-test met?</p>
+<p><span class="solution-label">Solution</span></p>
+<p><strong>No.</strong> The two sets of scores are <strong>not independent</strong>: each column is the <em>same student</em>. Jason scored low on both exams and Emma high on both, because student ability affects both scores. A two-sample test would treat the 16 scores as 16 unrelated people and mistake the large student-to-student variation for noise in the exam comparison.</p>
+</div>
+</section><section id="the-idea-analyze-the-differences" class="level2"><h2 class="anchored" data-anchor-id="the-idea-analyze-the-differences">The idea: analyze the differences</h2>
+<div class="defn">
+<p><span class="box-title">Definition · Paired data</span></p>
+<p>Each unit <span class="math inline">\(i\)</span> is measured under <strong>both</strong> conditions, giving a pair <span class="math inline">\((y_{1i}, y_{2i})\)</span>. The populations are <strong>not independent</strong>. Compute the <strong>difference</strong> for each pair, <span class="math display">\[d_i = y_{1i} - y_{2i},\]</span> and the parameter of interest becomes the <strong>true mean difference</strong>, <span class="math inline">\(\mu_d\)</span> (equal to <span class="math inline">\(\mu_1 - \mu_2\)</span>), estimated by <span class="math inline">\(\bar y_d\)</span>.</p>
+</div>
+<p>For the exam data (<span class="math inline">\(d_i\)</span> = Penn − Villanova):</p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 11%">
+<col style="width: 11%">
+<col style="width: 11%">
+<col style="width: 11%">
+<col style="width: 11%">
+<col style="width: 11%">
+<col style="width: 11%">
+<col style="width: 11%">
+<col style="width: 11%">
+</colgroup>
+<thead><tr class="header">
+<th style="text-align: left;">Student</th>
+<th style="text-align: right;">Lauren</th>
+<th style="text-align: right;">Zoe</th>
+<th style="text-align: right;">Clancy</th>
+<th style="text-align: right;">Jason</th>
+<th style="text-align: right;">Javier</th>
+<th style="text-align: right;">Emma</th>
+<th style="text-align: right;">Sierra</th>
+<th style="text-align: right;">Piper</th>
+</tr></thead>
+<tbody><tr class="odd">
+<td style="text-align: left;"><span class="math inline">\(d_i\)</span></td>
+<td style="text-align: right;">7</td>
+<td style="text-align: right;">13</td>
+<td style="text-align: right;">−7</td>
+<td style="text-align: right;">6</td>
+<td style="text-align: right;">4</td>
+<td style="text-align: right;">3</td>
+<td style="text-align: right;">5</td>
+<td style="text-align: right;">2</td>
+</tr></tbody>
+</table>
+<p><span class="math display">\[\bar y_d = \frac{7 + 13 - 7 + 6 + 4 + 3 + 5 + 2}{8} = \frac{33}8 = 4.125,\qquad s_d = 5.62.\]</span></p>
+<div class="keyidea">
+<p><span class="box-title">Key idea · A paired test is a one-sample t-test on the differences</span></p>
+<ol>
+<li>Calculate the <strong>difference</strong> for each <strong>pair</strong> (<span class="math inline">\(d_i\)</span> values).</li>
+<li>Compute the mean difference <span class="math inline">\(\bar y_d\)</span> and the standard deviation of the differences <span class="math inline">\(s_d\)</span>.</li>
+<li>Run a <strong>one-sample t</strong> procedure (<a href="./05-04-t-inference.html">§5.7</a>) using <span class="math inline">\(\bar y_d\)</span> in place of <span class="math inline">\(\bar y\)</span> and <span class="math inline">\(s_d\)</span> in place of <span class="math inline">\(s\)</span>, with <span class="math inline">\(n_d\)</span> = the number of pairs.</li>
+</ol>
+</div>
+<p>Why pairing helps: subtracting within a pair <strong>cancels everything the two measurements share</strong> (the student’s ability, the plant’s size, the patient’s baseline). What’s left, <span class="math inline">\(s_d\)</span>, is usually much smaller than the SD of either column, so the test is far more sensitive.</p>
+<div class="cell">
+<div class="cell-output-display">
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure"><p><a href="06-02-paired-t_files/figure-html/f-pairs-1.png" class="lightbox" data-gallery="quarto-lightbox-gallery-1" title="Each line joins one student’s two scores. The between-student spread (46 to 93) is huge, but almost every line slopes the same way: Penn’s score is higher for 7 of 8 students. Pairing focuses on the slopes, not the spread."><img src="06-02-paired-t_files/figure-html/f-pairs-1.png" class="img-fluid figure-img" style="width:70.0%" alt="Each line joins one student’s two scores. The between-student spread (46 to 93) is huge, but almost every line slopes the same way: Penn’s score is higher for 7 of 8 students. Pairing focuses on the slopes, not the spread."></a></p>
+<figcaption>Each line joins one student’s two scores. The between-student spread (46 to 93) is huge, but almost every line slopes the same way: Penn’s score is higher for 7 of 8 students. Pairing focuses on the slopes, not the spread.</figcaption></figure>
+</div>
+</div>
+</div>
+</section><section id="the-paired-t-test-and-interval" class="level2"><h2 class="anchored" data-anchor-id="the-paired-t-test-and-interval">The paired t-test and interval</h2>
+<div class="thm">
+<p><span class="box-title">Procedure · Paired t-test and CI</span></p>
+<p><strong>Step 1. Hypotheses.</strong> <span class="math inline">\(D_0\)</span> is the hypothesized mean difference, usually 0 (“no difference”):</p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 25%">
+<col style="width: 25%">
+<col style="width: 25%">
+<col style="width: 25%">
+</colgroup>
+<thead><tr class="header">
+<th style="text-align: left;">Test</th>
+<th style="text-align: left;">
+<span class="math inline">\(H_0\)</span> (always includes “=”)</th>
+<th style="text-align: left;"><span class="math inline">\(H_a\)</span></th>
+<th style="text-align: left;">Reject if</th>
+</tr></thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">lower-tailed</td>
+<td style="text-align: left;"><span class="math inline">\(\mu_d\ge D_0\)</span></td>
+<td style="text-align: left;"><span class="math inline">\(\mu_d &lt; D_0\)</span></td>
+<td style="text-align: left;"><span class="math inline">\(t &lt; -t_{\alpha,\,n_d-1}\)</span></td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">upper-tailed</td>
+<td style="text-align: left;"><span class="math inline">\(\mu_d\le D_0\)</span></td>
+<td style="text-align: left;"><span class="math inline">\(\mu_d &gt; D_0\)</span></td>
+<td style="text-align: left;"><span class="math inline">\(t &gt; t_{\alpha,\,n_d-1}\)</span></td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">two-tailed</td>
+<td style="text-align: left;"><span class="math inline">\(\mu_d = D_0\)</span></td>
+<td style="text-align: left;"><span class="math inline">\(\mu_d\ne D_0\)</span></td>
+<td style="text-align: left;"><span class="math inline">\(\lvert t\rvert &gt; t_{\alpha/2,\,n_d-1}\)</span></td>
+</tr>
+</tbody>
+</table>
+<p><strong>Step 2. Conditions.</strong></p>
+<ul>
+<li>The <strong>pairs</strong> are randomly sampled / representative.</li>
+<li>The <strong>differences</strong> are approximately normal, or <span class="math inline">\(n_d\ge30\)</span>. (<span class="math inline">\(n_d\)</span> is the <strong>number of pairs</strong>, not the number of data points.)</li>
+</ul>
+<p><strong>Step 3. Test statistic:</strong> <span class="math display">\[t = \frac{\bar y_d - D_0}{s_d/\sqrt{n_d}},\qquad df = n_d - 1\ \ (\text{number of pairs minus } 1).\]</span></p>
+<p><strong>Step 4.</strong> The rejection region (table above) and p-value, exactly as for one-sample t.</p>
+<p><strong>Step 5.</strong> Interpret in terms of the <strong>mean difference</strong> (“the mean of Penn − Villanova scores”) or as “one mean is higher/lower than the other.”</p>
+<p><strong>Confidence interval:</strong> <span class="math inline">\(\;\bar y_d\pm t_{\alpha/2,\,n_d-1}\,\dfrac{s_d}{\sqrt{n_d}}\)</span>.</p>
+</div>
+<div class="callout callout-style-default callout-important callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+Decide the direction of subtraction first
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>Define <span class="math inline">\(d_i\)</span> = (condition 1) − (condition 2) <strong>before</strong> writing the hypotheses, and keep it consistent. “Penn’s mean is higher” becomes <span class="math inline">\(\mu_d &gt; 0\)</span> with <span class="math inline">\(d\)</span> = Penn − Villanova, but <span class="math inline">\(\mu_d &lt; 0\)</span> if you subtract the other way.</p>
+</div>
+</div>
+<div class="example">
+<p><span class="box-title">Example 2 · Ch 6 slides: the exam test, all five steps</span></p>
+<p>At <span class="math inline">\(\alpha = 0.05\)</span>, do we have enough evidence that the mean score is higher on Penn’s final than on Villanova’s? (Known: <span class="math inline">\(\bar y_d = 4.125\)</span>, <span class="math inline">\(s_d = 5.62\)</span>, <span class="math inline">\(n_d = 8\)</span>, with <span class="math inline">\(d\)</span> = Penn − Villanova.)</p>
+<p><span class="solution-label">Solution</span></p>
+<p><strong>Step 1.</strong> <span class="math inline">\(H_0: \mu_d\le0\)</span> vs <span class="math inline">\(H_a: \mu_d &gt; 0\)</span> (upper-tailed).</p>
+<p><strong>Step 2.</strong> The pairs (students) should be a random or representative sample. These eight were not randomly chosen, so generalize with caution. Normality of the differences: with only 8 pairs, look at a histogram or dot plot. The values are reasonably symmetric apart from Clancy’s −7, which is the one student who did better at Villanova. It’s not wildly extreme, so we proceed, noting the small sample.</p>
+<p><strong>Step 3.</strong> <span class="math display">\[t = \frac{4.125 - 0}{5.62/\sqrt8} = \frac{4.125}{1.987} = 2.076,\qquad df = 7.\]</span></p>
+<p><strong>Step 4a.</strong> RR: <span class="math inline">\(t &gt; t_{0.05,\,7} = 1.895\)</span>. Since <span class="math inline">\(2.076 &gt; 1.895\)</span>, <span class="math inline">\(t\)</span> is in the RR.</p>
+<p><strong>Step 4b.</strong> In row 7, 2.076 lies between 1.895 (.05) and 2.365 (.025), so <span class="math inline">\(0.025 &lt; p &lt; 0.05\)</span>. (Exact: <span class="math inline">\(p = 0.038\)</span>.)</p>
+<p><strong>Step 5.</strong> Reject <span class="math inline">\(H_0\)</span>. We have enough evidence at the 0.05 level to conclude that the mean score on Penn’s Dynamical Systems final is higher than on Villanova’s. In other words, the mean difference (Penn − Villanova) is positive.</p>
+<p><strong>For comparison:</strong> a Welch two-sample test on the same 16 scores gives <span class="math inline">\(t\approx0.6\)</span> and <span class="math inline">\(p\approx0.29\)</span>, <em>not</em> significant. Ignoring the pairing buries a consistent 4-point difference under the 46-to-93 spread between students.</p>
+</div>
+<div class="cell">
+<div class="sourceCode" id="cb1"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="va">penn</span>      <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span><span class="fl">79</span>, <span class="fl">79</span>, <span class="fl">65</span>, <span class="fl">46</span>, <span class="fl">85</span>, <span class="fl">93</span>, <span class="fl">73</span>, <span class="fl">77</span><span class="op">)</span></span>
+<span><span class="va">villanova</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span><span class="fl">72</span>, <span class="fl">66</span>, <span class="fl">72</span>, <span class="fl">40</span>, <span class="fl">81</span>, <span class="fl">90</span>, <span class="fl">68</span>, <span class="fl">75</span><span class="op">)</span></span>
+<span><span class="va">di</span> <span class="op">&lt;-</span> <span class="va">penn</span> <span class="op">-</span> <span class="va">villanova</span>                      <span class="co"># enter both in the same student order!</span></span>
+<span></span>
+<span><span class="va">t_stat</span> <span class="op">&lt;-</span> <span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/mean.html">mean</a></span><span class="op">(</span><span class="va">di</span><span class="op">)</span> <span class="op">-</span> <span class="fl">0</span><span class="op">)</span> <span class="op">/</span> <span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/stats/sd.html">sd</a></span><span class="op">(</span><span class="va">di</span><span class="op">)</span> <span class="op">/</span> <span class="fu"><a href="https://rdrr.io/r/base/MathFun.html">sqrt</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/length.html">length</a></span><span class="op">(</span><span class="va">di</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span>ybar_d <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/mean.html">mean</a></span><span class="op">(</span><span class="va">di</span><span class="op">)</span>, s_d <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/stats/sd.html">sd</a></span><span class="op">(</span><span class="va">di</span><span class="op">)</span>, t <span class="op">=</span> <span class="va">t_stat</span>,</span>
+<span>  t_crit <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/stats/TDist.html">qt</a></span><span class="op">(</span><span class="fl">0.05</span>, df <span class="op">=</span> <span class="fl">7</span>, lower.tail <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span>,</span>
+<span>  p <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/stats/TDist.html">pt</a></span><span class="op">(</span><span class="va">t_stat</span>, df <span class="op">=</span> <span class="fl">7</span>, lower.tail <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="co">#&gt;     ybar_d        s_d          t     t_crit          p </span></span>
+<span><span class="co">#&gt; 4.12500000 5.61725657 2.07703916 1.89457861 0.03820923</span></span>
+<span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/stats/t.test.html">t.test</a></span><span class="op">(</span><span class="va">penn</span>, <span class="va">villanova</span>, mu <span class="op">=</span> <span class="fl">0</span>, paired <span class="op">=</span> <span class="cn">TRUE</span>, alternative <span class="op">=</span> <span class="st">"greater"</span><span class="op">)</span><span class="op">$</span><span class="va">p.value</span></span>
+<span><span class="co">#&gt; [1] 0.03820923</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/stats/t.test.html">t.test</a></span><span class="op">(</span><span class="va">penn</span>, <span class="va">villanova</span>, alternative <span class="op">=</span> <span class="st">"greater"</span><span class="op">)</span><span class="op">$</span><span class="va">p.value</span>     <span class="co"># WRONG: ignores pairing</span></span>
+<span><span class="co">#&gt; [1] 0.2870081</span></span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+</div>
+<p><code>t.test(x, y, paired = TRUE)</code> is the same as <code>t.test(x - y)</code>. The two vectors must be in the <strong>same order</strong>, pair by pair. Shuffle one and R will happily compute nonsense.</p>
+</section><section id="sample-sizes-for-paired-designs" class="level2"><h2 class="anchored" data-anchor-id="sample-sizes-for-paired-designs">Sample sizes for paired designs</h2>
+<p>The formulas are the <strong>one-sample</strong> formulas from <a href="./05-03-power.html">§5.5</a>, applied to the differences: <span class="math inline">\(\sigma_d\)</span> is the SD of the <strong>differences</strong>, and <span class="math inline">\(n_d\)</span> counts <strong>pairs</strong>.</p>
+<div class="thm">
+<p><span class="box-title">Formulas · Number of pairs needed</span></p>
+<ul>
+<li>
+<strong>CI with margin of error <span class="math inline">\(E\)</span>:</strong> <span class="math inline">\(\;n_d = \dfrac{z_{\alpha/2}^2\,\sigma_d^2}{E^2}\)</span>
+</li>
+<li>
+<strong>Test with power <span class="math inline">\(1-\beta\)</span> to detect <span class="math inline">\(\Delta\)</span>:</strong> one-tailed <span class="math inline">\(\;n_d = \dfrac{\sigma_d^2(z_\alpha + z_\beta)^2}{\Delta^2}\)</span>; two-tailed <span class="math inline">\(\;n_d\approx\dfrac{\sigma_d^2(z_{\alpha/2} + z_\beta)^2}{\Delta^2}\)</span>
+</li>
+</ul>
+<p>No factor of 2 here: there’s only one sample of differences. Round <strong>up</strong>.</p>
+</div>
+</section><section id="when-the-normality-of-differences-fails" class="level2"><h2 class="anchored" data-anchor-id="when-the-normality-of-differences-fails">When the normality of differences fails</h2>
+<p>If the differences are clearly non-normal and <span class="math inline">\(n_d\)</span> is small, use a nonparametric alternative: the <strong>Wilcoxon signed-rank test</strong> (Ott §6.5), or the even simpler <strong>sign test</strong>, which only counts how many differences are positive.</p>
+</section><section id="which-test-quick-check" class="level2"><h2 class="anchored" data-anchor-id="which-test-quick-check">Which test? Quick check</h2>
+<p>For each scenario, choose: one-sample t-test, two-sample t-test, paired t-test, or none of these.</p>
+<div class="callout callout-style-default callout-tip callout-titled">
+<div class="callout-header d-flex align-content-center" data-bs-toggle="collapse" data-bs-target=".callout-2-contents" aria-controls="callout-2" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+1. One set of participants sleeps one night in a cold room and the next in a hot room; sleep quality is compared.
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-2" class="callout-2-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<p><strong>Paired t-test.</strong> The same people are measured under both conditions; each person is a pair.</p>
+</div>
+</div>
+</div>
+<div class="callout callout-style-default callout-tip callout-titled">
+<div class="callout-header d-flex align-content-center" data-bs-toggle="collapse" data-bs-target=".callout-3-contents" aria-controls="callout-3" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+2. Two separate groups, randomly assigned to drink coffee or water, have their reaction times compared.
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-3" class="callout-3-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<p><strong>Two-sample t-test.</strong> Different people are in each group, so the samples are independent (pooled or Welch, depending on the SDs).</p>
+</div>
+</div>
+</div>
+<div class="callout callout-style-default callout-tip callout-titled">
+<div class="callout-header d-flex align-content-center" data-bs-toggle="collapse" data-bs-target=".callout-4-contents" aria-controls="callout-4" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+3. A teacher wants to know if the average number of hours spent on homework is about 5.
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-4" class="callout-4-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<p><strong>One-sample t-test.</strong> One population mean compared with a fixed value: <span class="math inline">\(H_0: \mu = 5\)</span> vs <span class="math inline">\(H_a: \mu\ne5\)</span>.</p>
+</div>
+</div>
+</div>
+<div class="callout callout-style-default callout-tip callout-titled">
+<div class="callout-header d-flex align-content-center" data-bs-toggle="collapse" data-bs-target=".callout-5-contents" aria-controls="callout-5" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+4. A fitness coach compares participants’ weights at the beginning and end of a 12-week program.
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-5" class="callout-5-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<p><strong>Paired t-test.</strong> Before/after on the same people.</p>
+</div>
+</div>
+</div>
+<div class="callout callout-style-default callout-tip callout-titled">
+<div class="callout-header d-flex align-content-center" data-bs-toggle="collapse" data-bs-target=".callout-6-contents" aria-controls="callout-6" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+5. Twenty pairs of plants are matched on size and health; one of each pair goes in the sun, the other in the shade, and growth is compared.
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-6" class="callout-6-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<p><strong>Paired t-test.</strong> The plants are different individuals, but they were <strong>matched</strong> into pairs. Matching creates the dependence a paired analysis exploits.</p>
+</div>
+</div>
+</div>
+</section><section id="practice-problems" class="level2"><h2 class="anchored" data-anchor-id="practice-problems">Practice problems</h2>
+<p><strong>Ott 6.22.</strong> Give the rejection region for the paired t-test: (a) <span class="math inline">\(H_0: \mu_d = 0\)</span> vs <span class="math inline">\(H_a: \mu_d\ne0\)</span>, <span class="math inline">\(n = 19\)</span>, <span class="math inline">\(\alpha = .05\)</span>; (b) <span class="math inline">\(H_0: \mu_d\le0\)</span> vs <span class="math inline">\(H_a: \mu_d &gt; 0\)</span>, <span class="math inline">\(n = 8\)</span>, <span class="math inline">\(\alpha = .025\)</span>; (c) <span class="math inline">\(H_0: \mu_d\ge0\)</span> vs <span class="math inline">\(H_a: \mu_d &lt; 0\)</span>, <span class="math inline">\(n = 14\)</span>, <span class="math inline">\(\alpha = .01\)</span>.</p>
+<div class="callout callout-style-default callout-tip callout-titled">
+<div class="callout-header d-flex align-content-center" data-bs-toggle="collapse" data-bs-target=".callout-7-contents" aria-controls="callout-7" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+Solution
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-7" class="callout-7-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<p><span class="math inline">\(df = n - 1\)</span> pairs minus one:</p>
+<p>(a) <span class="math inline">\(df = 18\)</span>: reject if <span class="math inline">\(|t| &gt; t_{.025,\,18} = 2.101\)</span>.</p>
+<p>(b) <span class="math inline">\(df = 7\)</span>: reject if <span class="math inline">\(t &gt; t_{.025,\,7} = 2.365\)</span>.</p>
+<p>(c) <span class="math inline">\(df = 13\)</span>: reject if <span class="math inline">\(t &lt; -t_{.01,\,13} = -2.650\)</span>.</p>
+</div>
+</div>
+</div>
+<p><strong>Ott 6.23–6.24.</strong> Eight pairs of twins; one twin of each pair gets treatment A, the other B:</p>
+<table class="caption-top table">
+<thead><tr class="header">
+<th style="text-align: left;">Twins</th>
+<th style="text-align: right;">1</th>
+<th style="text-align: right;">2</th>
+<th style="text-align: right;">3</th>
+<th style="text-align: right;">4</th>
+<th style="text-align: right;">5</th>
+<th style="text-align: right;">6</th>
+<th style="text-align: right;">7</th>
+<th style="text-align: right;">8</th>
+</tr></thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">A</td>
+<td style="text-align: right;">48.3</td>
+<td style="text-align: right;">44.6</td>
+<td style="text-align: right;">49.7</td>
+<td style="text-align: right;">40.5</td>
+<td style="text-align: right;">54.3</td>
+<td style="text-align: right;">55.6</td>
+<td style="text-align: right;">45.8</td>
+<td style="text-align: right;">35.4</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">B</td>
+<td style="text-align: right;">43.5</td>
+<td style="text-align: right;">43.8</td>
+<td style="text-align: right;">53.7</td>
+<td style="text-align: right;">43.9</td>
+<td style="text-align: right;">54.4</td>
+<td style="text-align: right;">54.7</td>
+<td style="text-align: right;">45.2</td>
+<td style="text-align: right;">34.4</td>
+</tr>
+</tbody>
+</table>
+<p>Is there significant evidence the treatments differ (paired t, <span class="math inline">\(\alpha = .05\)</span>)? Give the p-value and a 95% CI for the mean difference.</p>
+<div class="callout callout-style-default callout-tip callout-titled">
+<div class="callout-header d-flex align-content-center" data-bs-toggle="collapse" data-bs-target=".callout-8-contents" aria-controls="callout-8" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+Solution
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-8" class="callout-8-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<p><span class="math inline">\(d\)</span> = A − B: 4.8, 0.8, −4.0, −3.4, −0.1, 0.9, 0.6, 1.0. So <span class="math inline">\(\bar y_d = 0.075\)</span> and <span class="math inline">\(s_d = 2.761\)</span>.</p>
+<p><span class="math inline">\(H_0: \mu_d = 0\)</span> vs <span class="math inline">\(H_a: \mu_d\ne0\)</span>. <span class="math inline">\(t = \dfrac{0.075}{2.761/\sqrt8} = \dfrac{0.075}{0.976} = 0.077\)</span>, <span class="math inline">\(df = 7\)</span>. RR <span class="math inline">\(|t| &gt; 2.365\)</span>: not in it; <span class="math inline">\(p = 0.94\)</span>. <strong>No evidence</strong> the treatments differ.</p>
+<p>95% CI: <span class="math inline">\(0.075\pm2.365(0.976) = (-2.23,\ 2.38)\)</span>, comfortably containing 0.</p>
+<div class="cell">
+<div class="sourceCode" id="cb2"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="va">A</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span><span class="fl">48.3</span>, <span class="fl">44.6</span>, <span class="fl">49.7</span>, <span class="fl">40.5</span>, <span class="fl">54.3</span>, <span class="fl">55.6</span>, <span class="fl">45.8</span>, <span class="fl">35.4</span><span class="op">)</span></span>
+<span><span class="va">B</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span><span class="fl">43.5</span>, <span class="fl">43.8</span>, <span class="fl">53.7</span>, <span class="fl">43.9</span>, <span class="fl">54.4</span>, <span class="fl">54.7</span>, <span class="fl">45.2</span>, <span class="fl">34.4</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/stats/t.test.html">t.test</a></span><span class="op">(</span><span class="va">A</span>, <span class="va">B</span>, paired <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt;  Paired t-test</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt; data:  A and B</span></span>
+<span><span class="co">#&gt; t = 0.076822, df = 7, p-value = 0.9409</span></span>
+<span><span class="co">#&gt; alternative hypothesis: true mean difference is not equal to 0</span></span>
+<span><span class="co">#&gt; 95 percent confidence interval:</span></span>
+<span><span class="co">#&gt;  -2.233538  2.383538</span></span>
+<span><span class="co">#&gt; sample estimates:</span></span>
+<span><span class="co">#&gt; mean difference </span></span>
+<span><span class="co">#&gt;           0.075</span></span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+</div>
+</div>
+</div>
+</div>
+<p><strong>Ott 6.25.</strong> Return to the PCB data (13 Great Lakes sites, 1982 vs 1996). The same sites were measured in both years. Find the correlation between years, then test for a decrease using a <strong>paired</strong> analysis and give a 95% CI. Compare with the independent-samples analysis.</p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 7%">
+<col style="width: 7%">
+<col style="width: 7%">
+<col style="width: 7%">
+<col style="width: 7%">
+<col style="width: 7%">
+<col style="width: 7%">
+<col style="width: 7%">
+<col style="width: 7%">
+<col style="width: 7%">
+<col style="width: 7%">
+<col style="width: 7%">
+<col style="width: 7%">
+<col style="width: 7%">
+</colgroup>
+<thead><tr class="header">
+<th style="text-align: left;">Site</th>
+<th style="text-align: right;">1</th>
+<th style="text-align: right;">2</th>
+<th style="text-align: right;">3</th>
+<th style="text-align: right;">4</th>
+<th style="text-align: right;">5</th>
+<th style="text-align: right;">6</th>
+<th style="text-align: right;">7</th>
+<th style="text-align: right;">8</th>
+<th style="text-align: right;">9</th>
+<th style="text-align: right;">10</th>
+<th style="text-align: right;">11</th>
+<th style="text-align: right;">12</th>
+<th style="text-align: right;">13</th>
+</tr></thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">1982</td>
+<td style="text-align: right;">61.48</td>
+<td style="text-align: right;">64.47</td>
+<td style="text-align: right;">45.50</td>
+<td style="text-align: right;">59.70</td>
+<td style="text-align: right;">58.81</td>
+<td style="text-align: right;">75.86</td>
+<td style="text-align: right;">71.57</td>
+<td style="text-align: right;">38.06</td>
+<td style="text-align: right;">30.51</td>
+<td style="text-align: right;">39.70</td>
+<td style="text-align: right;">29.78</td>
+<td style="text-align: right;">66.89</td>
+<td style="text-align: right;">63.93</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">1996</td>
+<td style="text-align: right;">13.99</td>
+<td style="text-align: right;">18.26</td>
+<td style="text-align: right;">11.28</td>
+<td style="text-align: right;">10.02</td>
+<td style="text-align: right;">21.00</td>
+<td style="text-align: right;">17.36</td>
+<td style="text-align: right;">28.20</td>
+<td style="text-align: right;">7.30</td>
+<td style="text-align: right;">12.80</td>
+<td style="text-align: right;">9.41</td>
+<td style="text-align: right;">12.63</td>
+<td style="text-align: right;">16.83</td>
+<td style="text-align: right;">22.74</td>
+</tr>
+</tbody>
+</table>
+<div class="callout callout-style-default callout-tip callout-titled">
+<div class="callout-header d-flex align-content-center" data-bs-toggle="collapse" data-bs-target=".callout-9-contents" aria-controls="callout-9" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+Solution
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-9" class="callout-9-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<div class="cell">
+<div class="sourceCode" id="cb3"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="va">p82</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span><span class="fl">61.48</span>, <span class="fl">64.47</span>, <span class="fl">45.50</span>, <span class="fl">59.70</span>, <span class="fl">58.81</span>, <span class="fl">75.86</span>, <span class="fl">71.57</span>, <span class="fl">38.06</span>, <span class="fl">30.51</span>, <span class="fl">39.70</span>, <span class="fl">29.78</span>, <span class="fl">66.89</span>, <span class="fl">63.93</span><span class="op">)</span></span>
+<span><span class="va">p96</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span><span class="fl">13.99</span>, <span class="fl">18.26</span>, <span class="fl">11.28</span>, <span class="fl">10.02</span>, <span class="fl">21.00</span>, <span class="fl">17.36</span>, <span class="fl">28.20</span>,  <span class="fl">7.30</span>, <span class="fl">12.80</span>,  <span class="fl">9.41</span>, <span class="fl">12.63</span>, <span class="fl">16.83</span>, <span class="fl">22.74</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/stats/cor.html">cor</a></span><span class="op">(</span><span class="va">p82</span>, <span class="va">p96</span><span class="op">)</span></span>
+<span><span class="co">#&gt; [1] 0.6714444</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/stats/t.test.html">t.test</a></span><span class="op">(</span><span class="va">p82</span>, <span class="va">p96</span>, paired <span class="op">=</span> <span class="cn">TRUE</span>, alternative <span class="op">=</span> <span class="st">"greater"</span><span class="op">)</span><span class="op">$</span><span class="va">p.value</span></span>
+<span><span class="co">#&gt; [1] 5.048626e-08</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/stats/t.test.html">t.test</a></span><span class="op">(</span><span class="va">p82</span>, <span class="va">p96</span>, paired <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span><span class="op">$</span><span class="va">conf.int</span></span>
+<span><span class="co">#&gt; [1] 31.27401 46.33214</span></span>
+<span><span class="co">#&gt; attr(,"conf.level")</span></span>
+<span><span class="co">#&gt; [1] 0.95</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/stats/t.test.html">t.test</a></span><span class="op">(</span><span class="va">p82</span>, <span class="va">p96</span>, var.equal <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span><span class="op">$</span><span class="va">conf.int</span>        <span class="co"># independent-samples version</span></span>
+<span><span class="co">#&gt; [1] 29.21450 48.39166</span></span>
+<span><span class="co">#&gt; attr(,"conf.level")</span></span>
+<span><span class="co">#&gt; [1] 0.95</span></span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+</div>
+<p>The correlation is about <strong>0.67</strong>: sites high in 1982 tend to be high in 1996, so the two samples are clearly <strong>not independent</strong>. Pairing by site, <span class="math inline">\(\bar y_d = 38.8\)</span> and <span class="math inline">\(t = 11.2\)</span> with <span class="math inline">\(df = 12\)</span> (<span class="math inline">\(p\approx10^{-7}\)</span>). The 95% CI for the mean decrease is <strong>(31.3, 46.3)</strong> ppm.</p>
+<p>The independent-samples CI, <strong>(29.2, 48.4)</strong>, is wider, because it leaves the site-to-site variation in the error. Both analyses show a large, significant decrease. Here the effect is so big that either analysis detects it, but the paired analysis is the <strong>correct</strong> one for this design and gives the more precise estimate.</p>
+</div>
+</div>
+</div>
+<p><strong>Ott 6.29.</strong> Thirty pairs of identical twins, adopted before age 1, with one of each pair raised in an academically oriented home and the other in a non-academic home. Final grades (Academic − Nonacademic) average <span class="math inline">\(\bar y_d = 3.8\)</span> with <span class="math inline">\(s_d = 4.21\)</span>. (a) Is there a difference in means at <span class="math inline">\(\alpha = .05\)</span>? (b) Give a 95% CI. (d) Was using twins effective?</p>
+<div class="callout callout-style-default callout-tip callout-titled">
+<div class="callout-header d-flex align-content-center" data-bs-toggle="collapse" data-bs-target=".callout-10-contents" aria-controls="callout-10" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+Solution
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-10" class="callout-10-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<p>(a) <span class="math inline">\(H_0: \mu_d = 0\)</span> vs <span class="math inline">\(H_a: \mu_d\ne0\)</span>. <span class="math inline">\(t = \dfrac{3.8}{4.21/\sqrt{30}} = \dfrac{3.8}{0.768} = 4.95\)</span>, <span class="math inline">\(df = 29\)</span>; RR <span class="math inline">\(|t| &gt; 2.045\)</span>. Reject (<span class="math inline">\(p = 0.00003\)</span>). Students raised in academic homes have significantly higher mean grades.</p>
+<p>(b) <span class="math inline">\(3.8\pm2.045(0.768) = (2.23,\ 5.37)\)</span> points.</p>
+<p>(c) <span class="math inline">\(n_d = 30\)</span> pairs, so the CLT covers mild non-normality of the differences ✓; the twin pairs are assumed representative.</p>
+<p>(d) <strong>Yes, very.</strong> The twins’ grades are strongly correlated (<span class="math inline">\(r\approx0.95\)</span>): genetics and shared early life make twins alike. Analyzed as two independent samples, the same data give a 95% CI of about <span class="math inline">\((-2.6,\ 10.2)\)</span>, which includes 0, so no significant difference. Pairing removes the huge between-family variation and reveals the effect.</p>
+</div>
+</div>
+</div>
+<p><strong>Ott 6.40–6.41.</strong> For 23 cooling towers, pollution differences (before − after scrubbers) had SD 20 ppm. A larger study is planned. (a) How many towers are needed for probability .90 of detecting a mean reduction of 10 ppm with an <span class="math inline">\(\alpha = .01\)</span> test? (b) How many for a 99% CI of width 8.5 ppm?</p>
+<div class="callout callout-style-default callout-tip callout-titled">
+<div class="callout-header d-flex align-content-center" data-bs-toggle="collapse" data-bs-target=".callout-11-contents" aria-controls="callout-11" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+Solution
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-11" class="callout-11-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<p>Paired design with <span class="math inline">\(\sigma_d\approx20\)</span>.</p>
+<p>(a) One-tailed (“reduction”): <span class="math inline">\(z_{.01} = 2.326\)</span>, <span class="math inline">\(z_{.10} = 1.282\)</span>: <span class="math display">\[n_d = \frac{20^2(2.326 + 1.282)^2}{10^2} = \frac{400(13.02)}{100} = 52.1\to\mathbf{53}\text{ towers}.\]</span> Assumptions: the differences are approximately normal, and <span class="math inline">\(\sigma_d\)</span> in the new state is about 20, the same as in the pilot. (A state with a “more extreme pollution problem” may have <em>more</em> variable differences, which would require more towers.)</p>
+<p>(b) Width 8.5 means <span class="math inline">\(E = 4.25\)</span>; <span class="math inline">\(z_{.005} = 2.576\)</span>: <span class="math display">\[n_d = \frac{2.576^2(20^2)}{4.25^2} = 146.9\to\mathbf{147}\text{ towers}.\]</span></p>
+</div>
+</div>
+</div>
+</section><section id="hw5-paired" class="level2"><h2 class="anchored" data-anchor-id="hw5-paired">Homework 5: identifying the test, paired data, and sample size</h2>
+<p>STAT 7404 Homework 5 (Comparing Means), <strong>Problems 1, 5 and 8</strong>. Problems 2–4, 6 and 7 are on the <a href="./06-01-two-sample-t.html#hw5-independent">independent-samples page</a>.</p>
+<section id="problem-1-which-test" class="level3"><h3 class="anchored" data-anchor-id="problem-1-which-test">Problem 1: which test?</h3>
+<p><strong>1.</strong> For each scenario, choose a two-sample t-test (independent samples), a paired t-test, or neither.</p>
+<div class="callout callout-style-default callout-tip callout-titled">
+<div class="callout-header d-flex align-content-center" data-bs-toggle="collapse" data-bs-target=".callout-12-contents" aria-controls="callout-12" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+Solution
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-12" class="callout-12-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<table class="caption-top table">
+<colgroup>
+<col style="width: 25%">
+<col style="width: 25%">
+<col style="width: 25%">
+<col style="width: 25%">
+</colgroup>
+<thead><tr class="header">
+<th style="text-align: left;"></th>
+<th style="text-align: left;">Scenario</th>
+<th style="text-align: left;">Test</th>
+<th style="text-align: left;">Why</th>
+</tr></thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">a</td>
+<td style="text-align: left;">test scores in two different classrooms with different teachers</td>
+<td style="text-align: left;"><strong>two-sample t</strong></td>
+<td style="text-align: left;">different students in each class: independent groups</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">b</td>
+<td style="text-align: left;">patients’ blood pressure before and after a new medication</td>
+<td style="text-align: left;"><strong>paired t</strong></td>
+<td style="text-align: left;">the same patients measured twice</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">c</td>
+<td style="text-align: left;">proportion preferring coffee vs tea</td>
+<td style="text-align: left;"><strong>neither</strong></td>
+<td style="text-align: left;">the response is categorical (a proportion), not a mean. That needs inference for proportions, not a t-test</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">d</td>
+<td style="text-align: left;">average salaries in marketing vs engineering</td>
+<td style="text-align: left;"><strong>two-sample t</strong></td>
+<td style="text-align: left;">different employees in each department</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">e</td>
+<td style="text-align: left;">average height of fathers and their oldest sons</td>
+<td style="text-align: left;"><strong>paired t</strong></td>
+<td style="text-align: left;">each father is naturally paired with his own son (shared genetics), so the two heights aren’t independent</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+</div>
+</section><section id="problem-5-ozone-and-lung-capacity" class="level3"><h3 class="anchored" data-anchor-id="problem-5-ozone-and-lung-capacity">Problem 5: ozone and lung capacity</h3>
+<p><strong>5.</strong> Twelve randomly chosen rats were exposed to ozone (2 ppm) for 30 days, with lung capacity (mL) measured before and after:</p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 7%">
+<col style="width: 7%">
+<col style="width: 7%">
+<col style="width: 7%">
+<col style="width: 7%">
+<col style="width: 7%">
+<col style="width: 7%">
+<col style="width: 7%">
+<col style="width: 7%">
+<col style="width: 7%">
+<col style="width: 7%">
+<col style="width: 7%">
+<col style="width: 7%">
+</colgroup>
+<thead><tr class="header">
+<th style="text-align: left;">Rat</th>
+<th style="text-align: right;">1</th>
+<th style="text-align: right;">2</th>
+<th style="text-align: right;">3</th>
+<th style="text-align: right;">4</th>
+<th style="text-align: right;">5</th>
+<th style="text-align: right;">6</th>
+<th style="text-align: right;">7</th>
+<th style="text-align: right;">8</th>
+<th style="text-align: right;">9</th>
+<th style="text-align: right;">10</th>
+<th style="text-align: right;">11</th>
+<th style="text-align: right;">12</th>
+</tr></thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">Before</td>
+<td style="text-align: right;">8.7</td>
+<td style="text-align: right;">7.9</td>
+<td style="text-align: right;">8.3</td>
+<td style="text-align: right;">8.4</td>
+<td style="text-align: right;">9.2</td>
+<td style="text-align: right;">9.1</td>
+<td style="text-align: right;">8.2</td>
+<td style="text-align: right;">8.1</td>
+<td style="text-align: right;">8.9</td>
+<td style="text-align: right;">8.2</td>
+<td style="text-align: right;">8.9</td>
+<td style="text-align: right;">7.5</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">After</td>
+<td style="text-align: right;">9.4</td>
+<td style="text-align: right;">9.8</td>
+<td style="text-align: right;">9.9</td>
+<td style="text-align: right;">10.3</td>
+<td style="text-align: right;">8.9</td>
+<td style="text-align: right;">8.8</td>
+<td style="text-align: right;">9.8</td>
+<td style="text-align: right;">8.2</td>
+<td style="text-align: right;">9.4</td>
+<td style="text-align: right;">9.9</td>
+<td style="text-align: right;">12.2</td>
+<td style="text-align: right;">9.3</td>
+</tr>
+</tbody>
+</table>
+<p>(a) At <span class="math inline">\(\alpha = 0.05\)</span>, is there evidence that ozone exposure increases lung capacity? Do steps 4a and 4b, and use an R histogram of the differences to check normality. (b) Estimate the increase with a 95% CI, and interpret “95% confidence” (step 3b). (c) Is the researcher’s causal claim supported?</p>
+<div class="callout callout-style-default callout-tip callout-titled">
+<div class="callout-header d-flex align-content-center" data-bs-toggle="collapse" data-bs-target=".callout-13-contents" aria-controls="callout-13" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+Solution (a): the paired t-test
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-13" class="callout-13-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<p>The same rats are measured twice, so the data are <strong>paired</strong>. Define <span class="math inline">\(d_i\)</span> = after − before, so an increase means <span class="math inline">\(d &gt; 0\)</span>:</p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 7%">
+<col style="width: 7%">
+<col style="width: 7%">
+<col style="width: 7%">
+<col style="width: 7%">
+<col style="width: 7%">
+<col style="width: 7%">
+<col style="width: 7%">
+<col style="width: 7%">
+<col style="width: 7%">
+<col style="width: 7%">
+<col style="width: 7%">
+<col style="width: 7%">
+</colgroup>
+<thead><tr class="header">
+<th style="text-align: left;">Rat</th>
+<th style="text-align: right;">1</th>
+<th style="text-align: right;">2</th>
+<th style="text-align: right;">3</th>
+<th style="text-align: right;">4</th>
+<th style="text-align: right;">5</th>
+<th style="text-align: right;">6</th>
+<th style="text-align: right;">7</th>
+<th style="text-align: right;">8</th>
+<th style="text-align: right;">9</th>
+<th style="text-align: right;">10</th>
+<th style="text-align: right;">11</th>
+<th style="text-align: right;">12</th>
+</tr></thead>
+<tbody><tr class="odd">
+<td style="text-align: left;"><span class="math inline">\(d_i\)</span></td>
+<td style="text-align: right;">0.7</td>
+<td style="text-align: right;">1.9</td>
+<td style="text-align: right;">1.6</td>
+<td style="text-align: right;">1.9</td>
+<td style="text-align: right;">−0.3</td>
+<td style="text-align: right;">−0.3</td>
+<td style="text-align: right;">1.6</td>
+<td style="text-align: right;">0.1</td>
+<td style="text-align: right;">0.5</td>
+<td style="text-align: right;">1.7</td>
+<td style="text-align: right;">3.3</td>
+<td style="text-align: right;">1.8</td>
+</tr></tbody>
+</table>
+<p><span class="math inline">\(\bar y_d = 14.5/12 = 1.208\)</span> mL, <span class="math inline">\(s_d = 1.077\)</span> mL, <span class="math inline">\(n_d = 12\)</span> pairs.</p>
+<p><strong>Step 1.</strong> <span class="math inline">\(H_0: \mu_d\le0\)</span> vs <span class="math inline">\(H_a: \mu_d &gt; 0\)</span> (ozone increases mean lung capacity).</p>
+<p><strong>Step 2. Conditions.</strong></p>
+<ul>
+<li>The rats were <strong>randomly chosen</strong> ✓.</li>
+<li>The <strong>differences</strong> should be approximately normal, since <span class="math inline">\(n_d = 12 &lt; 30\)</span>:</li>
+</ul>
+<div class="cell">
+<div class="sourceCode" id="cb4"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="va">before</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span><span class="fl">8.7</span>, <span class="fl">7.9</span>, <span class="fl">8.3</span>, <span class="fl">8.4</span>, <span class="fl">9.2</span>, <span class="fl">9.1</span>, <span class="fl">8.2</span>, <span class="fl">8.1</span>, <span class="fl">8.9</span>, <span class="fl">8.2</span>, <span class="fl">8.9</span>, <span class="fl">7.5</span><span class="op">)</span></span>
+<span><span class="va">after</span>  <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span><span class="fl">9.4</span>, <span class="fl">9.8</span>, <span class="fl">9.9</span>, <span class="fl">10.3</span>, <span class="fl">8.9</span>, <span class="fl">8.8</span>, <span class="fl">9.8</span>, <span class="fl">8.2</span>, <span class="fl">9.4</span>, <span class="fl">9.9</span>, <span class="fl">12.2</span>, <span class="fl">9.3</span><span class="op">)</span></span>
+<span><span class="va">d</span> <span class="op">&lt;-</span> <span class="va">after</span> <span class="op">-</span> <span class="va">before</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/graphics/hist.html">hist</a></span><span class="op">(</span><span class="va">d</span>, breaks <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/seq.html">seq</a></span><span class="op">(</span><span class="op">-</span><span class="fl">1</span>, <span class="fl">3.5</span>, by <span class="op">=</span> <span class="fl">0.5</span><span class="op">)</span>, col <span class="op">=</span> <span class="st">"grey80"</span>,</span>
+<span>     main <span class="op">=</span> <span class="st">"Lung capacity: after − before"</span>, xlab <span class="op">=</span> <span class="st">"Difference (mL)"</span><span class="op">)</span></span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output-display">
+<div>
+<figure class="figure"><p><a href="06-02-paired-t_files/figure-html/unnamed-chunk-6-1.png" class="lightbox" data-gallery="quarto-lightbox-gallery-2"><img src="06-02-paired-t_files/figure-html/unnamed-chunk-6-1.png" class="img-fluid figure-img" style="width:65.0%"></a></p>
+</figure>
+</div>
+</div>
+</div>
+<p>The histogram is roughly mound-shaped: most differences are between 0 and 2, two rats slightly decreased, and rat 11’s +3.3 sits a little out on the right. There’s no severe skew or wild outlier, so normality of the differences is reasonable enough to proceed (with <span class="math inline">\(n = 12\)</span>, cautiously).</p>
+<p><strong>Step 3.</strong> <span class="math display">\[t = \frac{\bar y_d - 0}{s_d/\sqrt{n_d}} = \frac{1.208}{1.077/\sqrt{12}} = \frac{1.208}{0.311} = 3.885,\qquad df = 11.\]</span></p>
+<p><strong>Step 4a.</strong> RR: <span class="math inline">\(t &gt; t_{.05,\,11} = 1.796\)</span>. Since <span class="math inline">\(3.885 &gt; 1.796\)</span>, <span class="math inline">\(t\)</span> is in the RR.</p>
+<p><strong>Step 4b.</strong> In row 11, 3.885 lies between 3.106 (.005) and 4.025 (.001), so <span class="math inline">\(0.001 &lt; p &lt; 0.005\)</span>. (Exact <span class="math inline">\(p = 0.0013\)</span>.)</p>
+<p><strong>Step 5.</strong> Reject <span class="math inline">\(H_0\)</span>. We have enough evidence at the 0.05 level to conclude that mean lung capacity is higher after 30 days of ozone exposure than before, i.e.&nbsp;the mean difference (after − before) is positive.</p>
+<div class="cell">
+<div class="sourceCode" id="cb5"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/stats/t.test.html">t.test</a></span><span class="op">(</span><span class="va">after</span>, <span class="va">before</span>, mu <span class="op">=</span> <span class="fl">0</span>, paired <span class="op">=</span> <span class="cn">TRUE</span>, alternative <span class="op">=</span> <span class="st">"greater"</span><span class="op">)</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt;  Paired t-test</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt; data:  after and before</span></span>
+<span><span class="co">#&gt; t = 3.885, df = 11, p-value = 0.001271</span></span>
+<span><span class="co">#&gt; alternative hypothesis: true mean difference is greater than 0</span></span>
+<span><span class="co">#&gt; 95 percent confidence interval:</span></span>
+<span><span class="co">#&gt;  0.6497695       Inf</span></span>
+<span><span class="co">#&gt; sample estimates:</span></span>
+<span><span class="co">#&gt; mean difference </span></span>
+<span><span class="co">#&gt;        1.208333</span></span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+</div>
+</div>
+</div>
+</div>
+<div class="callout callout-style-default callout-tip callout-titled">
+<div class="callout-header d-flex align-content-center" data-bs-toggle="collapse" data-bs-target=".callout-14-contents" aria-controls="callout-14" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+Solution (b): 95% CI and what “95% confidence” means
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-14" class="callout-14-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<p><strong>Step 1.</strong> Conditions: as in (a).</p>
+<p><strong>Step 2.</strong> <span class="math inline">\(t_{.025,\,11} = 2.201\)</span>: <span class="math display">\[1.208\pm2.201(0.311) = 1.208\pm0.685 = (0.524,\ 1.893)\text{ mL}.\]</span></p>
+<div class="cell">
+<div class="sourceCode" id="cb6"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/stats/t.test.html">t.test</a></span><span class="op">(</span><span class="va">after</span>, <span class="va">before</span>, paired <span class="op">=</span> <span class="cn">TRUE</span>, conf.level <span class="op">=</span> <span class="fl">0.95</span><span class="op">)</span><span class="op">$</span><span class="va">conf.int</span></span>
+<span><span class="co">#&gt; [1] 0.5237735 1.8928932</span></span>
+<span><span class="co">#&gt; attr(,"conf.level")</span></span>
+<span><span class="co">#&gt; [1] 0.95</span></span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+</div>
+<p><strong>Step 3a. Interpret the interval.</strong> We are 95% confident that the true mean increase in lung capacity after 30 days of ozone exposure is between 0.52 and 1.89 mL.</p>
+<p><strong>Step 3b. Interpret “95% confidence”.</strong> If we repeated this study many times, each time with 12 new randomly chosen rats, and built an interval this way each time, about 95% of those intervals would contain the true mean change in lung capacity. The 95% describes the <em>method</em>. This particular interval either contains the true mean change or it doesn’t.</p>
+</div>
+</div>
+</div>
+<div class="callout callout-style-default callout-tip callout-titled">
+<div class="callout-header d-flex align-content-center" data-bs-toggle="collapse" data-bs-target=".callout-15-contents" aria-controls="callout-15" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+Solution (c): is the causal claim supported?
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-15" class="callout-15-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<p><strong>No.</strong> There is <strong>no control group</strong>. Every rat was exposed to ozone, so we can’t separate the effect of ozone from everything else that happened during the 30 days. The rats were <strong>30 days older</strong> (lung capacity can grow as young rats grow), they were handled and measured repeatedly, and the lab conditions may have changed. The before/after increase is real and significant, but it could be caused by any of these.</p>
+<p>To support a causal claim, randomly assign rats to ozone and to a <strong>control group</strong> (normal air) kept under identical conditions for the same 30 days, then compare the mean <em>changes</em> between the two groups.</p>
+</div>
+</div>
+</div>
+</section><section id="problem-8-sample-size-for-a-paired-test" class="level3"><h3 class="anchored" data-anchor-id="problem-8-sample-size-for-a-paired-test">Problem 8: sample size for a paired test</h3>
+<p><strong>8.</strong> For an <span class="math inline">\(\alpha = 0.01\)</span> paired test of <span class="math inline">\(H_0: \mu_d = 0\)</span> vs <span class="math inline">\(H_a: \mu_d\ne0\)</span> with <span class="math inline">\(\sigma_d = 0.1\)</span>, what sample size gives 85% power to detect a mean difference of at least 0.02 in absolute value?</p>
+<div class="callout callout-style-default callout-tip callout-titled">
+<div class="callout-header d-flex align-content-center" data-bs-toggle="collapse" data-bs-target=".callout-16-contents" aria-controls="callout-16" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+Solution
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-16" class="callout-16-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<p>Paired design, so use the <strong>one-sample</strong> formula on the differences (no factor of 2). Two-tailed: <span class="math inline">\(z_{\alpha/2} = z_{.005} = 2.576\)</span>. Power 0.85 gives <span class="math inline">\(\beta = 0.15\)</span> and <span class="math inline">\(z_{.15} = 1.036\)</span>. <span class="math inline">\(\Delta = 0.02\)</span>: <span class="math display">\[n_d\approx\frac{\sigma_d^2(z_{\alpha/2} + z_\beta)^2}{\Delta^2} = \frac{0.1^2(2.576 + 1.036)^2}{0.02^2} = \frac{0.01(13.05)}{0.0004} = 326.2\ \to\ \mathbf{327}\text{ pairs}.\]</span></p>
+<p><span class="math inline">\(z_{.15}\)</span> isn’t a standard table value: find the area .85 in the z-table body (<span class="math inline">\(z = 1.04\)</span>), or use <code>qnorm(0.85) = 1.036</code>. A detectable difference of only <span class="math inline">\(\Delta/\sigma_d = 0.2\)</span> SDs is what drives the large <span class="math inline">\(n\)</span>.</p>
+</div>
+</div>
+</div>
+</section><section id="suggested-practice-not-turned-in" class="level3"><h3 class="anchored" data-anchor-id="suggested-practice-not-turned-in">Suggested practice (not turned in)</h3>
+<ul>
+<li>
+<strong>Ott 6.23(a):</strong> <a href="#practice-problems">above</a> (twins, treatments A and B).</li>
+<li>
+<strong>Ott 6.27:</strong> answer 3 in <a href="#further-practice">Further practice</a>.</li>
+<li>
+<strong>Ott 6.40 and 6.41:</strong> <a href="#practice-problems">above</a> (cooling towers).</li>
+<li>
+<strong>Ott 6.6:</strong> on the <a href="./06-01-two-sample-t.html#hw5-independent">independent-samples page</a>.</li>
+</ul></section></section><section id="further-practice" class="level2"><h2 class="anchored" data-anchor-id="further-practice">Further practice</h2>
+<div class="further">
+<ol>
+<li>
+<strong>Ott 6.28.</strong> Salt sensitivity for 10 patients before and after antihypertensive treatment (data in the text): did mean SENS decrease? Estimate the change, and assess the conditions.</li>
+<li>
+<strong>Ott 6.26.</strong> Coating study: soil pH at 20 sites varies from 3.2 to 8.9. Describe how to design the study so pH differences don’t cloud the comparison of two coatings.</li>
+<li>
+<strong>Ott 6.27.</strong> Design a 30-participant cholesterol-treatment comparison (a) with independent samples and (b) with paired samples. How would you decide which is more efficient?</li>
+<li>You have before/after weights for 12 people, but the “after” file is sorted alphabetically while “before” is sorted by ID. What goes wrong with <code>t.test(before, after, paired = TRUE)</code>, and how do you fix it?</li>
+</ol>
+<div class="callout callout-style-default callout-note callout-titled">
+<div class="callout-header d-flex align-content-center" data-bs-toggle="collapse" data-bs-target=".callout-17-contents" aria-controls="callout-17" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+Answers
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-17" class="callout-17-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<ol>
+<li>
+<span class="math inline">\(d\)</span> = before − after: <span class="math inline">\(\bar y_d = 0.97\)</span>, <span class="math inline">\(s_d = 11.88\)</span>, <span class="math inline">\(t = 0.26\)</span>, <span class="math inline">\(p = 0.40\)</span> (one-tailed). No evidence of a decrease; 95% CI <span class="math inline">\((-7.53,\ 9.47)\)</span>. The differences are widely scattered (−19.3 to 16.8) with <span class="math inline">\(n = 10\)</span>, so normality is questionable. A signed-rank test is a sensible check, and it doesn’t change the conclusion.</li>
+<li>
+<strong>Pair (block) by site:</strong> bury one section with each coating at every site (or match sites with similar pH), then analyze the paired differences at each site. Site pH then cancels out of each difference.</li>
+<li>(a) Randomly assign 15 to each treatment. (b) Match participants into 15 pairs on age, body fat, diet and health, then randomly assign one per pair to each treatment. Pairing is more efficient when the matching variables strongly predict the response, i.e.&nbsp;when the within-pair correlation is high, which makes <span class="math inline">\(s_d\)</span> much smaller than the SDs of the individual groups.</li>
+<li>The pairs are misaligned, so each <span class="math inline">\(d_i\)</span> subtracts two <em>different</em> people’s weights, and the test is meaningless (it runs without any error). Join or sort both files by ID first, e.g.&nbsp;<code>left_join(before, after, by = "id")</code>, then compute the differences.</li>
+</ol>
+</div>
+</div>
+</div>
+</div>
+
+
+</section></main><!-- /main --><script id="quarto-html-after-body" type="application/javascript">
+window.document.addEventListener("DOMContentLoaded", function (event) {
+  const toggleBodyColorMode = (bsSheetEl) => {
+    const mode = bsSheetEl.getAttribute("data-mode");
+    const bodyEl = window.document.querySelector("body");
+    if (mode === "dark") {
+      bodyEl.classList.add("quarto-dark");
+      bodyEl.classList.remove("quarto-light");
+    } else {
+      bodyEl.classList.add("quarto-light");
+      bodyEl.classList.remove("quarto-dark");
+    }
+  }
+  const toggleBodyColorPrimary = () => {
+    const bsSheetEl = window.document.querySelector("link#quarto-bootstrap");
+    if (bsSheetEl) {
+      toggleBodyColorMode(bsSheetEl);
+    }
+  }
+  toggleBodyColorPrimary();  
+  const disableStylesheet = (stylesheets) => {
+    for (let i=0; i < stylesheets.length; i++) {
+      const stylesheet = stylesheets[i];
+      stylesheet.rel = 'prefetch';
+    }
+  }
+  const enableStylesheet = (stylesheets) => {
+    for (let i=0; i < stylesheets.length; i++) {
+      const stylesheet = stylesheets[i];
+      stylesheet.rel = 'stylesheet';
+    }
+  }
+  const manageTransitions = (selector, allowTransitions) => {
+    const els = window.document.querySelectorAll(selector);
+    for (let i=0; i < els.length; i++) {
+      const el = els[i];
+      if (allowTransitions) {
+        el.classList.remove('notransition');
+      } else {
+        el.classList.add('notransition');
+      }
+    }
+  }
+  const toggleGiscusIfUsed = (isAlternate, darkModeDefault) => {
+    const baseTheme = document.querySelector('#giscus-base-theme')?.value ?? 'light';
+    const alternateTheme = document.querySelector('#giscus-alt-theme')?.value ?? 'dark';
+    let newTheme = '';
+    if(darkModeDefault) {
+      newTheme = isAlternate ? baseTheme : alternateTheme;
+    } else {
+      newTheme = isAlternate ? alternateTheme : baseTheme;
+    }
+    const changeGiscusTheme = () => {
+      // From: https://github.com/giscus/giscus/issues/336
+      const sendMessage = (message) => {
+        const iframe = document.querySelector('iframe.giscus-frame');
+        if (!iframe) return;
+        iframe.contentWindow.postMessage({ giscus: message }, 'https://giscus.app');
+      }
+      sendMessage({
+        setConfig: {
+          theme: newTheme
+        }
+      });
+    }
+    const isGiscussLoaded = window.document.querySelector('iframe.giscus-frame') !== null;
+    if (isGiscussLoaded) {
+      changeGiscusTheme();
+    }
+  }
+  const toggleColorMode = (alternate) => {
+    // Switch the stylesheets
+    const alternateStylesheets = window.document.querySelectorAll('link.quarto-color-scheme.quarto-color-alternate');
+    manageTransitions('#quarto-margin-sidebar .nav-link', false);
+    if (alternate) {
+      enableStylesheet(alternateStylesheets);
+      for (const sheetNode of alternateStylesheets) {
+        if (sheetNode.id === "quarto-bootstrap") {
+          toggleBodyColorMode(sheetNode);
+        }
+      }
+    } else {
+      disableStylesheet(alternateStylesheets);
+      toggleBodyColorPrimary();
+    }
+    manageTransitions('#quarto-margin-sidebar .nav-link', true);
+    // Switch the toggles
+    const toggles = window.document.querySelectorAll('.quarto-color-scheme-toggle');
+    for (let i=0; i < toggles.length; i++) {
+      const toggle = toggles[i];
+      if (toggle) {
+        if (alternate) {
+          toggle.classList.add("alternate");     
+        } else {
+          toggle.classList.remove("alternate");
+        }
+      }
+    }
+    // Hack to workaround the fact that safari doesn't
+    // properly recolor the scrollbar when toggling (#1455)
+    if (navigator.userAgent.indexOf('Safari') > 0 && navigator.userAgent.indexOf('Chrome') == -1) {
+      manageTransitions("body", false);
+      window.scrollTo(0, 1);
+      setTimeout(() => {
+        window.scrollTo(0, 0);
+        manageTransitions("body", true);
+      }, 40);  
+    }
+  }
+  const isFileUrl = () => { 
+    return window.location.protocol === 'file:';
+  }
+  const hasAlternateSentinel = () => {  
+    let styleSentinel = getColorSchemeSentinel();
+    if (styleSentinel !== null) {
+      return styleSentinel === "alternate";
+    } else {
+      return false;
+    }
+  }
+  const setStyleSentinel = (alternate) => {
+    const value = alternate ? "alternate" : "default";
+    if (!isFileUrl()) {
+      window.localStorage.setItem("quarto-color-scheme", value);
+    } else {
+      localAlternateSentinel = value;
+    }
+  }
+  const getColorSchemeSentinel = () => {
+    if (!isFileUrl()) {
+      const storageValue = window.localStorage.getItem("quarto-color-scheme");
+      return storageValue != null ? storageValue : localAlternateSentinel;
+    } else {
+      return localAlternateSentinel;
+    }
+  }
+  const darkModeDefault = true;
+  let localAlternateSentinel = darkModeDefault ? 'alternate' : 'default';
+  // Dark / light mode switch
+  window.quartoToggleColorScheme = () => {
+    // Read the current dark / light value 
+    let toAlternate = !hasAlternateSentinel();
+    toggleColorMode(toAlternate);
+    setStyleSentinel(toAlternate);
+    toggleGiscusIfUsed(toAlternate, darkModeDefault);
+  };
+  // Ensure there is a toggle, if there isn't float one in the top right
+  if (window.document.querySelector('.quarto-color-scheme-toggle') === null) {
+    const a = window.document.createElement('a');
+    a.classList.add('top-right');
+    a.classList.add('quarto-color-scheme-toggle');
+    a.href = "";
+    a.onclick = function() { try { window.quartoToggleColorScheme(); } catch {} return false; };
+    const i = window.document.createElement("i");
+    i.classList.add('bi');
+    a.appendChild(i);
+    window.document.body.appendChild(a);
+  }
+  // Switch to dark mode if need be
+  if (hasAlternateSentinel()) {
+    toggleColorMode(true);
+  } else {
+    toggleColorMode(false);
+  }
+  const icon = "";
+  const anchorJS = new window.AnchorJS();
+  anchorJS.options = {
+    placement: 'right',
+    icon: icon
+  };
+  anchorJS.add('.anchored');
+  const isCodeAnnotation = (el) => {
+    for (const clz of el.classList) {
+      if (clz.startsWith('code-annotation-')) {                     
+        return true;
+      }
+    }
+    return false;
+  }
+  const onCopySuccess = function(e) {
+    // button target
+    const button = e.trigger;
+    // don't keep focus
+    button.blur();
+    // flash "checked"
+    button.classList.add('code-copy-button-checked');
+    var currentTitle = button.getAttribute("title");
+    button.setAttribute("title", "Copied!");
+    let tooltip;
+    if (window.bootstrap) {
+      button.setAttribute("data-bs-toggle", "tooltip");
+      button.setAttribute("data-bs-placement", "left");
+      button.setAttribute("data-bs-title", "Copied!");
+      tooltip = new bootstrap.Tooltip(button, 
+        { trigger: "manual", 
+          customClass: "code-copy-button-tooltip",
+          offset: [0, -8]});
+      tooltip.show();    
+    }
+    setTimeout(function() {
+      if (tooltip) {
+        tooltip.hide();
+        button.removeAttribute("data-bs-title");
+        button.removeAttribute("data-bs-toggle");
+        button.removeAttribute("data-bs-placement");
+      }
+      button.setAttribute("title", currentTitle);
+      button.classList.remove('code-copy-button-checked');
+    }, 1000);
+    // clear code selection
+    e.clearSelection();
+  }
+  const getTextToCopy = function(trigger) {
+      const codeEl = trigger.previousElementSibling.cloneNode(true);
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
+        }
+      }
+      return codeEl.innerText;
+  }
+  const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+    text: getTextToCopy
+  });
+  clipboard.on('success', onCopySuccess);
+  if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+    const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+      text: getTextToCopy,
+      container: window.document.getElementById('quarto-embedded-source-code-modal')
+    });
+    clipboardModal.on('success', onCopySuccess);
+  }
+    var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+    var mailtoRegex = new RegExp(/^mailto:/);
+      var filterRegex = new RegExp('/' + window.location.host + '/');
+    var isInternal = (href) => {
+        return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+    }
+    // Inspect non-navigation links and adorn them if external
+ 	var links = window.document.querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+    for (var i=0; i<links.length; i++) {
+      const link = links[i];
+      if (!isInternal(link.href)) {
+        // undo the damage that might have been done by quarto-nav.js in the case of
+        // links that we want to consider external
+        if (link.dataset.originalHref !== undefined) {
+          link.href = link.dataset.originalHref;
+        }
+          // target, if specified
+          link.setAttribute("target", "_blank");
+          if (link.getAttribute("rel") === null) {
+            link.setAttribute("rel", "noopener");
+          }
+      }
+    }
+  function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+    const config = {
+      allowHTML: true,
+      maxWidth: 500,
+      delay: 100,
+      arrow: false,
+      appendTo: function(el) {
+          return el.parentElement;
+      },
+      interactive: true,
+      interactiveBorder: 10,
+      theme: 'quarto',
+      placement: 'bottom-start',
+    };
+    if (contentFn) {
+      config.content = contentFn;
+    }
+    if (onTriggerFn) {
+      config.onTrigger = onTriggerFn;
+    }
+    if (onUntriggerFn) {
+      config.onUntrigger = onUntriggerFn;
+    }
+    window.tippy(el, config); 
+  }
+  const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+  for (var i=0; i<noterefs.length; i++) {
+    const ref = noterefs[i];
+    tippyHover(ref, function() {
+      // use id or data attribute instead here
+      let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+      try { href = new URL(href).hash; } catch {}
+      const id = href.replace(/^#\/?/, "");
+      const note = window.document.getElementById(id);
+      if (note) {
+        return note.innerHTML;
+      } else {
+        return "";
+      }
+    });
+  }
+  const xrefs = window.document.querySelectorAll('a.quarto-xref');
+  const processXRef = (id, note) => {
+    // Strip column container classes
+    const stripColumnClz = (el) => {
+      el.classList.remove("page-full", "page-columns");
+      if (el.children) {
+        for (const child of el.children) {
+          stripColumnClz(child);
+        }
+      }
+    }
+    stripColumnClz(note)
+    if (id === null || id.startsWith('sec-')) {
+      // Special case sections, only their first couple elements
+      const container = document.createElement("div");
+      if (note.children && note.children.length > 2) {
+        container.appendChild(note.children[0].cloneNode(true));
+        for (let i = 1; i < note.children.length; i++) {
+          const child = note.children[i];
+          if (child.tagName === "P" && child.innerText === "") {
+            continue;
+          } else {
+            container.appendChild(child.cloneNode(true));
+            break;
+          }
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(container);
+        }
+        return container.innerHTML
+      } else {
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        return note.innerHTML;
+      }
+    } else {
+      // Remove any anchor links if they are present
+      const anchorLink = note.querySelector('a.anchorjs-link');
+      if (anchorLink) {
+        anchorLink.remove();
+      }
+      if (window.Quarto?.typesetMath) {
+        window.Quarto.typesetMath(note);
+      }
+      if (note.classList.contains("callout")) {
+        return note.outerHTML;
+      } else {
+        return note.innerHTML;
+      }
+    }
+  }
+  for (var i=0; i<xrefs.length; i++) {
+    const xref = xrefs[i];
+    tippyHover(xref, undefined, function(instance) {
+      instance.disable();
+      let url = xref.getAttribute('href');
+      let hash = undefined; 
+      if (url.startsWith('#')) {
+        hash = url;
+      } else {
+        try { hash = new URL(url).hash; } catch {}
+      }
+      if (hash) {
+        const id = hash.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note !== null) {
+          try {
+            const html = processXRef(id, note.cloneNode(true));
+            instance.setContent(html);
+          } finally {
+            instance.enable();
+            instance.show();
+          }
+        } else {
+          // See if we can fetch this
+          fetch(url.split('#')[0])
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.getElementById(id);
+            if (note !== null) {
+              const html = processXRef(id, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      } else {
+        // See if we can fetch a full url (with no hash to target)
+        // This is a special case and we should probably do some content thinning / targeting
+        fetch(url)
+        .then(res => res.text())
+        .then(html => {
+          const parser = new DOMParser();
+          const htmlDoc = parser.parseFromString(html, "text/html");
+          const note = htmlDoc.querySelector('main.content');
+          if (note !== null) {
+            // This should only happen for chapter cross references
+            // (since there is no id in the URL)
+            // remove the first header
+            if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+              note.children[0].remove();
+            }
+            const html = processXRef(null, note);
+            instance.setContent(html);
+          } 
+        }).finally(() => {
+          instance.enable();
+          instance.show();
+        });
+      }
+    }, function(instance) {
+    });
+  }
+      let selectedAnnoteEl;
+      const selectorForAnnotation = ( cell, annotation) => {
+        let cellAttr = 'data-code-cell="' + cell + '"';
+        let lineAttr = 'data-code-annotation="' +  annotation + '"';
+        const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+        return selector;
+      }
+      const selectCodeLines = (annoteEl) => {
+        const doc = window.document;
+        const targetCell = annoteEl.getAttribute("data-target-cell");
+        const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+        const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+        const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+        const lineIds = lines.map((line) => {
+          return targetCell + "-" + line;
+        })
+        let top = null;
+        let height = null;
+        let parent = null;
+        if (lineIds.length > 0) {
+            //compute the position of the single el (top and bottom and make a div)
+            const el = window.document.getElementById(lineIds[0]);
+            top = el.offsetTop;
+            height = el.offsetHeight;
+            parent = el.parentElement.parentElement;
+          if (lineIds.length > 1) {
+            const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+            const bottom = lastEl.offsetTop + lastEl.offsetHeight;
+            height = bottom - top;
+          }
+          if (top !== null && height !== null && parent !== null) {
+            // cook up a div (if necessary) and position it 
+            let div = window.document.getElementById("code-annotation-line-highlight");
+            if (div === null) {
+              div = window.document.createElement("div");
+              div.setAttribute("id", "code-annotation-line-highlight");
+              div.style.position = 'absolute';
+              parent.appendChild(div);
+            }
+            div.style.top = top - 2 + "px";
+            div.style.height = height + 4 + "px";
+            div.style.left = 0;
+            let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+            if (gutterDiv === null) {
+              gutterDiv = window.document.createElement("div");
+              gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+              gutterDiv.style.position = 'absolute';
+              const codeCell = window.document.getElementById(targetCell);
+              const gutter = codeCell.querySelector('.code-annotation-gutter');
+              gutter.appendChild(gutterDiv);
+            }
+            gutterDiv.style.top = top - 2 + "px";
+            gutterDiv.style.height = height + 4 + "px";
+          }
+          selectedAnnoteEl = annoteEl;
+        }
+      };
+      const unselectCodeLines = () => {
+        const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+        elementsIds.forEach((elId) => {
+          const div = window.document.getElementById(elId);
+          if (div) {
+            div.remove();
+          }
+        });
+        selectedAnnoteEl = undefined;
+      };
+        // Handle positioning of the toggle
+    window.addEventListener(
+      "resize",
+      throttle(() => {
+        elRect = undefined;
+        if (selectedAnnoteEl) {
+          selectCodeLines(selectedAnnoteEl);
+        }
+      }, 10)
+    );
+    function throttle(fn, ms) {
+    let throttle = false;
+    let timer;
+      return (...args) => {
+        if(!throttle) { // first call gets through
+            fn.apply(this, args);
+            throttle = true;
+        } else { // all the others get throttled
+            if(timer) clearTimeout(timer); // cancel #2
+            timer = setTimeout(() => {
+              fn.apply(this, args);
+              timer = throttle = false;
+            }, ms);
+        }
+      };
+    }
+      // Attach click handler to the DT
+      const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+      for (const annoteDlNode of annoteDls) {
+        annoteDlNode.addEventListener('click', (event) => {
+          const clickedEl = event.target;
+          if (clickedEl !== selectedAnnoteEl) {
+            unselectCodeLines();
+            const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+            if (activeEl) {
+              activeEl.classList.remove('code-annotation-active');
+            }
+            selectCodeLines(clickedEl);
+            clickedEl.classList.add('code-annotation-active');
+          } else {
+            // Unselect the line
+            unselectCodeLines();
+            clickedEl.classList.remove('code-annotation-active');
+          }
+        });
+      }
+  const findCites = (el) => {
+    const parentEl = el.parentElement;
+    if (parentEl) {
+      const cites = parentEl.dataset.cites;
+      if (cites) {
+        return {
+          el,
+          cites: cites.split(' ')
+        };
+      } else {
+        return findCites(el.parentElement)
+      }
+    } else {
+      return undefined;
+    }
+  };
+  var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+  for (var i=0; i<bibliorefs.length; i++) {
+    const ref = bibliorefs[i];
+    const citeInfo = findCites(ref);
+    if (citeInfo) {
+      tippyHover(citeInfo.el, function() {
+        var popup = window.document.createElement('div');
+        citeInfo.cites.forEach(function(cite) {
+          var citeDiv = window.document.createElement('div');
+          citeDiv.classList.add('hanging-indent');
+          citeDiv.classList.add('csl-entry');
+          var biblioDiv = window.document.getElementById('ref-' + cite);
+          if (biblioDiv) {
+            citeDiv.innerHTML = biblioDiv.innerHTML;
+          }
+          popup.appendChild(citeDiv);
+        });
+        return popup.innerHTML;
+      });
+    }
+  }
+});
+</script><nav class="page-navigation"><div class="nav-page nav-page-previous">
+      <a href="./06-01-two-sample-t.html" class="pagination-link" aria-label="Comparing Two Means: Independent Samples">
+        <i class="bi bi-arrow-left-short"></i> <span class="nav-page-text"><span class="chapter-title">Comparing Two Means: Independent Samples</span></span>
+      </a>          
+  </div>
+  <div class="nav-page nav-page-next">
+      <a href="./07-01-variances.html" class="pagination-link" aria-label="Inference for Variances">
+        <span class="nav-page-text"><span class="chapter-title">Inference for Variances</span></span> <i class="bi bi-arrow-right-short"></i>
+      </a>
+  </div>
+</nav>
+</div> <!-- /content -->
+<script>var lightboxQuarto = GLightbox({"closeEffect":"zoom","descPosition":"bottom","loop":false,"openEffect":"zoom","selector":".lightbox"});
+(function() {
+  let previousOnload = window.onload;
+  window.onload = () => {
+    if (previousOnload) {
+      previousOnload();
+    }
+    lightboxQuarto.on('slide_before_load', (data) => {
+      const { slideIndex, slideNode, slideConfig, player, trigger } = data;
+      const href = trigger.getAttribute('href');
+      if (href !== null) {
+        const imgEl = window.document.querySelector(`a[href="${href}"] img`);
+        if (imgEl !== null) {
+          const srcAttr = imgEl.getAttribute("src");
+          if (srcAttr && srcAttr.startsWith("data:")) {
+            slideConfig.href = srcAttr;
+          }
+        }
+      } 
+    });
+  
+    lightboxQuarto.on('slide_after_load', (data) => {
+      const { slideIndex, slideNode, slideConfig, player, trigger } = data;
+      if (window.Quarto?.typesetMath) {
+        window.Quarto.typesetMath(slideNode);
+      }
+    });
+  
+  };
+  
+})();
+          </script>
+
+
+<script src="site_libs/quarto-html/zenscroll-min.js"></script>
+</body></html>

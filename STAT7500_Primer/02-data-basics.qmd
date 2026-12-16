@@ -1,0 +1,321 @@
+# Data basics in R {#sec-basics}
+
+::: {.lesson-overview}
+## Lesson overview {.unnumbered}
+
+By the end of this lesson you should be able to:
+
+- Create and print objects; explain why `<-` is preferred to `=`.
+- Build vectors with `c()`, `:`, `seq()` and `rep()`, and predict their type.
+- Extract elements with `[ ]` from vectors and data frames, and columns with `$`.
+- Assemble vectors into a data frame or tibble.
+- Handle missing values (`NA`) in summaries with `na.rm = TRUE`.
+- Compute the standard summary statistics and frequency tables.
+- Describe a dataset in terms of observations (rows) and variables (columns) using `glimpse()`, `dim()`, `nrow()`, `ncol()`.
+:::
+
+```{r}
+#| include: false
+library(tidyverse)
+```
+
+## Objects and assignment
+
+Everything you name in R is an **object**. Three ways to create an object `x` holding `5`:
+
+```{r}
+x <- 5   # preferred: reads as "x gets 5"
+5 -> x   # right-assignment: occasionally handy at the end of a pipeline
+x = 5    # works, but discouraged: `=` is also used for naming arguments
+```
+
+To print an object, type its name. This is one of the rare cases that needs no parentheses; `print(x)` does the same but is unnecessary at the top level.
+
+```{r}
+x
+```
+
+Object names must start with a letter, can contain letters, digits, `_` and `.`, and are case-sensitive. The tidyverse style is `snake_case`: `score_change`, not `ScoreChange` or `score.change`.
+
+## Vectors: the atom of R
+
+Most manipulations in R operate on **vectors**, ordered collections of values of a single type. A vector is how R represents a (statistical) variable. Build one by **c**ombining values with `c()`:
+
+```{r}
+height <- c(59, 62, 55, 68)
+gender <- c("F", "M", "F", "F")
+```
+
+Arithmetic is **vectorized**: it applies element-wise, with no loop required.
+
+```{r}
+height / 12          # inches to feet, all four at once
+height - mean(height) # deviations from the mean
+```
+
+### Types
+
+Every vector has one type. The four you'll meet constantly:
+
+| Type | Example | `class()` | `glimpse()` shows |
+|:---|:---|:---|:---|
+| double (numeric) | `c(1.5, 2, 3)` | `"numeric"` | `<dbl>` |
+| integer | `c(1L, 2L)` or `1:3` | `"integer"` | `<int>` |
+| character | `c("F", "M")` | `"character"` | `<chr>` |
+| logical | `c(TRUE, FALSE, NA)` | `"logical"` | `<lgl>` |
+
+```{r}
+class(height)
+class(gender)
+class(height > 60)
+```
+
+Strings take single or double quotes, but you can't mix them within a string. If you combine types in one vector, R silently **coerces** everything to the most flexible type (logical → integer → double → character):
+
+```{r}
+c(1, "two", TRUE)
+```
+
+This is exactly why a single stray `"."` in a numeric column makes R read the whole column as character (@sec-import).
+
+### Making sequences
+
+```{r}
+60:72                              # integers from 60 to 72
+seq(60, 72, by = 2)                # step of 2
+seq(60, 70, length = 3)            # 3 evenly spaced values
+rep(60, 5)                         # repeat a value
+rep(c(60, 72), 3)                  # repeat a whole vector
+rep(c(60, 66, 72), c(1, 2, 3))     # repeat each element a different number of times
+```
+
+## Extracting with `[ ]`
+
+Square brackets **index**: they pull out pieces. R counts from 1.
+
+```{r}
+height[2]            # second element
+height[c(1, 4)]      # first and fourth
+height[-1]           # everything except the first
+height[height > 60]  # logical indexing: elements where the condition is TRUE
+```
+
+Logical indexing is the base-R ancestor of `filter()` (@sec-dplyr): build a TRUE/FALSE vector, keep the TRUEs.
+
+## Data frames
+
+A **data frame** is a rectangle of equal-length vectors, one per column. Build one from existing vectors or in one go:
+
+```{r}
+data <- data.frame(height, gender)
+data
+
+data2 <- data.frame(height = c(59, 62, 55, 68),
+                    gender = c("F", "M", "F", "F"))
+```
+
+Data frames index with `[row, column]`; leave a slot empty to mean "all":
+
+```{r}
+data[2, ]      # second row, all columns
+data[, 2]      # all rows, second column (returned as a vector)
+data$height    # a column by name, as a vector
+```
+
+### Tibbles
+
+The tidyverse's version of a data frame is the **tibble**. It prints more informatively (dimensions, column types, only the first rows), never converts strings to factors, and complains instead of guessing when you mistype a column. `tribble()` ("transposed tibble") lets you write small data row by row, which reads beautifully:
+
+```{r}
+scores <- tribble(
+  ~student, ~score,
+  "A",       90,
+  "B",       80,
+  "C",       85
+)
+scores
+```
+
+Everything `read_csv()` returns is a tibble, and everything in this book treats tibbles and data frames interchangeably.
+
+## Factors: categorical data with known levels
+
+A **factor** stores a categorical variable along with its set of permissible values (**levels**). Many functions treat factors differently from plain character vectors. Compare what `summary()` reports before and after conversion:
+
+```{r}
+summary(data)
+
+data$gender <- factor(data$gender)
+summary(data)
+```
+
+As character, `gender` was just text; as a factor, `summary()` counts each level. Levels are sorted alphabetically unless you specify an order, which matters for ordinal variables such as survey responses:
+
+```{r}
+opinion <- factor(c("Neutral", "Very positive", "Neutral"),
+                  levels = c("Very positive", "Neutral", "Very negative"))
+table(opinion)   # note the zero count for an unused level
+```
+
+## Missing data
+
+R represents a missing value with `NA` ("not available"). Missingness is contagious: most summaries return `NA` if *any* input is missing, since the true answer is unknown.
+
+```{r}
+mean(c(1, 2, NA))
+mean(c(1, 2, NA), na.rm = TRUE)   # remove NAs first, then compute
+```
+
+To *find* missing values use `is.na()`, never `x == NA` (comparing anything to an unknown is itself unknown):
+
+```{r}
+v <- c(4, NA, 7, NA)
+is.na(v)
+sum(is.na(v))     # how many are missing (TRUE counts as 1)
+```
+
+## Summary statistics
+
+| Function | Returns |
+|:---|:---|
+| `mean(x)`, `median(x)` | centre |
+| `var(x)`, `sd(x)` | variance, standard deviation |
+| `min(x)`, `max(x)`, `range(x)` | extremes |
+| `quantile(x, c(0.25, 0.75))` | percentiles (here Q1 and Q3) |
+| `IQR(x)` | interquartile range, Q3 − Q1 |
+| `length(x)` | number of elements (including NAs) |
+| `summary(x)` | min, Q1, median, mean, Q3, max (and NA count) |
+| `table(x)` | frequency table of a categorical vector |
+| `cor(x, y)` | correlation coefficient |
+
+```{r}
+quantile(height, c(0.25, 0.75))
+table(data$gender)
+```
+
+All of them accept `na.rm = TRUE` (except `length()` and `table()`, which handle `NA`s differently).
+
+R also ships the classical inference machinery. You won't need these in this course, but it's good to know where they live: `t.test()`, `chisq.test()`, `wilcox.test()`, `binom.test()`, `aov()`, `lm()`, `glm()` (and `lmer()` from **lme4**).
+
+## What's in a dataset?
+
+In a tidy data frame, **each row is an observation** and **each column is a variable**. The `starwars` tibble (from **dplyr**) has one row per character:
+
+```{r}
+starwars
+```
+
+`glimpse()` turns the table on its side, listing every column with its type and first few values. It's the single most useful function for a first look:
+
+```{r}
+glimpse(starwars)
+```
+
+Dimensions come from:
+
+```{r}
+nrow(starwars)  # number of rows
+ncol(starwars)  # number of columns
+dim(starwars)   # both: rows, then columns
+names(starwars) # column names
+```
+
+And `?starwars` documents what each row and column *means*, which the data alone can't tell you.
+
+Exploratory data analysis (EDA) starts here: a numerical and (above all) visual survey of the data's main characteristics. For a taste, who is the not-so-tall but very heavy character?
+
+```{r}
+#| fig-width: 6
+#| out-width: "70%"
+ggplot(starwars, aes(x = height, y = mass)) +
+  geom_point() +
+  labs(title = "Mass vs. height of Star Wars characters",
+       x = "Height (cm)", y = "Mass (kg)")
+
+starwars |> filter(mass > 1000) |> select(name, height, mass)
+```
+
+Jabba. Every outlier has a story; a visualization is how you find out which observations have one.
+
+::: {.assignment}
+## Assignment {.unnumbered}
+
+**R HW 02, Exercise 4: investigating change over time.** The `patients` data hold health-awareness scores (0–20) for thirty patients before (`baseline_score`) and after (`followup_score`) a six-week program. (Importing them correctly is the subject of @sec-import; here is the correct import.)
+
+```{r}
+patients <- read_csv("data/patients.csv", na = c("Not recorded", "."))
+```
+
+Create `score_change`, print it, print the fifth element, verify its class, summarize it, reproduce the `summary()` numbers by hand, explain the `NA`, and interpret.
+
+::: {.callout-tip collapse="true"}
+## Solution
+Subtracting two columns is vectorized, so each patient's follow-up is compared with *that same patient's* baseline (a paired comparison):
+
+```{r}
+score_change <- patients$followup_score - patients$baseline_score
+score_change
+score_change[5]
+class(score_change)
+summary(score_change)
+```
+
+Reproducing the summary by hand, removing the missing value:
+
+```{r}
+mean(score_change, na.rm = TRUE)
+median(score_change, na.rm = TRUE)
+min(score_change, na.rm = TRUE)
+max(score_change, na.rm = TRUE)
+```
+
+Without `na.rm = TRUE` every one of these returns `NA`.
+
+**Why the `NA`?** Patient P017's baseline score was recorded as `.` (missing). Any arithmetic with `NA` yields `NA`, so we can't compute that patient's change. It does *not* mean the score didn't change; we simply don't know. (Two patients, P023 and P027, genuinely had a change of 0.)
+
+**Interpretation.** Of the 29 patients with both scores, 25 improved, 2 declined and 2 were unchanged. The typical (median) improvement was 5 points on a 20-point scale, with a mean of about 4.1 and changes ranging from −3 to +9.
+
+**Causation?** No. There is no control group, so we can't separate the program's effect from retesting effects (people often score higher the second time they take a survey), regression to the mean, or anything else that happened during those six weeks.
+
+```{r}
+sum(score_change > 0, na.rm = TRUE)   # improved
+sum(score_change < 0, na.rm = TRUE)   # declined
+sum(score_change == 0, na.rm = TRUE)  # unchanged
+```
+:::
+:::
+
+::: {.knowledge-check}
+## Knowledge check {.unnumbered}
+
+<details><summary>What is `class(c(1, 2, "3"))`, and why?</summary>
+`"character"`. A vector holds one type; mixing forces coercion to the most flexible type present, and character can represent anything.
+</details>
+
+<details><summary>Write two ways to get every *other* element of `x <- 1:10`.</summary>
+`x[seq(1, 10, by = 2)]` or `x[c(TRUE, FALSE)]` (the logical vector is recycled).
+</details>
+
+<details><summary>`df[3, ]` vs `df[, 3]` vs `df$score`: what does each return?</summary>
+Row 3 (all columns) as a data frame; column 3 (all rows) as a vector; the `score` column as a vector.
+</details>
+
+<details><summary>Why does `sd(c(2, 4, NA))` return `NA`, and how do you fix it?</summary>
+The SD of a set containing an unknown value is unknown. Use `sd(c(2, 4, NA), na.rm = TRUE)`.
+</details>
+
+<details><summary>How would you count how many values in `v` are missing?</summary>
+`sum(is.na(v))`: `is.na()` returns TRUE/FALSE and summing counts the TRUEs.
+</details>
+
+<details><summary>Why convert `gender` to a factor before calling `summary()`?</summary>
+`summary()` of a character column only reports its length and class; of a factor, it reports the count in each level.
+</details>
+:::
+
+::: {.resources}
+## Additional resources {.unnumbered}
+
+- R4DS: [Ch. 2 Workflow: basics](https://r4ds.hadley.nz/workflow-basics.html), [Ch. 12 Logical vectors](https://r4ds.hadley.nz/logicals.html), [Ch. 13 Numbers](https://r4ds.hadley.nz/numbers.html), [Ch. 16 Factors](https://r4ds.hadley.nz/factors.html), [Ch. 18 Missing values](https://r4ds.hadley.nz/missing-values.html), [Ch. 27 A field guide to base R](https://r4ds.hadley.nz/base-R.html).
+- MDSR: [Appendix B: Introduction to R and RStudio](https://mdsr-book.github.io/mdsr3e/B-appR.html).
+:::

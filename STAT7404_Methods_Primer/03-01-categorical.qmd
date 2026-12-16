@@ -1,0 +1,253 @@
+# Categorical Data: Tables & Bar Charts
+
+```{r}
+#| include: false
+source("_common.R")
+```
+
+::: {.exam}
+[On Exam 1 · from the exam guide]{.box-title}
+
+- Identify quantitative vs categorical variables and an **appropriate summary** for each type.
+- **Construct a bar graph by hand.** → [Pie charts and bar charts](#pie-charts-and-bar-charts)
+- Given a graph or table: identify its type, the variables shown, its **shortcomings**, and answer questions about the data (joint vs conditional percentages). → [Frequency tables](#frequency-tables)
+- Make comparisons between multiple graphs.
+
+Practice Exam 1 question on this page: T/F 9. → [jump](#from-practice-exam-1)
+:::
+
+Once data are collected, step 3 of the statistical process is to **summarize** them, with graphs, tables, and numbers. The purpose is to display the **distribution** of the data (which values occur, and how often) and to summarize its important features. The first question is always: *is the variable categorical or quantitative?* The answer determines which summaries make sense. This page handles categorical data; the next four handle quantitative data.
+
+For a categorical variable, the distribution is simply the list of categories together with how many (or what fraction) of the observations fall in each.
+
+## Frequency tables
+
+::: {.defn}
+[Definitions · Frequency, relative frequency, and contingency tables]{.box-title}
+
+- A **frequency table** lists each category with its **frequency** (count).
+- A **relative frequency table** lists each category with its **relative frequency** (proportion or percent), $\dfrac{\text{count}}{n}$. Percentages make categories easy to compare, and they let you compare groups of different sizes.
+- A **contingency table** (two-way table) shows counts or percentages for the **joint** distribution of *two* categorical variables. Its row and column totals (the **margins**) give the distribution of each variable separately: the **marginal distributions**.
+:::
+
+::: {.example}
+[Example 1 · Slides: the Titanic]{.box-title}
+
+The people aboard the Titanic's only voyage, by class and by whether they survived (this data set ships with R as `Titanic`):
+
+| Class | Died | Survived | **Total** |
+|:---|---:|---:|---:|
+| First | 122 | 203 | **325** |
+| Second | 167 | 118 | **285** |
+| Third | 528 | 178 | **706** |
+| Crew | 673 | 212 | **885** |
+| **Total** | **1,490** | **711** | **2,201** |
+
+(a) What is the sample size? (b) What percent of everyone aboard were in first class *and* survived? (c) What percent of first-class passengers survived? (d) What percent of survivors were in first class?
+
+[Solution]{.solution-label}
+
+(a) The grand total: $n = 2{,}201$.
+
+(b) A **joint** percentage, so the denominator is everyone: $203/2201 \times 100 = 9.22\%$.
+
+(c) A **conditional** (row) percentage, so the denominator is the first-class total: $203/325 = 62.5\%$.
+
+(d) A conditional (column) percentage, so the denominator is the survivor total: $203/711 = 28.6\%$.
+
+Parts (b)–(d) all have numerator 203. What changes is the **denominator**, the group you're taking a percentage *of*. Getting the denominator right is the whole game with two-way tables, and it previews conditional probability (§4.4).
+:::
+
+Row percentages tell the story here: 62.5% of first-class passengers survived, versus 41.4% of second class, 25.2% of third class, and 24.0% of crew.
+
+```{r}
+#| echo: true
+tab <- apply(Titanic, c(1, 4), sum)    # collapse over sex and age
+addmargins(tab)                         # counts with margins
+round(100 * prop.table(tab, 1), 1)      # row percentages: survival rate by class
+```
+
+## Pie charts and bar charts
+
+::: {.defn}
+[Definitions · Pie chart and bar chart]{.box-title}
+
+- A **pie chart** is a circle divided into slices whose areas are proportional to the percent of the data in each category. It is good for showing parts of a whole when there are few categories.
+- A **bar chart** has one rectangular bar per category, with height equal to the frequency (or the relative frequency, for a **relative frequency bar chart**). Bars are separated by gaps and can be put in any order, because the categories have no numerical order.
+:::
+
+Pie charts have become controversial, for good reason: **humans judge lengths far more accurately than angles or areas**. If you do use a pie chart, always label every slice with its percentage, keep the number of categories small, avoid 3-D effects (which distort slice sizes), and order the slices sensibly. Bar charts are almost always at least as clear, and they extend easily to comparisons across groups.
+
+::: {.example}
+[Example 2 · HW 1 #4: how Bernie the cat spends his week]{.box-title}
+
+Sam recorded her cat's activities for a week: sleeping 50%, watching birds 20%, playing with toys 10%, eating 9%, using the litterbox 6%, scratching furniture 5%. (a) Name two appropriate plots. (b) Make both and say which is more effective. (c) Name a plot that would *not* make sense.
+
+[Solution]{.solution-label}
+
+(a) A **pie chart** or a **bar chart**, since "activity" is categorical and the percentages add to 100%.
+
+(b) See the figure below. The bar chart is more effective: comparing 10%, 9%, 6%, and 5% by bar *height* is easy, while comparing slice *angles* is hard. (It's also fair to say both work, because the pie is labeled with percentages and the categories are ordered.)
+
+(c) A histogram, scatterplot, or time-series plot. All require a *quantitative* variable, and activity is categorical.
+:::
+
+```{r}
+#| label: f-cat
+#| fig-cap: "The same six percentages two ways. In the bar chart the small categories are easy to rank; in the pie, the 9%, 6%, and 5% slices are hard to tell apart without labels."
+#| fig-asp: 0.45
+#| out-width: "100%"
+#| fig-width: 9.5
+cat_df <- data.frame(activity = c("Sleeping", "Watching birds", "Playing", "Eating", "Litterbox", "Scratching"),
+                     pct = c(50, 20, 10, 9, 6, 5))
+cat_df$activity <- factor(cat_df$activity, levels = cat_df$activity)
+pie_g <- ggplot(cat_df, aes(x = "", y = pct, fill = activity)) +
+  geom_col(width = 1, colour = "white") + coord_polar(theta = "y") +
+  scale_fill_manual(values = c(ink, rust, sage, gold, "#7a6fa8", "grey60")) +
+  labs(title = "Pie chart", fill = NULL, x = NULL, y = NULL) +
+  theme_void(base_family = "serif") + theme(plot.title = element_text(face = "bold"))
+bar_g <- ggplot(cat_df, aes(activity, pct)) + geom_col(fill = ink, width = 0.65) +
+  geom_text(aes(label = paste0(pct, "%")), vjust = -0.3, family = "serif", size = 3.6) +
+  labs(title = "Bar chart", x = NULL, y = "Percent of time") +
+  theme(axis.text.x = element_text(angle = 25, hjust = 1))
+pie_g + bar_g + plot_layout(widths = c(1, 1.4))
+```
+
+```{r}
+#| echo: true
+#| eval: false
+# Base R, as in the course script summarizing_data.R
+pct <- c(50, 20, 10, 9, 6, 5)
+lab <- c("Sleeping", "Birdwatching", "Playing", "Eating", "Litterbox", "Scratching")
+pie(pct, labels = paste0(lab, " ", pct, "%"), main = "Bernie's time")
+barplot(pct, names.arg = lab, ylab = "Percent", col = "darkgreen")
+
+# ggplot2 version
+library(ggplot2)
+df <- data.frame(activity = lab, pct = pct)
+ggplot(df, aes(x = activity, y = pct)) + geom_col(fill = "darkgreen") +
+  labs(title = "Bernie's time", x = "Activity", y = "Percent")
+```
+
+## Comparing groups: stacked, grouped, and paneled bar charts
+
+To compare the distribution of one categorical variable *across the groups of another*, use side-by-side (grouped) bars, stacked bars, or panels. For fair comparisons, use **relative frequencies within each group**: otherwise a bigger group looks like it has "more of everything."
+
+::: {.example}
+[Example 3 · Slides: holiday accommodation in the UK]{.box-title}
+
+A relative frequency bar chart showed holiday accommodation choice (self-catering, caravan, camping, hotel) for each of four countries (England, Scotland, Wales, N. Ireland). About 55% of the English stayed in hotels and about 12% camped. (a) What are the variables? (b) Frequency or relative frequency? (c) About how many times more English holiday-makers stay in hotels than camp?
+
+[Solution]{.solution-label}
+
+(a) Two categorical variables: accommodation type and country.
+
+(b) Relative frequency: bar heights are percentages within each country.
+
+(c) $55/12 \approx 4.6$ times as many.
+:::
+
+```{r}
+#| label: f-titanic-bars
+#| fig-cap: "Titanic survival by class: counts (left) make the crew look like the biggest story because the crew is the biggest group; within-class percentages (right) reveal the class gradient in survival."
+#| fig-asp: 0.42
+#| out-width: "100%"
+#| fig-width: 9.5
+td <- as.data.frame(as.table(apply(Titanic, c(1, 4), sum)))
+td$Survived <- factor(td$Survived, levels = c("Yes", "No"))
+g1 <- ggplot(td, aes(Class, Freq, fill = Survived)) + geom_col(position = "dodge", width = 0.7) +
+  scale_fill_manual(values = c(Yes = sage, No = grey)) + labs(title = "Grouped counts", y = "Count", x = NULL)
+g2 <- ggplot(td, aes(Class, Freq, fill = Survived)) + geom_col(position = "fill", width = 0.7) +
+  scale_fill_manual(values = c(Yes = sage, No = grey)) + scale_y_continuous(labels = scales::percent) +
+  labs(title = "Stacked relative frequencies", y = "Percent within class", x = NULL)
+g1 + g2 + plot_layout(guides = "collect")
+```
+
+```{r}
+#| echo: true
+#| eval: false
+# ggplot2: position = "dodge" for grouped bars, "fill" for 100% stacked bars
+td <- as.data.frame(as.table(apply(Titanic, c(1, 4), sum)))
+ggplot(td, aes(Class, Freq, fill = Survived)) + geom_col(position = "fill")
+```
+
+## Practice problems
+
+**Ott 3.1.** U.S. federal expenditures in fiscal 2014 (billions): National Defense \$612, Social Security \$852, Medicare & Medicaid \$821, National Debt Interest \$253, Major Social-Aid Programs \$562, Other \$532. (a)–(c) Construct pie and bar charts, in dollars and in percentages. (d) Which is most informative for taxpayers?
+
+::: {.callout-tip collapse="true"}
+## Solution
+The total is \$3,632 billion, so the percentages are: Social Security 23.5%, Medicare & Medicaid 22.6%, Defense 16.9%, Social Aid 15.5%, Other 14.6%, Interest 7.0%.
+
+```{r}
+#| echo: true
+spend <- c(Defense = 612, `Social Security` = 852, `Medicare/Medicaid` = 821,
+           Interest = 253, `Social aid` = 562, Other = 532)
+round(100 * spend / sum(spend), 1)
+```
+
+(d) A **bar chart of percentages, sorted from largest to smallest**. Percentages answer the taxpayer's real question ("what share of my tax dollar goes where?"), and sorted bars make the ranking obvious. Social Security and Medicare/Medicaid together are nearly half the budget. A pie chart with six similar-sized slices (15–24%) would be hard to read.
+:::
+
+**Ott 3.39.** Literacy level by subsistence group for 614 married adults in Manipur, India:
+
+| Group | Illiterate | Primary | At least middle school | Total |
+|:---|---:|---:|---:|---:|
+| Shifting cultivators | 114 | 10 | 45 | 169 |
+| Settled agriculturists | 76 | 2 | 53 | 131 |
+| Town dwellers | 93 | 13 | 208 | 314 |
+| **Total** | 283 | 25 | 306 | 614 |
+
+(a) Depict the data with a stacked bar graph. (b) Compare percentages and draw conclusions.
+
+::: {.callout-tip collapse="true"}
+## Solution
+(b) **Row percentages** (literacy distribution within each group):
+
+| Group | Illiterate | Primary | Middle+ |
+|:---|---:|---:|---:|
+| Shifting cultivators | 67.5% | 5.9% | 26.6% |
+| Settled agriculturists | 58.0% | 1.5% | 40.5% |
+| Town dwellers | 29.6% | 4.1% | 66.2% |
+| *All* | *46.1%* | *4.1%* | *49.8%* |
+
+There is a strong association. Two-thirds of shifting cultivators are illiterate, while two-thirds of town dwellers have at least middle-school education, a near-mirror image. Settled agriculturists fall in between. Very few people at any level stop after primary school.
+
+```{r}
+#| echo: true
+#| fig-asp: 0.45
+lit <- data.frame(group = rep(c("Shifting", "Settled", "Town"), each = 3),
+                  level = rep(c("Illiterate", "Primary", "Middle+"), 3),
+                  n = c(114, 10, 45, 76, 2, 53, 93, 13, 208))
+lit$level <- factor(lit$level, levels = c("Middle+", "Primary", "Illiterate"))
+ggplot(lit, aes(group, n, fill = level)) + geom_col(position = "fill") +
+  scale_y_continuous(labels = scales::percent) +
+  labs(x = "Subsistence group", y = "Percent within group", fill = "Literacy")
+```
+:::
+
+## From Practice Exam 1
+
+These questions come from Dr. Roth's Practice Exam 1. Answer first, then open the solution. No R: on the exam you have only a calculator, the z-table, and your cheat sheet.
+
+**T/F 9.** You can plot the same type of data with a pie chart as you can with a bar chart.
+
+::: {.callout-tip collapse="true"}
+## Answer
+**True.** Both display **categorical** data: counts or proportions per category. (The bar chart is usually easier to read, but the data type is the same.)
+:::
+
+## Further practice
+
+::: {.further}
+1. **Ott 3.3.** Using the family-practice physician data, make bar charts of (a) the number of family-practice physicians and (b) the *percentage* of office-based physicians in family practice, 1980–2001. Do they show the same trend?
+2. Using the Titanic table, compute the percent of *crew members* who survived and the percent of *survivors* who were crew. Explain why they differ.
+3. Explain in one sentence why a bar chart's bars may be reordered but a histogram's may not.
+
+::: {.callout-note collapse="true"}
+## Answers
+1. The counts rise steadily (47.8 to 70.0 thousand), but the percentage *falls*, from 17.6% (1980) to 13.6% (2001), because total office-based physicians grew faster. The two charts tell opposite stories, which is why the choice between counts and percentages matters.
+2. Crew survival rate: $212/885 = 24.0\%$. Share of survivors who were crew: $212/711 = 29.8\%$. Same numerator, different denominators: the first conditions on being crew, the second on surviving.
+3. Bar-chart categories have no numerical order, while a histogram's bars sit on a number line.
+:::
+:::

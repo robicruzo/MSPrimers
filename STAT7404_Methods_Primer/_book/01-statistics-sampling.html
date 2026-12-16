@@ -1,0 +1,1520 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en"><head>
+<meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.6.42">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+<title>Statistics, Populations &amp; Samples – Statistical Methods, Step by Step</title>
+<style>
+code{white-space: pre-wrap;}
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: min(4vw, 1.5em);}
+div.column{flex: auto; overflow-x: auto;}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+/* CSS for syntax highlighting */
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { display: inline-block; text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+  { counter-reset: source-line 0; }
+pre.numberSource code > span
+  { position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+  { content: counter(source-line);
+    position: relative; left: -1em; text-align: right; vertical-align: baseline;
+    border: none; display: inline-block;
+    -webkit-touch-callout: none; -webkit-user-select: none;
+    -khtml-user-select: none; -moz-user-select: none;
+    -ms-user-select: none; user-select: none;
+    padding: 0 4px; width: 4em;
+  }
+pre.numberSource { margin-left: 3em;  padding-left: 4px; }
+div.sourceCode
+  {   }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+</style>
+
+<script src="site_libs/quarto-nav/quarto-nav.js"></script>
+<script src="site_libs/quarto-nav/headroom.min.js"></script>
+<script src="site_libs/clipboard/clipboard.min.js"></script>
+<script src="site_libs/quarto-search/autocomplete.umd.js"></script>
+<script src="site_libs/quarto-search/fuse.min.js"></script>
+<script src="site_libs/quarto-search/quarto-search.js"></script>
+<meta name="quarto:offset" content="./">
+<link href="./02-experiments.html" rel="next">
+<link href="./00-final-qbank.html" rel="prev">
+<script src="site_libs/quarto-html/quarto.js"></script>
+<script src="site_libs/quarto-html/popper.min.js"></script>
+<script src="site_libs/quarto-html/tippy.umd.min.js"></script>
+<script src="site_libs/quarto-html/anchor.min.js"></script>
+<link href="site_libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="site_libs/quarto-html/quarto-syntax-highlighting-38819cdb9cf6e2fcc9343c406aab1b58.css" rel="stylesheet" class="quarto-color-scheme" id="quarto-text-highlighting-styles">
+<link href="site_libs/quarto-html/quarto-syntax-highlighting-dark-373037fe2ef8dbcbedfb555a61f1fb86.css" rel="stylesheet" class="quarto-color-scheme quarto-color-alternate" id="quarto-text-highlighting-styles">
+<script src="site_libs/bootstrap/bootstrap.min.js"></script>
+<link href="site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="site_libs/bootstrap/bootstrap-6e0bb8214a87f236d818c1314e8b5a08.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
+<link href="site_libs/bootstrap/bootstrap-dark-2c3dc6d399de7097593b91fa2cd941ef.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
+<script src="site_libs/quarto-contrib/glightbox/glightbox.min.js"></script>
+<link href="site_libs/quarto-contrib/glightbox/glightbox.min.css" rel="stylesheet">
+<link href="site_libs/quarto-contrib/glightbox/lightbox.css" rel="stylesheet"><script id="quarto-search-options" type="application/json">{
+  "location": "sidebar",
+  "copy-button": false,
+  "collapse-after": 3,
+  "panel-placement": "start",
+  "type": "textbox",
+  "limit": 50,
+  "keyboard-shortcut": [
+    "f",
+    "/",
+    "s"
+  ],
+  "language": {
+    "search-no-results-text": "No results",
+    "search-matching-documents-text": "matching documents",
+    "search-copy-link-title": "Copy link to search",
+    "search-hide-matches-text": "Hide additional matches",
+    "search-more-match-text": "more match in this document",
+    "search-more-matches-text": "more matches in this document",
+    "search-clear-button-title": "Clear",
+    "search-text-placeholder": "",
+    "search-detached-cancel-button-title": "Cancel",
+    "search-submit-button-title": "Submit",
+    "search-label": "Search"
+  }
+}</script><style>html{ scroll-behavior: smooth; }</style>
+<script src="site_libs/quarto-diagram/mermaid.min.js"></script><script src="site_libs/quarto-diagram/mermaid-init.js"></script><link href="site_libs/quarto-diagram/mermaid.css" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/polyfill/v3/polyfill.min.js?features=es6"></script><script src="mathjax/tex-svg-full.js" type="text/javascript"></script><script type="text/javascript">
+const typesetMath = (el) => {
+  if (window.MathJax) {
+    // MathJax Typeset
+    window.MathJax.typeset([el]);
+  } else if (window.katex) {
+    // KaTeX Render
+    var mathElements = el.getElementsByClassName("math");
+    var macros = [];
+    for (var i = 0; i < mathElements.length; i++) {
+      var texText = mathElements[i].firstChild;
+      if (mathElements[i].tagName == "SPAN") {
+        window.katex.render(texText.data, mathElements[i], {
+          displayMode: mathElements[i].classList.contains('display'),
+          throwOnError: false,
+          macros: macros,
+          fleqn: false
+        });
+      }
+    }
+  }
+}
+window.Quarto = {
+  typesetMath
+};
+</script><link rel="stylesheet" href="styles.css">
+</head>
+<body class="nav-sidebar docked">
+
+<div id="quarto-search-results"></div>
+  <header id="quarto-header" class="headroom fixed-top"><nav class="quarto-secondary-nav"><div class="container-fluid d-flex">
+      <button type="button" class="quarto-btn-toggle btn" data-bs-toggle="collapse" role="button" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Toggle sidebar navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+        <i class="bi bi-layout-text-sidebar-reverse"></i>
+      </button>
+        <nav class="quarto-page-breadcrumbs" aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="./01-statistics-sampling.html">Chapters 1–2 · Gathering Data</a></li><li class="breadcrumb-item"><a href="./01-statistics-sampling.html"><span class="chapter-title">Statistics, Populations &amp; Samples</span></a></li></ol></nav>
+        <a class="flex-grow-1" role="navigation" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Toggle sidebar navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">      
+        </a>
+      <button type="button" class="btn quarto-search-button" aria-label="Search" onclick="window.quartoOpenSearch();">
+        <i class="bi bi-search"></i>
+      </button>
+    </div>
+  </nav></header><!-- content --><div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article">
+<!-- sidebar -->
+  <nav id="quarto-sidebar" class="sidebar collapse collapse-horizontal quarto-sidebar-collapse-item sidebar-navigation docked overflow-auto"><div class="pt-lg-2 mt-2 text-left sidebar-header">
+    <div class="sidebar-title mb-0 py-0">
+      <a href="./">Statistical Methods, Step by Step</a> 
+        <div class="sidebar-tools-main">
+  <a href="" class="quarto-color-scheme-toggle quarto-navigation-tool  px-1" onclick="window.quartoToggleColorScheme(); return false;" title="Toggle dark mode"><i class="bi"></i></a>
+  <a href="" class="quarto-reader-toggle quarto-navigation-tool px-1" onclick="window.quartoToggleReader(); return false;" title="Toggle reader mode">
+  <div class="quarto-reader-toggle-btn">
+  <i class="bi"></i>
+  </div>
+</a>
+</div>
+    </div>
+      </div>
+        <div class="mt-2 flex-shrink-0 align-items-center">
+        <div class="sidebar-search">
+        <div id="quarto-search" class="" title="Search"></div>
+        </div>
+        </div>
+    <div class="sidebar-menu-container"> 
+    <ul class="list-unstyled mt-1">
+<li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./index.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Welcome</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./00-exam1-guide.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Exam 1 Guide</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./00-exam2-primer.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Exam 2 Primer: Every Concept, From Scratch</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./00-final-primer.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Final Exam Primer: The Whole Course, From Scratch</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./00-final-qbank.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Final Exam Question Bank</span></a>
+  </div>
+</li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-1" role="navigation" aria-expanded="true">
+ <span class="menu-text">Chapters 1–2 · Gathering Data</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-1" role="navigation" aria-expanded="true" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-1" class="collapse list-unstyled sidebar-section depth1 show">
+<li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./01-statistics-sampling.html" class="sidebar-item-text sidebar-link active"><span class="chapter-title">Statistics, Populations &amp; Samples</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./02-experiments.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">Observational Studies &amp; Experiments</span></a>
+  </div>
+</li>
+      </ul>
+</li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-2" role="navigation" aria-expanded="true">
+ <span class="menu-text">Chapter 3 · Summarizing Data</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-2" role="navigation" aria-expanded="true" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-2" class="collapse list-unstyled sidebar-section depth1 show">
+<li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./03-01-categorical.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">Categorical Data: Tables &amp; Bar Charts</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./03-02-quantitative-graphs.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">Quantitative Data: Histograms &amp; Shape</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./03-03-center.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">Measures of Center &amp; Percentiles</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./03-04-spread-boxplots.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">Measures of Spread &amp; Boxplots</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./03-05-scatter-correlation.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">Scatterplots &amp; Correlation</span></a>
+  </div>
+</li>
+      </ul>
+</li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-3" role="navigation" aria-expanded="true">
+ <span class="menu-text">Chapter 4 · Probability &amp; Distributions</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-3" role="navigation" aria-expanded="true" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-3" class="collapse list-unstyled sidebar-section depth1 show">
+<li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./04-01-probability.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">Probability Rules</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./04-02-bayes.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">Bayes’ Rule</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./04-03-binomial.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">Random Variables &amp; the Binomial</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./04-04-normal.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">The Normal Distribution</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./04-05-sampling-distributions.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">Sampling Distributions &amp; the Central Limit Theorem</span></a>
+  </div>
+</li>
+      </ul>
+</li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-4" role="navigation" aria-expanded="true">
+ <span class="menu-text">Chapter 5 · Inference for a Mean</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-4" role="navigation" aria-expanded="true" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-4" class="collapse list-unstyled sidebar-section depth1 show">
+<li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./05-01-confidence-intervals.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">Confidence Intervals for μ</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./05-02-hypothesis-tests.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">Hypothesis Tests for μ</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./05-03-power.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">Errors, Power &amp; Sample Size for Tests</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./05-04-t-inference.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">Inference for μ with σ Unknown: the t Distribution</span></a>
+  </div>
+</li>
+      </ul>
+</li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-5" role="navigation" aria-expanded="true">
+ <span class="menu-text">Chapter 6 · Comparing Two Means</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-5" role="navigation" aria-expanded="true" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-5" class="collapse list-unstyled sidebar-section depth1 show">
+<li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./06-01-two-sample-t.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">Comparing Two Means: Independent Samples</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./06-02-paired-t.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">Comparing Two Means: Paired Data</span></a>
+  </div>
+</li>
+      </ul>
+</li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-6" role="navigation" aria-expanded="true">
+ <span class="menu-text">Chapter 7 · Inference for Variances</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-6" role="navigation" aria-expanded="true" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-6" class="collapse list-unstyled sidebar-section depth1 show">
+<li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./07-01-variances.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">Inference for Variances</span></a>
+  </div>
+</li>
+      </ul>
+</li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-7" role="navigation" aria-expanded="true">
+ <span class="menu-text">Chapter 10 · Categorical Data</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-7" role="navigation" aria-expanded="true" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-7" class="collapse list-unstyled sidebar-section depth1 show">
+<li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./10-01-proportions.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">Inference for Proportions</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./10-02-goodness-of-fit.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">Several Proportions: the <span class="math inline">\(\chi^2\)</span> Goodness-of-Fit Test</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./10-03-contingency-tables.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">Two Categorical Variables: <span class="math inline">\(\chi^2\)</span> Tests of Independence and Homogeneity</span></a>
+  </div>
+</li>
+      </ul>
+</li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-8" role="navigation" aria-expanded="true">
+ <span class="menu-text">Chapters 8–9 · Comparing Several Means</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-8" role="navigation" aria-expanded="true" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-8" class="collapse list-unstyled sidebar-section depth1 show">
+<li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./08-01-anova.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">One-Way ANOVA: Comparing Several Means</span></a>
+  </div>
+</li>
+      </ul>
+</li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-9" role="navigation" aria-expanded="true">
+ <span class="menu-text">Chapter 11 · Regression</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-9" role="navigation" aria-expanded="true" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-9" class="collapse list-unstyled sidebar-section depth1 show">
+<li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./11-01-simple-regression.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">Simple Linear Regression</span></a>
+  </div>
+</li>
+      </ul>
+</li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-10" role="navigation" aria-expanded="true">
+ <span class="menu-text">Appendices</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-10" role="navigation" aria-expanded="true" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-10" class="collapse list-unstyled sidebar-section depth1 show">
+<li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./a-formula-sheet.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">Formula &amp; R Sheet</span></a>
+  </div>
+</li>
+      </ul>
+</li>
+    </ul>
+</div>
+</nav><div id="quarto-sidebar-glass" class="quarto-sidebar-collapse-item" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item"></div>
+<!-- margin-sidebar -->
+    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
+        <nav id="TOC" role="doc-toc" class="toc-active"><h2 id="toc-title">On this page</h2>
+   
+  <ul>
+<li><a href="#the-statistical-process" id="toc-the-statistical-process" class="nav-link active" data-scroll-target="#the-statistical-process">The statistical process</a></li>
+  <li>
+<a href="#populations-samples-and-variables" id="toc-populations-samples-and-variables" class="nav-link" data-scroll-target="#populations-samples-and-variables">Populations, samples, and variables</a>
+  <ul class="collapse">
+<li><a href="#two-types-of-variables" id="toc-two-types-of-variables" class="nav-link" data-scroll-target="#two-types-of-variables">Two types of variables</a></li>
+  </ul>
+</li>
+  <li><a href="#parameters-and-statistics" id="toc-parameters-and-statistics" class="nav-link" data-scroll-target="#parameters-and-statistics">Parameters and statistics</a></li>
+  <li><a href="#sampling-variability-and-sample-size" id="toc-sampling-variability-and-sample-size" class="nav-link" data-scroll-target="#sampling-variability-and-sample-size">Sampling variability and sample size</a></li>
+  <li>
+<a href="#getting-a-good-sample" id="toc-getting-a-good-sample" class="nav-link" data-scroll-target="#getting-a-good-sample">Getting a good sample</a>
+  <ul class="collapse">
+<li><a href="#bias-when-samples-go-wrong" id="toc-bias-when-samples-go-wrong" class="nav-link" data-scroll-target="#bias-when-samples-go-wrong">Bias: when samples go wrong</a></li>
+  </ul>
+</li>
+  <li><a href="#practice-problems" id="toc-practice-problems" class="nav-link" data-scroll-target="#practice-problems">Practice problems</a></li>
+  <li><a href="#from-practice-exam-1" id="toc-from-practice-exam-1" class="nav-link" data-scroll-target="#from-practice-exam-1">From Practice Exam 1</a></li>
+  <li><a href="#further-practice" id="toc-further-practice" class="nav-link" data-scroll-target="#further-practice">Further practice</a></li>
+  </ul></nav>
+    </div>
+<!-- main -->
+<main class="content" id="quarto-document-content"><header id="title-block-header" class="quarto-title-block default"><nav class="quarto-page-breadcrumbs quarto-title-breadcrumbs d-none d-lg-block" aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="./01-statistics-sampling.html">Chapters 1–2 · Gathering Data</a></li><li class="breadcrumb-item"><a href="./01-statistics-sampling.html"><span class="chapter-title">Statistics, Populations &amp; Samples</span></a></li></ol></nav><div class="quarto-title">
+<h1 class="title"><span class="chapter-title">Statistics, Populations &amp; Samples</span></h1>
+</div>
+
+
+
+<div class="quarto-title-meta">
+
+    
+  
+    
+  </div>
+  
+
+
+</header><div class="exam">
+<p><span class="box-title">On Exam 1 · from the exam guide</span></p>
+<ul>
+<li>Given a scenario, identify the <strong>population, sample, parameter, statistic, and variable</strong> (and whether the variable is quantitative or categorical), and justify each choice. → <a href="#parameters-and-statistics">Parameters and statistics</a>
+</li>
+<li>Identify <strong>types of potential bias</strong> (selection, voluntary response, nonresponse, convenience, measurement). → <a href="#getting-a-good-sample">Getting a good sample</a>
+</li>
+<li>Explain what conclusions we can and cannot draw from a study.</li>
+</ul>
+<p>Practice Exam 1 questions on this page: T/F 5, 8, 12 and Short answer 1 (Hormel). → <a href="#from-practice-exam-1">jump</a></p>
+</div>
+<p>Statistics is the science of <strong>learning from data</strong>. Ott &amp; Longnecker’s longer definition is worth reading twice:</p>
+<blockquote class="blockquote">
+<p>The science of designing studies or experiments, collecting data, and modeling/analyzing data for the purpose of decision making and scientific discovery when the available information is both limited and variable.</p>
+</blockquote>
+<p>The last clause is the heart of it. If information were unlimited (we could measure everyone) and not variable (everyone were identical), we wouldn’t need statistics at all. All of statistics is about reasoning carefully when we see only <em>part</em> of a world that <em>varies</em>.</p>
+<section id="the-statistical-process" class="level2"><h2 class="anchored" data-anchor-id="the-statistical-process">The statistical process</h2>
+<p>Every study, from a clinical trial to a class survey, runs through the same four steps.</p>
+<div class="cell" data-layout-align="center">
+<div class="cell-output-display">
+<div>
+<p></p><figure class="figure"></figure><p></p>
+<div>
+<pre class="mermaid mermaid-js">flowchart LR
+  A["&lt;b&gt;1. Define the problem&lt;/b&gt;&lt;br/&gt;What do we want&lt;br/&gt;to find out?"] --&gt; B["&lt;b&gt;2. Collect the data&lt;/b&gt;&lt;br/&gt;Observational study&lt;br/&gt;or experiment?"]
+  B --&gt; C["&lt;b&gt;3. Summarize the data&lt;/b&gt;&lt;br/&gt;Numbers and graphs&lt;br/&gt;(Chapter 3)"]
+  C --&gt; D["&lt;b&gt;4. Analyze &amp; interpret&lt;/b&gt;&lt;br/&gt;Inference and decisions&lt;br/&gt;(Chapters 4–5 onward)"]
+  D -. "often: need more or&lt;br/&gt;different data" .-&gt; B
+  B -. "often: can't get the data,&lt;br/&gt;so redefine the question" .-&gt; A
+</pre>
+</div>
+<p></p>
+</div>
+</div>
+</div>
+<p>In practice the loop is messy: you may discover at step 2 that the data you need can’t be collected and have to redefine the question, or finish step 4 and realize you need more data.</p>
+</section><section id="populations-samples-and-variables" class="level2"><h2 class="anchored" data-anchor-id="populations-samples-and-variables">Populations, samples, and variables</h2>
+<div class="defn">
+<p><span class="box-title">Definitions · Population, sample, variable</span></p>
+<ul>
+<li>A <strong>population</strong> is the entire group of interest. The <em>researcher</em> decides what it is, based on the research question.</li>
+<li>A <strong>sample</strong> is any subset of the population selected by the researcher.</li>
+<li>A <strong>variable</strong> is a characteristic that differs from unit to unit in the population (height, income bracket, tire tread depth).</li>
+</ul>
+</div>
+<p>Why sample at all? Usually because measuring everyone is impractical or impossible:</p>
+<ol>
+<li>the population is too large (all US permanent residents);</li>
+<li>the population can’t be located or listed in full (all Indiana bats);</li>
+<li>each measurement is expensive or destructive (testing tire tread to failure).</li>
+</ol>
+<p>The goal is always to <strong>use the sample to learn about the population</strong>.</p>
+<section id="two-types-of-variables" class="level3"><h3 class="anchored" data-anchor-id="two-types-of-variables">Two types of variables</h3>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 33%">
+<col style="width: 33%">
+<col style="width: 33%">
+</colgroup>
+<thead><tr class="header">
+<th style="text-align: left;"></th>
+<th style="text-align: left;">Quantitative</th>
+<th style="text-align: left;">Categorical (qualitative)</th>
+</tr></thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">values</td>
+<td style="text-align: left;">numbers with numerical meaning</td>
+<td style="text-align: left;">groups or labels</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">per individual</td>
+<td style="text-align: left;">one measurement or count</td>
+<td style="text-align: left;">one category</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">typical summary</td>
+<td style="text-align: left;">means, medians, SDs</td>
+<td style="text-align: left;">proportions, percentages</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">examples</td>
+<td style="text-align: left;">height (66.3 in), tread depth (6/32″)</td>
+<td style="text-align: left;">eye color; income &gt; $100K? (yes/no)</td>
+</tr>
+</tbody>
+</table>
+<p>A quick test: does averaging the values make sense? The average of heights is meaningful; the “average” of eye colors is not. (Zip codes and jersey numbers are numbers but categorical.)</p>
+</section></section><section id="parameters-and-statistics" class="level2"><h2 class="anchored" data-anchor-id="parameters-and-statistics">Parameters and statistics</h2>
+<div class="defn">
+<p><span class="box-title">Definitions · Parameter and statistic</span></p>
+<ul>
+<li>A <strong>parameter</strong> is a numerical summary of the <em>entire population</em>. It is fixed but almost always unknown. Examples: the true mean height <span class="math inline">\(\mu\)</span> of all Villanova students; the true proportion <span class="math inline">\(\pi\)</span> of US residents earning more than $100K.</li>
+<li>A <strong>statistic</strong> is a numerical summary computed from <em>sample data</em>. It is known once we have the sample, and it is used to <strong>estimate</strong> a parameter. Examples: the sample mean <span class="math inline">\(\bar y\)</span> of 100 students’ heights; the sample proportion <span class="math inline">\(\hat\pi\)</span> among 1,000 surveyed residents.</li>
+</ul>
+</div>
+<p>Memory aid: <strong>P</strong>arameter ↔︎ <strong>P</strong>opulation, <strong>S</strong>tatistic ↔︎ <strong>S</strong>ample.</p>
+<p>The whole subject of inference fits in one picture:</p>
+<div class="cell" data-layout-align="center">
+<div class="cell-output-display">
+<div>
+<p></p><figure class="figure"></figure><p></p>
+<div>
+<pre class="mermaid mermaid-js">flowchart LR
+  P["&lt;b&gt;Population&lt;/b&gt;&lt;br/&gt;(parameter: fixed, unknown)"] -- "sampling method" --&gt; S["&lt;b&gt;Sample&lt;/b&gt;"]
+  S -- "measure" --&gt; D["&lt;b&gt;Sample data&lt;/b&gt;"]
+  D -- "summarize" --&gt; T["&lt;b&gt;Statistic&lt;/b&gt;&lt;br/&gt;(known, varies by sample)"]
+  T -- "inference" --&gt; P
+</pre>
+</div>
+<p></p>
+</div>
+</div>
+</div>
+<div class="example">
+<p><span class="box-title">Example 1 · Slides: CNN and the Supreme Court</span></p>
+<p>CNN statisticians were asked to find the proportion of adult Americans who think the Supreme Court’s decisions “always reflect the intentions of the Constitution.” They surveyed 1,000 adults by home phone; 380 agreed. Identify the population, sample, variable, parameter, and statistic.</p>
+<p><span class="solution-label">Solution</span></p>
+<ul>
+<li>
+<strong>Population:</strong> all adult Americans.</li>
+<li>
+<strong>Sample:</strong> the 1,000 adults surveyed.</li>
+<li>
+<strong>Variable:</strong> agree or disagree with the statement (categorical).</li>
+<li>
+<strong>Parameter:</strong> the proportion of <em>all</em> adult Americans who agree (unknown).</li>
+<li>
+<strong>Statistic:</strong> the proportion of the 1,000 who agree, <span class="math inline">\(\hat\pi = 380/1000 = 0.38\)</span>.</li>
+</ul>
+<p>(Note the phone method: people without a landline, or who don’t pick up, can’t be in the sample. Hold that thought until the section on bias.)</p>
+</div>
+<div class="example">
+<p><span class="box-title">Example 2 · Slides: Indiana bats</span></p>
+<p>Scientists studying the declining Indiana bat population want the mean lifespan. Field researchers tag 20 bats in one cave in Bradford County, PA; after 10 years all have died, with a mean lifespan of 6.4 years. Identify the population, variable, parameter, and statistic.</p>
+<p><span class="solution-label">Solution</span></p>
+<ul>
+<li>
+<strong>Population:</strong> Indiana bats.</li>
+<li>
+<strong>Variable:</strong> lifespan in years (quantitative).</li>
+<li>
+<strong>Parameter:</strong> the mean lifespan <span class="math inline">\(\mu\)</span> of all Indiana bats.</li>
+<li>
+<strong>Statistic:</strong> <span class="math inline">\(\bar y = 6.4\)</span> years, the mean of the 20 tagged bats.</li>
+</ul>
+<p>A critical eye: all 20 bats came from <em>one</em> cave. Is that cave representative of all Indiana bats? Possibly not.</p>
+</div>
+<div class="example">
+<p><span class="box-title">Example 3 · HW 1 #1: shrimp diets</span></p>
+<p>A researcher wants the mean weight of shrimp kept on a specific diet for 6 months. Five shrimp are randomly selected from an artificial pond and weighed; their mean weight is 9.3 g. (a) Identify the population, sample, variable, parameter, and statistic. (b) Would you be surprised if another sample of five had a very different mean? (c) What if both samples had size 1,000?</p>
+<p><span class="solution-label">Solution</span></p>
+<p>(a) <strong>Population:</strong> all shrimp on this diet for 6 months. <strong>Sample:</strong> the 5 shrimp selected. <strong>Variable:</strong> weight after 6 months on the diet (quantitative). <strong>Parameter:</strong> the mean weight <span class="math inline">\(\mu\)</span> of all such shrimp. <strong>Statistic:</strong> <span class="math inline">\(\bar y = 9.3\)</span> g.</p>
+<p>(b) No.&nbsp;With <span class="math inline">\(n = 5\)</span>, one unusually heavy or light shrimp moves the mean a lot, so <strong>sampling variability</strong> is large.</p>
+<p>(c) Yes, that would be surprising. With <span class="math inline">\(n = 1{,}000\)</span>, each individual barely affects the mean, so two such sample means should be close.</p>
+</div>
+</section><section id="sampling-variability-and-sample-size" class="level2"><h2 class="anchored" data-anchor-id="sampling-variability-and-sample-size">Sampling variability and sample size</h2>
+<div class="defn">
+<p><span class="box-title">Definition · Sampling variability</span></p>
+<p><strong>Sampling variability</strong> is the natural variation in a statistic from one sample to another. It is <em>always</em> present. Larger samples reduce its impact.</p>
+</div>
+<p>The simulation below makes this concrete. Imagine a population of student heights with mean 67 in and SD 4 in. We draw 200 different samples of size <span class="math inline">\(n=5\)</span> and 200 of size <span class="math inline">\(n=100\)</span>, and compute <span class="math inline">\(\bar y\)</span> for each.</p>
+<div class="cell">
+<div class="cell-output-display">
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure"><p><a href="01-statistics-sampling_files/figure-html/f-sampvar-1.png" class="lightbox" data-gallery="quarto-lightbox-gallery-1" title="Each dot is the mean of one sample. Both sets of sample means center on the true mean (dashed line), but means of size-100 samples cluster far more tightly."><img src="01-statistics-sampling_files/figure-html/f-sampvar-1.png" class="img-fluid figure-img" style="width:85.0%" alt="Each dot is the mean of one sample. Both sets of sample means center on the true mean (dashed line), but means of size-100 samples cluster far more tightly."></a></p>
+<figcaption>Each dot is the mean of one sample. Both sets of sample means center on the true mean (dashed line), but means of size-100 samples cluster far more tightly.</figcaption></figure>
+</div>
+</div>
+</div>
+<p>Two cautions from the slides:</p>
+<ul>
+<li>
+<strong>Larger is better, but representative is essential.</strong> A huge biased sample is still biased. As long as the sample is representative, any <span class="math inline">\(n\)</span> gives a valid (if imprecise) answer.</li>
+<li>A large <span class="math inline">\(n\)</span> “reduces the influence of individual observations”: one basketball player barely moves the average height of 300 students.</li>
+</ul></section><section id="getting-a-good-sample" class="level2"><h2 class="anchored" data-anchor-id="getting-a-good-sample">Getting a good sample</h2>
+<p>The best way to get a representative sample is <strong>randomness</strong>.</p>
+<div class="defn">
+<p><span class="box-title">Definitions · Simple random sample and sampling frame</span></p>
+<ul>
+<li>A <strong>simple random sample (SRS)</strong> of size <span class="math inline">\(n\)</span> is one in which <em>every group of <span class="math inline">\(n\)</span> units</em> in the population has the same chance of being the sample. (Ott, §4.11, puts it the same way: every different sample of size <span class="math inline">\(n\)</span> is equally likely.)</li>
+<li>The <strong>sampling frame</strong> is the list of individuals from which the sample is actually drawn.</li>
+</ul>
+</div>
+<p>To take an SRS you need a frame: number every unit, then let a random number generator pick. That’s easy for a class roster, and time-consuming or impossible for “all trees on campus”.</p>
+<div class="cell">
+<div class="sourceCode" id="cb1"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="co"># SRS of 5 students from a roster of 40</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/Random.html">set.seed</a></span><span class="op">(</span><span class="fl">1</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/sample.html">sample</a></span><span class="op">(</span><span class="fl">1</span><span class="op">:</span><span class="fl">40</span>, size <span class="op">=</span> <span class="fl">5</span><span class="op">)</span></span>
+<span><span class="co">#&gt; [1]  4 39  1 34 23</span></span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+</div>
+<div class="callout callout-style-default callout-note callout-titled">
+<div class="callout-header d-flex align-content-center" data-bs-toggle="collapse" data-bs-target=".callout-1-contents" aria-controls="callout-1" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+Optional: other random sampling designs (Ott §2.3)
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-1" class="callout-1-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<p>The slides mark these as optional, but the textbook exercises use them.</p>
+<ul>
+<li>
+<strong>Stratified random sample:</strong> divide the population into homogeneous groups (<em>strata</em>), such as class years, then take an SRS <em>within each stratum</em>. It guarantees every stratum is represented.</li>
+<li>
+<strong>Cluster sample:</strong> divide the population into groups (<em>clusters</em>), such as hospitals or city blocks, randomly select some clusters, and measure <em>everyone</em> in the chosen clusters. It is cheap when units are geographically spread out.</li>
+<li>
+<strong>Systematic sample:</strong> pick a random start, then take every <span class="math inline">\(k\)</span>th unit from the list.</li>
+</ul>
+<p>Distinguish stratified from cluster sampling by asking: <em>do we sample within every group (stratified), or do we sample whole groups (cluster)?</em></p>
+</div>
+</div>
+</div>
+<section id="bias-when-samples-go-wrong" class="level3"><h3 class="anchored" data-anchor-id="bias-when-samples-go-wrong">Bias: when samples go wrong</h3>
+<div class="defn">
+<p><span class="box-title">Definition · Selection bias</span></p>
+<p><strong>Selection bias</strong> exists whenever there is a <em>systematic</em> tendency to over- or under-represent some part of the population. Common named forms:</p>
+<ul>
+<li>
+<strong>Voluntary response:</strong> the sample consists of volunteers (online polls, call-in shows). People with strong opinions self-select.</li>
+<li>
+<strong>Nonresponse:</strong> people selected for the sample don’t respond, and non-responders may differ from responders.</li>
+<li>
+<strong>Convenience:</strong> the sample is chosen because it’s easy to reach, not at random.</li>
+</ul>
+</div>
+<p>Two key facts: <strong>a biased sample usually cannot be fixed afterward</strong>, and a bigger biased sample is just a more confident wrong answer.</p>
+<p>Problems also arise when <strong>measuring</strong> the variable, even with a perfect sample: people lie or misremember on surveys, questions can be leading, instruments can be faulty, and humans make recording errors.</p>
+<div class="example">
+<p><span class="box-title">Example 4 · Slides: raise your hand if you’re a first-year</span></p>
+<p>A professor wants the percentage of first-years in <em>all</em> statistics classes. He uses his intro class as the sample and asks first-years to raise their hands; only 2 do, although 12 are present. Is the sample biased?</p>
+<p><span class="solution-label">Solution</span></p>
+<p>Yes, on two counts.</p>
+<ul>
+<li>
+<strong>Selection (convenience) bias:</strong> one intro class is not representative of all statistics classes. Intro classes probably have <em>more</em> first-years than advanced ones.</li>
+<li>
+<strong>Measurement problem / response bias:</strong> only 2 of the 12 first-years raised their hands (shyness, inattention), so the variable was measured incorrectly.</li>
+</ul>
+</div>
+<div class="example">
+<p><span class="box-title">Example 5 · HW 1 #2 = Ott 2.9: the average Yaleman</span></p>
+<p><em>Time</em> reported in the late 1950s that “the average Yaleman, class of 1924, makes $25,111 a year,” based on replies to a questionnaire mailed to class members whose addresses were on file with Yale in 1950. (a) What is the population? (b) What are possible sources of bias? (c) Is the estimate likely too high, too low, or about right? (d) Name the parameter and statistic.</p>
+<p><span class="solution-label">Solution</span></p>
+<p>(a) All members of Yale’s class of 1924.</p>
+<p>(b) Several:</p>
+<ul>
+<li>
+<strong>Nonresponse bias:</strong> alumni who earn less may be less inclined to report their income.</li>
+<li>
+<strong>Selection bias (frame problem):</strong> alumni whose addresses Yale kept on file are likely donors or otherwise engaged, and probably wealthier than average. The frame is not the population.</li>
+<li>
+<strong>Convenience:</strong> mailing to addresses already on file is easy, not random.</li>
+<li>
+<strong>Measurement (response) bias:</strong> respondents may exaggerate their income.</li>
+</ul>
+<p>(c) Every one of these pushes the same direction, so the estimate is likely <strong>too high</strong>.</p>
+<p>(d) <strong>Parameter:</strong> the mean 1950 salary of <em>all</em> 1924 Yale graduates. <strong>Statistic:</strong> the mean of those who responded, $25,111.</p>
+</div>
+</section></section><section id="practice-problems" class="level2"><h2 class="anchored" data-anchor-id="practice-problems">Practice problems</h2>
+<p><strong>Ott 2.7.</strong> County judges consider changing jury-pool eligibility from “all registered voters” to “all registered voters plus all residents with a current driver’s license.” The court administrator mails questionnaires to a random sample of 1,000 people from the list of registered voters and receives 253 responses. (a) What is the population of interest? (b) What is the sampling frame? (c) What biases could be present?</p>
+<div class="callout callout-style-default callout-tip callout-titled">
+<div class="callout-header d-flex align-content-center" data-bs-toggle="collapse" data-bs-target=".callout-2-contents" aria-controls="callout-2" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+Solution
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-2" class="callout-2-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<p>(a) All county residents, in particular everyone who would be affected by the change: registered voters <em>and</em> licensed drivers who aren’t registered.</p>
+<p>(b) The list of registered voters.</p>
+<p>(c) The frame <strong>excludes exactly the group the change affects</strong>: licensed drivers who aren’t registered to vote. That is selection bias (undercoverage). There is also severe <strong>nonresponse</strong>: only 253/1000 = 25.3% responded, and those who did may have stronger opinions.</p>
+</div>
+</div>
+</div>
+<p><strong>Ott 2.10.</strong> The NYC school district wants to survey 1,000 of its 250,000 parents about drug testing. Identify the sampling method: (a) every name is randomly numbered and numbers 1–1,000 are selected; (b) schools are split into five grade-level groups and an SRS of 200 parents is drawn from each; (c) as in (a), but each parent fills out a separate survey for each enrolled child.</p>
+<div class="callout callout-style-default callout-tip callout-titled">
+<div class="callout-header d-flex align-content-center" data-bs-toggle="collapse" data-bs-target=".callout-3-contents" aria-controls="callout-3" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+Solution
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-3" class="callout-3-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<p>(a) Simple random sampling. (b) Stratified sampling: the strata are grade-level groups, with an SRS within each. (c) Still a simple random sample of <em>parents</em>. But because each parent answers once per child, the child-level responses come in clusters (siblings share a parent), so they are not independent.</p>
+</div>
+</div>
+</div>
+<p><strong>Ott 2.11.</strong> A society of 45,000 members surveys satisfaction with its annual meeting. Identify the method: (a) a computer picks 1,250 random numbers from the numbered membership list; (b) the US is split into nine regions and 450 members are randomly chosen from each; (c) 20 of the 450 hospitals where members work are randomly chosen and every member at those hospitals is interviewed.</p>
+<div class="callout callout-style-default callout-tip callout-titled">
+<div class="callout-header d-flex align-content-center" data-bs-toggle="collapse" data-bs-target=".callout-4-contents" aria-controls="callout-4" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+Solution
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-4" class="callout-4-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<p>(a) Simple random sample. (b) Stratified random sample (strata = regions). (c) Cluster sample (clusters = hospitals; everyone in the chosen clusters is interviewed).</p>
+</div>
+</div>
+</div>
+</section><section id="from-practice-exam-1" class="level2"><h2 class="anchored" data-anchor-id="from-practice-exam-1">From Practice Exam 1</h2>
+<p>These questions come from Dr.&nbsp;Roth’s Practice Exam 1. Answer first, then open the solution. No R: on the exam you have only a calculator, the z-table, and your cheat sheet.</p>
+<p><strong>T/F 5.</strong> If I stand outside the library and recruit participants for a study, I am taking a simple random sample.</p>
+<div class="callout callout-style-default callout-tip callout-titled">
+<div class="callout-header d-flex align-content-center" data-bs-toggle="collapse" data-bs-target=".callout-5-contents" aria-controls="callout-5" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+Answer
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-5" class="callout-5-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<p><strong>False.</strong> That is a <strong>convenience</strong> sample (and partly voluntary response: only people who agree take part). In an SRS every group of <span class="math inline">\(n\)</span> units in the population has the same chance of being chosen, which requires a sampling frame and random selection.</p>
+</div>
+</div>
+</div>
+<p><strong>T/F 8.</strong> Your license plate number is a quantitative variable.</p>
+<div class="callout callout-style-default callout-tip callout-titled">
+<div class="callout-header d-flex align-content-center" data-bs-toggle="collapse" data-bs-target=".callout-6-contents" aria-controls="callout-6" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+Answer
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-6" class="callout-6-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<p><strong>False.</strong> It’s a <strong>categorical</strong> identifier. Averaging license plates (or subtracting them) has no meaning, even though they contain digits.</p>
+</div>
+</div>
+</div>
+<p><strong>T/F 12.</strong> A parameter is a summary measure calculated from sample data.</p>
+<div class="callout callout-style-default callout-tip callout-titled">
+<div class="callout-header d-flex align-content-center" data-bs-toggle="collapse" data-bs-target=".callout-7-contents" aria-controls="callout-7" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+Answer
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-7" class="callout-7-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<p><strong>False.</strong> That’s a <strong>statistic</strong>. A parameter summarizes the entire <strong>population</strong> (P ↔︎ population, S ↔︎ sample).</p>
+</div>
+</div>
+</div>
+<p><strong>Short answer 1.</strong> Hormel wants to know what proportion of <em>all supermarket customers</em> like its ham more than a few competitors’. It sets up a stand at the nearest grocery store and gives a blind taste test to customers who stop by; 60% of those who sampled liked Hormel’s best. (a) Population? (b) Sample? (c) Variable? (d) Parameter? (e) Statistic? (f) Why might the sample be biased?</p>
+<div class="callout callout-style-default callout-tip callout-titled">
+<div class="callout-header d-flex align-content-center" data-bs-toggle="collapse" data-bs-target=".callout-8-contents" aria-controls="callout-8" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+Solution
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-8" class="callout-8-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<p>(a) All supermarket customers. (b) The customers at the nearest grocery store who stopped by the stand. (c) Ham brand preference (categorical). (d) The proportion of <em>all</em> supermarket customers who prefer Hormel’s ham. (e) The sample proportion who preferred Hormel’s, <span class="math inline">\(\hat\pi = 0.60\)</span>. (f) Two reasons, either accepted:</p>
+<ol>
+<li>
+<strong>Convenience sample (selection bias):</strong> only the nearest store was used, and its shoppers may differ systematically from supermarket customers in general.</li>
+<li>
+<strong>Voluntary response bias:</strong> customers <em>chose</em> to stop at the stand, and those who did may differ systematically. For example, they may already like Hormel and recognize it by taste.</li>
+</ol>
+</div>
+</div>
+</div>
+</section><section id="further-practice" class="level2"><h2 class="anchored" data-anchor-id="further-practice">Further practice</h2>
+<div class="further">
+<ol>
+<li>
+<strong>Ott 2.5.</strong> For a citywide electricity-demand survey, discuss the merits of individual families, dwelling units, and city blocks as sampling units.</li>
+<li>
+<strong>Ott 2.6.</strong> A national auto-parts supplier wants employees’ acceptable health-insurance deductible; plans differ by state. What sampling plan would you suggest?</li>
+<li>
+<strong>Ott 2.8.</strong> In one survey people are simply asked whether they use biodegradable detergent; in another, those who say yes are asked to show the box. What differences do you expect, and what biases are at work?</li>
+<li>
+<strong>Ott 4.73.</strong> Homes are chosen with a random number table, but a home is skipped if nobody answers the door. Is this close to random sampling?</li>
+<li>For each, identify the population, sample, parameter, and statistic: a pollster calls 1,200 likely voters and finds 54% support a ballot measure.</li>
+</ol>
+<div class="callout callout-style-default callout-note callout-titled">
+<div class="callout-header d-flex align-content-center" data-bs-toggle="collapse" data-bs-target=".callout-9-contents" aria-controls="callout-9" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+Answers
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-9" class="callout-9-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<ol>
+<li>Families give the most specific information but are hardest to list. Dwelling units are easier to list but mix many households. City blocks are cheapest to sample (they act as clusters) but give the least detail per unit.</li>
+<li>Stratified sampling with states (or plan regions) as strata, so each insurance-plan type is represented.</li>
+<li>The first survey will likely show a <em>higher</em> percentage: <strong>response bias</strong>, since people want to look environmentally responsible. Asking to see the box reduces it, though it may introduce nonresponse.</li>
+<li>No.&nbsp;It is biased toward people who are often home, such as retirees and people who work from home (nonresponse bias).</li>
+<li>
+<strong>Population:</strong> all likely voters. <strong>Sample:</strong> the 1,200 called. <strong>Parameter:</strong> the true proportion of likely voters supporting the measure. <strong>Statistic:</strong> <span class="math inline">\(\hat\pi = 0.54\)</span>.</li>
+</ol>
+</div>
+</div>
+</div>
+</div>
+
+
+</section></main><!-- /main --><script id="quarto-html-after-body" type="application/javascript">
+window.document.addEventListener("DOMContentLoaded", function (event) {
+  const toggleBodyColorMode = (bsSheetEl) => {
+    const mode = bsSheetEl.getAttribute("data-mode");
+    const bodyEl = window.document.querySelector("body");
+    if (mode === "dark") {
+      bodyEl.classList.add("quarto-dark");
+      bodyEl.classList.remove("quarto-light");
+    } else {
+      bodyEl.classList.add("quarto-light");
+      bodyEl.classList.remove("quarto-dark");
+    }
+  }
+  const toggleBodyColorPrimary = () => {
+    const bsSheetEl = window.document.querySelector("link#quarto-bootstrap");
+    if (bsSheetEl) {
+      toggleBodyColorMode(bsSheetEl);
+    }
+  }
+  toggleBodyColorPrimary();  
+  const disableStylesheet = (stylesheets) => {
+    for (let i=0; i < stylesheets.length; i++) {
+      const stylesheet = stylesheets[i];
+      stylesheet.rel = 'prefetch';
+    }
+  }
+  const enableStylesheet = (stylesheets) => {
+    for (let i=0; i < stylesheets.length; i++) {
+      const stylesheet = stylesheets[i];
+      stylesheet.rel = 'stylesheet';
+    }
+  }
+  const manageTransitions = (selector, allowTransitions) => {
+    const els = window.document.querySelectorAll(selector);
+    for (let i=0; i < els.length; i++) {
+      const el = els[i];
+      if (allowTransitions) {
+        el.classList.remove('notransition');
+      } else {
+        el.classList.add('notransition');
+      }
+    }
+  }
+  const toggleGiscusIfUsed = (isAlternate, darkModeDefault) => {
+    const baseTheme = document.querySelector('#giscus-base-theme')?.value ?? 'light';
+    const alternateTheme = document.querySelector('#giscus-alt-theme')?.value ?? 'dark';
+    let newTheme = '';
+    if(darkModeDefault) {
+      newTheme = isAlternate ? baseTheme : alternateTheme;
+    } else {
+      newTheme = isAlternate ? alternateTheme : baseTheme;
+    }
+    const changeGiscusTheme = () => {
+      // From: https://github.com/giscus/giscus/issues/336
+      const sendMessage = (message) => {
+        const iframe = document.querySelector('iframe.giscus-frame');
+        if (!iframe) return;
+        iframe.contentWindow.postMessage({ giscus: message }, 'https://giscus.app');
+      }
+      sendMessage({
+        setConfig: {
+          theme: newTheme
+        }
+      });
+    }
+    const isGiscussLoaded = window.document.querySelector('iframe.giscus-frame') !== null;
+    if (isGiscussLoaded) {
+      changeGiscusTheme();
+    }
+  }
+  const toggleColorMode = (alternate) => {
+    // Switch the stylesheets
+    const alternateStylesheets = window.document.querySelectorAll('link.quarto-color-scheme.quarto-color-alternate');
+    manageTransitions('#quarto-margin-sidebar .nav-link', false);
+    if (alternate) {
+      enableStylesheet(alternateStylesheets);
+      for (const sheetNode of alternateStylesheets) {
+        if (sheetNode.id === "quarto-bootstrap") {
+          toggleBodyColorMode(sheetNode);
+        }
+      }
+    } else {
+      disableStylesheet(alternateStylesheets);
+      toggleBodyColorPrimary();
+    }
+    manageTransitions('#quarto-margin-sidebar .nav-link', true);
+    // Switch the toggles
+    const toggles = window.document.querySelectorAll('.quarto-color-scheme-toggle');
+    for (let i=0; i < toggles.length; i++) {
+      const toggle = toggles[i];
+      if (toggle) {
+        if (alternate) {
+          toggle.classList.add("alternate");     
+        } else {
+          toggle.classList.remove("alternate");
+        }
+      }
+    }
+    // Hack to workaround the fact that safari doesn't
+    // properly recolor the scrollbar when toggling (#1455)
+    if (navigator.userAgent.indexOf('Safari') > 0 && navigator.userAgent.indexOf('Chrome') == -1) {
+      manageTransitions("body", false);
+      window.scrollTo(0, 1);
+      setTimeout(() => {
+        window.scrollTo(0, 0);
+        manageTransitions("body", true);
+      }, 40);  
+    }
+  }
+  const isFileUrl = () => { 
+    return window.location.protocol === 'file:';
+  }
+  const hasAlternateSentinel = () => {  
+    let styleSentinel = getColorSchemeSentinel();
+    if (styleSentinel !== null) {
+      return styleSentinel === "alternate";
+    } else {
+      return false;
+    }
+  }
+  const setStyleSentinel = (alternate) => {
+    const value = alternate ? "alternate" : "default";
+    if (!isFileUrl()) {
+      window.localStorage.setItem("quarto-color-scheme", value);
+    } else {
+      localAlternateSentinel = value;
+    }
+  }
+  const getColorSchemeSentinel = () => {
+    if (!isFileUrl()) {
+      const storageValue = window.localStorage.getItem("quarto-color-scheme");
+      return storageValue != null ? storageValue : localAlternateSentinel;
+    } else {
+      return localAlternateSentinel;
+    }
+  }
+  const darkModeDefault = true;
+  let localAlternateSentinel = darkModeDefault ? 'alternate' : 'default';
+  // Dark / light mode switch
+  window.quartoToggleColorScheme = () => {
+    // Read the current dark / light value 
+    let toAlternate = !hasAlternateSentinel();
+    toggleColorMode(toAlternate);
+    setStyleSentinel(toAlternate);
+    toggleGiscusIfUsed(toAlternate, darkModeDefault);
+  };
+  // Ensure there is a toggle, if there isn't float one in the top right
+  if (window.document.querySelector('.quarto-color-scheme-toggle') === null) {
+    const a = window.document.createElement('a');
+    a.classList.add('top-right');
+    a.classList.add('quarto-color-scheme-toggle');
+    a.href = "";
+    a.onclick = function() { try { window.quartoToggleColorScheme(); } catch {} return false; };
+    const i = window.document.createElement("i");
+    i.classList.add('bi');
+    a.appendChild(i);
+    window.document.body.appendChild(a);
+  }
+  // Switch to dark mode if need be
+  if (hasAlternateSentinel()) {
+    toggleColorMode(true);
+  } else {
+    toggleColorMode(false);
+  }
+  const icon = "";
+  const anchorJS = new window.AnchorJS();
+  anchorJS.options = {
+    placement: 'right',
+    icon: icon
+  };
+  anchorJS.add('.anchored');
+  const isCodeAnnotation = (el) => {
+    for (const clz of el.classList) {
+      if (clz.startsWith('code-annotation-')) {                     
+        return true;
+      }
+    }
+    return false;
+  }
+  const onCopySuccess = function(e) {
+    // button target
+    const button = e.trigger;
+    // don't keep focus
+    button.blur();
+    // flash "checked"
+    button.classList.add('code-copy-button-checked');
+    var currentTitle = button.getAttribute("title");
+    button.setAttribute("title", "Copied!");
+    let tooltip;
+    if (window.bootstrap) {
+      button.setAttribute("data-bs-toggle", "tooltip");
+      button.setAttribute("data-bs-placement", "left");
+      button.setAttribute("data-bs-title", "Copied!");
+      tooltip = new bootstrap.Tooltip(button, 
+        { trigger: "manual", 
+          customClass: "code-copy-button-tooltip",
+          offset: [0, -8]});
+      tooltip.show();    
+    }
+    setTimeout(function() {
+      if (tooltip) {
+        tooltip.hide();
+        button.removeAttribute("data-bs-title");
+        button.removeAttribute("data-bs-toggle");
+        button.removeAttribute("data-bs-placement");
+      }
+      button.setAttribute("title", currentTitle);
+      button.classList.remove('code-copy-button-checked');
+    }, 1000);
+    // clear code selection
+    e.clearSelection();
+  }
+  const getTextToCopy = function(trigger) {
+      const codeEl = trigger.previousElementSibling.cloneNode(true);
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
+        }
+      }
+      return codeEl.innerText;
+  }
+  const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+    text: getTextToCopy
+  });
+  clipboard.on('success', onCopySuccess);
+  if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+    const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+      text: getTextToCopy,
+      container: window.document.getElementById('quarto-embedded-source-code-modal')
+    });
+    clipboardModal.on('success', onCopySuccess);
+  }
+    var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+    var mailtoRegex = new RegExp(/^mailto:/);
+      var filterRegex = new RegExp('/' + window.location.host + '/');
+    var isInternal = (href) => {
+        return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+    }
+    // Inspect non-navigation links and adorn them if external
+ 	var links = window.document.querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+    for (var i=0; i<links.length; i++) {
+      const link = links[i];
+      if (!isInternal(link.href)) {
+        // undo the damage that might have been done by quarto-nav.js in the case of
+        // links that we want to consider external
+        if (link.dataset.originalHref !== undefined) {
+          link.href = link.dataset.originalHref;
+        }
+          // target, if specified
+          link.setAttribute("target", "_blank");
+          if (link.getAttribute("rel") === null) {
+            link.setAttribute("rel", "noopener");
+          }
+      }
+    }
+  function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+    const config = {
+      allowHTML: true,
+      maxWidth: 500,
+      delay: 100,
+      arrow: false,
+      appendTo: function(el) {
+          return el.parentElement;
+      },
+      interactive: true,
+      interactiveBorder: 10,
+      theme: 'quarto',
+      placement: 'bottom-start',
+    };
+    if (contentFn) {
+      config.content = contentFn;
+    }
+    if (onTriggerFn) {
+      config.onTrigger = onTriggerFn;
+    }
+    if (onUntriggerFn) {
+      config.onUntrigger = onUntriggerFn;
+    }
+    window.tippy(el, config); 
+  }
+  const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+  for (var i=0; i<noterefs.length; i++) {
+    const ref = noterefs[i];
+    tippyHover(ref, function() {
+      // use id or data attribute instead here
+      let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+      try { href = new URL(href).hash; } catch {}
+      const id = href.replace(/^#\/?/, "");
+      const note = window.document.getElementById(id);
+      if (note) {
+        return note.innerHTML;
+      } else {
+        return "";
+      }
+    });
+  }
+  const xrefs = window.document.querySelectorAll('a.quarto-xref');
+  const processXRef = (id, note) => {
+    // Strip column container classes
+    const stripColumnClz = (el) => {
+      el.classList.remove("page-full", "page-columns");
+      if (el.children) {
+        for (const child of el.children) {
+          stripColumnClz(child);
+        }
+      }
+    }
+    stripColumnClz(note)
+    if (id === null || id.startsWith('sec-')) {
+      // Special case sections, only their first couple elements
+      const container = document.createElement("div");
+      if (note.children && note.children.length > 2) {
+        container.appendChild(note.children[0].cloneNode(true));
+        for (let i = 1; i < note.children.length; i++) {
+          const child = note.children[i];
+          if (child.tagName === "P" && child.innerText === "") {
+            continue;
+          } else {
+            container.appendChild(child.cloneNode(true));
+            break;
+          }
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(container);
+        }
+        return container.innerHTML
+      } else {
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        return note.innerHTML;
+      }
+    } else {
+      // Remove any anchor links if they are present
+      const anchorLink = note.querySelector('a.anchorjs-link');
+      if (anchorLink) {
+        anchorLink.remove();
+      }
+      if (window.Quarto?.typesetMath) {
+        window.Quarto.typesetMath(note);
+      }
+      if (note.classList.contains("callout")) {
+        return note.outerHTML;
+      } else {
+        return note.innerHTML;
+      }
+    }
+  }
+  for (var i=0; i<xrefs.length; i++) {
+    const xref = xrefs[i];
+    tippyHover(xref, undefined, function(instance) {
+      instance.disable();
+      let url = xref.getAttribute('href');
+      let hash = undefined; 
+      if (url.startsWith('#')) {
+        hash = url;
+      } else {
+        try { hash = new URL(url).hash; } catch {}
+      }
+      if (hash) {
+        const id = hash.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note !== null) {
+          try {
+            const html = processXRef(id, note.cloneNode(true));
+            instance.setContent(html);
+          } finally {
+            instance.enable();
+            instance.show();
+          }
+        } else {
+          // See if we can fetch this
+          fetch(url.split('#')[0])
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.getElementById(id);
+            if (note !== null) {
+              const html = processXRef(id, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      } else {
+        // See if we can fetch a full url (with no hash to target)
+        // This is a special case and we should probably do some content thinning / targeting
+        fetch(url)
+        .then(res => res.text())
+        .then(html => {
+          const parser = new DOMParser();
+          const htmlDoc = parser.parseFromString(html, "text/html");
+          const note = htmlDoc.querySelector('main.content');
+          if (note !== null) {
+            // This should only happen for chapter cross references
+            // (since there is no id in the URL)
+            // remove the first header
+            if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+              note.children[0].remove();
+            }
+            const html = processXRef(null, note);
+            instance.setContent(html);
+          } 
+        }).finally(() => {
+          instance.enable();
+          instance.show();
+        });
+      }
+    }, function(instance) {
+    });
+  }
+      let selectedAnnoteEl;
+      const selectorForAnnotation = ( cell, annotation) => {
+        let cellAttr = 'data-code-cell="' + cell + '"';
+        let lineAttr = 'data-code-annotation="' +  annotation + '"';
+        const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+        return selector;
+      }
+      const selectCodeLines = (annoteEl) => {
+        const doc = window.document;
+        const targetCell = annoteEl.getAttribute("data-target-cell");
+        const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+        const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+        const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+        const lineIds = lines.map((line) => {
+          return targetCell + "-" + line;
+        })
+        let top = null;
+        let height = null;
+        let parent = null;
+        if (lineIds.length > 0) {
+            //compute the position of the single el (top and bottom and make a div)
+            const el = window.document.getElementById(lineIds[0]);
+            top = el.offsetTop;
+            height = el.offsetHeight;
+            parent = el.parentElement.parentElement;
+          if (lineIds.length > 1) {
+            const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+            const bottom = lastEl.offsetTop + lastEl.offsetHeight;
+            height = bottom - top;
+          }
+          if (top !== null && height !== null && parent !== null) {
+            // cook up a div (if necessary) and position it 
+            let div = window.document.getElementById("code-annotation-line-highlight");
+            if (div === null) {
+              div = window.document.createElement("div");
+              div.setAttribute("id", "code-annotation-line-highlight");
+              div.style.position = 'absolute';
+              parent.appendChild(div);
+            }
+            div.style.top = top - 2 + "px";
+            div.style.height = height + 4 + "px";
+            div.style.left = 0;
+            let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+            if (gutterDiv === null) {
+              gutterDiv = window.document.createElement("div");
+              gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+              gutterDiv.style.position = 'absolute';
+              const codeCell = window.document.getElementById(targetCell);
+              const gutter = codeCell.querySelector('.code-annotation-gutter');
+              gutter.appendChild(gutterDiv);
+            }
+            gutterDiv.style.top = top - 2 + "px";
+            gutterDiv.style.height = height + 4 + "px";
+          }
+          selectedAnnoteEl = annoteEl;
+        }
+      };
+      const unselectCodeLines = () => {
+        const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+        elementsIds.forEach((elId) => {
+          const div = window.document.getElementById(elId);
+          if (div) {
+            div.remove();
+          }
+        });
+        selectedAnnoteEl = undefined;
+      };
+        // Handle positioning of the toggle
+    window.addEventListener(
+      "resize",
+      throttle(() => {
+        elRect = undefined;
+        if (selectedAnnoteEl) {
+          selectCodeLines(selectedAnnoteEl);
+        }
+      }, 10)
+    );
+    function throttle(fn, ms) {
+    let throttle = false;
+    let timer;
+      return (...args) => {
+        if(!throttle) { // first call gets through
+            fn.apply(this, args);
+            throttle = true;
+        } else { // all the others get throttled
+            if(timer) clearTimeout(timer); // cancel #2
+            timer = setTimeout(() => {
+              fn.apply(this, args);
+              timer = throttle = false;
+            }, ms);
+        }
+      };
+    }
+      // Attach click handler to the DT
+      const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+      for (const annoteDlNode of annoteDls) {
+        annoteDlNode.addEventListener('click', (event) => {
+          const clickedEl = event.target;
+          if (clickedEl !== selectedAnnoteEl) {
+            unselectCodeLines();
+            const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+            if (activeEl) {
+              activeEl.classList.remove('code-annotation-active');
+            }
+            selectCodeLines(clickedEl);
+            clickedEl.classList.add('code-annotation-active');
+          } else {
+            // Unselect the line
+            unselectCodeLines();
+            clickedEl.classList.remove('code-annotation-active');
+          }
+        });
+      }
+  const findCites = (el) => {
+    const parentEl = el.parentElement;
+    if (parentEl) {
+      const cites = parentEl.dataset.cites;
+      if (cites) {
+        return {
+          el,
+          cites: cites.split(' ')
+        };
+      } else {
+        return findCites(el.parentElement)
+      }
+    } else {
+      return undefined;
+    }
+  };
+  var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+  for (var i=0; i<bibliorefs.length; i++) {
+    const ref = bibliorefs[i];
+    const citeInfo = findCites(ref);
+    if (citeInfo) {
+      tippyHover(citeInfo.el, function() {
+        var popup = window.document.createElement('div');
+        citeInfo.cites.forEach(function(cite) {
+          var citeDiv = window.document.createElement('div');
+          citeDiv.classList.add('hanging-indent');
+          citeDiv.classList.add('csl-entry');
+          var biblioDiv = window.document.getElementById('ref-' + cite);
+          if (biblioDiv) {
+            citeDiv.innerHTML = biblioDiv.innerHTML;
+          }
+          popup.appendChild(citeDiv);
+        });
+        return popup.innerHTML;
+      });
+    }
+  }
+});
+</script><nav class="page-navigation"><div class="nav-page nav-page-previous">
+      <a href="./00-final-qbank.html" class="pagination-link" aria-label="Final Exam Question Bank">
+        <i class="bi bi-arrow-left-short"></i> <span class="nav-page-text">Final Exam Question Bank</span>
+      </a>          
+  </div>
+  <div class="nav-page nav-page-next">
+      <a href="./02-experiments.html" class="pagination-link" aria-label="Observational Studies &amp; Experiments">
+        <span class="nav-page-text"><span class="chapter-title">Observational Studies &amp; Experiments</span></span> <i class="bi bi-arrow-right-short"></i>
+      </a>
+  </div>
+</nav>
+</div> <!-- /content -->
+<script>var lightboxQuarto = GLightbox({"closeEffect":"zoom","descPosition":"bottom","loop":false,"openEffect":"zoom","selector":".lightbox"});
+(function() {
+  let previousOnload = window.onload;
+  window.onload = () => {
+    if (previousOnload) {
+      previousOnload();
+    }
+    lightboxQuarto.on('slide_before_load', (data) => {
+      const { slideIndex, slideNode, slideConfig, player, trigger } = data;
+      const href = trigger.getAttribute('href');
+      if (href !== null) {
+        const imgEl = window.document.querySelector(`a[href="${href}"] img`);
+        if (imgEl !== null) {
+          const srcAttr = imgEl.getAttribute("src");
+          if (srcAttr && srcAttr.startsWith("data:")) {
+            slideConfig.href = srcAttr;
+          }
+        }
+      } 
+    });
+  
+    lightboxQuarto.on('slide_after_load', (data) => {
+      const { slideIndex, slideNode, slideConfig, player, trigger } = data;
+      if (window.Quarto?.typesetMath) {
+        window.Quarto.typesetMath(slideNode);
+      }
+    });
+  
+  };
+  
+})();
+          </script>
+
+
+<script src="site_libs/quarto-html/zenscroll-min.js"></script>
+</body></html>

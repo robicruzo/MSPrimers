@@ -1,0 +1,247 @@
+# 3.5 The Geometric Distribution
+
+```{r}
+#| include: false
+source("_common.R")
+```
+
+The binomial counts **how many** successes occur in a fixed number of trials. Often the question is different: **how long** do we wait for the first success? Now the number of trials is random, and that is the geometric distribution.
+
+::: {.example}
+[Activity · Ch. 3 worksheet p. 19]{.box-title}
+
+The envelope holds 4 blue and 6 red pieces. Draw one piece at a time, **with replacement**, until the first blue piece appears. Let $Y$ = the total number of draws. Key features:
+
+- each trial is a success (blue) or a failure (red);
+- the success probability ($p = .4$) is the same on every trial, because we replace, so the trials are independent;
+- we stop at the **first** success, so the number of trials is random;
+- $Y$ = total number of trials, including the successful one.
+:::
+
+## Deriving the PMF
+
+For $Y = y$ we need $y - 1$ failures followed by a success:
+$$\underbrace{F\,F\,\cdots\,F}_{y-1}\;S.$$
+There is exactly **one** such sequence (no binomial coefficient needed: the order is forced), and independence gives its probability as $q^{y-1}p$.
+
+::: {.defn}
+[Definition 3.8 · Geometric distribution]{.box-title}
+
+If $Y$ = the number of the trial on which the **first** success occurs, in a sequence of independent trials each with success probability $p$, then $Y$ has a **geometric distribution**:
+$$p(y) = q^{y-1}p = (1-p)^{y-1}p,\qquad y = 1, 2, 3, \dots,\quad 0\le p\le 1.$$
+
+Notation: $Y\sim\text{Geom}(p)$.
+:::
+
+The support starts at 1 (you need at least one trial) and is infinite (in principle you could wait forever). The probabilities form a geometric series, which gives the distribution its name and shows that it is a valid PMF:
+$$\sum_{y=1}^\infty q^{y-1}p = p\,(1 + q + q^2 + \cdots) = p\cdot\frac{1}{1-q} = \frac pp = 1.$$
+
+```{r}
+#| label: f-geomshapes
+#| fig-cap: "Geometric PMFs always peak at y = 1 and decay by a factor of q at each step. The smaller p is, the longer the tail."
+#| fig-asp: 0.36
+#| out-width: "100%"
+#| fig-width: 9
+gp <- function(p) pmf_plot(1:25, dgeom(0:24, p), sprintf("Y ~ Geom(%.2g)", p)) +
+  scale_y_continuous(limits = c(0, .8)) + scale_x_continuous(breaks = c(1, seq(5, 25, 5)))
+gp(.25) + gp(.4) + gp(.75)
+```
+
+Since $p(y)/p(y-1) = q < 1$, the probabilities strictly decrease: **the most likely value of a geometric random variable is always $y = 1$** (WMS 3.66b), however small $p$ is.
+
+### A handy tail formula
+
+"The first success comes after trial $a$" is the same event as "the first $a$ trials are all failures". So
+$$P(Y > a) = q^a,\qquad\text{and}\qquad P(Y\le a) = 1 - q^a.$$
+This shortcut replaces many infinite sums.
+
+::: {.callout-warning}
+## R counts failures, not trials
+R's `dgeom` models $X$ = the number of **failures before** the first success, so $X = Y - 1$, with support $0, 1, 2,\dots$ For our $Y$:
+
+- $P(Y = y)$ is `dgeom(y - 1, p)`
+- $P(Y\le y)$ is `pgeom(y - 1, p)`
+
+Forgetting the $-1$ is a classic slip.
+:::
+
+## Mean and variance
+
+::: {.thm}
+[Theorem 3.8 · Geometric mean and variance]{.box-title}
+
+If $Y\sim\text{Geom}(p)$, then
+$$\mu = E(Y) = \frac1p\qquad\text{and}\qquad\sigma^2 = V(Y) = \frac{1-p}{p^2}.$$
+:::
+
+The mean is intuitive: if 1 in 5 wells strikes oil, you expect to drill 5 wells to find one.
+
+**Proof of the mean (differentiate a series you can sum).**
+
+[Step 1.]{.step} Write out the definition:
+$E(Y) = \sum_{y=1}^\infty y\,q^{y-1}p = p\sum_{y=1}^\infty y\,q^{y-1}.$
+
+[Step 2.]{.step} Recognize the summand as a derivative: $\dfrac{d}{dq}q^y = y\,q^{y-1}$. So
+$\sum_{y\ge1} y\,q^{y-1} = \dfrac{d}{dq}\sum_{y\ge1}q^y.$
+
+[Step 3.]{.step} Sum the geometric series: $\sum_{y\ge1}q^y = \dfrac{q}{1-q}$.
+
+[Step 4.]{.step} Differentiate (quotient rule): $\dfrac{d}{dq}\dfrac{q}{1-q} = \dfrac{(1-q) + q}{(1-q)^2} = \dfrac{1}{(1-q)^2} = \dfrac{1}{p^2}$.
+
+[Step 5.]{.step} Multiply by $p$: $E(Y) = p\cdot\dfrac{1}{p^2} = \dfrac1p.\;\blacksquare$
+
+The variance uses the same trick twice: differentiate the series twice to get $E[Y(Y-1)] = 2q/p^2$ (WMS 3.85), then
+$$V(Y) = E[Y(Y-1)] + E(Y) - [E(Y)]^2 = \frac{2q}{p^2} + \frac1p - \frac1{p^2} = \frac{2q + p - 1}{p^2} = \frac{q}{p^2}.$$
+
+## Worked examples
+
+::: {.example}
+[Example 1 · worksheet p. 20: the road test]{.box-title}
+
+The probability that an applicant passes the driver's road test on any given try is .75. Find the probability that an applicant (a) finally passes on the fourth try; (b) passes within the first two tries. (c) Find the mean and standard deviation of the number of tries needed.
+
+[Solution]{.solution-label}
+
+Let $Y$ = the try on which the applicant first passes, so $Y\sim\text{Geom}(.75)$, with $q = .25$.
+
+(a) Three failures, then a pass: $p(4) = (.25)^3(.75) = .01172$.
+
+(b) $P(Y\le2) = p(1) + p(2) = .75 + (.25)(.75) = .9375$. Equivalently, by the tail formula, $1 - q^2 = 1 - .0625 = .9375$.
+
+(c) $E(Y) = 1/.75 = 4/3\approx 1.33$ tries; $V(Y) = .25/.75^2 = 4/9$, so $\sigma = 2/3\approx .667$.
+:::
+
+```{r}
+#| echo: true
+dgeom(4 - 1, prob = 0.75)   # (a) P(Y = 4)
+pgeom(2 - 1, prob = 0.75)   # (b) P(Y <= 2)
+```
+
+::: {.example}
+[Example 2 · WMS Example 3.11: engine survival]{.box-title}
+
+The probability of an engine malfunction in any one-hour period is $p = .02$. Find the probability that an engine survives two hours.
+
+[Solution]{.solution-label}
+
+Let $Y$ = the number of the one-hour interval in which the first malfunction occurs. "Survives two hours" means the first malfunction comes in hour 3 or later:
+$$P(Y\ge3) = P(Y > 2) = q^2 = .98^2 = .9604.$$
+The book gets there via the complement, $1 - p(1) - p(2) = 1 - .02 - (.98)(.02) = .9604$; the tail formula is the same computation, shortened.
+:::
+
+::: {.example}
+[Example 3 · WMS Example 3.12]{.box-title}
+
+For the engine in Example 2, find the mean and standard deviation of $Y$.
+
+[Solution]{.solution-label}
+
+$E(Y) = 1/.02 = 50$ hours; $V(Y) = .98/.02^2 = 2450$, so $\sigma = \sqrt{2450}\approx 49.497$. The spread is about as big as the mean, which is typical of a long-tailed waiting time.
+:::
+
+::: {.example}
+[Example 4 · WMS Example 3.13: estimating p]{.box-title}
+
+We interview employees until we find the first who favors a new policy. The fifth person is the first. Estimate $p$, the proportion in favor.
+
+[Solution]{.solution-label}
+
+Choose the $p$ that makes what we observed most probable. We observed $Y = 5$, which has probability $L(p) = (1-p)^4p$.
+
+[Step 1.]{.step} Maximize the log instead (same maximizer): $\ln L = 4\ln(1-p) + \ln p$.
+
+[Step 2.]{.step} Differentiate and set to zero: $-\dfrac{4}{1-p} + \dfrac1p = 0\;\Rightarrow\; 1 - p = 4p\;\Rightarrow\; p = \dfrac15$.
+
+[Step 3.]{.step} The second derivative, $-\dfrac{4}{(1-p)^2} - \dfrac{1}{p^2}$, is negative, so this is a maximum.
+
+The estimate $\hat p = 1/5$ is the reciprocal of the observation, which mirrors $E(Y) = 1/p$. This is **maximum likelihood**, the subject of Chapter 9.
+:::
+
+## The memoryless property
+
+::: {.keyidea}
+[Key idea · Memorylessness (WMS 3.71)]{.box-title}
+
+For positive integers $a$ and $b$,
+$$P(Y > a + b\mid Y > a) = P(Y > b).$$
+Having already waited $a$ trials without success tells you nothing about how much longer you'll wait.
+:::
+
+**Proof.** The event $\{Y > a + b\}$ is contained in $\{Y > a\}$, so their intersection is just $\{Y > a+b\}$:
+$$P(Y > a+b\mid Y > a) = \frac{P(Y > a + b)}{P(Y > a)} = \frac{q^{a+b}}{q^a} = q^b = P(Y > b).\;\blacksquare$$
+
+Why is this "obvious"? The trials are independent with a constant $p$; the coin has no memory of past tails. After ten tails in a row, the next toss is still 50–50, and the wait for the first head starts afresh (WMS 3.72). The intuition that a success is "due" is the **gambler's fallacy**. The geometric is the only discrete distribution with this property; its continuous cousin, the exponential, is the only memoryless continuous one (Chapter 4).
+
+## Practice problems
+
+**WMS 3.67–3.68.** 30% of job applicants have advanced programming training. Applicants are interviewed sequentially, in random order. Find the probability that the first applicant with advanced training is found on the fifth interview, and the expected number of interviews needed.
+
+::: {.callout-tip collapse="true"}
+## Solution
+$Y\sim\text{Geom}(.3)$. $\;p(5) = (.7)^4(.3) = .07203$. $\;E(Y) = 1/.3\approx 3.33$ interviews.
+:::
+
+**WMS 3.70.** An oil prospector drills holes until finding a productive well; each succeeds with probability .2. (a) Find P(the third hole is the first productive one). (b) If he can afford at most ten wells, find P(he fails to find a productive well).
+
+::: {.callout-tip collapse="true"}
+## Solution
+$Y\sim\text{Geom}(.2)$. (a) $p(3) = (.8)^2(.2) = .128$. (b) Failing means the first ten holes are all dry: $P(Y > 10) = .8^{10}\approx .1074$.
+:::
+
+**WMS 3.73–3.74.** Nine of ten company audits contain substantial errors. Find the probability that the first account with substantial errors is (a) the third one audited; (b) on or after the third. Then find the mean and standard deviation of the number of accounts examined.
+
+::: {.callout-tip collapse="true"}
+## Solution
+Here "success" = an account with errors, so $p = .9$.
+
+(a) $p(3) = (.1)^2(.9) = .009$.
+(b) $P(Y\ge3) = P(Y > 2) = .1^2 = .01$.
+Mean: $1/.9\approx 1.111$; $\;\sigma = \sqrt{.1}/.9\approx .3514$.
+:::
+
+**WMS 3.75.** A customer arrives at a counter in any one second with probability .1, independently. Find the probability that the first arrival (a) occurs in the third one-second interval; (b) doesn't occur until at least the third.
+
+::: {.callout-tip collapse="true"}
+## Solution
+(a) $(.9)^2(.1) = .081$. (b) $P(Y\ge3) = .9^2 = .81$.
+:::
+
+**WMS 3.78.** If $Y\sim\text{Geom}(.3)$, what is the largest $y_0$ with $P(Y > y_0)\ge .1$?
+
+::: {.callout-tip collapse="true"}
+## Solution
+$P(Y > y_0) = .7^{y_0}\ge .1\iff y_0\le \dfrac{\ln .1}{\ln .7} = 6.46$. So $y_0 = 6$ (check: $.7^6 = .118$, $.7^7 = .082$).
+:::
+
+**WMS 3.83.** A secretary has $n$ passwords, exactly one of which works. She picks one at random, tries it, and if it fails puts it back before choosing again. Find P(the correct password is found on the sixth try).
+
+::: {.callout-tip collapse="true"}
+## Solution
+With replacement, each try succeeds with probability $1/n$ independently, so $Y\sim\text{Geom}(1/n)$:
+$$p(6) = \left(\frac{n-1}{n}\right)^5\frac1n.$$
+(Compare WMS 3.16, without replacement, where each position is equally likely: $1/n$.)
+:::
+
+## Further practice
+
+::: {.further}
+1. **WMS 3.66.** Show that the geometric probabilities sum to 1 and that $p(y)/p(y-1) = q$. What is the most likely value?
+2. **WMS 3.69.** Write the PMF of the number of calls until the first person who does *not* express confidence (41% do).
+3. **WMS 3.72.** After ten tails with a fair coin, find P(at least two more tosses are needed for the first head).
+4. **WMS 3.76.** 60% prefer brand A. Find P(exactly five interviews are needed to find the first A-preferrer) and P(at least five).
+5. **WMS 3.79, 3.82.** Expected tosses for the first head; expected holes for the prospector of 3.70.
+6. **WMS 3.84.** Mean and variance in WMS 3.83.
+7. **WMS 3.85\*.** Find $E[Y(Y-1)]$ by differentiating $\sum q^y$ twice, and deduce $V(Y)$.
+8. **WMS 3.88\*.** For $Y^* = Y - 1$ (failures before the first success), show $P(Y^* = y) = q^yp$, $y = 0, 1, 2,\dots$ (This is R's version.)
+
+::: {.callout-note collapse="true"}
+## Answers
+1. The most likely value is $y = 1$.
+2. $p(y) = (.41)^{y-1}(.59)$, $y = 1, 2,\dots$
+3. Memoryless: $P(Y > 1) = .5$.
+4. $(.4)^4(.6) = .01536$; $P(Y\ge5) = .4^4 = .0256$.
+5. 2 tosses; 5 holes.
+6. $E(Y) = n$, $V(Y) = n(n-1)$ [since $q/p^2 = \frac{(n-1)/n}{1/n^2}$].
+7. $E[Y(Y-1)] = 2q/p^2$; $V(Y) = q/p^2$.
+:::
+:::

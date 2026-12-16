@@ -1,0 +1,11 @@
+# MS Primers
+
+Step-by-step study primers for Villanova's MS in Applied Statistics and Data Science, built as Quarto books.
+
+- **STAT 7500** · Statistical programming in R and Python
+- **STAT 7404** · Statistical methods (Ott & Longnecker)
+- **STAT 8400** · Probability (Wackerly, Mendenhall & Scheaffer)
+
+The site is published with GitHub Pages from `main` (root). `index.html` is the landing page; each book's rendered site is in its `_book/` folder.
+
+To rebuild a book after editing: `cd <book folder> && quarto render`, then commit the updated `_book/`.

@@ -1,0 +1,339 @@
+# 3.4 Bernoulli & Binomial Distributions
+
+```{r}
+#| include: false
+source("_common.R")
+```
+
+Many different experiments produce random variables with the *same type* of distribution. Rather than re-deriving the probabilities every time, we learn a handful of named distributions once. For each one, you should know:
+
+- its **PMF** $p(y)$: the support (possible values), the probability of each value, and the **parameters** that define it;
+- its **mean** $E(Y)$ and **variance** $V(Y)$;
+- its moment-generating function (§3.9, later);
+- the **practical phenomenon** it models.
+
+We start with the simplest: one trial with two outcomes.
+
+## The Bernoulli distribution
+
+::: {.defn}
+[Bernoulli trial]{.box-title}
+
+A **Bernoulli trial** is a random experiment with two mutually exclusive and exhaustive outcomes, called **success** and **failure**.
+:::
+
+Heads/tails, life/death, disease/no disease, graduate/don't graduate: binary outcomes are everywhere. Which outcome is called "success" is often arbitrary; it need not be the good one.
+
+::: {.example}
+[Example 1 · Ch. 3 worksheet p. 15: the envelope]{.box-title}
+
+An envelope holds 4 blue and 6 red pieces. Draw one at random and let $Y = 1$ if it's blue, $Y = 0$ if red. Find $P(Y = 1)$ and $P(Y = 0)$, then generalize to an envelope where P(blue) $= p$.
+
+[Solution]{.solution-label}
+
+$P(Y=1) = 4/10 = .4$ and $P(Y = 0) = 6/10 = .6$. In general $P(Y = 1) = p$ and $P(Y = 0) = 1 - p$. Both cases fit into one formula:
+$$p(y) = p^y(1-p)^{1-y}:\qquad y = 1 \text{ gives } p,\quad y = 0 \text{ gives } 1-p.$$
+:::
+
+::: {.defn}
+[Definition · Bernoulli distribution]{.box-title}
+
+Let $Y$ be the outcome of a Bernoulli trial, with $Y = 1$ for a success, $Y = 0$ for a failure, and $p$ = the probability of success. Then
+$$p(y) = p^y(1-p)^{1-y},\qquad y = 0, 1,$$
+and we say $Y$ follows the **Bernoulli distribution**, or $Y$ is a **Bernoulli random variable**.
+
+Notation: $Y\sim\text{Bern}(p)$, read "$Y$ is distributed Bernoulli with parameter $p$". We write $q = 1 - p$ for the probability of failure.
+:::
+
+::: {.example}
+[Example 2 · worksheet p. 16: Bernoulli mean and variance]{.box-title}
+
+Find $E(Y)$ and $V(Y)$ for $Y\sim\text{Bern}(p)$.
+
+[Solution]{.solution-label}
+
+$$E(Y) = 0\cdot(1-p) + 1\cdot p = p.$$
+Since $Y^2 = Y$ when $Y\in\{0,1\}$, $E(Y^2) = p$ as well, and the shortcut gives
+$$V(Y) = E(Y^2) - [E(Y)]^2 = p - p^2 = p(1-p) = pq.$$
+The variance is largest at $p = 1/2$ (a coin flip is the most uncertain binary outcome) and zero at $p = 0$ or 1 (no uncertainty at all).
+:::
+
+## Binomial experiments
+
+A **sequence of Bernoulli trials** occurs when a Bernoulli experiment is performed several times *independently*, with the success probability $p$ the same every time: *independent, identical trials*.
+
+::: {.defn}
+[Definition 3.6 · Binomial experiment]{.box-title}
+
+A **binomial experiment** has these properties:
+
+1. A Bernoulli (success–failure) experiment is performed $n$ times, where $n$ is a fixed (non-random) constant.
+2. The trials are **independent**.
+3. The probability of success on each trial is a constant $p$; the probability of failure is $q = 1 - p$.
+4. The random variable $Y$ is the **number of successes** in the $n$ trials.
+:::
+
+Examples:
+
+- Flip a fair coin 5 times and count the heads.
+- Give a treatment that works 25% of the time to 100 unrelated patients and count how many respond.
+- Plant 10 seeds that germinate independently with probability .8 and count the number that germinate.
+
+::: {.example}
+[Example 3 · worksheet p. 17: the envelope, five draws]{.box-title}
+
+Draw 5 pieces from the envelope (4 blue, 6 red), one at a time **with replacement**, and let $Y$ = number of blue pieces. Is this a binomial experiment?
+
+[Solution]{.solution-label}
+
+Check each requirement:
+
+- each trial shows blue (success) or red (failure); ✓
+- replacing the piece restores the envelope, so $p = .4$ on every trial and the trials are independent; ✓
+- the number of trials is fixed in advance at $n = 5$; ✓
+- $Y$ counts the successes. ✓
+
+So $Y$ is binomial with $n = 5$, $p = .4$. (Without replacement, the probability would change from draw to draw. That's the hypergeometric setting of §3.7.)
+:::
+
+### Deriving the binomial PMF
+
+We care about the total number of successes, not their order. Fix a value $y\in\{0,1,\dots,n\}$; then there are $n-y$ failures.
+
+1. **Probability of one particular sequence.** Take $\underbrace{SS\cdots S}_{y}\underbrace{FF\cdots F}_{n-y}$. The trials are independent, so multiply: $p^y q^{n-y}$. *Every* sequence with $y$ successes has this same probability (only the order of the factors changes).
+2. **How many such sequences?** Choose which $y$ of the $n$ positions hold the successes:
+$$\binom ny = \frac{n!}{y!\,(n-y)!}.$$
+3. **Add them up** (the sequences are mutually exclusive): $\binom ny p^y q^{n-y}$.
+
+::: {.defn}
+[Definition 3.7 · Binomial distribution]{.box-title}
+
+If $Y$ = the number of successes in $n$ trials of a binomial experiment with success probability $p$, then $Y$ follows the **binomial distribution**, with PMF
+$$p(y) = \binom{n}{y}p^y(1-p)^{n-y},\qquad y = 0, 1, 2, \dots, n,\quad 0\le p\le 1.$$
+
+Notation: $Y\sim b(n, p)$, $\;Y\sim\text{Bin}(n,p)$, or $Y\sim\text{Binom}(n,p)$: "$Y$ is distributed binomial with parameters $n$ and $p$".
+:::
+
+For instance, $Y\sim b(23, .14)$ means $Y$ counts successes in $n = 23$ Bernoulli trials, each with success probability .14.
+
+**Why it's a valid PMF.** Each $p(y)\ge 0$, and by the binomial theorem (§2.6)
+$$\sum_{y=0}^{n}\binom ny p^y q^{n-y} = (p + q)^n = 1^n = 1.$$
+That's where the name comes from: the probabilities are the terms of the binomial expansion of $(q+p)^n$.
+
+```{r}
+#| label: f-binshapes
+#| fig-cap: "Binomial PMFs. Small p gives right skew, large p left skew, p = 1/2 symmetry; larger n spreads the distribution out and makes it more bell-shaped."
+#| fig-asp: 0.62
+#| out-width: "100%"
+#| fig-width: 9
+bp <- function(n, p) pmf_plot(0:n, dbinom(0:n, n, p), sprintf("Y ~ b(%d, %.2g)", n, p)) +
+  scale_x_continuous(limits = c(-0.6, 25.6), breaks = seq(0, 25, 5)) + scale_y_continuous(limits = c(0, 0.32))
+(bp(10, .2) + bp(10, .4)) / (bp(10, .75) + bp(25, .4))
+```
+
+::: {.example}
+[Example 4 · worksheet p. 18: a production line]{.box-title}
+
+A process has historically produced 1 defective item in 20. Five items are selected independently.
+
+(a) Is this a binomial experiment? (b) Find P(none defective). (c) Find P(1 or fewer defective). (d) Find P(more than 2 defective).
+
+[Solution]{.solution-label}
+
+(a) Yes: $n = 5$ fixed, independent selections, each defective with probability $p = 1/20 = .05$, and $Y$ = number defective. So $Y\sim b(5, .05)$.
+
+(b) $p(0) = \binom50(.05)^0(.95)^5 = .95^5\approx .7738$.
+
+(c) $P(Y\le 1) = p(0) + p(1) = .7738 + \binom51(.05)(.95)^4 = .7738 + .2036 = .9774$.
+
+(d) Complement: $P(Y>2) = 1 - P(Y\le 2) = 1 - [p(0) + p(1) + p(2)]$, with $p(2) = \binom52(.05)^2(.95)^3 = 10(.0025)(.857375)\approx .0214$. So
+$$P(Y > 2) = 1 - (.7738 + .2036 + .0214)\approx .0012.$$
+:::
+
+```{r}
+#| echo: true
+dbinom(0, size = 5, prob = 0.05)       # (b) P(Y = 0)
+pbinom(1, size = 5, prob = 0.05)       # (c) P(Y <= 1)
+1 - pbinom(2, size = 5, prob = 0.05)   # (d) P(Y > 2)
+```
+
+`dbinom(y, n, p)` gives $p(y)$ (the *d*ensity/mass), and `pbinom(y, n, p)` gives the cumulative $P(Y\le y) = F(y)$. Table 1 in Appendix 3 of the textbook tabulates the same cumulative sums.
+
+::: {.callout-warning}
+## Define "success" first
+The most common binomial error is using $q$ where $p$ belongs. Say explicitly what a success is and make sure $p$ is *its* probability. In WMS Example 3.5, the radar question asks for the number of units that **do not** detect a plane, so "success" must be "does not detect", with $p = .05$ rather than .95.
+:::
+
+## Mean and variance
+
+::: {.thm}
+[Theorem 3.7 · Binomial mean and variance]{.box-title}
+
+If $Y\sim\text{Bin}(n,p)$, then
+$$\mu = E(Y) = np\qquad\text{and}\qquad \sigma^2 = V(Y) = np(1-p) = npq.$$
+:::
+
+**Proof of $E(Y)$ (a sum of Bernoullis).** Let $X_1,\dots,X_n$ be independent $\text{Bern}(p)$ random variables, one per trial ($X_i = 1$ if trial $i$ is a success). The total number of successes is
+$$Y = X_1 + X_2 + \cdots + X_n\sim\text{Bin}(n,p),$$
+so by linearity of expectation
+$$E(Y) = E(X_1) + E(X_2) + \cdots + E(X_n) = p + p + \cdots + p = np.\;\blacksquare$$
+
+The variance works the same way: for *independent* variables, variances add, so $V(Y) = \sum V(X_i) = npq$. (We prove that variances add for independent variables in Chapter 5.) The textbook proves both results directly from the PMF instead, using two standard tricks: write the sum so that it contains a binomial PMF with $n-1$ trials (which sums to 1), and get $E(Y^2)$ via $E[Y(Y-1)]$.
+
+::: {.example}
+[Example 5 · worksheet p. 19]{.box-title}
+
+Find the mean and variance of the number of defective items in Example 4.
+
+[Solution]{.solution-label}
+
+$Y\sim b(5, .05)$: $\;E(Y) = 5(.05) = 0.25$, $\;V(Y) = 5(.05)(.95) = 0.2375$, and $\sigma\approx .487$.
+:::
+
+## More textbook examples
+
+::: {.example}
+[Example 6 · WMS Example 3.7]{.box-title}
+
+A lot of 5000 fuses contains 5% defectives. Five fuses are tested. Find P(at least one defective).
+
+[Solution]{.solution-label}
+
+The lot is huge, so removing 5 fuses barely changes the defective rate: $Y$ is approximately $b(5, .05)$.
+$$P(Y\ge 1) = 1 - p(0) = 1 - .95^5 = 1 - .774 = .226.$$
+:::
+
+::: {.example}
+[Example 7 · WMS Example 3.8: is the drug worthless?]{.box-title}
+
+30% of patients with an illness recover on their own. Ten patients take a new drug and nine recover. If the drug were worthless, what is P(at least nine of ten recover)?
+
+[Solution]{.solution-label}
+
+If worthless, $Y\sim b(10, .3)$:
+$$P(Y\ge 9) = \binom{10}{9}(.3)^9(.7) + \binom{10}{10}(.3)^{10} = .000138 + .000006 = .000144.$$
+Either we witnessed an extremely rare event, or the drug works. We conclude it works. That is the logic of a hypothesis test, previewed back in §2.2.
+:::
+
+::: {.example}
+[Example 8 · WMS Example 3.9]{.box-title}
+
+Twenty fuses are sampled from a lot claimed to have 5% defectives. Find P(at least four defectives).
+
+[Solution]{.solution-label}
+
+$P(Y\ge 4) = 1 - P(Y\le 3) = 1 - .984 = .016$ (Table 1 with $n = 20$, $p = .05$, or `1 - pbinom(3, 20, .05)`). Observing four or more defectives would cast doubt on the 5% claim.
+:::
+
+## Practice problems
+
+**WMS 3.39.** A subsystem has four components, each failing within 1000 hours with probability .2, independently. It operates if at least two components work. Find P(a) exactly two components last longer than 1000 hours; (b) the subsystem lasts longer than 1000 hours.
+
+::: {.callout-tip collapse="true"}
+## Solution
+Let $Y$ = number of components lasting beyond 1000 hours, so $Y\sim b(4, .8)$ (a "success" is a component that *lasts*).
+
+(a) $p(2) = \binom42(.8)^2(.2)^2 = 6(.64)(.04) = .1536$.
+(b) $P(Y\ge2) = 1 - p(0) - p(1) = 1 - (.2)^4 - 4(.8)(.2)^3 = 1 - .0016 - .0256 = .9728$.
+:::
+
+**WMS 3.40.** A patient recovers from a stomach disease with probability .8, and 20 people have it. Find P(a) exactly 14 recover; (b) at least 10; (c) at least 14 but at most 18; (d) at most 16.
+
+::: {.callout-tip collapse="true"}
+## Solution
+$Y\sim b(20, .8)$.
+
+(a) $\binom{20}{14}(.8)^{14}(.2)^6\approx .1091$.
+(b) $1 - P(Y\le9)\approx .9994$.
+(c) $P(14\le Y\le18) = P(Y\le18) - P(Y\le13)\approx .8441$.
+(d) $P(Y\le16)\approx .5886$.
+
+```{r}
+#| echo: true
+c(a = dbinom(14, 20, .8), b = 1 - pbinom(9, 20, .8),
+  c = pbinom(18, 20, .8) - pbinom(13, 20, .8), d = pbinom(16, 20, .8))
+```
+Careful with endpoints: "at least 14" means *subtract* $P(Y\le 13)$.
+:::
+
+**WMS 3.41.** A student guesses independently on all 15 five-option questions. Find P(at least 10 correct).
+
+::: {.callout-tip collapse="true"}
+## Solution
+$Y\sim b(15, .2)$: $P(Y\ge10) = 1 - P(Y\le 9)\approx .000113$. Essentially zero: guessing won't pass this exam.
+:::
+
+**WMS 3.43.** 70% of Puerto Rican residents qualify for discounted electricity rates; five are selected. Find P(a) all five qualify; (b) at least four qualify.
+
+::: {.callout-tip collapse="true"}
+## Solution
+$Y\sim b(5, .7)$. (a) $.7^5\approx .1681$. (b) $p(4) + p(5) = 5(.7)^4(.3) + .7^5 = .3602 + .1681 = .5282$.
+:::
+
+**WMS 3.45.** A fire alarm has three independent cells, each activating with probability .8 at 100°C; any one activates the alarm. (a) Find the distribution of $Y$, the number activating. (b) Find P(alarm functions).
+
+::: {.callout-tip collapse="true"}
+## Solution
+(a) $Y\sim b(3, .8)$: $p(0) = .008$, $p(1) = 3(.8)(.04) = .096$, $p(2) = 3(.64)(.2) = .384$, $p(3) = .512$.
+(b) $P(Y\ge1) = 1 - .008 = .992$.
+:::
+
+**WMS 3.49.** Two carriers of Tay-Sachs have three children; each child independently develops the disease with probability .25. Find P(a) all three develop it; (b) exactly one does; (c) the third does, given the first two did not.
+
+::: {.callout-tip collapse="true"}
+## Solution
+$Y\sim b(3, .25)$. (a) $.25^3\approx .0156$. (b) $3(.25)(.75)^2\approx .4219$. (c) By independence, the first two children's outcomes are irrelevant: $.25$.
+:::
+
+**WMS 3.51.** The Chevalier de Méré's problem. Find (a) P(at least one 6 in four rolls of a die); (b) P(at least one double six in 24 rolls of two dice).
+
+::: {.callout-tip collapse="true"}
+## Solution
+Complements again. (a) $1 - (5/6)^4\approx .5177$. (b) $1 - (35/36)^{24}\approx .4914$.
+
+De Méré believed these were equal; gamblers' experience showed the first bet was favorable and the second wasn't, which helped launch the mathematics of probability.
+:::
+
+**WMS 3.56–3.57.** An oil firm finances ten explorations, each successful with probability .1, independently. (a) Find the mean and variance of the number of successes. (b) With a fixed cost of \$20,000, \$30,000 per successful and \$15,000 per unsuccessful exploration, find the expected total cost.
+
+::: {.callout-tip collapse="true"}
+## Solution
+(a) $Y\sim b(10, .1)$: mean $1$, variance $10(.1)(.9) = .9$.
+(b) Cost $C = 20{,}000 + 30{,}000Y + 15{,}000(10 - Y) = 170{,}000 + 15{,}000Y$, so $E(C) = 170{,}000 + 15{,}000(1) = \$185{,}000$.
+:::
+
+**WMS 3.61.** 80% of blood donors have the Rh factor. (a) Five are selected; find P(at least one lacks it). (b) Find P(at most four have it). (c) What is the smallest number of donors needed to be at least 90% sure of getting at least five with the Rh factor?
+
+::: {.callout-tip collapse="true"}
+## Solution
+Let $Y$ = number with the Rh factor.
+
+(a) and (b) are the same event (at least one lacks it ⇔ at most four have it): $1 - .8^5\approx .672$.
+
+(c) We need the smallest $n$ with $P(Y\ge5)\ge .9$ for $Y\sim b(n, .8)$. For $n = 7$, $P(Y\ge5)\approx .852$; for $n = 8$, $\approx .944$. So $n = 8$.
+:::
+
+## Further practice
+
+::: {.further}
+1. **WMS 3.36.** Four judges each pick their favorite of three glasses (two of formula A, one of B) at random. Find the distribution of $Y$ = number preferring B, P(at least three), $E(Y)$ and $V(Y)$.
+2. **WMS 3.37–3.38.** Decide which random variables are (approximately) binomial, and give $n$ and $p$.
+3. **WMS 3.42.** Redo WMS 3.41 when the student can eliminate (a) one, (b) two wrong answers per question.
+4. **WMS 3.44.** A surgery succeeds with probability $p$; five operations. Find P(all succeed | $p = .8$), P(exactly four | $p = .6$), P(fewer than two | $p = .3$).
+5. **WMS 3.48.** World Series model: find P(the series lasts exactly five games).
+6. **WMS 3.50.** Five radar sets each detect a missile with probability .9. Find P(exactly four detect), P(at least one), and the $n$ needed for P(detection) $\ge .999$.
+7. **WMS 3.52–3.53.** PTC tasters and floor wax: two more binomial calculations.
+8. **WMS 3.58–3.60.** Fish survival, motor guarantees, repair costs ($C = 3Y^2 + Y + 2$).
+9. **WMS 3.63.** Show $\dfrac{p(y)}{p(y-1)} = \dfrac{(n-y+1)p}{yq}$, and deduce that the most likely value of a binomial is $\lfloor (n+1)p\rfloor$.
+
+::: {.callout-note collapse="true"}
+## Answers
+1. $Y\sim b(4, 1/3)$; $P(Y\ge3) = 9/81 = 1/9$; $E(Y) = 4/3$; $V(Y) = 8/9$.
+3. (a) $b(15, .25)$: $\approx .00079$; (b) $b(15, 1/3)$: $\approx .0085$.
+4. $.3277$; $.2592$; $.5282$.
+5. $4p^4q + 4q^4p$.
+6. $.32805$; $1 - (.1)^5 = .99999$; $n = 3$.
+7. 3.52: (a) $\approx .107$ (b) $\approx .584$. 3.53: (a) $\approx .151$ (b) $\approx .302$.
+8. 3.58 (survivors $\sim b(20,.8)$): $.1091$, $.9994$, $.5886$, mean 16, variance 3.2. 3.59: \$840. 3.60: $E(Y^2) = .36 + .16 = .52$, so $E(C) = 3(.52) + .4 + 2 = \$3.96$.
+:::
+:::

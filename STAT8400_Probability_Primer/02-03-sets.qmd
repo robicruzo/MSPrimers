@@ -1,0 +1,227 @@
+# 2.3 Set Notation
+
+```{r}
+#| include: false
+source("_common.R")
+```
+
+Probability models are built out of **sets**: the set of all possible outcomes, and subsets of it called events. So the first toolkit we need is the language of set theory. None of it is deep, but it has to become automatic, because every later formula is written in it.
+
+## Sets and elements
+
+We denote sets by capital letters $A, B, C,\dots$. If $a_1, a_2, a_3$ are the elements of $A$, we write
+
+$$
+A = \{a_1, a_2, a_3\}.
+$$
+
+The number of elements in $A$ is written $|A|$ or $n_A$.
+
+::: {.defn}
+[Sample space, subset, empty set]{.box-title}
+
+- The **sample space** $S$ is the set of all possible outcomes of an experiment. (In set-theory language, $S$ is the *universal set*.)
+- $A \subset B$ means **$A$ is a subset of $B$**: every point of $A$ is also in $B$.
+- $\varnothing$ (also written $\{\}$) is the **empty** or **null set**, the set containing no points. $\varnothing$ is a subset of every set.
+:::
+
+## The three operations
+
+Each operation has a **keyword**. Translating English into set notation is mostly a matter of spotting the keyword.
+
+::: {.defn}
+[Union, intersection, complement]{.box-title}
+
+- **Union (keyword OR).** $A \cup B$ is the set of all points in $A$ *or* $B$ *or both*: points in **at least one** of the sets. "Event $A$ occurs, or $B$ occurs, or both."
+- **Intersection (keyword AND).** $A \cap B$ (sometimes $AB$) is the set of all points in **both** $A$ and $B$. "Event $A$ occurs and event $B$ occurs."
+- **Complement (keyword NOT).** $\bar A$ (also $A^c$ or $A'$) is the set of all points in $S$ that are **not** in $A$. "Event $A$ does not occur."
+:::
+
+A **Venn diagram** draws $S$ as a rectangle and events as regions inside it. Shading shows which points belong to the set being described.
+
+```{r}
+#| label: f-venn-ops
+#| fig-cap: "The three operations. Shade every point in at least one set (union), in both sets (intersection), or outside the set (complement)."
+#| fig-asp: 0.3
+#| out-width: "100%"
+#| fig-width: 10
+venn2("AorB", expression(A ~ union() ~ B)) +
+  venn2("AB", expression(A ~ intersect() ~ B)) +
+  venn2("Ac", expression(bar(A)))
+```
+
+::: {.defn}
+[Mutually exclusive (disjoint) sets]{.box-title}
+
+$A$ and $B$ are **mutually exclusive**, or **disjoint**, if $A \cap B = \varnothing$: they have no points in common, so the two events **cannot happen at the same time**.
+:::
+
+::: {.example}
+[Example 1 · Worksheet p. 6]{.box-title}
+
+Let $A$ = "the stock market closes up today" and $B$ = "the stock market closes down today." Are $A$ and $B$ mutually exclusive? Are they complements?
+
+[Solution]{.solution-label}
+
+The market cannot close both up *and* down on the same day, so $A \cap B = \varnothing$: the events **are mutually exclusive**.
+
+They are **not** complements, though. $\bar A$ = "the market does not close up" includes closing *unchanged*, which is not in $B$. Complementary events are always mutually exclusive, but mutually exclusive events need not be complementary: complements must also *cover* all of $S$ between them.
+:::
+
+::: {.example}
+[Example 2 · Worksheet p. 7]{.box-title}
+
+Use a Venn diagram to verify that $A \cap \bar A = \varnothing$.
+
+[Solution]{.solution-label}
+
+$A$ is the inside of the circle; $\bar A$ is everything outside it. There is no point that is simultaneously inside and outside the circle, so the overlap is empty: $A \cap \bar A = \varnothing$. Similarly $A \cup \bar A = S$, since every point is either inside or outside. Every set and its complement are therefore mutually exclusive *and* together exhaust $S$, which is exactly what the complement law in §2.4 will exploit.
+:::
+
+::: {.example}
+[Example 3 · WMS §2.3]{.box-title}
+
+A die is tossed, so $S = \{1,2,3,4,5,6\}$. Let $A=\{1,2\}$, $B=\{1,3\}$, $C=\{2,4,6\}$. Find $A\cup B$, $A\cap B$, $\bar A$, and decide which pairs are mutually exclusive.
+
+[Solution]{.solution-label}
+
+- $A \cup B = \{1,2,3\}$: everything in at least one of them.
+- $A \cap B = \{1\}$: the only shared point.
+- $\bar A = \{3,4,5,6\}$: everything in $S$ not in $A$.
+- $B \cap C = \varnothing$ (no odd number is even), so **$B$ and $C$ are mutually exclusive**. $A \cap C = \{2\} \neq \varnothing$, so $A$ and $C$ are not.
+:::
+
+## Laws of set algebra
+
+These identities let us rewrite events into more convenient forms.
+
+::: {.thm}
+[Laws of set algebra]{.box-title}
+
+**Commutative:** $\quad A\cup B = B \cup A, \qquad A \cap B = B \cap A$
+
+**Associative:** $\quad (A\cup B)\cup C = A \cup (B\cup C), \qquad (A\cap B)\cap C = A\cap(B\cap C)$
+
+**Distributive:** $\quad A\cap(B\cup C) = (A\cap B)\cup(A\cap C), \qquad A\cup(B\cap C) = (A\cup B)\cap(A\cup C)$
+
+**DeMorgan:** $\quad \overline{A\cup B} = \bar A \cap \bar B, \qquad \overline{A\cap B} = \bar A \cup \bar B$
+:::
+
+DeMorgan's laws deserve a picture. "Not (A or B)" means *neither* happens; "not (A and B)" means *at least one fails*.
+
+```{r}
+#| label: f-demorgan
+#| fig-cap: "DeMorgan's laws: the complement of a union is the intersection of complements; the complement of an intersection is the union of complements."
+#| fig-asp: 0.3
+#| out-width: "90%"
+#| fig-width: 8
+n <- 400
+g <- expand.grid(x = seq(-2.4, 2.4, length.out = n), y = seq(-1.6, 1.6, length.out = n))
+inA <- (g$x + 0.55)^2 + g$y^2 <= 1; inB <- (g$x - 0.55)^2 + g$y^2 <= 1
+p2 <- ggplot() +
+  geom_raster(data = g[!(inA & inB), ], aes(x, y), fill = ink, alpha = 0.35) +
+  annotate("rect", xmin = -2.4, xmax = 2.4, ymin = -1.6, ymax = 1.6, fill = NA, colour = "grey30") +
+  geom_circle(aes(x0 = c(-0.55, 0.55), y0 = 0, r = 1), colour = "grey20", linewidth = 0.6) +
+  annotate("text", x = c(-1.25, 1.25), y = 1.05, label = c("A", "B"), family = "serif", fontface = "italic", size = 5) +
+  coord_fixed(xlim = c(-2.4, 2.4), ylim = c(-1.6, 1.6), expand = FALSE) +
+  labs(title = expression(bar(A ~ intersect() ~ B) == bar(A) ~ union() ~ bar(B))) +
+  theme_void(base_family = "serif") + theme(plot.title = element_text(hjust = 0.5, size = 11))
+venn2("neither", expression(bar(A ~ union() ~ B) == bar(A) ~ intersect() ~ bar(B))) + p2 &
+  theme(plot.title = element_text(size = 11))
+```
+
+## Counting with sets
+
+The size of a union obeys an **inclusion–exclusion** rule. If we add $|A|$ and $|B|$, the points in $A\cap B$ get counted twice, so we subtract them once:
+
+$$
+|A \cup B| = |A| + |B| - |A \cap B|.
+$$
+
+This counting fact is the seed of the additive law of probability in §2.4.
+
+::: {.example}
+[Example 4 · Worksheet p. 8]{.box-title}
+
+A survey of 80 employees found that 28 work remotely, 50 are full-time, and 12 are full-time employees who work remotely. Let $F$ = full-time, $R$ = remote. Find the number who are (a) full-time, remote, or both; (b) full-time and on-site; (c) part-time and on-site.
+
+[Solution]{.solution-label}
+
+[Step 1. Translate.]{.step} We know $|F|=50$, $|R|=28$, $|F\cap R| = 12$, $|S|=80$. "On-site" is $\bar R$, "part-time" is $\bar F$.
+
+[Step 2. Fill in a Venn diagram from the inside out.]{.step} Start with the overlap, then subtract it from each set:
+
+- full-time **and** remote: $12$
+- full-time, **not** remote: $50 - 12 = 38$
+- remote, **not** full-time: $28 - 12 = 16$
+- neither: $80 - (12 + 38 + 16) = 14$
+
+(a) $|F\cup R| = |F| + |R| - |F\cap R| = 50 + 28 - 12 =$ [66]{.answer}.
+
+(b) $|F \cap \bar R| = |F| - |F \cap R| = 50 - 12 =$ [38]{.answer}.
+
+(c) $|\bar F \cap \bar R| = |\overline{F\cup R}| = 80 - 66 =$ [14]{.answer} (DeMorgan in action).
+:::
+
+## Practice problems
+
+**WMS 2.1.** A family has two children of different ages; $FM$ means the older child is female and the younger male, so $S = \{FF, FM, MF, MM\}$. Let $A$ = no males, $B$ = two males, $C$ = at least one male. List $A$, $B$, $C$, $A\cap B$, $A\cup B$, $A \cap C$, $A\cup C$, $B\cap C$, $B\cup C$, and $C\cap \bar B$.
+
+::: {.callout-tip collapse="true"}
+## Solution
+$A = \{FF\}$, $B = \{MM\}$, $C = \{FM, MF, MM\}$.
+
+- $A\cap B = \varnothing$ (a family can't have both no males and two males)
+- $A\cup B = \{FF, MM\}$
+- $A\cap C = \varnothing$, and $A\cup C = \{FF, FM, MF, MM\} = S$. In fact $C = \bar A$: "at least one male" is the complement of "no males".
+- $B\cap C = \{MM\} = B$ because $B\subset C$, and so $B\cup C = C$.
+- $C\cap\bar B = \{FM, MF\}$: at least one male but not two, i.e. exactly one male.
+:::
+
+**WMS 2.2.** For events $A$ and $B$, write expressions for: (a) both occur; (b) at least one occurs; (c) neither occurs; (d) exactly one occurs.
+
+::: {.callout-tip collapse="true"}
+## Solution
+(a) $A\cap B$. (b) $A\cup B$. (c) $\bar A\cap \bar B$, equivalently $\overline{A\cup B}$ by DeMorgan. (d) $(A\cap\bar B)\cup(\bar A\cap B)$: "$A$ but not $B$" or "$B$ but not $A$". This set is the *symmetric difference* of $A$ and $B$.
+:::
+
+**WMS 2.6.** In a survey of 60 students, 9 live off campus, 36 are undergraduates, and 3 are undergraduates living off campus. How many are (a) undergraduates, living off campus, or both; (b) undergraduates living on campus; (c) graduate students living on campus?
+
+::: {.callout-tip collapse="true"}
+## Solution
+Let $U$ = undergraduate and $O$ = off campus, so $|U|=36$, $|O|=9$, $|U\cap O|=3$.
+
+(a) $|U\cup O| = 36 + 9 - 3 = 42$.
+(b) $|U\cap\bar O| = 36 - 3 = 33$.
+(c) $|\bar U\cap\bar O| = 60 - 42 = 18$.
+
+Same template as the worksheet's employee survey.
+:::
+
+**WMS 2.7.** Five applicants (men $M_1, M_2, M_3$, women $W_1, W_2$) apply for two identical jobs. Let $A$ = two men are selected, $B$ = at least one woman is selected. List $A$, $B$, $A\cup B$, $A\cap B$, $A\cap \bar B$.
+
+::: {.callout-tip collapse="true"}
+## Solution
+Since the jobs are identical, an outcome is an unordered pair; there are 10 of them.
+
+- $A = \{(M_1,M_2), (M_1,M_3), (M_2,M_3)\}$
+- $B = \{(M_1,W_1), (M_2,W_1), (M_3,W_1), (M_1,W_2), (M_2,W_2), (M_3,W_2), (W_1,W_2)\}$
+- $A\cup B = S$ and $A\cap B=\varnothing$. Every pair has either two men or at least one woman, and not both, so $B = \bar A$.
+- $A\cap\bar B = A\cap A = A$.
+:::
+
+## Further practice
+
+::: {.further}
+1. **WMS 2.3.** Draw Venn diagrams to verify both DeMorgan laws.
+2. **WMS 2.4.** Use Venn diagrams to verify (a) $A = (A\cap B)\cup(A\cap\bar B)$; (b) if $B\subset A$ then $A = B\cup(A\cap\bar B)$.
+3. **WMS 2.5.** Prove the identities of 2.4 algebraically using $A = A\cap S$, $S = B\cup\bar B$, and a distributive law; show the pieces are mutually exclusive.
+4. **WMS 2.8.** Two dice are tossed. Let $A$ = second die even, $B$ = sum even, $C$ = at least one number odd. List $\bar A$, $C$, $A\cap B$, $A\cap\bar B$, $\bar A\cup B$, $\bar A\cap C$.
+
+::: {.callout-note collapse="true"}
+## Answers and hints
+1–3. Shade both sides of each identity and compare. For 2.5(a): $A = A\cap S = A\cap(B\cup\bar B) = (A\cap B)\cup(A\cap\bar B)$, and $(A\cap B)\cap(A\cap \bar B) = A\cap(B\cap\bar B) = \varnothing$.
+
+4. $\bar A$: 18 pairs with an odd second die. $C$: 27 pairs (all 36 except the 9 with both dice even). $A\cap B$: both dice even (9 pairs). $A\cap\bar B$: first odd, second even (9 pairs). $\bar A\cup B$: 27 pairs (everything except first odd/second even). $\bar A\cap C = \bar A$ (an odd second die already makes $C$ true), 18 pairs.
+:::
+:::

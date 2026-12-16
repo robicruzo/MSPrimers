@@ -1,0 +1,431 @@
+# 2.7–2.8 Conditional Probability, Independence & the Multiplicative Law
+
+```{r}
+#| include: false
+source("_common.R")
+```
+
+The probability of an event often depends on what else we know. A Florida angler's probability of rain tomorrow is one number on an average day, and a much larger number when it has rained for two days straight and a tropical storm is heading up the coast. **Conditional probability** formalizes "the probability of $B$, *given* that we know $A$ happened", and **independence** describes the special case where knowing $A$ changes nothing.
+
+## Updating on information
+
+::: {.example}
+[Example 1 · Worksheet p. 23: two dice]{.box-title}
+
+Roll two dice and let $B$ = "the dice add to 4". (Q1) Before rolling, what is $P(B)$? (Q2) Suppose the first die shows a 1 (event $A$). What is the probability of $B$ now?
+
+[Solution]{.solution-label}
+
+**Q1.** There are 36 equally likely ordered pairs (§2.6). The pairs summing to 4 are $(1,3), (2,2), (3,1)$, so
+$$P(B) = \frac{3}{36} = \frac1{12}.$$
+
+**Q2.** Knowing the first die is a 1 **shrinks the sample space** to the 6 points $A = \{(1,1), (1,2), \dots, (1,6)\}$, still equally likely. Of these, only $(1,3)$ sums to 4. So the updated probability is
+$$\frac{1}{6}.$$
+
+In terms of the original sample space: $P(A\cap B) = 1/36$ and $P(A) = 6/36$, and $\dfrac{1/36}{6/36} = \dfrac16$. That ratio is the definition.
+:::
+
+::: {.defn}
+[Definition 2.9 · Conditional probability]{.box-title}
+
+The **conditional probability** of an event $B$, given that event $A$ has occurred, is
+$$P(B\mid A) = \frac{P(A\cap B)}{P(A)}, \qquad\text{provided } P(A) > 0.$$
+:::
+
+**Picture it.** Conditioning on $A$ throws away every outcome outside $A$: the circle $A$ becomes the new sample space. The part of $B$ that survives is $A\cap B$, and we rescale by $P(A)$ so the new sample space has total probability 1.
+
+```{r}
+#| label: f-cond
+#| fig-cap: "Conditioning on A: everything outside A is discarded, and P(B | A) is the share of A that also lies in B."
+#| fig-asp: 0.32
+#| out-width: "90%"
+#| fig-width: 9
+p1 <- venn2("AorB", "Before: the whole sample space S")
+n <- 400
+g <- expand.grid(x = seq(-2.4, 2.4, length.out = n), y = seq(-1.6, 1.6, length.out = n))
+inA <- (g$x + 0.55)^2 + g$y^2 <= 1; inB <- (g$x - 0.55)^2 + g$y^2 <= 1
+p2 <- ggplot() +
+  geom_raster(data = g[inA & !inB, ], aes(x, y), fill = "grey80") +
+  geom_raster(data = g[inA & inB, ], aes(x, y), fill = ink, alpha = 0.55) +
+  geom_circle(aes(x0 = -0.55, y0 = 0, r = 1), colour = "grey20", linewidth = 0.8) +
+  geom_circle(aes(x0 = 0.55, y0 = 0, r = 1), colour = "grey70", linewidth = 0.4, linetype = "dashed") +
+  annotate("text", x = c(-1.25, 1.25), y = 1.05, label = c("A", "B"), family = "serif", fontface = "italic", size = 5) +
+  annotate("text", x = 0, y = -1.35, label = "P(B | A) = P(A ∩ B) / P(A)", family = "serif", size = 4) +
+  coord_fixed(xlim = c(-2.4, 2.4), ylim = c(-1.6, 1.6), expand = FALSE) +
+  labs(title = "After learning A: only A remains") +
+  theme_void(base_family = "serif") + theme(plot.title = element_text(hjust = 0.5, size = 12))
+p1 + p2
+```
+
+**Relative-frequency check.** Repeat an experiment $N$ times. Then $P(A\cap B)/P(A)\approx \frac{n_{A\cap B}/N}{n_A/N} = \frac{n_{A\cap B}}{n_A}$: among the trials where $A$ happened, the fraction where $B$ also happened. That is exactly what "probability of $B$ given $A$" ought to mean.
+
+### Conditional probabilities are probabilities
+
+For a fixed $A$ with $P(A) > 0$, the function $B\mapsto P(B\mid A)$ satisfies all the axioms, so every law from §2.4 holds conditionally:
+
+::: {.thm}
+[Properties of conditional probability · Worksheet p. 24]{.box-title}
+
+- $P(B\mid A) \ge 0$
+- $P(S\mid A) = P(A\mid A) = 1$
+- If $B_1,\dots,B_k$ are mutually exclusive, $P(B_1\cup\cdots\cup B_k\mid A) = \sum_{i=1}^{k} P(B_i\mid A)$
+- Complement law: $P(\bar B\mid A) = 1 - P(B\mid A)$ (and the additive law holds too: $P(B\cup C\mid A) = P(B\mid A) + P(C\mid A) - P(B\cap C\mid A)$)
+:::
+
+::: {.callout-warning}
+## Condition on the right event
+$P(\bar B\mid A) = 1 - P(B\mid A)$ is always true. But $P(B\mid \bar A) \ne 1 - P(B\mid A)$ in general: changing what you condition on changes the sample space (WMS 2.172).
+:::
+
+::: {.example}
+[Example 2 · WMS Example 2.14]{.box-title}
+
+A balanced die is tossed. Find the probability of a 1, given that an odd number was obtained.
+
+[Solution]{.solution-label}
+
+$A$ = "observe a 1", $B$ = "observe an odd number". Since $A\subset B$, $A\cap B = A$, so
+$$P(A\mid B) = \frac{P(A)}{P(B)} = \frac{1/6}{1/2} = \frac13.$$
+That matches intuition: given "odd", the outcomes 1, 3, 5 remain, equally likely.
+:::
+
+## The "Independence Day" activity
+
+::: {.example}
+[Example 3 · Worksheet pp. 24–26: the 100 best movies]{.box-title}
+
+Of the New York Times' 100 best movies of the 21st century so far, here is who has seen what:
+
+|  | Chris has seen | Chris has not | Total |
+|:---|:---:|:---:|:---:|
+| **Adeline has seen** | 24 | 4 | 28 |
+| **Adeline has not** | 13 | 59 | 72 |
+| **Total** | 37 | 63 | 100 |
+
+A movie is chosen at random.
+
+(a) What is the probability that Chris has seen it?
+(b) Given that Adeline has seen it, what is the updated probability that Chris has?
+(c) Does learning that Adeline has seen it change the probability that Chris has? In which direction, and why might that make sense?
+
+[Solution]{.solution-label}
+
+Let $A$ = Adeline has seen the film and $C$ = Chris has seen it.
+
+(a) $P(C) = 37/100 = 0.37$ (column total over grand total).
+
+(b) Restrict to the 28 films Adeline has seen (the first row) and count how many Chris has seen:
+$$P(C\mid A) = \frac{24}{28} \approx 0.857. \qquad\left(\text{Equivalently } \frac{P(A\cap C)}{P(A)} = \frac{.24}{.28}.\right)$$
+
+(c) Yes. It **increases**, from .37 to .857. That makes sense: they are partners who presumably watch many films together, so one having seen a film is strong evidence the other has too.
+:::
+
+::: {.example}
+[Example 3, continued · parts (d)–(f)]{.box-title}
+
+(d) Repeat the analysis for two other (made-up) viewers:
+
+|  | Joe has seen | Joe has not | Total |
+|:---|:---:|:---:|:---:|
+| **McKenna has seen** | 42 | 28 | 70 |
+| **McKenna has not** | 18 | 12 | 30 |
+| **Total** | 60 | 40 | 100 |
+
+(e) For which pair would it make sense to say the events are independent? (f) Would you still call Adeline's and Chris's viewing *dependent* even if they never watched films together and didn't know each other?
+
+[Solution]{.solution-label}
+
+(d) Let $M$ = McKenna has seen it, $J$ = Joe has seen it. $P(J) = 60/100 = 0.60$ and $P(J\mid M) = 42/70 = 0.60$. Learning that McKenna saw the film **doesn't change** the probability that Joe did. (Same for the other row: $P(J\mid\bar M) = 18/30 = 0.60$.)
+
+(e) McKenna–Joe: information about one is useless for predicting the other. That is what independence means.
+
+(f) Yes. Statistical dependence is a statement about the *numbers*, not about a causal or social connection. Even strangers' viewing could be dependent through a common cause: acclaimed blockbusters are seen by nearly everyone, obscure films by almost no one, so knowing one person saw a film tells you it's more likely a widely seen film.
+:::
+
+## Independence
+
+::: {.defn}
+[Definition 2.10 · Independent events]{.box-title}
+
+Two events $A$ and $B$ are **independent** if any one of the following holds:
+
+- $P(A\mid B) = P(A)$
+- $P(B\mid A) = P(B)$
+- $P(A\cap B) = P(A)\,P(B)$
+
+Otherwise the events are **dependent**. If one of these holds, all three hold (WMS 2.78).
+:::
+
+In words, **statistical independence means that the occurrence of $A$ has no effect on the probability of $B$.** In practice the product form $P(A\cap B) = P(A)P(B)$ is the easiest to check, and it doesn't require $P(A) > 0$.
+
+::: {.example}
+[Example 4 · Worksheet p. 26: show it mathematically]{.box-title}
+
+Show that "Adeline has seen the film" and "Chris has seen the film" are dependent, but "McKenna has seen it" and "Joe has seen it" are independent.
+
+[Solution]{.solution-label}
+
+**Adeline/Chris.** $P(A)P(C) = (.28)(.37) = .1036$, but $P(A\cap C) = .24$. Since $.24\ne.1036$, they are **dependent**. (Equivalently $P(C\mid A) = .857\ne .37 = P(C)$.)
+
+**McKenna/Joe.** $P(M)P(J) = (.70)(.60) = .42 = P(M\cap J)$. ✓ **Independent.**
+:::
+
+::: {.callout-important}
+## Independent ≠ mutually exclusive
+They are almost opposites. If $A$ and $B$ are mutually exclusive with $P(A)>0$ and $P(B)>0$, then $P(A\cap B) = 0 \ne P(A)P(B)$, so they are **dependent**. Knowing $A$ happened tells you $B$ certainly did *not*, which is about as informative as information gets.
+:::
+
+::: {.example}
+[Example 5 · Worksheet p. 27: red and green dice]{.box-title}
+
+Roll a green die and a red die. Let $A$ = {green die lands on 6}, $B$ = {red die lands on 5}, $C$ = {sum equals 11}, $D$ = {sum equals 7}. Determine whether each pair is independent: (a) $A, B$; (b) $A, C$; (c) $C, D$; (d) $A, \bar B$.
+
+[Solution]{.solution-label}
+
+Write outcomes as (green, red); all 36 are equally likely. Then $P(A) = 6/36 = 1/6$ and $P(B) = 1/6$. $C = \{(5,6),(6,5)\}$, so $P(C) = 2/36 = 1/18$. $D = \{(1,6),(2,5),(3,4),(4,3),(5,2),(6,1)\}$, so $P(D) = 6/36 = 1/6$.
+
+(a) $A\cap B = \{(6,5)\}$: $P(A\cap B) = 1/36 = \tfrac16\cdot\tfrac16 = P(A)P(B)$. **Independent.**
+
+(b) $A\cap C = \{(6,5)\}$: $P(A\cap C) = 1/36$, but $P(A)P(C) = \tfrac16\cdot\tfrac1{18} = \tfrac1{108}$. **Dependent.** In fact $P(C\mid A) = \frac{1/36}{1/6} = \tfrac16$, three times $P(C)$: a green 6 makes a sum of 11 much more reachable.
+
+(c) A sum can't be both 11 and 7, so $C\cap D = \varnothing$ and $P(C\cap D) = 0\ne P(C)P(D)$. **Dependent** (mutually exclusive events with positive probabilities, as in the warning above).
+
+(d) $A\cap\bar B$ = green 6 and red not 5: 5 outcomes, so $P = 5/36$. And $P(A)P(\bar B) = \tfrac16\cdot\tfrac56 = \tfrac5{36}$. **Independent**, as the next theorem guarantees.
+:::
+
+::: {.thm}
+[Independence survives complements]{.box-title}
+
+If $A$ and $B$ are independent, then so are each of the pairs $A$ and $\bar B$; $\;\bar A$ and $B$; $\;\bar A$ and $\bar B$.
+:::
+
+**Proof (first pair).** $A = (A\cap B)\cup(A\cap\bar B)$, disjoint, so
+$$P(A\cap\bar B) = P(A) - P(A\cap B) = P(A) - P(A)P(B) = P(A)[1 - P(B)] = P(A)P(\bar B).\;\blacksquare$$
+The other pairs follow by applying the same argument again.
+
+::: {.example}
+[Example 6 · WMS Example 2.16]{.box-title}
+
+A judge with no taste preference ranks coffee brands X, Y, Z at random. Let $A$ = X preferred to Y, $B$ = X ranked best, $C$ = X ranked second, $D$ = X ranked third. Is $A$ independent of $B$, $C$, $D$?
+
+[Solution]{.solution-label}
+
+The 6 rankings XYZ, XZY, YXZ, YZX, ZXY, ZYX are equally likely. $A = \{XYZ, XZY, ZXY\}$ so $P(A) = 1/2$.
+
+- $B = \{XYZ, XZY\}\subset A$, so $P(A\mid B) = 1 \ne 1/2$: dependent.
+- $C = \{YXZ, ZXY\}$, and $A\cap C = \{ZXY\}$, so $P(A\mid C) = 1/2 = P(A)$: **independent**.
+- $D = \{YZX, ZYX\}$, and $A\cap D = \varnothing$, so $P(A\mid D) = 0$: dependent.
+:::
+
+## The multiplicative law
+
+Rearranging the definition of conditional probability gives a formula for intersections:
+
+::: {.thm}
+[Theorem 2.5 · Multiplicative Law of Probability]{.box-title}
+
+The probability of the intersection of two events $A$ and $B$ is
+$$P(A\cap B) = P(A)\,P(B\mid A) = P(B)\,P(A\mid B).$$
+If $A$ and $B$ are independent, then $P(A\cap B) = P(A)\,P(B)$.
+:::
+
+This is just a rearrangement of Definitions 2.9 and 2.10, but it is how intersections are usually computed: find the probability of the first event, then the probability of the second *given the first*. It extends to any number of events (the **chain rule**):
+$$P(A_1\cap A_2\cap\cdots\cap A_k) = P(A_1)\,P(A_2\mid A_1)\,P(A_3\mid A_1\cap A_2)\cdots P(A_k\mid A_1\cap\cdots\cap A_{k-1}).$$
+
+::: {.example}
+[Example 7 · Worksheet pp. 28–29: internship applications]{.box-title}
+
+You estimate a 60% chance of acceptance to program E and 80% to program F, and assume the two decisions are independent.
+
+(a) Find P(accepted by both). (b) Find P(accepted by at least one), two different ways. (c) You also apply to programs G and H with chances 70% and 20%. Find P(accepted by all four). Is it unlikely? (d) Find P(accepted by at least one of the four). Is it very likely? (e) Why is independence probably not reasonable here?
+
+[Solution]{.solution-label}
+
+(a) By independence, $P(E\cap F) = (.6)(.8) = 0.48$.
+
+(b) *Additive law:* $P(E\cup F) = .6 + .8 - .48 = 0.92$.
+*Complement:* "at least one" fails only if both reject. Rejections are independent too (independence survives complements), so $P(E\cup F) = 1 - P(\bar E\cap\bar F) = 1 - (.4)(.2) = 1 - .08 = 0.92$. ✓
+
+(c) $P(E\cap F\cap G\cap H) = (.6)(.8)(.7)(.2) = 0.0672$. Yes, fairly unlikely: under 7%, mostly because of H's 20%.
+
+(d) $1 - P(\text{all four reject}) = 1 - (.4)(.2)(.3)(.8) = 1 - .0192 = 0.9808$. Very likely.
+
+(e) The same application materials (grades, letters, the student) go to every program, and similar programs judge applicants similarly. A rejection from one program is evidence that your application is weaker than you estimated, which lowers your chances elsewhere. The decisions are almost certainly positively dependent, which makes "all four" more likely and "at least one" less likely than the independent calculation says.
+:::
+
+::: {.example}
+[Example 8 · WMS Example 2.19: event composition with the multiplicative law]{.box-title}
+
+Two of five applicants are selected at random. Find P(exactly one of the two best is selected), using events instead of counting.
+
+[Solution]{.solution-label}
+
+Selection happens in two draws. Exactly one of the best two is selected in four mutually exclusive ways: (best, poor), (poor, best), (2nd best, poor), (poor, 2nd best), where "poor" means one of the three lowest-ranked. By the multiplicative law,
+$$P(\text{best first, poor second}) = P(\text{best first})\,P(\text{poor second}\mid\text{best first}) = \tfrac15\cdot\tfrac34 = \tfrac{3}{20},$$
+and each of the other three orders also has probability $3/20$ (e.g. poor then best: $\tfrac35\cdot\tfrac14$). Adding: $4\cdot\tfrac3{20} = \tfrac35$, matching the counting answer in §2.6.
+:::
+
+::: {.example}
+[Example 9 · WMS Example 2.20]{.box-title}
+
+A patient responds to treatment with probability .9. Three patients respond independently. Find P(at least one responds).
+
+[Solution]{.solution-label}
+
+Compose with the complement: "at least one responds" fails only if all three fail, and by independence
+$$P(\text{at least one}) = 1 - (.1)(.1)(.1) = 1 - .001 = .999.$$
+:::
+
+::: {.example}
+[Example 10 · WMS Example 2.21]{.box-title}
+
+Each arriving patient is an emergency case with probability $p = 1/6$, independently. Find the probability that the $r$-th patient is the first emergency case.
+
+[Solution]{.solution-label}
+
+The event happens exactly when the first $r-1$ patients are *not* emergencies and the $r$-th *is*. By independence,
+$$P(\text{first emergency is patient } r) = \underbrace{\left(\tfrac56\right)\cdots\left(\tfrac56\right)}_{r-1}\cdot\tfrac16 = \left(\tfrac56\right)^{r-1}\tfrac16,\qquad r = 1, 2, 3, \dots$$
+These sum to 1 by the geometric series $\sum_{i=0}^{\infty} r^i = \frac1{1-r}$ for $|r|<1$:
+$$\sum_{r=1}^{\infty}\left(\tfrac56\right)^{r-1}\tfrac16 = \tfrac16\cdot\frac{1}{1 - 5/6} = 1.$$
+This is the **geometric distribution**, which returns in §3.5.
+:::
+
+### Independence of more than two events
+
+Three events are **mutually independent** if *every* sub-collection multiplies:
+$$P(A\cap B) = P(A)P(B),\quad P(A\cap C) = P(A)P(C),\quad P(B\cap C) = P(B)P(C),\quad P(A\cap B\cap C) = P(A)P(B)P(C).$$
+Pairwise independence is not enough (see WMS 2.175 below). When a problem says trials are "independent", it means mutual independence, which is what licenses multiplying many probabilities together.
+
+## Practice problems
+
+**WMS 2.71.** $P(A) = .5$, $P(B) = .3$, $P(A\cap B) = .1$. Find (a) $P(A\mid B)$; (b) $P(B\mid A)$; (c) $P(A\mid A\cup B)$; (d) $P(A\mid A\cap B)$; (e) $P(A\cap B\mid A\cup B)$.
+
+::: {.callout-tip collapse="true"}
+## Solution
+First, $P(A\cup B) = .5 + .3 - .1 = .7$.
+
+(a) $\dfrac{.1}{.3} = \dfrac13$. (b) $\dfrac{.1}{.5} = \dfrac15$.
+
+(c) $A\cap(A\cup B) = A$, so $\dfrac{P(A)}{P(A\cup B)} = \dfrac{.5}{.7} = \dfrac57$.
+
+(d) $A\cap(A\cap B) = A\cap B$, so $\dfrac{.1}{.1} = 1$. (If both happened, $A$ certainly happened.)
+
+(e) $(A\cap B)\cap(A\cup B) = A\cap B$, so $\dfrac{.1}{.7} = \dfrac17$.
+
+The general trick: simplify the intersection *in the numerator* before dividing.
+:::
+
+**WMS 2.72.** Exam results by sex (as percentages of all examinees): male–pass 24, female–pass 36, male–fail 16, female–fail 24. With $A$ = pass, $M$ = male, $F$ = female: (a) Are $A$ and $M$ independent? (b) $A$ and $F$?
+
+::: {.callout-tip collapse="true"}
+## Solution
+$P(A) = .60$, $P(M) = .40$, $P(F) = .60$.
+
+(a) $P(A)P(M) = (.6)(.4) = .24 = P(A\cap M)$. Independent.
+(b) $P(A)P(F) = (.6)(.6) = .36 = P(A\cap F)$. Independent (as the complement theorem guarantees, since $F = \bar M$).
+:::
+
+**WMS 2.73.** Two heterozygous ($rR$) parents each pass one allele at random; any $R$ gives red flowers. Find P(offspring has (a) at least one dominant allele; (b) at least one recessive allele; (c) one recessive allele, given red flowers).
+
+::: {.callout-tip collapse="true"}
+## Solution
+The four combinations $rr, rR, Rr, RR$ are equally likely.
+
+(a) Three of four contain an $R$: $3/4$. (b) Three of four contain an $r$: $3/4$.
+
+(c) Red means at least one $R$: $\{rR, Rr, RR\}$. Of these, two have exactly one $r$:
+$$P(\text{one } r\mid\text{red}) = \frac{2/4}{3/4} = \frac23.$$
+:::
+
+**WMS 2.75.** Cards are dealt one at a time. (a) If the first 2 are spades, find P(the next 3 are also spades). (b) If the first 3 are spades, find P(the next 2 are). (c) If the first 4 are spades, find P(the next one is).
+
+::: {.callout-tip collapse="true"}
+## Solution
+Condition by removing the known cards, then use the chain rule.
+
+(a) 50 cards remain, 11 of them spades: $\dfrac{11}{50}\cdot\dfrac{10}{49}\cdot\dfrac{9}{48} = \dfrac{990}{117{,}600}\approx .0084$.
+(b) 49 remain, 10 spades: $\dfrac{10}{49}\cdot\dfrac{9}{48}\approx .0383$.
+(c) 48 remain, 9 spades: $\dfrac9{48} = .1875$.
+:::
+
+**WMS 2.76.** 10% of consumers are dissatisfied with plumbing jobs; half the complaints concern plumber A, who does 40% of the town's jobs. Find P(unsatisfactory | A) and P(satisfactory | A).
+
+::: {.callout-tip collapse="true"}
+## Solution
+Let $U$ = unsatisfactory. $P(U) = .10$ and half of those involve A, so $P(U\cap A) = .05$; also $P(A) = .40$.
+$$P(U\mid A) = \frac{.05}{.40} = .125,\qquad P(\bar U\mid A) = 1 - .125 = .875.$$
+:::
+
+**WMS 2.90.** The chance of injury on a skydiving jump is 1 in 50, independently across jumps. (a) Find P(injured if she jumps twice). (b) A friend says 50 jumps make injury certain. Is that right?
+
+::: {.callout-tip collapse="true"}
+## Solution
+(a) P(at least one injury in 2) $= 1 - (49/50)^2 = 1 - .9604 = .0396$.
+(b) No. Adding $50\times\frac1{50}$ wrongly treats the jumps as mutually exclusive. P(at least one injury in 50) $= 1 - (.98)^{50}\approx 1 - .364 = .636$: likely, but far from certain.
+:::
+
+**WMS 2.96.** $A$ and $B$ are independent with $P(A) = .5$, $P(B) = .2$. Find (a) $P(A\cup B)$; (b) $P(\bar A\cap\bar B)$; (c) $P(\bar A\cup\bar B)$.
+
+::: {.callout-tip collapse="true"}
+## Solution
+$P(A\cap B) = (.5)(.2) = .1$.
+
+(a) $.5 + .2 - .1 = .6$. (b) Independence of complements: $(.5)(.8) = .4$ (check: $1 - .6$ ✓). (c) $1 - P(A\cap B) = .9$.
+:::
+
+**WMS 2.101.** A defective item gets past the first inspector with probability .1; the second inspector misses half of the defectives that get past the first. Find P(a defective gets by both).
+
+::: {.callout-tip collapse="true"}
+## Solution
+Multiplicative law, conditioning on the first miss: $P(M_1\cap M_2) = P(M_1)P(M_2\mid M_1) = (.1)(.5) = .05$.
+:::
+
+**WMS 2.102.** 10% of a population contract disease I, 15% disease II, and 3% both. Find (a) P(at least one); (b) P(both | at least one).
+
+::: {.callout-tip collapse="true"}
+## Solution
+(a) $.10 + .15 - .03 = .22$.
+(b) $(I\cap II)\cap(I\cup II) = I\cap II$, so $\dfrac{.03}{.22}\approx .136$.
+:::
+
+**WMS 2.112.** Three radar sets operate independently; each fails to detect a plane with probability .02. Find P(the plane (a) goes undetected; (b) is detected by all three).
+
+::: {.callout-tip collapse="true"}
+## Solution
+(a) All three must fail: $(.02)^3 = .000008$. (b) All three succeed: $(.98)^3\approx .9412$.
+:::
+
+**WMS 2.149(c).** (Continuing from §2.9.) 20% have symptom A alone, 30% B alone, 10% both. Find P(both | symptom B).
+
+::: {.callout-tip collapse="true"}
+## Solution
+$P(B) = .30 + .10 = .40$, so $P(A\cap B\mid B) = \dfrac{.10}{.40} = .25$.
+:::
+
+## Further practice
+
+::: {.further}
+1. **WMS 2.74.** From the loan-burden table, decide which of ($A$, $D$), ($B$, $D$), ($C$, $D$) are independent.
+2. **WMS 2.77.** For the education/conviction table, find all nine requested probabilities.
+3. **WMS 2.78–2.83.** Short proofs about independence, subsets, and mutually exclusive events.
+4. **WMS 2.95.** A player alternates hands (right .7, left .4), starting with the right, and wins with two consecutive hits in three attempts. Find P(win).
+5. **WMS 2.97–2.98.** Relays close independently with probability .9. Find P(current flows) for three relays in parallel; compare two relays in series with two in parallel.
+6. **WMS 2.113, 2.115–2.118.** Short independence problems (radar, inspection teams, backup lines, a football season, a blood donor race).
+7. **WMS 2.119.** Two dice are tossed repeatedly. Find P(sum 3 before sum 7) and P(sum 4 before sum 7).
+8. **WMS 2.121.** A secretary tries $n$ passwords at random without replacement. Find P(success on the 1st, 2nd, 3rd try); with $n = 7$ and lockout after three failures, find P(access).
+9. **WMS 2.175.** Two fair coin tosses: $A$ = head first, $B$ = head second, $C$ = both tosses match. Are $A, B, C$ mutually independent?
+10. **WMS 2.177.** With injury probability 1/50 per jump, find P(50 jumps without injury) and the largest $n$ with P(no injury in $n$ jumps) $\ge .60$.
+
+::: {.callout-note collapse="true"}
+## Answers
+1. Only ($B$, $D$): $(.30)(.30) = .09$. The other pairs fail the product test.
+2. (a) .40 (b) .37 (c) .10 (d) .67 (e) .60 (f) .33 (g) .90 (h) .27 (i) .25.
+4. $(.7)(.4) + (.3)(.4)(.7) = .364$.
+5. Parallel three: $1 - .1^3 = .999$, and P(relay 1 worked | current flowed) $= .9/.999\approx .9009$. Series two: $.81$; parallel two: $.99$.
+6. 2.113: $(.98)^3(.02)$; 2.115: (a) $4(.5)^4 = .25$ (b) $(.5)^4 = 1/16$; 2.116: $1 - (.01)^3$; 2.117: $(.75)^4\approx .316$; 2.118: four donors can be tried in 10 minutes, so $1 - (.6)^4 = .8704$.
+7. $\frac{2/36}{2/36 + 6/36} = \frac14$ and $\frac{3}{3+6} = \frac13$.
+8. $\frac1n$, $\frac1n$, $\frac1n$; with $n = 7$: $3/7$.
+9. Pairwise independent (each pair has probability $1/4 = \frac12\cdot\frac12$) but $P(A\cap B\cap C) = 1/4\ne 1/8$: **not** mutually independent.
+10. $(.98)^{50}\approx .364$; $(.98)^n\ge .60$ gives $n\le 25$.
+:::
+:::

@@ -1,0 +1,240 @@
+# Scatterplots & Correlation
+
+```{r}
+#| include: false
+source("_common.R")
+```
+
+::: {.exam}
+[On Exam 1 · from the exam guide]{.box-title}
+
+- Given a scatterplot: describe the **linearity, strength, and direction**; decide whether **Pearson's correlation is appropriate**; and identify which correlation values it could reasonably produce. → [Reading a scatterplot](#reading-a-scatterplot-three-questions)
+- Given a value of $r$: describe the strength and direction, understand that it **measures only linear** relationships, and pick a scatterplot that could produce it. → [Pearson's correlation](#pearsons-correlation-coefficient)
+
+Practice Exam 1 questions on this page: T/F 6 and Multiple choice 2. → [jump](#from-practice-exam-1)
+:::
+
+So far each summary has described **one** variable. Often the question is about the *relationship* between two quantitative variables: does satisfaction drop as the wait gets longer? Does pulse change track mile time? The basic graph for this is the scatterplot.
+
+::: {.defn}
+[Definition · Scatterplot]{.box-title}
+
+A **scatterplot** plots ordered pairs $(x_i, y_i)$ of values of two quantitative variables measured on the same units. By convention the explanatory variable (if there is one) goes on the horizontal axis.
+:::
+
+## Reading a scatterplot: three questions
+
+1. **Form:** is the relationship **linear** (the points scatter around a straight line) or **non-linear** (a curve, a plateau, clusters)?
+2. **Strength:** how tightly do the points follow the pattern? Strong means few points stray far from it.
+3. **Direction (if linear):** **positive** (both variables tend to increase together, also called a *direct* relationship) or **negative** (one tends to decrease as the other increases, an *inverse* relationship)?
+
+Why does linearity matter so much? Because the **Pearson correlation coefficient** and **simple linear regression** (later in the course) both measure and model only *linear* relationships.
+
+## Pearson's correlation coefficient
+
+::: {.defn}
+[Definition · Pearson correlation coefficient]{.box-title}
+
+The **sample correlation** $r$ quantifies the *strength and direction of the linear relationship* between $x$ and $y$:
+$$r = \frac{1}{n-1}\sum_{i=1}^{n}\left(\frac{x_i - \bar x}{s_x}\right)\left(\frac{y_i - \bar y}{s_y}\right) = \frac{\sum (x_i - \bar x)(y_i - \bar y)}{\sqrt{\sum (x_i - \bar x)^2 \,\sum (y_i - \bar y)^2}}.$$
+The population correlation is written $\rho$ ("rho").
+:::
+
+::: {.thm}
+[Properties · What $r$ tells you]{.box-title}
+
+- $-1 \le r \le 1$.
+- The **sign** gives the direction: $r > 0$ positive, $r < 0$ negative.
+- The **magnitude** gives the strength of the *linear* relationship: closer to ±1 is stronger. $r = \pm 1$ means the points lie exactly on a line; $r = 0$ means no *linear* association.
+- $r$ has no units, and it doesn't change if you rescale either variable (inches to cm) or swap $x$ and $y$.
+:::
+
+Why the formula works: each term multiplies an $x$ z-score by a $y$ z-score. Points in the upper-right or lower-left quadrants (both above average, or both below) contribute **positive** products; points in the other two quadrants contribute **negative** products. $r$ is essentially the average product.
+
+```{r}
+#| label: f-rgallery
+#| fig-cap: "Scatterplots with a range of correlations. The bottom-right panel has a strong curved relationship but r near 0: correlation sees only straight lines."
+#| fig-asp: 0.62
+#| out-width: "100%"
+#| fig-width: 9.5
+set.seed(4)
+mk <- function(rho, n = 80) { x <- rnorm(n); y <- rho * x + sqrt(1 - rho^2) * rnorm(n); data.frame(x, y) }
+sets <- list(mk(.97), mk(.7), mk(.05), mk(-.7), mk(-.97))
+xq <- runif(80, -2, 2); sets[[6]] <- data.frame(x = xq, y = xq^2 + rnorm(80, 0, .25))
+g <- do.call(rbind, lapply(seq_along(sets), function(i) cbind(sets[[i]], panel = sprintf("r = %.2f", cor(sets[[i]]$x, sets[[i]]$y)))))
+g$panel <- factor(g$panel, levels = unique(g$panel))
+ggplot(g, aes(x, y)) + geom_point(colour = ink, alpha = .7, size = 1.4) + facet_wrap(~panel, scales = "free", ncol = 3) +
+  theme(axis.text = element_blank()) + labs(x = NULL, y = NULL)
+```
+
+::: {.example}
+[Example 1 · Computing $r$ by hand]{.box-title}
+
+Find $r$ for the five pairs $(x, y)$: (1, 2), (2, 4), (3, 5), (4, 4), (5, 6).
+
+[Solution]{.solution-label}
+
+[Step 1.]{.step} Means: $\bar x = 3$, $\bar y = 21/5 = 4.2$.
+
+[Step 2.]{.step} Deviations and products:
+
+| $x_i - \bar x$ | $y_i - \bar y$ | product | $(x_i-\bar x)^2$ | $(y_i - \bar y)^2$ |
+|---:|---:|---:|---:|---:|
+| −2 | −2.2 | 4.4 | 4 | 4.84 |
+| −1 | −0.2 | 0.2 | 1 | 0.04 |
+| 0 | 0.8 | 0 | 0 | 0.64 |
+| 1 | −0.2 | −0.2 | 1 | 0.04 |
+| 2 | 1.8 | 3.6 | 4 | 3.24 |
+| | | **8.0** | **10** | **8.8** |
+
+[Step 3.]{.step} $r = \dfrac{8.0}{\sqrt{10 \times 8.8}} = \dfrac{8}{9.381} = 0.853$, a fairly strong positive linear relationship.
+:::
+
+```{r}
+#| echo: true
+x <- c(1, 2, 3, 4, 5); y <- c(2, 4, 5, 4, 6)
+cor(x, y)
+```
+
+## Describing strength for non-linear patterns
+
+You can (and should) describe a *non-linear* relationship in words, such as "strong, curved, increasing then leveling off". **But you cannot use Pearson's $r$ to quantify it.** A perfect U-shape has $r \approx 0$, even though $y$ is completely determined by $x$. Always plot first, then decide whether $r$ is appropriate.
+
+```{r}
+#| label: f-describe
+#| fig-cap: "The slides' three-panel exercise: a strong non-linear relationship (r inappropriate); a strong positive linear one; a weak positive linear one."
+#| fig-asp: 0.36
+#| out-width: "100%"
+#| fig-width: 9.5
+set.seed(9)
+x1 <- runif(60, 0, 10); a <- data.frame(x = x1, y = 10 * exp(-((x1 - 5)^2) / 6) + rnorm(60, 0, .6))
+x2 <- runif(60, 0, 10); b <- data.frame(x = x2, y = 2 + 0.9 * x2 + rnorm(60, 0, .6))
+x3 <- runif(60, 0, 10); c3 <- data.frame(x = x3, y = 2 + 0.4 * x3 + rnorm(60, 0, 2.2))
+pp <- function(d, t) ggplot(d, aes(x, y)) + geom_point(colour = ink, alpha = .75) + labs(title = t) + theme(axis.text = element_blank())
+pp(a, "Non-linear, strong") + pp(b, "Linear, strong, positive") + pp(c3, "Linear, weak, positive")
+```
+
+## Correlation is not causation
+
+::: {.keyidea}
+[Key idea · Correlation ≠ causation]{.box-title}
+
+Even a strong correlation between $x$ and $y$ does **not** mean that changing $x$ causes $y$ to change (or vice versa). A **confounding (lurking) variable** may drive both, producing a **spurious correlation**. Only a randomized experiment can establish causation ([Chapter 2](02-experiments.qmd)).
+:::
+
+Tyler Vigen's collection of spurious correlations (per-capita cheese consumption vs deaths by bedsheet entanglement, and so on) is the classic illustration: two variables that both trend over time will correlate strongly whether or not they have anything to do with each other.
+
+## Worked example
+
+::: {.example}
+[Example 2 · HW 1 #9(c–e): DMV wait vs satisfaction]{.box-title}
+
+Wait times (min): 80, 87, 84, 74, 98, 82, 96, 96, 109, 78, 94, 83, 89, 88, 81, 118, 75, 86, 92, 92
+Satisfaction (1–5): 3, 3, 5, 5, 1, 4, 2, 1, 1, 4, 1, 4, 4, 2, 4, 1, 4, 3, 3, 2
+
+(c) Make a scatterplot. (d) Is the relationship linear? Is $r$ appropriate? Compute it. (e) Remove the two waits over 100 minutes (entries 9 and 16) and repeat.
+
+[Solution]{.solution-label}
+
+(c) See the left panel below.
+
+(d) Satisfaction falls as wait increases, but it hits the floor (1, the minimum possible score) at about 95 minutes and stays there for the 109- and 118-minute waits. So the pattern is **non-linear (decreasing, then plateauing)**, and $r$ is not ideal for the full data. It can reasonably describe waits under 100 minutes. In R, `cor(wait, satisfaction)` = **−0.814**.
+
+(e) Without the two long waits, the remaining points look roughly linear and decreasing, so $r$ is appropriate: **−0.828**. The change is small. The plateau exists because the satisfaction scale has a floor at 1 while wait time has no ceiling, so very long waits can't push satisfaction any lower.
+:::
+
+```{r}
+#| label: f-dmv
+#| fig-cap: "DMV data: full (left) and without the two waits over 100 minutes (right)."
+#| fig-asp: 0.38
+#| out-width: "100%"
+#| fig-width: 9.5
+wait <- c(80,87,84,74,98,82,96,96,109,78,94,83,89,88,81,118,75,86,92,92)
+sat  <- c(3,3,5,5,1,4,2,1,1,4,1,4,4,2,4,1,4,3,3,2)
+d <- data.frame(wait, sat)
+p1 <- ggplot(d, aes(wait, sat)) + geom_jitter(width = 0, height = .06, colour = ink, size = 2) +
+  labs(title = sprintf("All 20: r = %.3f", cor(wait, sat)), x = "wait (min)", y = "satisfaction (1–5)")
+p2 <- ggplot(d[-c(9, 16), ], aes(wait, sat)) + geom_jitter(width = 0, height = .06, colour = rust, size = 2) +
+  labs(title = sprintf("Waits under 100: r = %.3f", cor(wait[-c(9, 16)], sat[-c(9, 16)])), x = "wait (min)", y = NULL)
+p1 + p2
+```
+
+```{r}
+#| echo: true
+#| eval: false
+plot(wait, satisfaction, xlab = "wait time (min)", ylab = "satisfaction score (1-5)")
+cor(wait, satisfaction)
+cor(wait[-c(9, 16)], satisfaction[-c(9, 16)])
+```
+
+## Practice problems
+
+**Ott 3.41.** Two money-supply measures, M2 and M3 (trillions of dollars), for 20 consecutive months rise from (2.25, 2.81) to (2.55, 3.20). (a) Is a scatterplot an appropriate display? (b) Construct it. Is there an obvious relation?
+
+::: {.callout-tip collapse="true"}
+## Solution
+(a) Yes. Both variables are quantitative and paired by month, and we want to see how they move together.
+
+(b) The points fall almost exactly on an increasing straight line: a **strong, positive, linear** relationship, with $r = 0.996$. (Both are also trending over time, so a time-series plot of each would be a natural complement; that's Ott 3.42.)
+:::
+
+**Ott 3.46.** For 24 brands of paper towels, plot price per roll against the number of sheets per roll. (a) Do the points fall on a straight line? (b) If not, is there another relation?
+
+::: {.callout-tip collapse="true"}
+## Solution
+(a) No. There is a moderate positive association ($r \approx 0.60$), but with a lot of scatter: at 80–85 sheets, prices range from \$0.59 to \$0.89.
+
+(b) The two 180-sheet rolls cost the most (\$1.78, \$1.98), so bigger rolls generally cost more, but brand and quality matter as much as roll size. That's why cost per *sheet* varies so much (from \$0.006 to \$0.032).
+:::
+
+**Course script (`summarizing_data.R`).** Fifteen women recorded their pulse change after running a mile and their mile time. Describe the relationship, given $r = 0.825$.
+
+::: {.callout-tip collapse="true"}
+## Solution
+Strong, positive, and roughly linear: women whose pulse rose more tended to take *longer* to run the mile. One woman (pulse change 100, time 14.7 min) is far from the others and props up the correlation; check $r$ with and without her before reading too much into it. And it's an association, not causation: fitness level plausibly drives both.
+:::
+
+## From Practice Exam 1
+
+These questions come from Dr. Roth's Practice Exam 1. Answer first, then open the solution. No R: on the exam you have only a calculator, the z-table, and your cheat sheet.
+
+**T/F 6.** A Pearson correlation coefficient that is close to 1 indicates there is a strong, positive linear relationship between the two variables.
+
+::: {.callout-tip collapse="true"}
+## Answer
+**True.** Close to +1 means points cluster tightly around an upward-sloping line.
+:::
+
+**Multiple choice 2.** Which of the following plots shows a strong, negative linear relationship?
+
+```{r}
+#| fig-asp: 0.3
+#| out-width: "100%"
+#| fig-width: 9.5
+set.seed(77)
+x <- runif(50, -5, 0)
+mk <- function(y, lab) ggplot(data.frame(x, y), aes(x, y)) + geom_point(shape = 1, colour = ink) +
+  labs(title = lab, x = "x", y = "y") + theme(axis.text = element_text(size = 7))
+mk(rnorm(50, 0, 2), "(a)") + mk((x + 3)^2 + rnorm(50, 0, .4), "(b)") +
+  mk(-0.9 * x - 0.5 + rnorm(50, 0, .7) - 4, "(c)") + mk(0.6 * x + rnorm(50, 0, 1.1), "(d)") + plot_layout(nrow = 1)
+```
+
+::: {.callout-tip collapse="true"}
+## Answer
+**(c).** (a) shows no relationship ($r \approx 0$); (b) is a strong **curved** relationship, for which Pearson's $r$ isn't appropriate; (d) is a moderate **positive** linear relationship; (c) slopes steadily downward with little scatter.
+:::
+
+## Further practice
+
+::: {.further}
+1. For each pair, would you expect $r$ to be positive, negative, or near 0? (a) hours studied and exam score; (b) a car's age and its resale price; (c) shoe size and IQ among adults; (d) outdoor temperature and heating bill.
+2. A study finds $r = 0.8$ between a city's ice-cream sales and drowning deaths. Does ice cream cause drowning? Name the lurking variable.
+3. If every $y$ value is converted from inches to centimeters, what happens to $r$?
+
+::: {.callout-note collapse="true"}
+## Answers
+1. (a) positive; (b) negative; (c) near 0; (d) negative.
+2. No. Hot weather (season) increases both ice-cream sales and swimming, which drives drownings.
+3. Nothing. $r$ is unit-free and unchanged by rescaling.
+:::
+:::

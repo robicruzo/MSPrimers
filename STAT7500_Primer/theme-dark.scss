@@ -1,0 +1,59 @@
+/*-- scss:defaults --*/
+
+$web-font-path: "https://fonts.googleapis.com/css2?family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;0,8..60,700;1,8..60,400;1,8..60,600&family=Fira+Sans:wght@400;500;600&family=Source+Code+Pro:wght@400;600&display=swap";
+
+$font-family-sans-serif: "Source Serif 4", "Iowan Old Style", Georgia, serif;
+$font-family-monospace: "Source Code Pro", ui-monospace, Menlo, Consolas, monospace;
+$headings-font-family: "Source Serif 4", Georgia, serif;
+$font-size-root: 17px;
+$line-height-base: 1.68;
+$headings-font-weight: 700;
+
+$body-bg: #161923;
+$body-color: #c8c9d6;
+$link-color: #5fa8d3;
+$primary: #5fa8d3;
+$code-color: #e6b98a;
+$code-bg: #1d2130;
+
+$sidebar-bg: #1e2230;
+$sidebar-fg: #bcbdd0;
+$sidebar-hl: #5fa8d3;
+$toc-color: #a6a8bd;
+$border-color: #2c3245;
+
+$callout-color-note: #5fa8d3;
+$callout-color-tip: #6cc08b;
+$callout-color-warning: #e0a548;
+$callout-color-important: #d77fa6;
+$callout-color-caution: #e0785a;
+
+$headings-color: #e2e3ee;
+
+/*-- scss:rules --*/
+
+:root {
+  --pr-bg: #161923;
+  --pr-fg: #c8c9d6;
+  --pr-muted: #8f92a8;
+  --pr-sidebar-bg: #1e2230;
+  --pr-sidebar-border: #2c3245;
+  --pr-sidebar-active: #7fbfe6;
+  --pr-code-bg: #1d2130;
+  --pr-inline-code-bg: #262b3d;
+  --pr-inline-code-fg: #e6b98a;
+  --pr-rule: #2c3245;
+  --pr-accent: #5fa8d3;
+  --pr-accent-soft: #1f2a3c;
+  --pr-overview-bg: #222131;
+  --pr-overview-border: #4d4664;
+  --pr-assign-bg: #1b2a26;
+  --pr-assign-border: #3d6b53;
+  --pr-check-bg: #241f33;
+  --pr-check-border: #5a4b80;
+  --pr-res-bg: #1b2433;
+  --pr-res-border: #3c5675;
+  --pr-figure-card: #f4f4f2;
+  --pr-kbd-bg: #262b3d;
+  --pr-table-head: #1f2433;
+}

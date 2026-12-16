@@ -1,0 +1,213 @@
+# Function reference {#sec-reference}
+
+Every function used in this book, grouped by package, with the lesson where it's introduced. Function names link to their documentation.
+
+```{r}
+#| include: false
+library(tidyverse)
+```
+
+## Base R
+
+| Function | Purpose | Lesson |
+|:---|:---|:---|
+| `<-`, `->` | assignment | @sec-basics |
+| `c()` | combine values into a vector | @sec-basics |
+| `:`, `seq()`, `rep()` | sequences and repetition | @sec-basics |
+| `[ ]`, `$` | extract elements / columns | @sec-basics |
+| `class()`, `typeof()` | an object's type | @sec-basics |
+| `data.frame()` | build a data frame | @sec-basics |
+| `factor()` | categorical variable with levels | @sec-basics |
+| `is.na()` | test for missing values | @sec-basics |
+| `mean()`, `median()`, `sd()`, `var()`, `min()`, `max()`, `range()`, `IQR()`, `quantile()` | summary statistics (use `na.rm = TRUE`) | @sec-basics |
+| `summary()`, `table()` | quick summaries, frequency tables | @sec-basics |
+| `length()`, `nrow()`, `ncol()`, `dim()`, `names()` | sizes and names | @sec-basics |
+| `cor()` | correlation coefficient | @sec-ggplot |
+| `sum()` | total; `sum(condition)` counts TRUEs | @sec-basics |
+| `saveRDS()`, `readRDS()` | save/load a single R object exactly | @sec-import |
+| `typeof()`, `class()` | storage type vs class | @sec-cleaning |
+| `as.numeric()`, `as.character()`, `as.integer()`, `as.logical()` | explicit coercion (failures become `NA`) | @sec-cleaning |
+| `levels()` | a factor's levels, in order | @sec-cleaning |
+| `as.Date()` | text → `Date` | @sec-cleaning |
+| `list()` | generic container | @sec-cleaning |
+| `across(cols, fn)` | apply one function to several columns | @sec-strings |
+| `grepl(pattern, x)` | does `x` contain `pattern`? | @sec-cleaning |
+| `paste()`, `paste0()` (`sep`, `collapse`) | build strings | @sec-strings |
+| `weighted.mean(x, w)` | mean weighted by `w` (e.g. per baby) | @sec-strings |
+| `difftime(t2, t1, units)` | time between date-times, in chosen units | @sec-strings |
+| `install.packages()`, `library()`, `::` | install, attach, or reach into a package | @sec-intro |
+| `?` | open documentation | @sec-intro |
+
+## readr & readxl: import/export
+
+| Function | Purpose | Lesson |
+|:---|:---|:---|
+| `read_csv(file, na = ...)` | read a CSV into a tibble; declare missing-value codes | @sec-import |
+| `write_csv(df, file)` | write a CSV | @sec-import |
+| `readxl::read_excel(file, sheet = ...)` | read an Excel sheet | @sec-import |
+| `readxl::excel_sheets()` | list a workbook's sheets | @sec-import |
+| `read_csv(..., col_names, skip)` | supply your own names; skip header lines | @sec-cleaning |
+| `read_csv(..., col_types = cols(x = col_double(), ...))` | declare expected column types | @sec-cleaning |
+| `problems()` | rows/values that failed to parse | @sec-cleaning |
+| `write_rds()`, `read_rds()` | save/load an R object (keeps factor levels) | @sec-cleaning |
+| `read_file()`, `read_lines()` | a file as one string / one string per line | @sec-strings |
+| `parse_number()` | number from text like `"$1,250"` | @sec-strings |
+| `janitor::clean_names()` | names → consistent snake_case | @sec-cleaning |
+
+## tibble
+
+| Function | Purpose | Lesson |
+|:---|:---|:---|
+| `tibble()` | build a tibble column-wise | @sec-basics |
+| `tribble()` | build a tibble row-wise | @sec-basics |
+| `glimpse()` | transposed overview of every column | @sec-basics |
+
+## ggplot2: visualization
+
+| Function | Purpose | Lesson |
+|:---|:---|:---|
+| `ggplot(data, aes(...))` | initialize a plot with data and mappings | @sec-ggplot |
+| `aes()` | map variables to `x`, `y`, `colour`, `fill`, `shape`, `size`, `alpha`, `group` | @sec-ggplot |
+| `geom_point()`, `geom_jitter()` | scatterplot (jittered to reduce overplotting) | @sec-ggplot |
+| `geom_smooth(method, se)` | trend line or curve | @sec-viztypes |
+| `geom_histogram(binwidth, bins)` | histogram | @sec-viztypes |
+| `geom_density(adjust)` | density curve | @sec-viztypes |
+| `geom_boxplot()` | box plot | @sec-viztypes |
+| `geom_violin()` | violin plot | @sec-viztypes |
+| `geom_bar(position)` | bar chart of counts (`"stack"`, `"fill"`, `"dodge"`) | @sec-viztypes |
+| `geom_col()` | bar chart of pre-computed heights | @sec-joins |
+| `geom_hex()` | hexagonal binning (needs **hexbin**) | @sec-viztypes |
+| `geom_line()` | lines connecting observations | @sec-pivot |
+| `geom_polygon()`, `geom_curve()` | shapes and curved segments (maps) | @sec-joins |
+| `facet_wrap(~ var, ncol)`, `facet_grid(rows ~ cols)` | small multiples | @sec-ggplot |
+| `labs(title, subtitle, x, y, colour, fill, caption)` | labels | @sec-ggplot |
+| `scale_colour_viridis_d()` / `_c()`, `scale_fill_viridis_d()` | colour-blind-friendly palettes | @sec-ggplot |
+| `scale_colour_manual(values)`, `scale_fill_manual()` | hand-picked colours | @sec-pivot |
+| `scale_x_continuous(labels, breaks)` | axis breaks and label formats | @sec-dplyr |
+| `guides(colour = "none")` | remove a legend | @sec-ggplot |
+| `theme()`, `element_blank()`, `element_text()` | adjust non-data elements | @sec-viztypes |
+| `theme_minimal()`, `theme_bw()`, `theme_void()`, `theme_gray()` | complete themes | @sec-viztypes |
+| `coord_fixed()` | fixed aspect ratio | @sec-joins |
+| `map_data()` | polygon data for maps (needs **maps**) | @sec-joins |
+
+## dplyr: wrangling
+
+| Function | Purpose | Lesson |
+|:---|:---|:---|
+| `select()` (+ helpers `starts_with()`, `ends_with()`, `contains()`, `everything()`, ...) | pick columns | @sec-dplyr |
+| `rename()` | rename columns | @sec-dplyr |
+| `arrange()`, `desc()` | sort rows | @sec-dplyr |
+| `slice()`, `slice_head()`, `slice_tail()`, `slice_max()`, `slice_min()`, `slice_sample()` | pick rows by position | @sec-dplyr |
+| `filter()` | pick rows by condition | @sec-dplyr |
+| `distinct()` | unique rows | @sec-dplyr |
+| `count(..., sort, wt)` | frequency table | @sec-dplyr |
+| `mutate()` | create/modify columns | @sec-dplyr |
+| `if_else()`, `case_when()` | conditional values | @sec-dplyr |
+| `summarise()` / `summarize()` | collapse to summaries (`.groups =`) | @sec-dplyr |
+| `group_by()`, `ungroup()` | grouped operations | @sec-dplyr, @sec-pivot |
+| `n()`, `n_distinct()` | group size, number of unique values | @sec-dplyr |
+| `across()` | apply a function to several columns | @sec-joins |
+| `bind_rows()` | stack data frames | @sec-dplyr |
+| `left_join()`, `right_join()`, `inner_join()`, `full_join()` | mutating joins | @sec-joins |
+| `semi_join()`, `anti_join()` | filtering joins | @sec-joins |
+| `join_by()` | modern key specification | @sec-joins |
+
+## tidyr: tidying
+
+| Function | Purpose | Lesson |
+|:---|:---|:---|
+| `pivot_longer(cols, names_to, values_to)` | wide → long | @sec-pivot |
+| `pivot_wider(names_from, values_from)` | long → wide | @sec-pivot |
+| `drop_na()` | drop rows with `NA` in given columns | @sec-viztypes |
+| `unite(col, ..., sep)` | paste several columns into one | @sec-cleaning |
+| `separate_wider_delim(col, delim, names, too_many, too_few)` | split one column into several | @sec-strings |
+
+## forcats & lubridate
+
+| Function | Purpose | Lesson |
+|:---|:---|:---|
+| `fct_rev()` | reverse factor level order | @sec-pivot |
+| `fct_infreq()` | order levels by frequency | @sec-cleaning |
+| `fct_relevel(f, ...)` | order levels by hand (ordinal variables) | @sec-cleaning |
+| `fct_reorder(f, x)` | order levels by another variable | @sec-cleaning |
+| `ymd()`, `mdy()`, `dmy()` | parse text dates (name = input order) | @sec-cleaning |
+| `mdy_hms(x, tz)` and friends | parse date-times | @sec-cleaning |
+| `month()`, `day()`, `wday()` | extract date components | @sec-cleaning |
+| `as_date()`, `hour()`, `wday(x, label = TRUE)` | date part, hour, ordered weekday | @sec-strings |
+| `parse_date_time(x, orders)` | parse mixed date formats | @sec-strings |
+| `floor_date(x, unit)` | round down to day/week/month | @sec-strings |
+
+## stringr: strings
+
+| Function | Purpose | Lesson |
+|:---|:---|:---|
+| `str_to_lower()`, `str_to_upper()`, `str_to_title()`, `str_to_sentence()` | change case | @sec-strings |
+| `str_length()` | number of characters | @sec-strings |
+| `str_sub(x, start, end)` | substring by position (negatives count from end) | @sec-strings |
+| `str_detect()`, `str_starts()`, `str_ends()` | `TRUE`/`FALSE` match | @sec-strings |
+| `str_which()`, `str_subset()` | positions / values of matches | @sec-strings |
+| `str_count()` | number of matches in each string | @sec-strings |
+| `str_replace()`, `str_replace_all()`, `str_remove()`, `str_remove_all()` | find and replace / delete | @sec-strings |
+| `str_c(..., sep, collapse)` | stringr `paste` | @sec-strings |
+| `fixed()` | match a pattern literally (`?`, `.`, `$`...) | @sec-strings |
+| `str_trim()`, `str_squish()` | remove extra whitespace | @sec-strings |
+| `reorder(x, by)` (base) | order a categorical axis by a value | @sec-joins |
+| `year()` | extract the year from a date | @sec-intro |
+
+## Functions, iteration & simulation
+
+| Function | Purpose | Lesson |
+|:---|:---|:---|
+| `function(x, k = 1.5) { ... }` | define a function (with a default) | @sec-programming |
+| `stop("message")`, `if (cond) { ... }` | fail loudly on bad input | @sec-programming |
+| `{{ var }}` | pass a column name through your own function | @sec-programming |
+| `for (i in seq_along(x)) { ... }` | loop | @sec-programming |
+| `map()`, `map_dbl()`, `map_chr()`, `walk()` | apply a function to each element | @sec-programming |
+| `\(x) ...` | anonymous function | @sec-programming |
+| `lapply()`, `sapply()`, `apply()` | base-R iteration | @sec-programming |
+| `list.files(path, pattern, full.names = TRUE)` | file paths in a folder | @sec-programming |
+| `sample(x, size, replace, prob)` | random sample of a vector | @sec-programming |
+| `slice_sample(n =, prop =)` | random rows (stratified after `group_by()`) | @sec-programming |
+| `set.seed()` | make randomness reproducible | @sec-programming |
+| `dnorm/pnorm/qnorm/rnorm`, `*binom`, `*pois`, `runif`, `rlnorm` | distributions | @sec-programming |
+| `replicate(n, expr)` | repeat a random expression | @sec-programming |
+| `t.test(x)$conf.int`, `prop.test(x, n)$conf.int` | formula-based intervals | @sec-programming |
+
+## Extension packages
+
+| Package | Function(s) | Purpose | Lesson |
+|:---|:---|:---|:---|
+| **scales** | `percent`, `label_percent()`, `dollar`, `label_dollar()` | axis label formats | @sec-dplyr |
+| **viridis** | `scale_*_viridis_*()` | palettes (also built into ggplot2) | @sec-viztypes |
+| **ggridges** | `geom_density_ridges()` | ridge plots | @sec-viztypes |
+| **ggbeeswarm** | `geom_beeswarm()` | non-overlapping points | @sec-dplyr |
+| **patchwork** | `p1 + p2`, `p1 / p2` | combine plots | @sec-viztypes |
+| **kableExtra** | `kable()`, `kable_styling()` | formatted HTML tables | @sec-joins |
+| **maps** / **mapdata** | `map_data("state")` | map outlines | @sec-joins |
+
+## Datasets
+
+| Data | Package / file | Used in |
+|:---|:---|:---|
+| `un_votes`, `un_roll_calls`, `un_roll_call_issues` | **unvotes** | @sec-intro |
+| `starwars` | **dplyr** | @sec-basics |
+| `nobel.csv`, `df-na.csv`, `patients.csv` | `data/` | @sec-import |
+| `penguins` | **palmerpenguins** | @sec-ggplot |
+| `quartet` | **Tmisc** | @sec-ggplot |
+| `datasaurus_dozen` | **datasauRus** | @sec-ggplot |
+| `volleyball_ncaa_div1_2022_23_clean.csv` | `data/` | @sec-viztypes |
+| `midwest` | **ggplot2** | @sec-viztypes, @sec-dplyr |
+| `anes2020_subset.csv` | `data/` | @sec-viztypes |
+| `hotels.csv` | `data/` | @sec-dplyr, @sec-cleaning |
+| `cat-lovers.csv`, `edibnb-badnames.csv`, `favourite-food.xlsx` | `data/` | @sec-cleaning |
+| `babynames` | **babynames** | @sec-strings |
+| `movies` | **ggplot2movies** | @sec-strings |
+| `state.name`, `mtcars` | base R | @sec-strings |
+| `txhousing`, `diamonds`, `mpg` | **ggplot2** | @sec-programming |
+| `Phillies_2025.xlsx` | `data/` | @sec-strings |
+| `flights`, `airports`, `planes` | **nycflights13** | @sec-dplyr, @sec-joins |
+| `nc-county.csv` | `data/` | @sec-dplyr |
+| scientists, students, sales | `data/` | @sec-joins, @sec-pivot |
+| NWSL matches, teams, players, player stats | **nwslR** / `data/nwsl/` | @sec-joins |
+| `trump.csv` | `data/trump/` | @sec-pivot |
+| `ucbadmit` | **dsbox** | @sec-pivot |

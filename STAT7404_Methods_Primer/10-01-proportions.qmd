@@ -1,0 +1,656 @@
+# Inference for Proportions
+
+```{r}
+#| include: false
+source("_common.R")
+```
+
+Everything so far has been about **quantitative** variables, summarized by means and variances. Chapter 10 turns to **categorical** variables: each individual falls into one of a few groups, and we describe the data with **counts and proportions**.
+
+| Quantitative | Categorical |
+|:---|:---|
+| a numerical measurement or count | a group or category |
+| summarized by means/averages | summarized by proportions or counts |
+| height of a student; age of a tree | whether a PA resident makes > \$100K; favorite color |
+
+This page covers Ott & Longnecker §10.2–10.3:
+
+- **one proportion $\pi$:** a confidence interval (normal approximation), extreme cases, sample size, and a hypothesis test (normal approximation or **exact binomial test**);
+- **two proportions $\pi_1 - \pi_2$:** a confidence interval, and a hypothesis test (normal approximation or **Fisher's exact test**).
+
+Several proportions (the multinomial distribution and the $\chi^2$ goodness-of-fit test) are on the [next page](10-02-goodness-of-fit.qmd); contingency tables with $\chi^2$ tests of independence and homogeneity come after that.
+
+## Inferences about one proportion
+
+### The binomial setup
+
+Recall the **binomial** experiment: $n$ independent trials, each a success with the same probability $\pi$. The number of successes $Y$ has
+$$P(Y = y) = \frac{n!}{y!\,(n-y)!}\,\pi^y(1-\pi)^{n-y},\qquad y = 0, 1, \dots, n.$$
+Think of $\pi$ as the **proportion of successes in the population**. The natural estimate is the **sample proportion**
+$$\hat\pi = \frac{y}{n}.$$
+
+::: {.thm}
+[Theorem · Sampling distribution of $\hat\pi$]{.box-title}
+
+If $n\pi\ge5$ and $n(1-\pi)\ge5$, the normal approximation to the binomial gives
+$$Y\;\dot\sim\;N\!\left(n\pi,\ \sqrt{n\pi(1-\pi)}\right)\quad\Longrightarrow\quad\hat\pi\;\dot\sim\;N\!\left(\pi,\ \sqrt{\frac{\pi(1-\pi)}{n}}\right).$$
+$\hat\pi$ is unbiased for $\pi$, and its standard error shrinks like $1/\sqrt n$.
+:::
+
+This is the CLT in disguise: $\hat\pi$ is the sample *mean* of $n$ zeros and ones.
+
+### Confidence interval for $\pi$
+
+::: {.thm}
+[Procedure · CI for a population proportion (normal approximation)]{.box-title}
+
+**Step 1. Check conditions.**
+
+- A random sample from a binomial setting (independent trials, same $\pi$).
+- Enough successes **and** failures: $n\hat\pi\ge5$ and $n(1-\hat\pi)\ge5$.
+
+**Step 2. Construct the CI:**
+$$\hat\pi\pm z_{\alpha/2}\sqrt{\frac{\hat\pi(1-\hat\pi)}{n}}$$
+(point estimate ± critical value × standard error).
+
+**Step 3. Interpret** in context.
+:::
+
+For a CI we don't know $\pi$, so both the conditions and the standard error use $\hat\pi$.
+
+::: {.example}
+[Example 1 · Ch 10 slides: pay satisfaction]{.box-title}
+
+A poll of a simple random sample of 1,500 US employees found 30% satisfied with their pay. Find a 99% CI for the true proportion of US employees who are satisfied with their pay.
+
+[Solution]{.solution-label}
+
+**Step 1.** SRS ✓. $n\hat\pi = 1500(0.30) = 450\ge5$ ✓ and $n(1-\hat\pi) = 1500(0.70) = 1050\ge5$ ✓. (The slide shows "26 ∗ 0.81" here, a leftover from the Mac example; $1500\times0.7$ is the right check.)
+
+**Step 2.** $z_{0.005} = 2.576$ (the table gives 2.575; either is fine):
+$$0.30\pm2.576\sqrt{\frac{0.3(0.7)}{1500}} = 0.30\pm2.576(0.01183) = 0.30\pm0.0305 = (0.270,\ 0.330).$$
+
+**Step 3.** We are 99% confident that the true proportion of US employees who are satisfied with their pay is between 0.27 and 0.33.
+:::
+
+```{r}
+#| echo: true
+n <- 1500; pi_hat <- 0.3
+c(n * pi_hat, n * (1 - pi_hat))                    # conditions
+alpha  <- 1 - 0.99
+z_crit <- qnorm(alpha/2, lower.tail = FALSE)
+ME     <- z_crit * sqrt(pi_hat * (1 - pi_hat) / n)
+c(lower = pi_hat - ME, upper = pi_hat + ME)
+```
+
+### Sample size for estimating $\pi$
+
+Setting the margin of error $E = z_{\alpha/2}\sqrt{\pi(1-\pi)/n}$ and solving for $n$:
+
+::: {.keyidea}
+[Sample size for a proportion]{.box-title}
+
+$$n = \frac{z_{\alpha/2}^2\,\pi(1-\pi)}{E^2},\quad\text{always rounded **up**.}$$
+
+- Use a prior estimate of $\pi$ (pilot study, earlier poll) if you have one.
+- With **no** information, use $\pi = 0.5$. Since $\pi(1-\pi)$ is largest at 0.5, this is the **conservative** (largest) choice.
+- If you only know $\pi$ is at most (or at least) some value, use the value **closest to 0.5**.
+:::
+
+For the pay poll (day 2 slides), a 99% CI of width at most 0.04, i.e. a margin of error of 0.02, using $\hat\pi = 0.3$, needs
+$$n = \frac{2.576^2(0.3)(0.7)}{0.02^2} = 3483.3\ \Rightarrow\ n = 3484.$$
+
+```{r}
+#| echo: true
+z_crit^2 * pi_hat * (1 - pi_hat) / 0.02^2
+```
+
+::: {.example}
+[Example 2 · Ch 10 slides / course R script: Mac users on campus]{.box-title}
+
+What proportion of people on campus use a Mac? A professor surveys her class: $y = 5$ of $n = 26$ students use a Mac. (a) Check the conditions and give a 95% CI. (b) How many people would she need to survey for a margin of error of 0.01?
+
+[Solution]{.solution-label}
+
+$\hat\pi = 5/26 = 0.192$ (the script rounds to 0.19).
+
+**(a)** Conditions: $n\hat\pi = 26(0.192) = 5.0$, right on the boundary (with the rounded 0.19 it's 4.94, which fails); $n(1-\hat\pi) = 21\ge5$. The **bigger** problem is the sample: one class isn't a random sample of campus, so the interval describes *a population like this class* at best. With that caveat:
+$$0.192\pm1.96\sqrt{\frac{0.192(0.808)}{26}} = 0.192\pm0.151 = (0.041,\ 0.344).$$
+
+**(b)** With no reliable prior estimate, use $\pi = 0.5$:
+$$n = \frac{1.96^2(0.5)(0.5)}{0.01^2} = 9603.6\ \Rightarrow\ 9604.$$
+A margin of error of one percentage point is expensive.
+:::
+
+```{r}
+#| echo: true
+n <- 26; y <- 5; pi_hat <- y / n
+c(n * pi_hat, n * (1 - pi_hat))
+z_crit <- qnorm(0.025, lower.tail = FALSE)
+ME <- z_crit * sqrt(pi_hat * (1 - pi_hat) / n)
+c(lower = pi_hat - ME, upper = pi_hat + ME)
+z_crit^2 * 0.5 * 0.5 / 0.01^2          # sample size for ME = 0.01
+```
+
+### Extreme cases: when $\hat\pi$ is near 0 or 1
+
+When successes (or failures) are rare, the normal-approximation interval behaves badly. With $y = 0$ it gives $0\pm0$, an interval of width zero, which is absurd. Ott offers two fixes.
+
+::: {.keyidea}
+[Better intervals for small counts (Ott §10.2)]{.box-title}
+
+**$y = 0$ or $y = n$ (exact one-sided bounds).** For $y = 0$, a $100(1-\alpha)\%$ CI is
+$$\left(0,\ 1 - (\alpha/2)^{1/n}\right),$$
+and for $y = n$ it's $\left((\alpha/2)^{1/n},\ 1\right)$.
+
+**Small $y$ or $n$: the WAC (Wilson–Agresti–Coull) interval.** Add $z_{\alpha/2}^2/2$ successes and $z_{\alpha/2}^2/2$ failures (about 2 of each at 95%), then use the usual formula:
+$$\tilde\pi = \frac{y + 0.5z_{\alpha/2}^2}{n + z_{\alpha/2}^2},\qquad\tilde\pi\pm z_{\alpha/2}\sqrt{\frac{\tilde\pi(1-\tilde\pi)}{n + z_{\alpha/2}^2}}.$$
+It pulls the center toward 0.5 and has coverage much closer to the stated level.
+:::
+
+For the Mac survey, $\tilde\pi = (5 + 1.92)/(26 + 3.84) = 0.232$, and the WAC 95% CI is $(0.080,\ 0.383)$: shifted right of the plain interval $(0.041, 0.344)$, since the plain interval is centered too close to 0.
+
+```{r}
+#| echo: true
+z <- qnorm(0.975)
+pi_tilde <- (y + z^2/2) / (n + z^2)
+pi_tilde + c(-1, 1) * z * sqrt(pi_tilde * (1 - pi_tilde) / (n + z^2))
+```
+
+### Hypothesis test for $\pi$
+
+::: {.thm}
+[Procedure · Test for a population proportion]{.box-title}
+
+**Step 1. Hypotheses.** $H_0: \pi = \pi_0$ (or $\le$, $\ge$) vs $H_a: \pi > \pi_0$, $\pi < \pi_0$, or $\pi\ne\pi_0$.
+
+**Step 2. Conditions.** Random sample; $n\pi_0\ge5$ and $n(1-\pi_0)\ge5$, using the **null value** $\pi_0$, because the test assumes $H_0$ is true.
+
+**Step 3. Test statistic:**
+$$z = \frac{\hat\pi - \pi_0}{\sqrt{\pi_0(1-\pi_0)/n}}.$$
+
+**Step 4. Rejection region / p-value.** As for any z-test: $z > z_\alpha$, $z < -z_\alpha$, or $|z| > z_{\alpha/2}$.
+
+**Step 5. Conclude** in context.
+
+**If the conditions fail,** use the **exact binomial test**: compute the p-value directly from the Binomial$(n, \pi_0)$ distribution, e.g. $P(Y\le y\mid\pi = \pi_0)$ for $H_a: \pi < \pi_0$. In R: `binom.test(y, n, p = pi0, alternative = ...)`.
+:::
+
+::: {.callout-important}
+## CI uses $\hat\pi$; the test uses $\pi_0$
+The **standard error** and the **conditions** differ: a CI estimates the unknown $\pi$, so it plugs in $\hat\pi$; a test computes probabilities *assuming* $H_0$, so it plugs in $\pi_0$.
+:::
+
+::: {.example}
+[Example 3 · Course R script: are half of students Mac users?]{.box-title}
+
+Using the class survey ($y = 5$, $n = 26$), test $H_0: \pi = 0.5$ vs $H_a: \pi\ne0.5$ at $\alpha = 0.05$.
+
+[Solution]{.solution-label}
+
+**Conditions:** $n\pi_0 = 26(0.5) = 13\ge5$ and $n(1-\pi_0) = 13\ge5$ ✓ (the CI's condition was the shaky one, not the test's).
+
+**Test statistic:**
+$$z = \frac{0.192 - 0.5}{\sqrt{0.5(0.5)/26}} = \frac{-0.308}{0.0981} = -3.14.$$
+
+**RR:** $|z| > 1.96$. Since $3.14 > 1.96$, reject. The p-value is $2P(Z > 3.14) = 0.0017$.
+
+**Conclusion:** there's strong evidence that the proportion of Mac users (in the population this class represents) is not 0.5; it appears to be lower.
+
+R's two built-in versions agree:
+
+- `prop.test()` uses a continuity correction by default: $p = 0.0033$.
+- `binom.test()` is the exact binomial test, which needs no normal approximation: $p = 0.0025$.
+:::
+
+```{r}
+#| echo: true
+ts <- (pi_hat - 0.5) / sqrt(0.5 * 0.5 / n)
+c(z = ts, p = 2 * pnorm(abs(ts), lower.tail = FALSE))
+prop.test(y, n, p = 0.5, alternative = "two.sided", conf.level = 0.95)
+binom.test(y, n, p = 0.5, alternative = "two.sided")
+```
+
+::: {.callout-note}
+## The numbers from class (day 2 slides): $y = 4$, $n = 24$
+The script says to "fill in" the class survey; the day-2 slides show the class's actual result, **4 Mac users out of 24** ($\hat\pi = 0.167$). Redoing the work with those numbers:
+
+- **CI conditions fail:** $n\hat\pi = 4 < 5$. The plain 95% interval would be $0.167\pm0.149 = (0.018,\ 0.316)$, but it can't be trusted. This is the "sample size assumption failed!" that the slide's comment refers to.
+- **Test conditions hold:** $n\pi_0 = 12\ge5$. $z = (0.167 - 0.5)/\sqrt{0.25/24} = -3.27$, two-sided $p = 0.0011$. Reject $H_0$.
+- **Exact binomial test** (slide 14): `binom.test(4, 24, p = 0.5)` gives $p = 0.0015$ and an exact 95% CI of $(0.047,\ 0.374)$. Same conclusion: the proportion of Mac users is not 0.5.
+
+The exact test and its interval are the safe choice whenever $n\hat\pi$ or $n\pi_0$ is small.
+:::
+
+```{r}
+#| echo: true
+binom.test(4, 24, p = 0.5, alternative = "two.sided")
+```
+
+`prop.test()` and `binom.test()` both take the **count** of successes $y$, not $\hat\pi$. Each also reports a CI: `binom.test` gives the exact (Clopper–Pearson) interval, and `prop.test` gives a Wilson-type interval. Neither matches the hand formula exactly, and both are better behaved for small samples.
+
+::: {.keyidea}
+[R syntax · `prop.test()` and `binom.test()` for one proportion]{.box-title}
+
+```r
+prop.test(x = num_successes, n = sample_size, p = pi0,
+          conf.level = 1 - alpha, alternative = "two.sided")   # or "less", "greater"
+binom.test(x = num_successes, n = sample_size, p = pi0,
+           alternative = "two.sided")
+```
+
+`p` is the value of $\pi$ under $H_0$ (default 0.5); `alternative` matches $H_a$.
+:::
+
+### Using a confidence interval to test
+
+A $100(1-\alpha)\%$ CI for $\pi$ (or for $\pi_1 - \pi_2$) can carry out a **two-sided** test at level $\alpha$: check whether the **null value** ($\pi_0$, or $\Delta_0$) is in the interval.
+
+- If it **is** in the interval, **fail to reject** $H_0$.
+- If it **isn't**, **reject** $H_0$.
+
+For one proportion this is only **approximate**, because the two use different standard errors:
+
+- **CI:** $\sqrt{\hat\pi(1-\hat\pi)/n}$ (no hypothesized value, so estimate with $\hat\pi$).
+- **Test:** $\sqrt{\pi_0(1-\pi_0)/n}$ (computed assuming $H_0$ is true).
+
+With the class data, the null value 0.5 is far outside $(0.018, 0.316)$, and the test rejects: they agree. In a borderline case they can disagree. (For two proportions, the course uses the same unpooled SE in both, so the correspondence is exact.)
+
+## Comparing two proportions
+
+Now take independent random samples from two populations with success proportions $\pi_1$ and $\pi_2$. The parameter is $\pi_1 - \pi_2$ and the point estimate is $\hat\pi_1 - \hat\pi_2$.
+
+::: {.thm}
+[Theorem · Sampling distribution of $\hat\pi_1 - \hat\pi_2$]{.box-title}
+
+For independent samples, each large enough for the normal approximation,
+$$\hat\pi_1 - \hat\pi_2\;\dot\sim\;N\!\left(\pi_1 - \pi_2,\ \sqrt{\frac{\pi_1(1-\pi_1)}{n_1} + \frac{\pi_2(1-\pi_2)}{n_2}}\right).$$
+Variances add for a difference of independent quantities, just as for $\bar y_1 - \bar y_2$.
+:::
+
+::: {.thm}
+[Procedure · CI and test for $\pi_1 - \pi_2$]{.box-title}
+
+**Conditions.** Independent random samples; at least 5 successes **and** 5 failures in **each** sample: $n_1\hat\pi_1,\ n_1(1-\hat\pi_1),\ n_2\hat\pi_2,\ n_2(1-\hat\pi_2)\ge5$.
+
+**CI:**
+$$(\hat\pi_1 - \hat\pi_2)\pm z_{\alpha/2}\sqrt{\frac{\hat\pi_1(1-\hat\pi_1)}{n_1} + \frac{\hat\pi_2(1-\hat\pi_2)}{n_2}}.$$
+
+**Test** of $H_0: \pi_1 - \pi_2 = 0$:
+$$z = \frac{\hat\pi_1 - \hat\pi_2}{\sqrt{\dfrac{\hat\pi_1(1-\hat\pi_1)}{n_1} + \dfrac{\hat\pi_2(1-\hat\pi_2)}{n_2}}},$$
+with the usual z rejection regions.
+
+**If the conditions fail,** use **Fisher's exact test** on the $2\times2$ table of counts: `fisher.test()`.
+:::
+
+::: {.callout-note}
+## Pooled or unpooled standard error?
+Ott and the course script use the **unpooled** SE above in the test statistic. Many texts instead pool, since $H_0$ says $\pi_1 = \pi_2$: they use $\bar\pi = (y_1 + y_2)/(n_1 + n_2)$ in both terms. R's `prop.test()` pools. The two usually differ only slightly. Follow the course (unpooled) when working by hand, and expect `prop.test()` to differ a little.
+:::
+
+::: {.example}
+[Example 4 · Course R script: full stops at a stop sign]{.box-title}
+
+In a study in rural PA, 45% of 60 women came to a complete stop at a particular stop sign, compared with 32% of 50 men. (a) Give a 90% CI for $\pi_1 - \pi_2$ (women − men). (b) Can we conclude at the 0.05 level that a higher proportion of women than men come to a full stop? (The day-2 slides use $\alpha = 0.05$ for (b); the R script uses $\alpha = 0.10$. Both are worked below.)
+
+[Solution]{.solution-label}
+
+Counts: women $y_1 = 27$ of 60; men $y_2 = 16$ of 50.
+
+**Conditions.** $27, 33, 16, 34$ are all $\ge5$ ✓; independent random samples (assumed).
+
+**(a)** PE $= 0.45 - 0.32 = 0.13$.
+$$SE = \sqrt{\frac{0.45(0.55)}{60} + \frac{0.32(0.68)}{50}} = \sqrt{0.004125 + 0.004352} = 0.0921.$$
+With $z_{0.05} = 1.645$: $ME = 1.645(0.0921) = 0.151$, so the 90% CI is $0.13\pm0.151 = (-0.021,\ 0.281)$.
+
+We are 90% confident that the proportion of women who come to a full stop is between 2.1 points lower and 28.1 points higher than for men. The interval contains 0, so the data are consistent with no difference (*two-sided*, at the 10% level).
+
+**(b)** $H_0: \pi_1 - \pi_2\le0$ vs $H_a: \pi_1 - \pi_2 > 0$.
+$$z = \frac{0.13}{0.0921} = 1.41,\qquad p = P(Z > 1.41) = 0.079.$$
+
+**At $\alpha = 0.05$ (slides).** One-tailed, so use $\alpha$, not $\alpha/2$: RR is $z > z_{0.05} = 1.645$. Since $1.41 < 1.645$ (equivalently $p = 0.079 > 0.05$), **fail to reject $H_0$**. We do not have enough evidence at the 0.05 level to conclude that a higher proportion of women than men come to a full stop at that stop sign.
+
+**Interpreting the p-value.** If the proportion of women who stop were no larger than the proportion of men (if $H_0$ were true), the probability of observing a test statistic **as large as or larger than** 1.41, that is, a difference in sample proportions at least as far in favor of women as 0.13, would be 0.079.
+
+**At $\alpha = 0.10$ (R script).** RR is $z > z_{0.10} = 1.282$. Since $1.41 > 1.282$ ($p = 0.079 < 0.10$), **reject $H_0$**. The same data, with a more lenient $\alpha$, give the opposite decision: the evidence is moderate, not strong.
+
+**Why does the 90% CI contain 0 when the $\alpha = 0.10$ test rejects?** The 90% CI corresponds to a *two-sided* test at $\alpha = 0.10$, whose cutoff is 1.645, and $z = 1.41$ doesn't clear it. The one-sided test puts all 10% in the upper tail, so its cutoff is lower. The answers are consistent: enough evidence for a one-sided test at 0.10, but not for a two-sided one.
+:::
+
+::: {.callout-warning}
+## A slip in the course script
+The script reuses `z_crit <- qnorm(alpha/2, lower.tail = FALSE)` = 1.645 for the one-sided test's rejection region, so `ts > z_crit` returns `FALSE` while the one-sided p-value (0.079) is below $\alpha = 0.10$. For $H_a: \pi_1 > \pi_2$ the critical value should be `qnorm(alpha, lower.tail = FALSE)` = 1.282, and then the RR and the p-value agree: reject.
+:::
+
+```{r}
+#| echo: true
+pi_hat1 <- 0.45; n1 <- 60
+pi_hat2 <- 0.32; n2 <- 50
+alpha <- 0.10
+c(n1*pi_hat1, n1*(1 - pi_hat1), n2*pi_hat2, n2*(1 - pi_hat2))   # conditions
+PE <- pi_hat1 - pi_hat2
+SE <- sqrt(pi_hat1*(1 - pi_hat1)/n1 + pi_hat2*(1 - pi_hat2)/n2)
+PE + c(-1, 1) * qnorm(alpha/2, lower.tail = FALSE) * SE          # 90% CI
+ts <- PE / SE
+c(z = ts,
+  z_crit_one_sided = qnorm(alpha, lower.tail = FALSE),
+  p = pnorm(ts, lower.tail = FALSE))
+```
+
+With R's functions, give **vectors** of counts: `x = c(y1, y2)` (successes in each group) and `n = c(n1, n2)` (sample sizes).
+
+```{r}
+#| echo: true
+numstop <- c(n1 * pi_hat1, n2 * pi_hat2)    # 27 women, 16 men stopped
+trials  <- c(n1, n2)
+prop.test(numstop, trials, alternative = "greater", correct = FALSE)
+```
+
+`prop.test()` gives $p = 0.082$ (it pools: $\bar\pi = 43/110$), close to our 0.079. (The script passes `correct = "FALSE"` as a string; use the logical `FALSE`.)
+
+### Fisher's exact test
+
+When some expected count is below 5, the normal approximation is unreliable. **Fisher's exact test** conditions on the table's row and column totals; the count in the top-left cell then follows a **hypergeometric** distribution under $H_0$, which gives an exact p-value.
+
+```{r}
+#| echo: true
+stop_mat <- matrix(c(numstop, trials - numstop), ncol = 2,
+                   dimnames = list(c("women", "men"), c("stop", "no stop")))
+stop_mat
+fisher.test(stop_mat, alternative = "greater")
+```
+
+Here $p = 0.116$, which is larger than the z-test's p-value, so Fisher does **not** reject at either $\alpha = 0.05$ or $0.10$. Exact tests are conservative. With every count at least 16, the z-test's conditions hold here, so it is the appropriate test; Fisher is the tool for when they don't.
+
+::: {.callout-tip}
+## Which tool when?
+
+| Situation | Procedure | R |
+|:---|:---|:---|
+| CI for $\pi$, $n\hat\pi$ and $n(1-\hat\pi)\ge5$ | $\hat\pi\pm z\sqrt{\hat\pi(1-\hat\pi)/n}$ | by hand |
+| CI for $\pi$, few successes/failures | WAC; or $(0, 1-(\alpha/2)^{1/n})$ if $y = 0$ | by hand, `binom.test()` |
+| Test for $\pi$, $n\pi_0$ and $n(1-\pi_0)\ge5$ | $z$-test | by hand, `prop.test()` |
+| Test for $\pi$, small $n\pi_0$ | exact binomial test | `binom.test()` |
+| CI / test for $\pi_1 - \pi_2$, all counts $\ge5$ | two-sample $z$ | by hand, `prop.test()` |
+| Test for $\pi_1 - \pi_2$, some count $< 5$ | Fisher's exact test | `fisher.test()` |
+:::
+
+## Practice problems
+
+**Ott 10.4.** In a random sample of 1,200 units, there are 732 successes. (a) Construct a 95% CI for $\pi$. (b) A 99% CI. (c) Explain the difference in interpretation.
+
+::: {.callout-tip collapse="true"}
+## Solution
+$\hat\pi = 732/1200 = 0.61$; $SE = \sqrt{0.61(0.39)/1200} = 0.01408$. Conditions: 732 and 468 are both $\ge5$ ✓.
+
+**(a)** $0.61\pm1.96(0.01408) = 0.61\pm0.0276 = (0.582,\ 0.638)$.
+
+**(b)** $0.61\pm2.576(0.01408) = 0.61\pm0.0363 = (0.574,\ 0.646)$.
+
+**(c)** Both describe the same $\pi$. The 99% interval is wider because the *method* captures $\pi$ in 99% of repeated samples instead of 95%. Higher confidence costs precision.
+:::
+
+**Ott 10.5.** How many people must be polled to estimate $\pi$ within 0.04 with 95% confidence, if (a) nothing is known about $\pi$; (b) the agency is fairly sure $\pi < 0.30$? (c) Why do these differ?
+
+::: {.callout-tip collapse="true"}
+## Solution
+**(a)** $\pi = 0.5$: $n = 1.96^2(0.25)/0.04^2 = 600.25\Rightarrow601$.
+
+**(b)** Use the value closest to 0.5 that's still plausible, $\pi = 0.30$: $n = 1.96^2(0.3)(0.7)/0.04^2 = 504.2\Rightarrow505$.
+
+**(c)** $\pi(1-\pi)$ is largest at $\pi = 0.5$. Knowing $\pi\le0.3$ caps the variability of $\hat\pi$, so fewer people are needed.
+:::
+
+**Ott 10.12.** None of 100 randomly selected ticks carries the pathogen. (a) Estimate $\pi$. (b) Give a 95% CI. (c) The prevalence in black-legged ticks is 2%. Is the new species' prevalence lower? Use $\alpha = 0.01$.
+
+::: {.callout-tip collapse="true"}
+## Solution
+**(a)** $\hat\pi = 0/100 = 0$. (Reporting exactly 0 overstates our certainty; Ott suggests the adjusted estimate $(3/8)/(n + 3/4) = 0.0037$.)
+
+**(b)** The usual interval collapses to $0\pm0$. Use the $y = 0$ interval:
+$$\left(0,\ 1 - (0.025)^{1/100}\right) = (0,\ 0.0362).$$
+
+**(c)** $H_0: \pi\ge0.02$ vs $H_a: \pi < 0.02$. Here $n\pi_0 = 2 < 5$, so use the exact binomial test:
+$$p = P(Y\le0\mid\pi = 0.02) = 0.98^{100} = 0.133 > 0.01.$$
+Fail to reject. Even with zero infected ticks, 100 ticks aren't enough to show the prevalence is below 2%, since a 2% rate would produce zero infections 13% of the time. (`binom.test(0, 100, p = 0.02, alternative = "less")`.)
+:::
+
+**Ott 10.13.** A sales manager claims fewer than 10% of clients are dissatisfied. In a random sample of 40 customers, 5 were dissatisfied. (a) Is the claim supported at $\alpha = 0.05$? (b) Give a 95% CI for the dissatisfied proportion.
+
+::: {.callout-tip collapse="true"}
+## Solution
+$\hat\pi = 5/40 = 0.125$.
+
+**(a)** $H_0: \pi\ge0.10$ vs $H_a: \pi < 0.10$. Conditions: $n\pi_0 = 4 < 5$, so the normal approximation is shaky; use the exact binomial test:
+$$p = P(Y\le5\mid n = 40,\ \pi = 0.1) = 0.794.$$
+Fail to reject. The sample proportion (12.5%) is actually *above* 10%, so it can't support a claim that $\pi < 0.10$. (The z-test gives $z = 0.53$, $p = 0.70$: the same verdict.)
+
+**(b)** $0.125\pm1.96\sqrt{0.125(0.875)/40} = 0.125\pm0.102 = (0.023,\ 0.227)$. With only 5 successes, the exact interval from `binom.test(5, 40)`, $(0.042,\ 0.268)$, is more trustworthy.
+:::
+
+**Ott 10.14.** Of 800 randomly sampled chronic-pain sufferers, 424 were over 50. (a) Is the normal approximation appropriate? (b) Is there evidence ($\alpha = 0.05$) that more than half are over 50? (c) Give a 95% CI.
+
+::: {.callout-tip collapse="true"}
+## Solution
+$\hat\pi = 424/800 = 0.53$.
+
+**(a)** $n\pi_0 = n(1-\pi_0) = 400\ge5$ ✓. Yes.
+
+**(b)** $H_0: \pi\le0.5$ vs $H_a: \pi > 0.5$.
+$$z = \frac{0.53 - 0.5}{\sqrt{0.5(0.5)/800}} = \frac{0.03}{0.01768} = 1.70 > z_{0.05} = 1.645,\qquad p = 0.045.$$
+Reject: there's evidence that more than half of chronic-pain sufferers are over 50 (though the margin is thin).
+
+**(c)** $0.53\pm1.96\sqrt{0.53(0.47)/800} = 0.53\pm0.0346 = (0.495,\ 0.565)$. This includes 0.5, which looks like it contradicts (b), but the CI matches a *two-sided* test, while (b) was one-sided.
+:::
+
+**Ott 10.18.** A dealer randomly decides whether to offer a warranty to each of the next 50 customers. Of 25 offered the warranty, 10 bought a mower; of 25 not offered it, 4 bought one. (a) Give a 95% CI for $\pi_1 - \pi_2$. (b) Test whether the warranty increases purchases ($\alpha = 0.05$). (c) Are the large-sample conditions met? If not, use an exact test. (d) Should the dealer offer the warranty?
+
+::: {.callout-tip collapse="true"}
+## Solution
+$\hat\pi_1 = 10/25 = 0.40$ (warranty), $\hat\pi_2 = 4/25 = 0.16$ (none).
+
+**(a)** $SE = \sqrt{0.4(0.6)/25 + 0.16(0.84)/25} = 0.1224$, so the CI is $0.24\pm1.96(0.1224) = 0.24\pm0.240 = (0.0001,\ 0.480)$.
+
+**(b)** $H_0: \pi_1\le\pi_2$ vs $H_a: \pi_1 > \pi_2$. $z = 0.24/0.1224 = 1.96 > 1.645$, $p = 0.025$: reject, if the approximation can be trusted.
+
+**(c)** No: $n_2\hat\pi_2 = 4 < 5$. Fisher's exact test on the table (10, 15 / 4, 21) gives a one-sided $p = 0.057$, so we **fail to reject** at $\alpha = 0.05$.
+
+**(d)** The evidence is suggestive (purchases went from 16% to 40%) but not conclusive at the 5% level once small counts are handled properly. The CI's lower end sits essentially at 0. A larger trial would be wise before committing. The dealer should also weigh the cost of the warranty against the extra sales.
+:::
+
+**Ott 10.21.** Tomato plants in sludge processed by a new method: 5 of 50 had toxic nickel levels; old method: 9 of 50. (a) 95% CIs for each method's proportion. (b) Is the new method's toxic proportion lower ($\alpha = 0.05$)? (c) Repeat with Fisher's exact test. (d) Give a 95% CI for the difference.
+
+::: {.callout-tip collapse="true"}
+## Solution
+$\hat\pi_N = 0.10$, $\hat\pi_O = 0.18$.
+
+**(a)** New: $0.10\pm1.96\sqrt{0.1(0.9)/50} = (0.017,\ 0.183)$. Old: $0.18\pm1.96\sqrt{0.18(0.82)/50} = (0.074,\ 0.286)$. (Counts 5 and 9 are small, so WAC intervals would be better.)
+
+**(b)** $H_0: \pi_N\ge\pi_O$ vs $H_a: \pi_N < \pi_O$. $SE = \sqrt{0.1(0.9)/50 + 0.18(0.82)/50} = 0.0690$, $z = -0.08/0.069 = -1.16$, $p = 0.123$. Fail to reject.
+
+**(c)** `fisher.test(matrix(c(5, 9, 45, 41), 2), alternative = "less")` gives $p = 0.194$. Same conclusion; the exact test is more conservative.
+
+**(d)** $-0.08\pm1.96(0.069) = (-0.215,\ 0.055)$. It contains 0: no significant difference. The new method *might* help, but this experiment can't show it.
+:::
+
+## Homework 6: one population proportion {#hw6-proportion}
+
+STAT 7404 Homework 6, **Problem 5**. The variance problems are on the [variances page](07-01-variances.qmd#hw6-variances).
+
+**5.** A random sample of 100 US college students were asked whether they travel home for Thanksgiving; 56 said they do. (a) Construct a 90% CI for the true proportion who travel home, completing all steps. (b) Does this interval provide evidence at $\alpha = 0.1$ that the true proportion differs from 0.5? From 0.75?
+
+::: {.callout-tip collapse="true"}
+## Solution (a): 90% CI for $\pi$
+$\hat\pi = 56/100 = 0.56$.
+
+**Step 1. Conditions.**
+
+- Random sample of US college students ✓. (Assume the answers are honest and that students respond independently.)
+- $n\hat\pi = 100(0.56) = 56\ge5$ ✓ and $n(1-\hat\pi) = 100(0.44) = 44\ge5$ ✓.
+
+**Step 2. Construct the CI.** For 90% confidence, $\alpha = 0.10$ and $z_{\alpha/2} = z_{0.05} = 1.645$.
+$$SE = \sqrt{\frac{\hat\pi(1-\hat\pi)}{n}} = \sqrt{\frac{0.56(0.44)}{100}} = \sqrt{0.002464} = 0.0496.$$
+$$\hat\pi\pm z_{0.05}SE = 0.56\pm1.645(0.0496) = 0.56\pm0.0816 = (0.478,\ 0.642).$$
+
+**Step 3. Interpret.** We are 90% confident that the true proportion of US college students who travel home for Thanksgiving is between 0.478 and 0.642.
+
+```{r}
+#| echo: true
+y <- 56; n <- 100; pi_hat <- y / n
+c(n * pi_hat, n * (1 - pi_hat))
+ME <- qnorm(0.05, lower.tail = FALSE) * sqrt(pi_hat * (1 - pi_hat) / n)
+c(lower = pi_hat - ME, upper = pi_hat + ME)
+```
+:::
+
+::: {.callout-tip collapse="true"}
+## Solution (b): using the CI to test
+A 90% CI corresponds to a **two-sided** test at $\alpha = 0.10$: reject $H_0: \pi = \pi_0$ exactly when $\pi_0$ falls outside the interval.
+
+- **$\pi_0 = 0.5$:** 0.5 **is** inside $(0.478,\ 0.642)$, so we fail to reject $H_0: \pi = 0.5$. The interval does **not** provide evidence at the 0.1 level that the true proportion differs from 0.5.
+- **$\pi_0 = 0.75$:** 0.75 is **not** inside $(0.478,\ 0.642)$, so we reject $H_0: \pi = 0.75$. The interval **does** provide evidence at the 0.1 level that the true proportion differs from 0.75; it appears to be lower.
+
+**Caveat.** For one proportion this correspondence is only approximate, because the CI uses $\sqrt{\hat\pi(1-\hat\pi)/n}$ while the test uses $\sqrt{\pi_0(1-\pi_0)/n}$. Here the z-tests agree with the CI anyway:
+
+- For 0.5: $z = (0.56 - 0.5)/\sqrt{0.25/100} = 1.20$, and $|z| < 1.645$, so fail to reject.
+- For 0.75: $z = (0.56 - 0.75)/\sqrt{0.1875/100} = -4.39$, and $|z| > 1.645$, so reject.
+:::
+
+## Homework 7: one and two proportions {#hw7-proportions}
+
+STAT 7404 Homework 7, **Problems 5 and 6**. Problem 7, the $\chi^2$ goodness-of-fit test, is on the [goodness-of-fit page](10-02-goodness-of-fit.qmd#hw7-gof). Per the assignment, step 0 is skipped, and each test shows at least one of steps 4a/4b. The suggested book practice is already worked on this site: Ott 10.5 and 10.14 in [Practice problems](#practice-problems); 10.19 and 10.32 under Further practice here and on the [goodness-of-fit page](10-02-goodness-of-fit.qmd).
+
+### Problem 5: drilling in national parks (one proportion)
+
+**5.** A random sample of 1,500 registered voters were asked whether they favor drilling for oil in national parks; 230 said yes. (a) Give a 95% CI for the proportion who favor drilling. (b) How many people must be surveyed to estimate $\pi$ within 0.01 with 95% confidence? (c) A congressman claims that **at least half** of all registered voters support drilling. Test this at $\alpha = 0.05$.
+
+::: {.callout-tip collapse="true"}
+## Solution (a): 95% CI for $\pi$ (9 pts)
+$\hat\pi = 230/1500 = 0.1533$.
+
+**Step 1. Conditions.**
+
+- Random sample of registered voters ✓.
+- $n\hat\pi = 230\ge5$ ✓ and $n(1 - \hat\pi) = 1270\ge5$ ✓.
+
+**Step 2. Construct the CI.** $z_{0.025} = 1.96$.
+$$SE = \sqrt{\frac{0.1533(0.8467)}{1500}} = 0.00930,\qquad0.1533\pm1.96(0.00930) = 0.1533\pm0.0182 = (0.135,\ 0.172).$$
+
+**Step 3. Interpret.** We are 95% confident that the true proportion of registered voters who favor drilling for oil in national parks is between 0.135 and 0.172.
+:::
+
+::: {.callout-tip collapse="true"}
+## Solution (b): sample size (4 pts)
+$E = 0.01$ and $z_{0.025} = 1.96$.
+
+**Using the survey's estimate** $\hat\pi = 0.1533$ as the planning value:
+$$n = \frac{z_{\alpha/2}^2\,\hat\pi(1 - \hat\pi)}{E^2} = \frac{1.96^2(0.1533)(0.8467)}{0.01^2} = 4987.2\ \Rightarrow\ \mathbf{n = 4988}.$$
+
+**Conservative alternative** ($\pi = 0.5$, if you don't want to rely on this survey): $n = \dfrac{1.96^2(0.25)}{0.0001} = 9603.6\Rightarrow9604$.
+
+We have a good estimate from 1,500 voters, so 4,988 is the efficient answer; the conservative answer guarantees the margin of error whatever $\pi$ is. Always round **up**.
+:::
+
+::: {.callout-tip collapse="true"}
+## Solution (c): testing the congressman's claim (12 pts)
+**Step 1. Hypotheses.** The claim "at least half" ($\pi\ge0.5$) contains the equality, so it goes in $H_0$, and we test whether the data contradict it:
+$$H_0: \pi\ge0.5\quad\text{vs}\quad H_a: \pi < 0.5.$$
+
+**Step 2. Conditions.** Random sample ✓. Under $H_0$, $n\pi_0 = 1500(0.5) = 750\ge5$ ✓ and $n(1 - \pi_0) = 750\ge5$ ✓.
+
+**Step 3. Test statistic.** Use $\pi_0$ in the SE:
+$$z = \frac{\hat\pi - \pi_0}{\sqrt{\pi_0(1 - \pi_0)/n}} = \frac{0.1533 - 0.5}{\sqrt{0.25/1500}} = \frac{-0.3467}{0.01291} = -26.85.$$
+
+**Step 4a. Rejection region.** Lower-tailed, $\alpha = 0.05$: reject if $z < -1.645$. Since $-26.85 < -1.645$, reject.
+
+**Step 4b. p-value.** $P(Z < -26.85)\approx0$, far below 0.05.
+
+**Step 5. Conclusion.** Reject $H_0$. We have overwhelming evidence at the 0.05 level that **less than half** of registered voters support drilling in national parks. The congressman's claim is not supported; only about 15% favor it.
+
+*If you framed it the other way*, trying to **support** the claim with $H_a: \pi > 0.5$, then $\hat\pi = 0.153$ points the wrong way: $z = -26.85$ and $p\approx1$, so there's no evidence for the claim. Either framing leads to the same practical conclusion.
+:::
+
+```{r}
+#| echo: true
+y <- 230; n <- 1500; pi_hat <- y / n
+pi_hat + c(-1, 1) * qnorm(0.975) * sqrt(pi_hat * (1 - pi_hat) / n)   # (a)
+ceiling(qnorm(0.975)^2 * pi_hat * (1 - pi_hat) / 0.01^2)              # (b)
+z <- (pi_hat - 0.5) / sqrt(0.5 * 0.5 / n)                              # (c)
+c(z = z, p = pnorm(z))
+```
+
+### Problem 6: bank ad awareness in two magazines (two proportions)
+
+**6.** One month after the same ad ran in two magazines, 226 of 473 readers of magazine 1 and 165 of 439 readers of magazine 2 were aware of the bank's services. (a) Give a 95% CI for $\pi_1 - \pi_2$. (b) Does the CI show a significant difference at the 0.05 level? (c) Test formally for a difference at $\alpha = 0.05$. (d) Find the CI and p-value in R.
+
+::: {.callout-tip collapse="true"}
+## Solution (a): 95% CI for $\pi_1 - \pi_2$ (9 pts)
+$\hat\pi_1 = 226/473 = 0.4778$ and $\hat\pi_2 = 165/439 = 0.3759$.
+
+**Step 1. Conditions.**
+
+- Independent random samples of readers ✓. Readers of both magazines were excluded, which keeps the samples independent.
+- Successes and failures in each sample: 226, 247, 165, 274, all $\ge5$ ✓.
+
+**Step 2. Construct the CI.**
+$$SE = \sqrt{\frac{0.4778(0.5222)}{473} + \frac{0.3759(0.6241)}{439}} = \sqrt{0.000527 + 0.000534} = 0.03259.$$
+$$(0.4778 - 0.3759)\pm1.96(0.03259) = 0.1019\pm0.0639 = (0.038,\ 0.166).$$
+
+**Step 3. Interpret.** We are 95% confident that the proportion of readers aware of the bank's services is between 3.8 and 16.6 percentage points higher for magazine 1 than for magazine 2.
+:::
+
+::: {.callout-tip collapse="true"}
+## Solution (b): what the CI says (2 pts)
+**Yes.** The 95% CI $(0.038,\ 0.166)$ does **not** contain 0, and a 95% CI corresponds to a two-sided test at $\alpha = 0.05$. So there is a statistically significant difference: magazine 1's readers are more aware.
+:::
+
+::: {.callout-tip collapse="true"}
+## Solution (c): formal hypothesis test (12 pts)
+**Step 1. Hypotheses.** $H_0: \pi_1 - \pi_2 = 0$ vs $H_a: \pi_1 - \pi_2\ne0$.
+
+**Step 2. Conditions.** As in (a): independent random samples, and all four counts $\ge5$ ✓.
+
+**Step 3. Test statistic.** With the course's (unpooled) SE:
+$$z = \frac{(\hat\pi_1 - \hat\pi_2) - 0}{SE} = \frac{0.1019}{0.03259} = 3.13.$$
+
+**Step 4a. Rejection region.** Two-tailed: reject if $|z| > 1.96$. Since $3.13 > 1.96$, reject.
+
+**Step 4b. p-value.** $2P(Z > 3.13) = 2(0.0009) = 0.0018$.
+
+**Step 5. Conclusion.** Reject $H_0$. There is sufficient evidence at the 0.05 level that the proportions of readers aware of the bank's services differ between the two magazines; magazine 1's readers are more aware.
+
+This matches (b), as it should: the CI and the test use the same SE.
+:::
+
+::: {.callout-tip collapse="true"}
+## Solution (d): in R (6 pts)
+```{r}
+#| echo: true
+prop.test(x = c(226, 165), n = c(473, 439), alternative = "two.sided",
+          conf.level = 0.95, correct = FALSE)
+```
+
+- **CI:** $(0.038,\ 0.166)$, identical to part (a). With `correct = FALSE`, R's interval is the same unpooled interval as the hand formula.
+- **p-value:** $0.0019$, essentially the same as our 0.0018. The tiny difference arises because `prop.test()` **pools** the proportions for the test ($\bar\pi = 391/912$) while the course uses the unpooled SE. Its statistic is $X^2 = 9.66$, which is $z^2$ for the pooled $z$ ($3.11^2$).
+
+With the default continuity correction (`correct = TRUE`), the p-value is 0.0024. Same conclusion.
+:::
+
+## Further practice
+
+::: {.further}
+1. **Ott 10.15.** Of 1,500 registered voters, 230 favor drilling for oil in national parks. (a) 95% CI for $\pi$. (b) $n$ for a margin of error of 0.01. (c) Evaluate a congressman's claim that over half of voters support drilling.
+2. **Ott 10.17.** Equal samples from populations with $\pi_A\approx0.3$ and $\pi_B\approx0.15$: how large must each be for a 99% CI on $\pi_A - \pi_B$ of width at most 0.02?
+3. **Ott 10.19.** 39 of 50 males and 46 of 50 females prefer a color ad. 95% CI for the difference; check the conditions; if needed, run Fisher's test.
+4. **Ott 10.20.** Biofeedback (560 of 1,000) vs NSAID (680 of 1,000) significantly reduced pain. CIs for each, a test of difference, and a CI for the difference.
+5. Explain why the test for $\pi$ checks $n\pi_0\ge5$ but the CI checks $n\hat\pi\ge5$.
+
+::: {.callout-note collapse="true"}
+## Answers
+1. (a) $\hat\pi = 0.153$; $(0.135,\ 0.172)$. (b) With $\hat\pi = 0.153$: $n = 4988$ (or 9604 with $\pi = 0.5$). (c) $z = -26.9$: overwhelming evidence *against* the claim; well under half support drilling.
+2. $n = 2.576^2[0.3(0.7) + 0.15(0.85)]/0.01^2 = 2.576^2(0.3375)/0.0001\approx22{,}396$ per group (the margin of error is 0.01, half the width).
+3. $\hat\pi_M = 0.78$, $\hat\pi_F = 0.92$; 95% CI for $\pi_M - \pi_F$: $-0.14\pm0.137 = (-0.277,\ -0.003)$, just excluding 0. But the females' failures number $4 < 5$, so the approximation is suspect; Fisher's two-sided $p = 0.09$ does not reject at 0.05. The evidence of a difference is weak.
+4. Biofeedback $(0.529,\ 0.591)$; NSAID $(0.651,\ 0.709)$; $z\approx-5.6$, $p < 0.0001$; CI for the difference $\approx(-0.162,\ -0.078)$. NSAID is significantly more effective.
+5. A test computes the null distribution assuming $\pi = \pi_0$, so the approximation must hold at $\pi_0$. A CI has no hypothesized value, so the best stand-in for $\pi$ is $\hat\pi$.
+:::
+:::

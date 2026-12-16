@@ -1,0 +1,534 @@
+# 3.7 The Hypergeometric Distribution
+
+```{r}
+#| include: false
+source("_common.R")
+```
+
+The binomial requires independent trials with a constant $p$, which happens when we sample **with** replacement. It still works well enough when we sample *without* replacement from a population that is huge compared with the sample (removing 5 fuses from 5000 barely changes the defective rate). But when the population is **small**, each draw visibly changes the odds for the next one, and we need an exact model: the hypergeometric.
+
+::: {.example}
+[Activity · Ch. 3 worksheet p. 22]{.box-title}
+
+The envelope holds 4 blue and 6 red pieces. Draw 5 pieces **without replacement**. Let $Y$ = the number of blue pieces. What's different from the binomial:
+
+- the success probability changes from draw to draw (if the first piece was blue, the second is blue with probability $3/9$, not $4/10$), so the trials are **dependent**;
+- we know the population size ($N = 10$) and the number of successes in it ($r = 4$);
+- the number of draws is fixed ($n = 5$), and $Y$ counts the successes.
+:::
+
+## Deriving the PMF (sample-point approach)
+
+Take a population of $N$ elements, $r$ of them "successes" and $N - r$ "failures". Draw $n$ at random, without replacement.
+
+[Step 1.]{.step} **Sample space.** Each unordered sample of $n$ elements is a sample point; there are $\binom Nn$ of them, all equally likely.
+
+[Step 2.]{.step} **Count the favorable points** for $Y = y$, using the $mn$ rule: choose the $y$ successes from the $r$ available, *and* the $n - y$ failures from the $N - r$ available: $\binom ry\binom{N-r}{n-y}$ ways.
+
+[Step 3.]{.step} **Divide** (equally likely outcomes, §2.5).
+
+This is exactly the calculation from §2.6 (e.g., the poker and dorm-room examples), now given a name.
+
+::: {.defn}
+[Definition 3.10 · Hypergeometric distribution]{.box-title}
+
+If $Y$ = the number of successes in $n$ draws without replacement from a population of $N$ elements, $r$ of which are successes, then $Y$ has a **hypergeometric distribution**:
+$$p(y) = \frac{\dbinom ry\dbinom{N-r}{n-y}}{\dbinom Nn},$$
+where $y$ is an integer $0, 1, \dots, n$ subject to $y\le r$ and $n - y\le N - r$.
+
+Notation: $Y\sim\text{HyperGeom}(N, n, r)$.
+:::
+
+The restrictions just say you can't draw more successes than exist, or more failures than exist. (With the convention $\binom ab = 0$ when $b > a$, the formula enforces them automatically.) The probabilities sum to 1 because of Vandermonde's identity, $\sum_i\binom ri\binom{N-r}{n-i} = \binom Nn$: choosing $n$ from $N$ means choosing some number $i$ from the first group and the rest from the second.
+
+```{r}
+#| label: f-hypshapes
+#| fig-cap: "Hypergeometric PMFs for an envelope of N = 10. Note the hard limits: with only r = 2 successes, Y can't exceed 2; drawing n = 8 of 10 when 6 are failures forces at least 2 successes."
+#| fig-asp: 0.36
+#| out-width: "100%"
+#| fig-width: 9
+hp <- function(N, n, r) pmf_plot(0:n, dhyper(0:n, r, N - r, n), sprintf("Y ~ HyperGeom(%d, %d, %d)", N, n, r)) +
+  scale_x_continuous(limits = c(-0.6, 8.6), breaks = 0:8) + scale_y_continuous(limits = c(0, .6))
+hp(10, 5, 4) + hp(10, 5, 2) + hp(10, 8, 4)
+```
+
+::: {.callout-warning}
+## R uses (successes, failures, draws)
+R's `dhyper(x, m, n, k)` uses $m$ = number of successes, $n$ = number of **failures**, $k$ = number of draws. In our notation:
+
+- $P(Y = y)$ is `dhyper(y, r, N - r, n)`
+- $P(Y\le y)$ is `phyper(y, r, N - r, n)`
+
+R's `n` is *not* our $n$. Its third argument is the number of failures in the population.
+:::
+
+## Mean and variance
+
+::: {.thm}
+[Theorem 3.10 · Hypergeometric mean and variance]{.box-title}
+
+If $Y\sim\text{HyperGeom}(N, n, r)$, then
+$$\mu = E(Y) = \frac{nr}{N}\qquad\text{and}\qquad\sigma^2 = V(Y) = n\left(\frac rN\right)\left(\frac{N-r}{N}\right)\left(\frac{N-n}{N-1}\right).$$
+:::
+
+Set $p = r/N$, the proportion of successes in the population. Then
+$$E(Y) = np,\qquad V(Y) = npq\cdot\underbrace{\frac{N-n}{N-1}}_{\text{finite population correction}}.$$
+
+::: {.keyidea}
+[Key idea · Hypergeometric vs. binomial]{.box-title}
+
+The mean is the same as for a binomial with $p = r/N$. The variance is the binomial variance shrunk by the **finite population correction** $\frac{N-n}{N-1}\le 1$. Sampling without replacement gives *less* variability: each draw removes uncertainty about what's left. At the extreme $n = N$ (draw everyone), the correction is 0: you know $Y = r$ for certain.
+
+As $N\to\infty$ with $r/N = p$ fixed, the correction tends to 1 and the hypergeometric PMF converges to the binomial PMF. **Rule of thumb:** when $n$ is small relative to $N$ (say $n/N\le .05$), the binomial is a fine approximation.
+:::
+
+## Worked examples
+
+::: {.example}
+[Example 1 · worksheet p. 23 = WMS Example 3.16: the best engineers]{.box-title}
+
+Ten of 20 PhD engineers are selected at random for employment. (a) What is the probability that the 10 selected include all 5 of the best engineers? (b) What is the expected number of top-5 engineers selected?
+
+[Solution]{.solution-label}
+
+A "success" is a top-5 engineer: $N = 20$, $r = 5$, $n = 10$.
+
+(a) Choose all 5 top engineers, and the other 5 from the remaining 15:
+$$p(5) = \frac{\binom55\binom{15}{5}}{\binom{20}{10}} = \frac{1\cdot 3003}{184{,}756} = \frac{21}{1292}\approx .0163.$$
+(The textbook prints .0162; $21/1292 = .01625\ldots$ rounds to .0163.)
+
+(b) $E(Y) = nr/N = 10(5)/20 = 2.5$. Half the group is hired, so on average half of the top 5 are too.
+:::
+
+```{r}
+#| echo: true
+dhyper(5, m = 5, n = 15, k = 10)   # r = 5 successes, N - r = 15 failures, n = 10 draws
+```
+
+::: {.example}
+[Example 2 · WMS Example 3.17: acceptance sampling]{.box-title}
+
+Products ship in lots of 20. Five items from each lot are tested, and the lot is rejected if more than one defective is found. If a lot contains four defectives, find (a) the probability it is rejected, and (b) the mean and variance of the number of defectives in the sample.
+
+[Solution]{.solution-label}
+
+$Y\sim\text{HyperGeom}(N = 20, n = 5, r = 4)$.
+
+(a) Use the complement:
+$$P(Y\ge2) = 1 - p(0) - p(1) = 1 - \frac{\binom40\binom{16}5}{\binom{20}5} - \frac{\binom41\binom{16}4}{\binom{20}5} = 1 - .2817 - .4696 = .2487.$$
+
+(b) $\mu = 5(4)/20 = 1$ and $\sigma^2 = 5\left(\frac4{20}\right)\left(\frac{16}{20}\right)\left(\frac{15}{19}\right) = .8\cdot\frac{15}{19}\approx .632.$
+
+For comparison, the binomial $b(5, .2)$ would give variance $.8$. The correction factor $15/19$ matters here because $n/N = 1/4$ is not small.
+:::
+
+```{r}
+#| echo: true
+1 - phyper(1, 4, 16, 5)   # P(reject) = P(Y >= 2)
+```
+
+## Practice problems
+
+**WMS 3.103.** A warehouse has ten printing machines, four of them defective. A company picks five at random. Find P(all five are nondefective).
+
+::: {.callout-tip collapse="true"}
+## Solution
+Count defectives selected: $Y\sim\text{HyperGeom}(10, 5, 4)$, and
+$$P(Y = 0) = \frac{\binom40\binom65}{\binom{10}5} = \frac{6}{252} = \frac1{42}\approx .0238.$$
+:::
+
+**WMS 3.105.** Eight equally qualified candidates (5 from paid internships, 3 from traditional programs) compete for three positions, filled at random. Let $Y$ = the number of internship-trained hires. (a) Binomial or hypergeometric? (b) Find $P(Y\ge2)$. (c) Find the mean and standard deviation of $Y$.
+
+::: {.callout-tip collapse="true"}
+## Solution
+(a) Hypergeometric: sampling without replacement from a small population, $N = 8$, $r = 5$, $n = 3$.
+(b) $P(Y\ge2) = \dfrac{\binom52\binom31 + \binom53\binom30}{\binom83} = \dfrac{30 + 10}{56} = \dfrac{5}{7}\approx .7143$.
+(c) $\mu = 3(5)/8 = 1.875$; $\;\sigma^2 = 3\cdot\frac58\cdot\frac38\cdot\frac57 = .5022$, so $\sigma\approx .7087$.
+:::
+
+**WMS 3.113–3.114.** A jury of 6 is chosen from 20 potential jurors, 8 African American and 12 white, and contains only one African American member. Do you doubt the selection was random? Under random selection, find the mean and variance of the number of African American jurors.
+
+::: {.callout-tip collapse="true"}
+## Solution
+$Y\sim\text{HyperGeom}(20, 6, 8)$. The relevant question is how likely a result this extreme (one or fewer) is:
+$$P(Y\le1) = \frac{\binom80\binom{12}6 + \binom81\binom{12}5}{\binom{20}6} = \frac{924 + 6336}{38{,}760}\approx .1873.$$
+That's not rare, so there's no strong reason to doubt randomness.
+
+Mean $6(8)/20 = 2.4$; variance $6(.4)(.6)(14/19)\approx 1.061$.
+:::
+
+**WMS 3.115.** A radio has six transistors, two defective. Three are removed and inspected. Find the distribution of $Y$, the number of defectives observed.
+
+::: {.callout-tip collapse="true"}
+## Solution
+$Y\sim\text{HyperGeom}(6, 3, 2)$, with $\binom63 = 20$:
+$$p(0) = \frac{\binom20\binom43}{20} = \frac4{20} = \frac15,\quad p(1) = \frac{\binom21\binom42}{20} = \frac{12}{20} = \frac35,\quad p(2) = \frac{\binom22\binom41}{20} = \frac4{20} = \frac15.$$
+:::
+
+**WMS 3.117.** Of 20 gearboxes, 2 have improperly drilled holes; five are selected. A good box installs in 1 minute, a bad one in 10. (a) Find P(all 5 fit properly). (b) Find the mean, variance, and standard deviation of the total installation time.
+
+::: {.callout-tip collapse="true"}
+## Solution
+Let $Y$ = the number of bad boxes selected, $Y\sim\text{HyperGeom}(20, 5, 2)$.
+
+(a) $p(0) = \binom{18}5/\binom{20}5 = 8568/15504\approx .5526$.
+
+(b) Total time $T = 1(5 - Y) + 10Y = 5 + 9Y$. Here $E(Y) = 5(2)/20 = .5$ and $V(Y) = 5(.1)(.9)(15/19) = .3553$. So
+$$E(T) = 5 + 9(.5) = 9.5\text{ min},\quad V(T) = 81(.3553)\approx 28.78,\quad\sigma_T\approx 5.36\text{ min}.$$
+:::
+
+## Further practice
+
+::: {.further}
+1. **WMS 3.102.** An urn has 5 green, 2 blue, and 3 red marbles. Draw three without replacement. Find P(all three green).
+2. **WMS 3.106.** In 3.103, repairs cost \$50 per defective machine selected. Find the mean and variance of the repair cost.
+3. **WMS 3.108.** A shipment of 20 cameras contains 3 defectives. Find the minimum sample size $n$ with P(at least 1 defective) $\ge .8$.
+4. **WMS 3.110.** Three firms are sampled from six (four local, two not). Let $Y$ = the number of nonlocal firms. Find $P(Y = 1)$, $P(Y\ge1)$, $P(Y\le1)$.
+5. **WMS 3.112.** Eight photocopiers, three malfunctioning; four are shipped. Find P(none malfunctioning) and P(at least one).
+6. **WMS 3.118.** Five cards are dealt. Given at least 3 aces, find P(all 4 aces).
+
+::: {.callout-note collapse="true"}
+## Answers
+1. $\binom53/\binom{10}3 = 10/120 = 1/12$.
+2. $C = 50Y$ with $Y\sim\text{HyperGeom}(10, 5, 4)$: $E(C) = 50(2) = \$100$; $V(C) = 2500\cdot 5(.4)(.6)(5/9) = 1666.7$.
+3. $n = 8$ ($P = .807$; $n = 7$ gives only $.749$).
+4. $.6$, $.8$, $.8$.
+5. $1/14\approx .0714$; $13/14\approx .9286$.
+6. $\dfrac{\binom44\binom{48}1}{\binom43\binom{48}2 + \binom44\binom{48}1} = \dfrac{48}{4512 + 48} = \dfrac{1}{95}\approx .0105$.
+:::
+:::
+
+## Homework solutions: §3.4–3.7 {#hw-3-4-to-3-7}
+
+Every assigned problem from §3.4–3.7, both **turn-in** and **practice**, worked step by step. Each solution follows the same pattern: (1) name the random variable in words, (2) identify the distribution and its parameters, *saying which assumption justifies it*, and (3) compute. When you write these up yourself, step 2 is where most of the credit (and most of the mistakes) lives.
+
+| Section | Turn in | Practice |
+|:---|:---|:---|
+| [§3.4 Binomial](#hw-binomial) | 3.44, 3.56, 3.58 | 3.39, 3.53, 3.57 |
+| [§3.5 Geometric](#hw-geometric) | 3.70, 3.80 | 3.67, 3.73, 3.79 |
+| [§3.6 Negative binomial](#hw-negbin) | 3.92, 3.94 | 3.93, 3.97 |
+| [§3.7 Hypergeometric](#hw-hypergeom) | 3.106, 3.118 | 3.103, 3.105, 3.107, 3.113 |
+
+::: {.callout-note}
+## How to choose among the four
+- A **fixed number of independent trials** with constant $p$, counting successes → **binomial**, $b(n, p)$.
+- Trials **until the first success**, counting trials → **geometric**, $p(y) = q^{y-1}p$.
+- Trials **until the $r$th success**, counting trials → **negative binomial**, $p(y) = \binom{y-1}{r-1}p^rq^{y-r}$.
+- A **fixed sample drawn without replacement** from a finite population of $N$ with $r$ successes → **hypergeometric**, $p(y) = \binom ry\binom{N-r}{n-y}\big/\binom Nn$.
+:::
+
+### §3.4 The binomial distribution {#hw-binomial}
+
+#### Turn in
+
+**WMS 3.44.** A new surgical procedure is successful with probability $p$. The operation is performed five times, independently. What is the probability that (a) all five are successful if $p = .8$? (b) exactly four are successful if $p = .6$? (c) fewer than two are successful if $p = .3$?
+
+::: {.callout-tip collapse="true"}
+## Solution
+Let $Y$ = the number of successful operations. There are $n = 5$ trials, each a success or failure, independent, with the same $p$ on every trial. That makes the experiment binomial: $Y\sim b(5, p)$, with
+$$p(y) = \binom5y p^y q^{5-y}.$$
+
+**(a)** $p = .8$:
+$$P(Y = 5) = \binom55(.8)^5(.2)^0 = (.8)^5 = .32768.$$
+
+**(b)** $p = .6$:
+$$P(Y = 4) = \binom54(.6)^4(.4)^1 = 5(.1296)(.4) = .2592.$$
+The $\binom54 = 5$ counts *which* of the five operations is the failure.
+
+**(c)** $p = .3$. "Fewer than two" means $Y\in\{0, 1\}$:
+$$P(Y\le1) = (.7)^5 + \binom51(.3)(.7)^4 = .16807 + 5(.3)(.2401) = .16807 + .36015 = .52822.$$
+
+Check in R: `dbinom(5, 5, .8)`, `dbinom(4, 5, .6)`, `pbinom(1, 5, .3)`.
+:::
+
+**WMS 3.56.** An oil exploration firm can finance ten explorations. Each is successful with probability .1, independently. Find the mean and variance of the number of successful explorations.
+
+::: {.callout-tip collapse="true"}
+## Solution
+Let $Y$ = the number of successful explorations. There are 10 independent trials with constant success probability .1, so $Y\sim b(10, .1)$. Using the binomial mean and variance (no need to sum the PMF):
+$$E(Y) = np = 10(.1) = 1,\qquad V(Y) = npq = 10(.1)(.9) = .9.$$
+:::
+
+**WMS 3.58.** A chemical concentration is lethal to 20% of fish exposed for 24 hours. Twenty fish are placed in a tank. Find the probability that (a) exactly 14 survive; (b) at least 10 survive; (c) at most 16 survive. (d) Find the mean and variance of the number that survive.
+
+::: {.callout-tip collapse="true"}
+## Solution
+The question is about **survivors**, so define success as survival: $Y$ = the number that survive, with $p = 1 - .2 = .8$. Assuming the fish die or survive independently, $Y\sim b(20, .8)$.
+
+**(a)**
+$$P(Y = 14) = \binom{20}{14}(.8)^{14}(.2)^6 = 38{,}760\,(.04398)(.000064) = .1091.$$
+
+**(b)** It's easiest to go through the complement, or use the table for $P(Y\le 9)$:
+$$P(Y\ge10) = 1 - P(Y\le9) = 1 - .0006 = .9994.$$
+
+**(c)** $P(Y\le16) = .5886$, from Table 1 with $n = 20$, $p = .8$, $a = 16$, or `pbinom(16, 20, .8)`.
+
+**(d)**
+$$E(Y) = 20(.8) = 16,\qquad V(Y) = 20(.8)(.2) = 3.2.$$
+
+**Common slip:** using $p = .2$, which counts *deaths*. If you do, translate: "14 survive" = "6 die", so $P(Y = 14) = P(D = 6)$ with $D\sim b(20, .2)$. You get the same .1091.
+:::
+
+#### Practice
+
+**WMS 3.39.** A subsystem has four identical components, each failing within 1000 hours with probability .2, independently. The subsystem operates if any two of the four components are operating. Find the probability that (a) exactly two of the four last longer than 1000 hours; (b) the subsystem operates longer than 1000 hours.
+
+::: {.callout-tip collapse="true"}
+## Solution
+Let $Y$ = the number of components lasting longer than 1000 hours. Each lasts with probability $.8$, independently, so $Y\sim b(4, .8)$.
+
+**(a)**
+$$P(Y = 2) = \binom42(.8)^2(.2)^2 = 6(.64)(.04) = .1536.$$
+
+**(b)** The subsystem works when at least two components work:
+$$P(Y\ge2) = 1 - P(Y = 0) - P(Y = 1) = 1 - (.2)^4 - 4(.8)(.2)^3 = 1 - .0016 - .0256 = .9728.$$
+Redundancy at work: a single component lasts with probability .8, but the "any 2 of 4" subsystem lasts with probability .97.
+:::
+
+**WMS 3.53.** Floor-wax brands A and B are both applied in each of 15 homes. Assume there's actually no difference in quality. What is the probability that ten or more homeowners state a preference for (a) brand A? (b) either brand A or brand B?
+
+::: {.callout-tip collapse="true"}
+## Solution
+"No difference" means each homeowner is equally likely to prefer either brand. Let $Y$ = the number preferring A. Then $Y\sim b(15, .5)$.
+
+**(a)**
+$$P(Y\ge10) = 1 - P(Y\le9) = 1 - .8491 = .1509.$$
+
+**(b)** "Ten or more prefer B" means $15 - Y\ge10$, i.e. $Y\le5$. The two events can't both happen (that would need at least 20 homeowners), so they are mutually exclusive and their probabilities add:
+$$P(Y\ge10) + P(Y\le5) = .1509 + .1509 = .3018.$$
+By symmetry of $b(15, .5)$, $P(Y\le5) = P(Y\ge10)$.
+
+(The textbook's answer key prints these under 3.49. Its labels are shifted.)
+:::
+
+**WMS 3.57.** In 3.56, the firm has a fixed cost of \$20,000. Each successful exploration costs \$30,000 and each unsuccessful one \$15,000. Find the expected total cost for its ten explorations.
+
+::: {.callout-tip collapse="true"}
+## Solution
+With $Y$ successes there are $10 - Y$ failures, so the total cost is
+$$C = 20{,}000 + 30{,}000\,Y + 15{,}000\,(10 - Y) = 170{,}000 + 15{,}000\,Y.$$
+$C$ is a **linear function of $Y$**, so $E(C) = 170{,}000 + 15{,}000\,E(Y)$ by linearity of expectation (Theorem 3.5). From 3.56, $E(Y) = 1$:
+$$E(C) = 170{,}000 + 15{,}000(1) = \$185{,}000.$$
+:::
+
+### §3.5 The geometric distribution {#hw-geometric}
+
+#### Turn in
+
+**WMS 3.70.** An oil prospector drills a succession of holes to find a productive well; each succeeds with probability .2. (a) What is the probability that the third hole drilled is the first to yield a productive well? (b) If he can afford at most ten wells, what is the probability he fails to find a productive well?
+
+::: {.callout-tip collapse="true"}
+## Solution
+Let $Y$ = the number of the hole on which the first productive well is found. Holes are independent trials with constant $p = .2$, and we count trials *until the first success*, so $Y$ is geometric:
+$$p(y) = q^{y-1}p = (.8)^{y-1}(.2).$$
+
+**(a)** Two failures, then a success:
+$$P(Y = 3) = (.8)^2(.2) = .128.$$
+
+**(b)** Failing within ten wells means the first success comes after hole 10, i.e. the first ten are all failures:
+$$P(Y > 10) = q^{10} = (.8)^{10} = .1074.$$
+You could also sum $p(1) + \dots + p(10)$ and subtract from 1, but $P(Y > a) = q^a$ (Exercise 3.71) is much quicker. (In R: `dgeom(2, .2)` and `1 - pgeom(9, .2)`. R's `geom` counts *failures* before the first success, so shift by 1.)
+:::
+
+**WMS 3.80.** Two people take turns tossing a fair die until one tosses a 6. A tosses first, B second, A third, and so on. Given that B threw the first 6, what is the probability that B got it on her second toss (the fourth toss overall)?
+
+::: {.callout-tip collapse="true"}
+## Solution
+Let $Y$ = the toss on which the first 6 appears. The tosses are independent with $p = 1/6$, so $Y$ is geometric with $q = 5/6$.
+
+**Translate the events.**
+
+- B tosses on even-numbered tosses, so "B threw the first 6" is the event $\{Y \text{ is even}\}$.
+- "B's second toss" is toss 4, i.e. $\{Y = 4\}$.
+
+We want
+$$P(Y = 4\mid Y\text{ even}) = \frac{P(Y = 4\ \cap\ Y\text{ even})}{P(Y\text{ even})} = \frac{P(Y = 4)}{P(Y\text{ even})},$$
+since $Y = 4$ is already even.
+
+**Numerator:**
+$$P(Y = 4) = q^3p = \left(\tfrac56\right)^3\tfrac16 = \frac{125}{1296}.$$
+
+**Denominator:** use the hint. From 3.77, $P(Y\text{ odd}) = \dfrac{p}{1 - q^2}$, so
+$$P(Y\text{ even}) = 1 - \frac{p}{1-q^2} = 1 - \frac{1/6}{1 - 25/36} = 1 - \frac{1/6}{11/36} = 1 - \frac{6}{11} = \frac5{11}.$$
+(Where 3.77 comes from: $P(Y\text{ odd}) = p + q^2p + q^4p + \cdots = p\sum_{k\ge0}(q^2)^k = \dfrac{p}{1-q^2}$, a geometric series with ratio $q^2$.)
+
+**Divide:**
+$$P(Y = 4\mid Y\text{ even}) = \frac{125/1296}{5/11} = \frac{125\cdot11}{1296\cdot5} = \frac{275}{1296}\approx .2122.$$
+
+**Sanity check.** In general, $P(Y = 2k\mid Y\text{ even}) = \dfrac{q^{2k-1}p}{qp/(1-q^2)} = (q^2)^{k-1}(1-q^2)$. That is itself a geometric distribution in $k$ (B's toss number) with success probability $1 - q^2 = 11/36$, the chance that *a round* (A then B) ends the game. For $k = 2$ it gives $(25/36)(11/36) = 275/1296$. ✓ It makes sense that the answer is well below $1/2$: given B wins, her first toss ($11/36\approx .31$) is the most likely winning toss.
+:::
+
+#### Practice
+
+**WMS 3.67.** 30% of applicants for a job have advanced programming training. Applicants are interviewed sequentially, selected at random from the pool. Find the probability that the first applicant with advanced training is found on the fifth interview.
+
+::: {.callout-tip collapse="true"}
+## Solution
+Let $Y$ = the interview on which the first trained applicant appears. Each interview is a trial with $p = .3$. Treating the pool as large, the trials are independent with constant $p$, so $Y$ is geometric:
+$$P(Y = 5) = q^4p = (.7)^4(.3) = .2401(.3) = .07203.$$
+(And for 3.68, $E(Y) = 1/p = 1/.3\approx 3.33$ interviews.)
+:::
+
+**WMS 3.73.** A CPA finds that nine of ten company audits contain substantial errors. Auditing a series of accounts, what is the probability that the first account with substantial errors (a) is the third one audited? (b) occurs on or after the third audited account?
+
+::: {.callout-tip collapse="true"}
+## Solution
+Here a "success" is an account **with** errors: $p = .9$, $q = .1$. $Y$ = the account on which the first one with errors is found, which is geometric.
+
+**(a)**
+$$P(Y = 3) = q^2p = (.1)^2(.9) = .009.$$
+
+**(b)** "On or after the third" means the first two are clean:
+$$P(Y\ge3) = P(Y > 2) = q^2 = (.1)^2 = .01.$$
+Both are small, because with $p = .9$ the first erroneous account almost always shows up immediately.
+:::
+
+**WMS 3.79.** How many times would you expect to toss a balanced coin to obtain the first head?
+
+::: {.callout-tip collapse="true"}
+## Solution
+Let $Y$ = the toss of the first head, geometric with $p = 1/2$. Then
+$$E(Y) = \frac1p = \frac{1}{1/2} = 2 \text{ tosses}.$$
+The rarer the success, the longer the wait: $E(Y) = 1/p$.
+:::
+
+### §3.6 The negative binomial distribution {#hw-negbin}
+
+#### Turn in
+
+**WMS 3.92.** Ten percent of the engines on an assembly line are defective. If engines are randomly selected one at a time and tested, what is the probability that the first nondefective engine is found on the second trial?
+
+::: {.callout-tip collapse="true"}
+## Solution
+Define success as **nondefective**: $p = .9$, $q = .1$. $Y$ = the trial of the first nondefective engine is geometric (the negative binomial with $r = 1$):
+$$P(Y = 2) = qp = (.1)(.9) = .09.$$
+That's one defective, then a good one.
+:::
+
+**WMS 3.94.** In 3.92, find the mean and variance of the number of the trial on which (a) the first nondefective engine is found; (b) the third nondefective engine is found.
+
+::: {.callout-tip collapse="true"}
+## Solution
+Success = nondefective, $p = .9$.
+
+**(a)** Geometric:
+$$E(Y) = \frac1p = \frac1{.9} = 1.111,\qquad V(Y) = \frac{q}{p^2} = \frac{.1}{.81} = .1235.$$
+
+**(b)** Negative binomial with $r = 3$:
+$$E(Y) = \frac rp = \frac{3}{.9} = 3.333,\qquad V(Y) = \frac{rq}{p^2} = \frac{3(.1)}{.81} = .3704.$$
+
+**Interpretation:** the negative binomial waiting time is the sum of $r$ independent geometric waits, so both the mean and the variance are $r$ times the geometric ones.
+:::
+
+#### Practice
+
+**WMS 3.93.** In 3.92, what is the probability that the third nondefective engine is found (a) on the fifth trial? (b) on or before the fifth trial?
+
+::: {.callout-tip collapse="true"}
+## Solution
+$Y$ = the trial of the 3rd nondefective, negative binomial with $r = 3$, $p = .9$:
+$$p(y) = \binom{y-1}{2}(.9)^3(.1)^{y-3},\quad y = 3, 4, 5, \dots$$
+
+**(a)** The 5th trial is the 3rd success, so the first 4 trials hold exactly 2 successes, in $\binom42$ arrangements:
+$$p(5) = \binom42(.9)^3(.1)^2 = 6(.729)(.01) = .04374.$$
+
+**(b)**
+$$P(Y\le5) = p(3) + p(4) + p(5) = (.9)^3 + \binom32(.9)^3(.1) + .04374 = .729 + .2187 + .04374 = .99144.$$
+**Cross-check with a binomial:** "the 3rd success comes by trial 5" is the same as "at least 3 successes in 5 trials." $P(X\ge3)$ for $X\sim b(5, .9)$ is $.99144$. ✓
+:::
+
+**WMS 3.97.** An exploratory oil well strikes oil with probability .2. (a) What is the probability that the first strike comes on the third well drilled? (b) That the third strike comes on the seventh well? (c) What assumptions did you make? (d) Find the mean and variance of the number of wells drilled to set up three producing wells.
+
+::: {.callout-tip collapse="true"}
+## Solution
+**(a)** Geometric with $p = .2$:
+$$P(Y = 3) = (.8)^2(.2) = .128.$$
+
+**(b)** Negative binomial with $r = 3$: two strikes somewhere among the first six wells, then a strike on the seventh:
+$$P(Y = 7) = \binom62(.2)^3(.8)^4 = 15(.008)(.4096) = .049152.$$
+
+**(c)** The wells are **independent** trials, each with the **same** probability .2 of striking oil. (Geologically debatable: neighbouring wells tap related formations, so outcomes may be correlated.)
+
+**(d)** Negative binomial with $r = 3$, $p = .2$:
+$$E(Y) = \frac{3}{.2} = 15 \text{ wells},\qquad V(Y) = \frac{3(.8)}{(.2)^2} = \frac{2.4}{.04} = 60.$$
+:::
+
+### §3.7 The hypergeometric distribution {#hw-hypergeom}
+
+#### Turn in
+
+**WMS 3.106.** In 3.103, ten printing machines, four defective, and five selected at random. The company repairs the defective ones at \$50 each. Find the mean and variance of the total repair cost.
+
+::: {.callout-tip collapse="true"}
+## Solution
+Let $Y$ = the number of defectives among the five selected. We sample without replacement from a small population ($N = 10$, $r = 4$ defective, $n = 5$), so $Y$ is hypergeometric:
+$$E(Y) = \frac{nr}N = \frac{5(4)}{10} = 2,\qquad V(Y) = n\frac rN\frac{N-r}N\frac{N-n}{N-1} = 5(.4)(.6)\frac59 = \frac23.$$
+The total cost is $C = 50Y$, a constant multiple, so
+$$E(C) = 50E(Y) = \$100,\qquad V(C) = 50^2V(Y) = 2500\cdot\tfrac23 = 1666.67\ (\text{dollars}^2).$$
+That gives $\sigma_C = \sqrt{1666.67}\approx \$40.82$. **Remember:** constants come out of a variance *squared* ($V(aY) = a^2V(Y)$).
+:::
+
+**WMS 3.118.** Five cards are dealt at random without replacement from a standard 52-card deck. What is the probability that the hand contains all 4 aces, given that it contains at least 3 aces?
+
+::: {.callout-tip collapse="true"}
+## Solution
+Let $Y$ = the number of aces in the hand, hypergeometric with $N = 52$, $r = 4$, $n = 5$. By the definition of conditional probability, and since $\{Y = 4\}\subset\{Y\ge3\}$,
+$$P(Y = 4\mid Y\ge3) = \frac{P(Y = 4)}{P(Y = 3) + P(Y = 4)}.$$
+The common denominator $\binom{52}{5}$ cancels, so only the numerators are needed:
+
+- $Y = 3$: choose 3 of the 4 aces and 2 of the 48 non-aces: $\binom43\binom{48}2 = 4(1128) = 4512$.
+- $Y = 4$: all 4 aces and 1 non-ace: $\binom44\binom{48}1 = 48$.
+
+$$P(Y = 4\mid Y\ge3) = \frac{48}{4512 + 48} = \frac{48}{4560} = \frac1{95}\approx .0105.$$
+Knowing there are at least three aces barely helps: most such hands have exactly three.
+:::
+
+#### Practice
+
+**WMS 3.103.** A warehouse has ten printing machines, four defective. A company selects five at random. What is the probability that all five are nondefective?
+
+::: {.callout-tip collapse="true"}
+## Solution
+$Y$ = the number of defectives selected, hypergeometric with $N = 10$, $r = 4$, $n = 5$:
+$$P(Y = 0) = \frac{\binom40\binom65}{\binom{10}5} = \frac{1\cdot 6}{252} = \frac1{42}\approx .0238.$$
+:::
+
+**WMS 3.105.** Eight equally qualified candidates (five from paid internships, three from traditional programs) compete for three positions, filled at random. Let $Y$ = the number of internship-trained hires. (a) Binomial or hypergeometric? Why? (b) Find $P(Y\ge2)$. (c) Find the mean and standard deviation of $Y$.
+
+::: {.callout-tip collapse="true"}
+## Solution
+**(a)** **Hypergeometric**: three people are chosen *without replacement* from a small group ($N = 8$, $r = 5$, $n = 3$). Each hire changes the composition of who remains, so the trials are not independent and $p$ isn't constant. Binomial would be wrong.
+
+**(b)**
+$$P(Y\ge2) = \frac{\binom52\binom31 + \binom53\binom30}{\binom83} = \frac{10(3) + 10(1)}{56} = \frac{40}{56} = \frac57\approx .7143.$$
+
+**(c)**
+$$\mu = \frac{3(5)}8 = 1.875,\qquad \sigma^2 = 3\cdot\frac58\cdot\frac38\cdot\frac{8-3}{8-1} = .5022,\qquad \sigma\approx .7087.$$
+:::
+
+**WMS 3.107.** Five treated and five untreated seeds are planted in wet soil. If the fungicide is not effective and four plants actually sprouted, what is the probability that (a) all four emerged from treated seeds? (b) three or fewer emerged from treated seeds? (c) at least one emerged from untreated seeds?
+
+::: {.callout-tip collapse="true"}
+## Solution
+"Not effective" means treatment doesn't matter, so the four sprouting seeds are equally likely to be **any** 4 of the 10. Let $Y$ = the number of sprouters that were treated, hypergeometric with $N = 10$, $r = 5$ treated, $n = 4$.
+
+**(a)**
+$$P(Y = 4) = \frac{\binom54\binom50}{\binom{10}4} = \frac{5}{210} = \frac1{42}\approx .0238.$$
+
+**(b)**
+$$P(Y\le3) = 1 - P(Y = 4) = 1 - .0238 = .9762.$$
+
+**(c)** "At least one untreated" is the same event as "not all four treated":
+$$1 - P(Y = 4) = .9762.$$
+
+The book's answer key prints these under 3.109; its labels are shifted. The point of the exercise: if all four sprouters were treated, that would be weak evidence that the fungicide *does* work, since it happens only 2.4% of the time when it doesn't.
+:::
+
+**WMS 3.113.** A jury of 6 was selected from 20 potential jurors, 8 African American and 12 white. It contained only 1 African American member. Do you have any reason to doubt the randomness of the selection?
+
+::: {.callout-tip collapse="true"}
+## Solution
+Under random selection, $Y$ = the number of African American jurors is hypergeometric with $N = 20$, $r = 8$, $n = 6$. Judge the observed result by how likely a result **this extreme or more** is: one or fewer.
+$$P(Y\le1) = \frac{\binom80\binom{12}6 + \binom81\binom{12}5}{\binom{20}6} = \frac{924 + 8(792)}{38{,}760} = \frac{7260}{38{,}760}\approx .187.$$
+A result at least this lopsided happens almost 1 time in 5 under truly random selection, so this jury alone gives **no strong reason** to doubt randomness. (For 3.114: $E(Y) = 6(8)/20 = 2.4$ and $V(Y) = 6(.4)(.6)(14/19)\approx 1.061$, so 1 is only about 1.35 SDs below the mean.)
+:::

@@ -1,0 +1,1092 @@
+---
+jupyter: python3
+---
+
+# Python foundations {#sec-python-foundations}
+
+::: {.lesson-overview}
+## Lesson overview {.unnumbered}
+
+**Same thinking, new syntax.** You already know how to import, wrangle, visualize and simulate in R. This chapter is the "base R" of Python: the plain-language layer that pandas is built on. By the end you should be able to:
+
+- Run Python in **Positron** and **Quarto** (`jupyter: python3`), install packages once with `%pip`, and `import` them with their conventional aliases.
+- Tell a **function** (`len(x)`) from a **method** (`x.upper()`), and an attribute (`x.shape`) from both.
+- Use Python's basic types, `**` for powers, f-strings, and `and`/`or`/`not`.
+- Index and slice **lists**, **strings** and **dicts**, counting from **0**, with the stop value **excluded**.
+- Explain why `b = a` does **not** copy a list, and when that matters.
+- Use **NumPy arrays** as R vectors: element-wise math, masks, `nan`, and `ddof=1` for a sample SD.
+- Write functions with `def` … `return`, branch with `if`/`elif`/`else`, loop with `for`, and replace loops with **comprehensions**.
+- Simulate with a seeded **random generator**: `rng.choice()`, `rng.binomial()` and friends.
+:::
+
+```{python}
+#| include: false
+import numpy as np
+np.set_printoptions(legacy=False)
+```
+
+| Week | Python topic | Builds on R chapter |
+|:---|:---|:---|
+| **10** | **Foundations** (this chapter) | @sec-programming (functions, sampling, simulation) and the basics |
+| 11 | Data wrangling I (@sec-python-wrangling-1) | @sec-dplyr |
+| 12 | Data wrangling II | joins and pivots |
+| 13 | Data visualization | ggplot2 |
+| 14 | Working with external data | importing |
+
+R was built by statisticians for data analysis. Python is a general-purpose language that grew a data-science toolkit. Neither is "better", and being able to **read** both makes you a better collaborator: many teams are Python-first, and many statisticians are R-first.
+
+## Running Python
+
+### Python, Positron and Quarto
+
+**Python** is the language (the engine). **Positron**, made by Posit (the company behind RStudio), is an IDE (the dashboard) that runs both R and Python and renders Quarto. Choose Python with the interpreter picker (top right). The Console, Variables pane and Plots pane work as they do for R.
+
+A Python `.qmd` file needs two changes from an R one:
+
+::: {layout-ncol=2}
+```yaml
+---
+title: "Week 10 practice"
+format: html
+jupyter: python3
+---
+```
+
+````markdown
+```{{python}}
+1 + 1
+```
+````
+:::
+
+The rule from the start of the semester still holds: **rendering starts a fresh Python session.** It runs the document top to bottom and can only use what the document itself creates. A variable you made in the Console doesn't exist when you render.
+
+### Packages: install once, import every time
+
+| | R | Python |
+|:---|:---|:---|
+| Install (once, in the console, never in your document) | `install.packages("dplyr")` | `%pip install pandas` |
+| Load (in every document) | `library(dplyr)` | `import pandas as pd` |
+| Use a function | `filter(...)` | `pd.read_csv(...)` |
+
+```{python}
+import numpy as np         # "np" is an alias, by universal convention
+np.sqrt(16)
+```
+
+Python makes you say **where** each function comes from: `np.sqrt`, not just `sqrt`. It's like writing `dplyr::filter()` every time. The conventional aliases are worth memorizing, because every tutorial uses them: `numpy as np`, `pandas as pd`, `matplotlib.pyplot as plt`, `polars as pl`.
+
+::: {.callout-warning}
+## Install into the right Python
+Your computer may have **more than one Python**; installing into the wrong one is the most common setup problem.
+
+- In the **Positron Python console**, `%pip install numpy pandas matplotlib jupyter` always installs into the Python that's running your code. (`jupyter` is what lets Quarto run Python chunks.)
+- In a Terminal, use `python3 -m pip install ...` (Mac) or `py -m pip install ...` (Windows). A bare `pip` is often "command not found" on a Mac.
+- **After installing, restart the session** (↻ in the Console). Never put `%pip install` in a `.qmd`.
+:::
+
+### Functions, methods and help
+
+R mostly uses **functions**, `verb(object)`. Python uses functions *and* **methods**, `object.verb()`:
+
+```{python}
+word = "villanova"
+len(word)          # function: verb(object)
+```
+
+```{python}
+word.upper()       # method: object.verb()
+```
+
+Read `object.verb()` like a pipe: *take `word`, then make it uppercase.* That's exactly how pandas chains read in @sec-python-wrangling-1.
+
+For help, `help(np.sqrt)` works anywhere; `np.sqrt?` works in Jupyter/IPython only. In Positron, hover over a name. When you search online, include the package **and version** ("pandas 3 groupby"): libraries change, and old answers (and AI tools trained on them) can be out of date.
+
+```{python}
+import sys
+import pandas as pd
+import matplotlib
+print("Python    ", sys.version.split()[0])
+print("NumPy     ", np.__version__)
+print("pandas    ", pd.__version__)
+print("matplotlib", matplotlib.__version__)
+```
+
+## Values and types
+
+### Assignment, naming, and what gets shown
+
+```{python}
+n_penguins = 344        # = instead of <-
+species = "Adelie"      # single or double quotes both work
+n_penguins
+```
+
+- Python is case-sensitive: `Species` and `species` are different names.
+- Use `snake_case`. A dot means something in Python: `my.data` is "the `data` attribute of `my`".
+- **Only the last line of a chunk shows itself.** R prints every bare line; Python doesn't.
+
+```{python}
+a_num = 5
+a_num          # not shown!
+a_word = "Adelie"
+a_word         # shown: it's the last line
+```
+
+```{python}
+print(a_num)   # print() shows anything, anywhere
+print(a_word)
+```
+
+| | Bare name (last line) | `print()` |
+|:---|:---|:---|
+| Looks like | the "repr", with quotes: `'Adelie'` | plain: `Adelie` |
+| Works inside loops, functions, `.py` scripts | no | yes |
+| Best for | a quick look; DataFrames (displayed as a table) | several outputs; clean text |
+
+### Basic types
+
+| R | Python | Example |
+|:---|:---|:---|
+| numeric (integer) | `int` | `344` |
+| numeric (double) | `float` | `3.75` |
+| character | `str` | `"Adelie"` |
+| logical | `bool` | `True`, `False` (capitalized!) |
+| `NULL` | `None` | `None` |
+
+```{python}
+type(3.75), type("Adelie"), type(True)
+```
+
+`type()` is Python's `class()`. Separating values with commas shows them together in parentheses, which is a handy way to see a few things at once. (Technically, that makes a **tuple**; see below.)
+
+### Arithmetic: `**`, not `^`
+
+```{python}
+print(7 / 2, 7 // 2, 7 % 2, 2 ** 3, 2 ^ 3)
+```
+
+| Operation | R | Python |
+|:---|:---|:---|
+| division | `7 / 2` → 3.5 | `7 / 2` → 3.5 (always a float) |
+| integer division | `7 %/% 2` → 3 | `7 // 2` → 3 |
+| remainder (modulo) | `7 %% 2` → 1 | `7 % 2` → 1 |
+| power | `2^3` | `2 ** 3` |
+
+::: {.callout-warning}
+## `2 ^ 3` is 1, not 8
+In Python, `^` is *bitwise exclusive-or*. It runs without an error and gives the wrong answer: code that runs is not necessarily correct.
+:::
+
+### Strings and f-strings
+
+An **f-string** (an `f` before the quote) fills each `{ }` with a value, like `glue()` or `paste0()`. A format spec after a colon controls the display:
+
+```{python}
+n = 152
+mean_mass = 4201.754386
+print(f"There are {n} {species} penguins.")
+print(f"Mean mass: {mean_mass:.1f} g")          # 1 decimal place
+print(f"Mean mass: {mean_mass:,.0f} g")         # thousands separator
+print(f"Share: {0.4417:.1%}")                    # as a percentage
+```
+
+Strings come with dozens of methods (Python for Data Analysis §2.3). A few you'll use constantly:
+
+```{python}
+name = "  Villanova Wildcats  "
+name.strip(), name.strip().lower(), name.strip().split(" "), "cats" in name.lower()
+```
+
+### Logic: words, not symbols
+
+| R | Python |
+|:---|:---|
+| `TRUE`, `FALSE` | `True`, `False` |
+| `&&`, <code>&#124;&#124;</code>, `!` | `and`, `or`, `not` |
+| `==`, `!=`, `<`, `>=` | same |
+
+```{python}
+mass = 4500
+mass > 4000 and species == "Adelie"
+```
+
+`and`/`or` compare **single** True/False values. Comparing whole columns will need `&` and `|` instead (@sec-python-wrangling-1). File that away.
+
+### Converting types
+
+```{python}
+int("3") + 1, float("2.5"), str(42), bool(0)
+```
+
+```{python}
+#| error: true
+int("three")
+```
+
+Python **errors loudly** where R often returns a quiet `NA` with a warning. Convert explicitly, and expect an error when a value can't be converted.
+
+## Containers and indexing
+
+Plain Python has no tidyverse, so this section is back to square brackets. These same brackets are how you'll pick columns and filter rows in pandas.
+
+| R | Python | Notes |
+|:---|:---|:---|
+| `c(1, 2, 3)` | `[1, 2, 3]` (list) | can mix types; **not** a vector |
+| `c(1, 2, 3)` | `np.array([1, 2, 3])` | the real vector |
+| `list(a = 1, b = "x")` | `{"a": 1, "b": "x"}` (dict) | look things up by name |
+| tibble / data.frame | `pd.DataFrame` | @sec-python-wrangling-1 |
+
+### Lists
+
+```{python}
+temps = [55, 61, 58, 70, 64]
+temps.append(67)         # a method that changes temps in place
+temps, len(temps)
+```
+
+Lists *can* mix types (`[1, "two", 3.0, True]`), but for data that's usually a bad idea.
+
+### Python counts from 0
+
+| index | 0 | 1 | 2 | 3 | 4 |
+|:---|:---:|:---:|:---:|:---:|:---:|
+| `x` | 10 | 20 | 30 | 40 | 50 |
+| negative index | −5 | −4 | −3 | −2 | −1 |
+
+```{python}
+x = [10, 20, 30, 40, 50]
+x[0], x[1], x[-1]
+```
+
+- `x[0]` is the **first** element (R: `x[1]`).
+- Negative indices count from the end. `x[-1]` is the last element. In R, `x[-1]` means "drop the first element": same symbols, very different meaning.
+
+### Slicing: start is in, stop is out
+
+`x[start:stop]` takes elements from `start` up to **but not including** `stop`. Think of the numbers as **fence posts between elements**: `x[1:3]` takes everything between post 1 and post 3, and `x[a:b]` always has `b - a` elements.
+
+```{python}
+x[1:3], x[:2], x[2:], x[-2:]
+```
+
+The full form is `x[start:stop:step]`; leave any part blank for its default:
+
+```{python}
+x[::2], x[1::2], x[::-1]
+```
+
+R's version of `x[1::2]` is `x[seq(2, length(x), by = 2)]`. The core you'll use constantly is `x[0]`, `x[-1]`, `x[:n]` and `x[-n:]`.
+
+```{python}
+#| error: true
+print(x[:2] + x[-2:])   # + JOINS lists
+x[5]                    # index past the end: an error (R would give NA)
+```
+
+A *slice* past the end doesn't error: `x[3:100]` is just `[40, 50]`. A single index past the end does.
+
+Strings are sequences too, with the same rules:
+
+```{python}
+school = "Villanova"
+school[0], school[:4], school[-4:]
+```
+
+### Dictionaries: look up by name
+
+A **dict** holds `key: value` pairs; the closest R analog is a named list. A dict of equal-length lists is a common way to hold **columns of data**:
+
+```{python}
+scores = {"student": ["S1", "S2", "S3", "S4"],
+          "math":    [90, 85, 88, 95],
+          "english": [92, 80, 85, 74]}
+scores["math"], scores["math"][0]
+```
+
+```{python}
+#| error: true
+scores["math"] = [91, 85, 88, 95]          # key exists → replace its value
+scores["science"] = [78, 91, 83, 88]       # new key → add a pair
+print(scores.keys())
+scores["history"]                          # missing key: an error
+```
+
+A missing key is an **error** (R's `my_list$history` quietly returns `NULL`). To ask without risking an error, use `scores.get("history")` (returns `None`) or `"history" in scores` (returns `False`).
+
+The same idea, in three dialects:
+
+```text
+scores$math                    # R (base)
+scores["math"]                 # Python dict, today
+df["math"]                     # pandas DataFrame, next chapter
+```
+
+And a dict of lists becomes a DataFrame in one step, like `tibble()`:
+
+```{python}
+pd.DataFrame(scores)
+```
+
+Each key became a column; each list became a column. Note the row labels on the left: pandas counts from 0 too.
+
+### Tuples and sets (two more built-ins)
+
+Two more containers come up constantly in other people's code (Python for Data Analysis §3.1):
+
+```{python}
+point = (39.95, -75.16)        # tuple: like a list, but immutable
+lat, lon = point               # "unpacking": one name per element
+islands = {"Biscoe", "Dream", "Torgersen", "Dream"}   # set: unique values only
+lat, islands, "Dream" in islands
+```
+
+- **Tuples** are for fixed bundles (coordinates, a function returning two things, a DataFrame's `.shape`).
+- **Sets** keep unique values and support `|` (union), `&` (intersection) and `-` (difference): R's `union()`, `intersect()` and `setdiff()`.
+
+### Containers inside containers
+
+Data from websites (**JSON**) is built from dicts and lists nested inside each other. To read it, remember that **`{ }` is a dict** (look up by name) and **`[ ]` is a list** (look up by position). Dig in one step at a time, left to right:
+
+```{python}
+forecast = {"city": "Philadelphia",
+            "days": [{"day": 1, "high": 55},
+                     {"day": 2, "high": 58}]}
+forecast["days"][1]["high"]   # the days list → its 2nd dict → that dict's "high"
+```
+
+## Names and mutability
+
+### The most important idea in this chapter
+
+```{python}
+a = [1, 2, 3]
+b = a
+b.append(4)
+print(a)
+```
+
+In R, `b <- a` effectively makes a copy, so changing `b` leaves `a` alone. **In Python, `b = a` makes a second name for the same object.** Names are sticky notes:
+
+- `b = a` sticks a second note on the **same** list.
+- `b.append(4)` changes the list itself (it **mutates** it), so both names see the change.
+- R's model is "copy-on-modify": modifying `b` quietly creates a new copy for `b`.
+
+If you want a copy, ask for one:
+
+```{python}
+a = [1, 2, 3]
+b = a.copy()       # or list(a)
+b.append(4)
+print(a, b, a is b)
+```
+
+`is` asks "same object?"; `==` asks "equal values?".
+
+Numbers and strings are **immutable**: you can't change them, only move the sticky note to a new value.
+
+```{python}
+x = 5
+y = x
+y = y + 1          # makes a NEW number and moves the "y" note to it
+print(x, y)
+```
+
+| Mutable (can change in place) | Immutable |
+|:---|:---|
+| list, dict, set, NumPy array, DataFrame | int, float, str, bool, tuple |
+
+### Why it matters: functions can change their inputs
+
+```{python}
+def add_total(values):
+    values.append(sum(values))
+    return values
+
+sales = [10, 20, 30]
+with_total = add_total(sales)
+sales
+```
+
+The function quietly changed `sales`. An R function would have worked on a copy. If a function shouldn't change its input, copy the input first (`values = list(values)`), or build and return something new.
+
+::: {.callout-note}
+## Copies of nested containers
+`.copy()` is a **shallow** copy: a copied list of lists still shares the inner lists. For a fully independent copy, use `copy.deepcopy()` from the `copy` module.
+:::
+
+## NumPy: vectors, Python-style
+
+### Lists aren't vectors
+
+```{python}
+#| error: true
+print([1, 2, 3] * 2, [1, 2, 3] + [4, 5, 6])   # * repeats, + joins
+[1, 2, 3] + 1
+```
+
+Lists are general containers, not math objects. For R-style vectors, use a **NumPy array**:
+
+```{python}
+v = np.array([1, 2, 3])
+v * 2, v + np.array([4, 5, 6]), np.sqrt(v) + 1
+```
+
+That's element-wise math, just like R. Under the hood, **pandas columns are NumPy-style arrays**, so this is what makes the next chapter work.
+
+### Where's `log()`?
+
+In R, `log()`, `sqrt()` and `exp()` are built in. In Python, they need an import:
+
+```{python}
+#| error: true
+log(7)
+```
+
+```{python}
+import math
+math.log(7), np.log(np.array([1, 7, 20]))
+```
+
+`math` comes with Python but works on **one number at a time**; NumPy works on whole arrays, like R, and is the one to use. Only a handful of basics need no import: `abs()`, `round()`, `sum()`, `min()`, `max()`, `len()`.
+
+### Arrays have one type
+
+```{python}
+np.array([1, 2, "three"])
+```
+
+Like `c(1, 2, "three")` in R: mix types and everything becomes a string. An array's type is its `dtype`: `np.array([1, 2]).dtype` is `int64`.
+
+### Summaries: functions or methods, and the `ddof` trap
+
+```{python}
+mass = np.array([3750, 3800, 3250, 3450, 3650, 4675, 3200])
+np.mean(mass), mass.mean(), mass.max(), mass.sum()
+```
+
+`np.float64(...)` is NumPy labeling its own number type; wrap a value in `print()` or `float()` for plain output.
+
+```{python}
+print(mass.std(), mass.std(ddof=1))
+```
+
+::: {.callout-important}
+## NumPy's default SD divides by $n$
+R's `sd()` divides by $n - 1$. NumPy divides by $n - \text{ddof}$, with `ddof=0` by default. For a **sample** SD, write `ddof=1`. (pandas uses $n - 1$ by default. Yes, it's inconsistent.)
+:::
+
+### Masks: logical indexing
+
+```{python}
+mass > 3700
+```
+
+```{python}
+mass[mass > 3700], (mass > 3700).mean()
+```
+
+`mass[mass > 3700]` keeps the `True` positions, exactly like R's `x[x > 3700]`. The mean of a logical array is the proportion `True`. This is how you'll filter DataFrame rows.
+
+Conditional values work like `ifelse()`/`if_else()`:
+
+```{python}
+np.where(mass > 3700, "heavy", "light")
+```
+
+### Missing values
+
+| R | NumPy |
+|:---|:---|
+| `NA` | `np.nan` |
+| `NULL` | `None` |
+| `mean(x, na.rm = TRUE)` | `np.nanmean(x)` |
+| `is.na(x)` | `np.isnan(x)` |
+| `x[!is.na(x)]` | `x[~np.isnan(x)]` |
+
+```{python}
+sales = np.array([95, 142, np.nan, 170])
+print(np.mean(sales), np.nanmean(sales), np.isnan(sales).mean())
+sales[~np.isnan(sales)]
+```
+
+For arrays, **`~` means "not"** (R's `!`): it flips every `True` to `False` and vice versa.
+
+::: {.callout-warning}
+## `nan` in comparisons is quietly `False`
+```{python}
+bill = np.array([39.1, 39.5, 40.3, np.nan, 36.7, 39.3, 38.9, 39.2, 34.1, 42.0])
+bill > 40, (bill > 40).mean()
+```
+
+| | R | NumPy |
+|:---|:---|:---|
+| missing value in `bill > 40` | `NA` | `False` |
+| `mean(bill > 40)` | `NA` (forces you to decide) | `0.2` (2 of **10**, not 2 of 9) |
+
+R makes you deal with missing values; NumPy doesn't. Decide what you mean (all penguins, or only those measured?) and drop `nan` yourself when needed.
+:::
+
+### Sequences
+
+```{python}
+np.arange(1, 6), list(range(1, 6)), np.linspace(0, 1, 5)
+```
+
+- `np.arange(1, 6)` is R's `1:5`. **The stop value is excluded** again.
+- `np.linspace(0, 1, 5)` is `seq(0, 1, length.out = 5)`. The exception: **both ends included**.
+
+### Two dimensions: shape and axis
+
+NumPy arrays can be matrices (Python for Data Analysis §4.1). The new idea is **`axis`**: which direction to summarize along.
+
+```{python}
+grades = np.array([[90, 85, 88],      # one row per student,
+                   [72, 80, 91],      # one column per exam
+                   [85, 95, 79]])
+grades.shape, grades.mean(axis=0), grades.mean(axis=1)
+```
+
+- `axis=0` collapses the **rows**, giving one value per **column** (R's `colMeans()`).
+- `axis=1` collapses the **columns**, giving one value per **row** (R's `rowMeans()`).
+- `grades[1, 2]` is row 1, column 2 (0-based): `91`. `grades[:, 0]` is the whole first column.
+
+Arithmetic between arrays of compatible shapes **broadcasts** (Appendix A of the book): `grades - grades.mean(axis=0)` subtracts each column's mean from that column.
+
+### A function you've written before: `standardize()`
+
+::: {layout-ncol=2}
+```r
+# R (Week 9)
+standardize <- function(x) {
+  (x - mean(x, na.rm = TRUE)) /
+    sd(x, na.rm = TRUE)
+}
+```
+
+```python
+# Python
+def standardize(x):
+    x = np.asarray(x, dtype=float)
+    return (x - np.nanmean(x)) / np.nanstd(x, ddof=1)
+```
+:::
+
+```{python}
+def standardize(x):
+    x = np.asarray(x, dtype=float)
+    return (x - np.nanmean(x)) / np.nanstd(x, ddof=1)
+
+standardize([1, 2, 3, 4, 5]).round(2)
+```
+
+That's the same answer as R: −1.26, −0.63, 0, 0.63, 1.26. Leave out `ddof=1` and you get −1.41 instead. **Test on an input where you know the answer.**
+
+## Functions, loops and comprehensions
+
+### Anatomy of a function
+
+```{python}
+def prop_missing(x, digits=2):
+    """Proportion of values in x that are missing (nan)."""
+    x = np.asarray(x, dtype=float)
+    return float(round(np.isnan(x).mean(), digits))
+
+prop_missing([1, np.nan, 3, np.nan])
+```
+
+- `def name(arguments):`, then an **indented** body. Indentation *is* the syntax (R uses `{ }`).
+- `digits=2` is a default, as in R.
+- The `"""docstring"""` documents it: try `help(prop_missing)`.
+- **`return` is required.** Python doesn't return the last value automatically:
+
+```{python}
+def double(x):
+    x * 2          # computed, then thrown away
+
+print(double(5))
+```
+
+No `return`, so the function returns `None`: no error, no warning.
+
+### Indentation is syntax
+
+```{python}
+#| error: true
+def double(x):
+return x * 2
+```
+
+Use **4 spaces** per level, never a mix of tabs and spaces. In Positron, the status bar (bottom right) should say "Spaces: 4".
+
+### Fail loudly, and `if` / `elif` / `else`
+
+| R | Python |
+|:---|:---|
+| `stop("Need at least 2 values.")` | `raise ValueError("Need at least 2 values.")` |
+| `if (...) {...} else if (...) {...} else {...}` | `if ...:` / `elif ...:` / `else:` with indentation |
+
+```{python}
+def check_age(age):
+    if np.isnan(age):
+        return "missing"
+    elif age < 0 or age > 110:
+        return "implausible"
+    else:
+        return "ok"
+
+print(check_age(42), check_age(-3), check_age(np.nan))
+```
+
+To *handle* an error instead of stopping, wrap the risky line in `try`/`except` (Python for Data Analysis §3.2). It's R's `tryCatch()`:
+
+```{python}
+def to_number(s):
+    try:
+        return float(s)
+    except ValueError:
+        return np.nan
+
+[to_number(s) for s in ["3.5", "seven", "12"]]
+```
+
+### `for` loops
+
+Python loops over the **items themselves**, so no index is needed:
+
+```{python}
+cities = ["Austin", "Dallas", "Houston"]
+for city in cities:
+    print(f"Making a plot for {city}")
+```
+
+Two helpers do what you'd otherwise need an index for:
+
+```{python}
+for i, city in enumerate(cities):              # position AND item
+    print(i, city)
+for city, pop in zip(cities, [0.98, 1.30, 2.30]):   # walk two lists in step
+    print(f"{city}: {pop} million")
+```
+
+Looping over a dict? `.items()` hands you each key and value as a pair:
+
+```{python}
+for col, values in scores.items():
+    print(col, "->", values)
+```
+
+The loop recipe from @sec-programming still applies. Every loop needs an **output container**, a **sequence** and a **body**:
+
+```{python}
+squares = []                 # 1. output container
+for i in range(1, 6):        # 2. sequence: 1, 2, 3, 4, 5
+    squares.append(i ** 2)   # 3. body
+squares
+```
+
+### Comprehensions: Python's `map()`
+
+The same loop in one line. Read it aloud: "*`i` squared, for each `i` in 1 to 5*":
+
+```{python}
+[i ** 2 for i in range(1, 6)]
+```
+
+| R (purrr) | Python |
+|:---|:---|
+| `map(1:5, f)` | `[f(i) for i in range(1, 6)]` |
+| `map(x, \(v) v^2)` | `[v ** 2 for v in x]` |
+| `keep(x, \(v) v > 2)` | `[v for v in x if v > 2]` |
+
+An `if` at the end **filters**. Dict comprehensions build a dict the same way:
+
+```{python}
+{city: len(city) for city in cities}
+```
+
+A missing-data audit, R's `summarise(across(everything(), prop_missing))`, is one dict comprehension:
+
+```{python}
+tx = {
+    "city":   np.array([1, 1, 1, 2, 2, 2], dtype=float),
+    "sales":  np.array([95, np.nan, 172, 210, np.nan, np.nan]),
+    "volume": np.array([11.4, 16.9, np.nan, 24.1, 26.3, 30.0]),
+    "median": np.array([105.6, 102.0, 112.0, 119.5, 121.0, 118.4]),
+}
+{col: prop_missing(values) for col, values in tx.items()}
+```
+
+A dict of equal-length arrays, one per column, is basically a **data frame**. pandas gives it a name and a toolbox.
+
+### Anonymous functions: `lambda`
+
+R's `\(x) x^2` is Python's `lambda x: x ** 2`:
+
+```{python}
+squared = lambda x: x ** 2
+squared(4), sorted(cities, key=lambda c: len(c))
+```
+
+You'll mostly see `lambda` *inside* other calls, such as `sorted(..., key=...)` above or pandas' `.assign(ratio=lambda d: d["a"] / d["b"])` next chapter.
+
+## Randomness and simulation
+
+### Make a generator
+
+R uses a global seed. Modern NumPy uses a **random number generator object**, created with a seed, and you draw from it with methods:
+
+::: {layout-ncol=2}
+```r
+set.seed(7500)
+sample(1:100, 3)
+```
+
+```python
+rng = np.random.default_rng(7500)
+rng.choice(np.arange(1, 101), 3, replace=False)
+```
+:::
+
+```{python}
+rng = np.random.default_rng(7500)
+reviewers = ["Ana", "Ben", "Cal", "Dee", "Eli", "Fay"]
+print(rng.choice(reviewers, 2, replace=False))       # pick 2, no repeats
+print(rng.permutation(reviewers))                    # random order
+print(rng.choice(["bronze", "silver", "gold"], size=8, p=[0.6, 0.3, 0.1]))
+```
+
+- The same seed gives the same numbers in Python, but **not** the same numbers as R (they use different generators).
+- Older tutorials use `np.random.seed()`. It still works, but it's the legacy approach.
+
+::: {.callout-warning}
+## `rng.choice()` samples *with* replacement by default
+R's `sample()` defaults to *without*. Always write `replace=` explicitly.
+:::
+
+| R | NumPy |
+|:---|:---|
+| `rnorm(5, mean = 3, sd = 0.8)` | `rng.normal(3, 0.8, size=5)` |
+| `rbinom(5, size = 20, prob = 0.1)` | `rng.binomial(20, 0.1, size=5)` |
+| `rpois(5, lambda = 12)` | `rng.poisson(12, size=5)` |
+| `runif(5)` | `rng.uniform(size=5)` |
+| `sample(x, n)` | `rng.choice(x, n, replace=False)` |
+
+### The overbooked flight, again
+
+100 seats, 105 tickets sold, and each passenger shows up with probability 0.95. How often is someone bumped? The three steps are the same as in R: **a function for one run → repeat it → summarize.**
+
+```{python}
+rng = np.random.default_rng(7500)
+
+def one_flight(tickets=105, seats=100, p_show=0.95):
+    showed_up = rng.binomial(tickets, p_show)
+    return showed_up > seats          # True if someone is bumped
+
+bumped = [one_flight() for _ in range(10_000)]   # R: replicate(10000, one_flight())
+np.mean(bumped)
+```
+
+About 0.39, matching the R simulation in @sec-programming. `_` is the conventional name for a loop variable you don't use; `10_000` is just `10000`, easier to read.
+
+Because `rng.binomial()` takes `size=`, NumPy can also run all 10,000 flights in one **vectorized** call, with no loop:
+
+```{python}
+rng = np.random.default_rng(7500)
+(rng.binomial(105, 0.95, size=10_000) > 100).mean()
+```
+
+The exact answer is $P(X > 100)$ for $X\sim\text{Bin}(105, 0.95)$, which SciPy gives as `scipy.stats.binom.sf(100, 105, 0.95)` $= 0.392$.
+
+## Wrap-up
+
+### R → Python cheat sheet
+
+| R | Python |
+|:---|:---|
+| `library(pkg)` | `import pkg as alias` |
+| `x <- 5` | `x = 5` |
+| `c(1, 2, 3)` | `np.array([1, 2, 3])` (or a list) |
+| `list(a = 1, b = "x")` | `{"a": 1, "b": "x"}` |
+| `x[1]` (first) / `x[2:3]` | `x[0]` / `x[1:3]` |
+| `NA` / `NULL` | `np.nan` / `None` |
+| `paste0("n = ", n)` | `f"n = {n}"` |
+| `ifelse(cond, a, b)` | `np.where(cond, a, b)` |
+| `function(x) { ... }` | `def f(x):` + indented body + `return` |
+| `stop("msg")` | `raise ValueError("msg")` |
+| `map(1:5, f)` | `[f(i) for i in range(1, 6)]` |
+| `\(x) x^2` | `lambda x: x ** 2` |
+| `set.seed(1); sample(x, 2)` | `rng = np.random.default_rng(1)`; `rng.choice(x, 2, replace=False)` |
+| `rnorm(5, 3, 0.8)` | `rng.normal(3, 0.8, size=5)` |
+
+### Gotchas
+
+1. Counting starts at **0**, and slices exclude the stop value.
+2. Powers are `**`, not `^`.
+3. `b = a` doesn't copy a list, dict or array. Use `.copy()`.
+4. Lists aren't vectors: use NumPy arrays for math.
+5. `np.std()` divides by $n$; use `ddof=1` for a sample SD.
+6. Functions need an explicit `return`.
+7. `rng.choice()` samples **with** replacement unless told otherwise.
+8. Indentation is part of the syntax.
+9. `nan > 40` is `False`, not missing: NumPy won't make you decide about missing values.
+
+::: {.assignment}
+## Assignment {.unnumbered}
+
+### Practice: Python foundations (week 10 companion) {.unnumbered}
+
+Problems 1–3 are the "Your turn" tasks from the Week 10 slides. Problems 4–8 are extra practice in the style of *Python for Data Analysis*, Chapters 2–4. Make a `.qmd` with `jupyter: python3`, and start with `import numpy as np`.
+
+#### Problem 1: Slicing {.unnumbered}
+
+```{python}
+months = ["Jan", "Feb", "Mar", "Apr", "May", "Jun",
+          "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"]
+```
+
+**1a.** Get `"Mar"`. **1b.** Get the last three months. **1c.** Get the fall semester, `"Aug"` through `"Dec"`. **1d.** Get every third month, starting with `"Jan"`.
+
+::: {.callout-tip collapse="true"}
+## Solution
+```{python}
+months[2], months[-3:], months[7:12], months[::3]
+```
+
+`"Mar"` is the third month, so it's index **2**. For 1c, `months[7:]` also works, since `"Aug"` is index 7 and the slice runs to the end.
+:::
+
+**1e. (Stretch)** Get every other month starting with `"Feb"`, then every other month going *backwards* from `"Dec"`. **1f. (Predict first)** What do `months[-3:-1]` and `months[10:100]` return?
+
+::: {.callout-tip collapse="true"}
+## Solution
+```{python}
+months[1::2], months[::-2], months[-3:-1], months[10:100]
+```
+
+`months[-3:-1]` stops *before* index −1, so it's `['Oct', 'Nov']`. `months[10:100]` doesn't error: slices past the end are simply cut off. (A single index past the end, like `months[12]`, does error.)
+:::
+
+#### Problem 2: NumPy and missing values {.unnumbered}
+
+```{python}
+bill = np.array([39.1, 39.5, 40.3, np.nan, 36.7, 39.3, 38.9, 39.2, 34.1, 42.0])
+```
+
+**2a.** How many values are missing? What proportion? **2b.** What is the mean bill length, ignoring missing values? **2c.** Which bill lengths are longer than 40 mm, and what proportion of the **non-missing** values is that?
+
+::: {.callout-tip collapse="true"}
+## Solution
+```{python}
+print(np.isnan(bill).sum(), np.isnan(bill).mean())    # 2a: 1 missing, 0.1
+print(np.nanmean(bill))                              # 2b
+observed = bill[~np.isnan(bill)]                     # drop nan first
+print(observed[observed > 40], (observed > 40).mean())   # 2c: 2 of 9
+```
+
+The answer to 2c is $2/9 = 0.222$. `(bill > 40).mean()` would give 0.2, because `nan > 40` is `False` and the missing value counts in the denominator.
+:::
+
+**2d. (Stretch)** Run `standardize(bill)`. What happened to the `nan`?
+
+::: {.callout-tip collapse="true"}
+## Solution
+```{python}
+standardize(bill).round(2)
+```
+
+The `nan` stays `nan` (any arithmetic with `nan` is `nan`), while `np.nanmean()` and `np.nanstd()` let the other nine values be standardized. That's the same behavior as R's `na.rm = TRUE` version.
+:::
+
+#### Problem 3: Write a function {.unnumbered}
+
+**3a.** Write `summarize_num(x)` that returns a **dict** with the number of values `n`, the number missing `n_missing`, the `mean` and the sample `sd` (ignoring missing values). Test it on `[2, 4, 4, 4, 5, 5, 7, 9]`: the mean should be 5 and the SD about 2.14. **3b. (Stretch)** Raise a `ValueError` if there are fewer than 2 non-missing values. **3c.** Use a dict comprehension to get the mean of every column of `tx`.
+
+::: {.callout-tip collapse="true"}
+## Solution
+```{python}
+#| error: true
+def summarize_num(x):
+    """n, number missing, mean, and sample SD of x."""
+    x = np.asarray(x, dtype=float)
+    n_missing = int(np.isnan(x).sum())
+    if len(x) - n_missing < 2:
+        raise ValueError("Need at least 2 non-missing values.")
+    return {"n": len(x), "n_missing": n_missing,
+            "mean": float(np.nanmean(x)), "sd": float(np.nanstd(x, ddof=1))}
+
+print(summarize_num([2, 4, 4, 4, 5, 5, 7, 9]))
+print({col: summarize_num(values)["mean"] for col, values in tx.items()})
+summarize_num([3, np.nan])        # fails loudly, as intended
+```
+
+Without `ddof=1` the SD would be 2.00, the population SD. The test value 2.14 catches that bug.
+:::
+
+#### Problem 4: Predict, then run (mutability) {.unnumbered}
+
+For each block, write down what's printed **before** running it.
+
+```python
+# (a)
+a = [1, 2, 3]; b = a; b[0] = 99; print(a)
+# (b)
+a = [1, 2, 3]; b = a.copy(); b[0] = 99; print(a)
+# (c)
+s = "cat"; t = s; t = t.upper(); print(s)
+# (d)
+def reset(d): d["count"] = 0
+counts = {"count": 7}; reset(counts); print(counts)
+```
+
+::: {.callout-tip collapse="true"}
+## Solution
+```{python}
+a = [1, 2, 3]; b = a; b[0] = 99; print(a)          # (a) [99, 2, 3]: same list
+a = [1, 2, 3]; b = a.copy(); b[0] = 99; print(a)   # (b) [1, 2, 3]: a real copy
+s = "cat"; t = s; t = t.upper(); print(s)          # (c) cat: strings are immutable
+def reset(d): d["count"] = 0
+counts = {"count": 7}; reset(counts); print(counts)   # (d) {'count': 0}
+```
+
+In (d), the function received the *same* dict, not a copy, and mutated it. That's the function version of (a).
+:::
+
+#### Problem 5: Strings and comprehensions {.unnumbered}
+
+```{python}
+raw = ["  Adelie ", "gentoo", "CHINSTRAP", "adelie", " Gentoo"]
+```
+
+**5a.** In one list comprehension, clean each name: strip whitespace and convert to title case (`"Adelie"`). **5b.** How many *distinct* species are there? (Hint: a set.) **5c.** Build a dict mapping each distinct species to the number of times it appears.
+
+::: {.callout-tip collapse="true"}
+## Solution
+```{python}
+clean = [s.strip().title() for s in raw]
+distinct = set(clean)
+counts = {sp: clean.count(sp) for sp in sorted(distinct)}
+clean, len(distinct), counts
+```
+
+Cleaning **before** counting is the point. `set(raw)` would claim 5 distinct values, because `"  Adelie "` and `"adelie"` differ as strings. This is @sec-cleaning's lesson in Python. (In pandas, `value_counts()` does 5c in one call.)
+:::
+
+#### Problem 6: Vectorize it {.unnumbered}
+
+**6a.** Write a `for` loop that converts these Fahrenheit temperatures to Celsius, $C = (F - 32)\cdot5/9$, appending to a list. **6b.** Do the same with NumPy in one line, with no loop. **6c.** Use `np.where()` to label each as `"freezing"` (Celsius ≤ 0) or `"above"`.
+
+```{python}
+temps_f = [28, 41, 55, 32, 19, 66]
+```
+
+::: {.callout-tip collapse="true"}
+## Solution
+```{python}
+temps_c = []
+for f in temps_f:
+    temps_c.append((f - 32) * 5 / 9)
+
+temps_c_np = (np.array(temps_f) - 32) * 5 / 9
+labels = np.where(temps_c_np <= 0, "freezing", "above")
+np.round(temps_c, 1), temps_c_np.round(1), labels
+```
+
+32°F is exactly 0°C, so it's labeled `"freezing"` (since `<=`).
+:::
+
+#### Problem 7: Two-dimensional arrays {.unnumbered}
+
+```{python}
+grades = np.array([[90, 85, 88],
+                   [72, 80, 91],
+                   [85, 95, 79],
+                   [60, 70, 65]])
+```
+
+Rows are students; columns are exams. **7a.** What's the shape? **7b.** Find each exam's average (one per column) and each student's average (one per row). **7c.** Which students (row numbers) averaged below 80? **7d.** Curve exam 2 (the second column) by adding 5 points, without changing the original `grades`.
+
+::: {.callout-tip collapse="true"}
+## Solution
+```{python}
+exam_avg = grades.mean(axis=0)               # 7b: collapse rows → one per column
+student_avg = grades.mean(axis=1)            #     collapse columns → one per row
+low = np.where(student_avg < 80)[0]          # 7c: row positions
+curved = grades.copy()                       # 7d: copy first!
+curved[:, 1] = curved[:, 1] + 5
+grades.shape, exam_avg.round(1), student_avg.round(1), low, curved[:, 1], grades[:, 1]
+```
+
+Students at rows 1 and 3 (0-based) averaged below 80. Without `.copy()`, `curved = grades` would be a second sticky note on the same array, and the curve would change `grades` too.
+:::
+
+#### Problem 8: Simulation {.unnumbered}
+
+**8a.** Write `one_class(n)` that gives `n` students random birthdays (`rng.integers(1, 366, size=n)`) and returns `True` if at least two share a birthday. (Hint: compare `len(set(...))` with `n`.) **8b.** Estimate the probability for a class of 23 from 10,000 simulated classes. **8c.** Use a dict comprehension to estimate it for classes of 10, 23, 40 and 60.
+
+::: {.callout-tip collapse="true"}
+## Solution
+```{python}
+rng = np.random.default_rng(7500)
+
+def one_class(n):
+    bdays = rng.integers(1, 366, size=n)     # 1..365; the stop value is excluded!
+    return len(set(bdays)) < n               # a repeat shrinks the set
+
+print(np.mean([one_class(23) for _ in range(10_000)]))
+{n: float(np.mean([one_class(n) for _ in range(10_000)])) for n in [10, 23, 40, 60]}
+```
+
+About 0.51 at $n = 23$: the famous birthday problem (exact value 0.507). It's about 0.12 for 10, 0.89 for 40 and 0.99 for 60. Note `rng.integers(1, 366)` because the upper bound is excluded, the same rule as `range()` and slices.
+:::
+:::
+
+::: {.knowledge-check}
+## Knowledge check {.unnumbered}
+
+<details><summary>What does `x[1:3]` return for `x = [10, 20, 30, 40, 50]`?</summary>
+`[20, 30]`: positions 1 and 2. Start is in, stop is out.
+</details>
+
+<details><summary>Why does `2 ^ 3` give 1?</summary>
+`^` is bitwise XOR in Python. Powers are `2 ** 3`.
+</details>
+
+<details><summary>After `b = a; b.append(4)`, why did `a` change?</summary>
+`b = a` puts a second name on the **same** list; `.append()` mutates that list. Use `b = a.copy()` for an independent copy.
+</details>
+
+<details><summary>What's the difference between `len(word)` and `word.upper()`?</summary>
+`len()` is a function, `verb(object)`. `.upper()` is a method that belongs to the string, `object.verb()`.
+</details>
+
+<details><summary>Why use NumPy instead of a list for `[1, 2, 3] * 2`?</summary>
+For a list, `*` repeats it (`[1, 2, 3, 1, 2, 3]`). A NumPy array does element-wise math (`[2, 4, 6]`), like an R vector.
+</details>
+
+<details><summary>Why does `np.std(x)` differ from R's `sd(x)`?</summary>
+NumPy divides by $n$ by default; R divides by $n - 1$. Use `np.std(x, ddof=1)`.
+</details>
+
+<details><summary>A function computes a value but you get `None`. Why?</summary>
+It has no `return` statement. Python doesn't return the last value automatically.
+</details>
+
+<details><summary>Translate `map_dbl(1:5, \(i) i^2)` to Python.</summary>
+`[i ** 2 for i in range(1, 6)]`, or with NumPy, `np.arange(1, 6) ** 2`.
+</details>
+
+<details><summary>What does `rng.choice(x, 5)` do differently from R's `sample(x, 5)`?</summary>
+It samples **with** replacement by default. Add `replace=False` to match R.
+</details>
+:::
+
+::: {.resources}
+## Additional resources {.unnumbered}
+
+- Wes McKinney, *Python for Data Analysis*, 3rd ed. (free online; written for pandas 2): [Ch. 2 Python Language Basics](https://wesmckinney.com/book/python-basics.html), [Ch. 3 Built-In Data Structures, Functions, and Files](https://wesmckinney.com/book/python-builtin.html), [Ch. 4 NumPy Basics](https://wesmckinney.com/book/numpy-basics.html), [Appendix A Advanced NumPy](https://wesmckinney.com/book/advanced-numpy.html) (broadcasting).
+- [NumPy: the absolute basics for beginners](https://numpy.org/doc/stable/user/absolute_beginners.html); [NumPy random `Generator`](https://numpy.org/doc/stable/reference/random/generator.html).
+- [The Python Tutorial](https://docs.python.org/3/tutorial/), §3–5 (numbers, strings, lists, control flow, data structures).
+- [Positron documentation](https://positron.posit.co/).
+- Slides: Dr. Katie Fitzgerald, *Python Foundations: Same thinking, new syntax* (Week 10).
+:::

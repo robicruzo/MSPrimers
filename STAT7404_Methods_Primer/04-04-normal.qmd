@@ -1,0 +1,353 @@
+# The Normal Distribution
+
+```{r}
+#| include: false
+source("_common.R")
+```
+
+::: {.exam}
+[On Exam 1 · from the exam guide]{.box-title}
+
+- Apply the **empirical rule** to approximately bell-shaped data. → [The empirical rule](#the-empirical-rule)
+- Calculate probabilities for ranges of $y$ **by hand**: convert to z-scores, then use the given standard normal probabilities. → [z-scores](#finding-normal-probabilities-z-scores)
+- **Calculate percentiles** ("work backward"): turn a probability into a z-score, then back to the $y$ scale. → [Working backward](#working-backward-percentiles)
+- Bring the **z-table** (and a non-phone calculator) to the exam.
+
+Practice Exam 1 question on this page: Short answer 4. → [jump](#from-practice-exam-1)
+:::
+
+## From discrete to continuous
+
+| Discrete random variables | Continuous random variables |
+|:---|:---|
+| Each possible value has its own probability $p(y)$. | Only *intervals* have probability; any single value has probability 0. |
+| Probabilities are **sums** of $p(y)$. | Probabilities are **areas** under a curve. |
+
+::: {.defn}
+[Definition · Probability density function (PDF)]{.box-title}
+
+A continuous RV $Y$ is described by a **probability density function** $f(y)$, a curve with total area 1. Probabilities are areas under it:
+$$P(a < Y < b) = \int_a^b f(y)\,dy,\qquad \int_{-\infty}^{\infty} f(y)\,dy = 1.$$
+Consequently $P(Y = a) = \int_a^a f(y)\,dy = 0$, and so $P(Y < a) = P(Y \le a)$ for continuous variables.
+:::
+
+The PDF is the population version of a relative-frequency histogram, the [smooth curve](03-02-quantitative-graphs.qmd) that histograms settle onto as $n$ grows. Note that $f(y)$ itself is a *height*, not a probability (`dnorm` returns heights; `pnorm` returns areas).
+
+## The empirical rule
+
+::: {.thm}
+[Rule · The empirical rule (68–95–99.7)]{.box-title}
+
+For any bell-shaped (mound-shaped) distribution, approximately
+
+- **68%** of values fall within **1** standard deviation of the mean,
+- **95%** within **2** standard deviations, and
+- **99.7%** within **3** standard deviations.
+:::
+
+```{r}
+#| label: f-empirical
+#| fig-cap: "The empirical rule. Splitting each band in half by symmetry gives the areas in each slice: 34%, 13.5%, 2.35%, and 0.15%."
+#| fig-asp: 0.45
+xs <- seq(-4, 4, length.out = 800)
+d <- data.frame(x = xs, f = dnorm(xs))
+band <- function(k, a) geom_area(data = subset(d, abs(x) <= k), aes(x, f), fill = ink, alpha = a)
+ggplot(d, aes(x, f)) + band(3, .15) + band(2, .2) + band(1, .3) + geom_line() +
+  annotate("text", x = c(-.5, .5, -1.5, 1.5, -2.5, 2.5), y = c(.15, .15, .05, .05, .012, .012),
+           label = c("34%", "34%", "13.5%", "13.5%", "2.35%", "2.35%"), family = "serif", size = 3.6) +
+  scale_x_continuous(breaks = -3:3, labels = c("μ−3σ", "μ−2σ", "μ−σ", "μ", "μ+σ", "μ+2σ", "μ+3σ")) +
+  labs(x = NULL, y = NULL) + theme(axis.text.y = element_blank())
+```
+
+::: {.example}
+[Example 1 · Slides: jellyfish]{.box-title}
+
+The number of jellyfish at locations off the US East Coast is bell-shaped with $\mu = 400$ and $\sigma = 25$. Approximately what is the probability that a location has (1) 400 to 425 jellyfish; (2) 350 to 375; (3) more than 475?
+
+[Solution]{.solution-label}
+
+Translate each cutoff into standard deviations from the mean, then use symmetry.
+
+(1) 400 to 425 is from $\mu$ to $\mu + \sigma$: half of 68%, so $0.68/2 = 0.34$.
+
+(2) 350 to 375 is from $\mu - 2\sigma$ to $\mu - \sigma$: half of 95% minus half of 68%, so $0.475 - 0.34 = 0.135$.
+
+(3) More than 475 is beyond $\mu + 3\sigma$: half of the 0.3% outside $\pm3\sigma$, so $0.003/2 = 0.0015$.
+:::
+
+Why does this matter? Nature produces bell-shaped distributions over and over: heights, weights, standardized test scores, blood pressure readings, the position of a diffusing particle. We model them with the normal distribution.
+
+## The normal distribution
+
+::: {.defn}
+[Definition · Normal distribution]{.box-title}
+
+$Y \sim N(\mu, \sigma)$ has density
+$$f(y) = \frac{1}{\sigma\sqrt{2\pi}}\,e^{-\frac{(y-\mu)^2}{2\sigma^2}},\qquad -\infty < y < \infty,$$
+with mean $\mu$, variance $\sigma^2$, and standard deviation $\sigma$. The curve is symmetric and bell-shaped, centered at $\mu$. **$\mu$ alone sets its location; $\sigma$ alone sets its spread.**
+
+The **standard normal** distribution, $Z \sim N(0, 1)$, has $\mu = 0$ and $\sigma = 1$.
+:::
+
+```{r}
+#| label: f-normalfamily
+#| fig-cap: "Left: changing μ slides the curve. Right: changing σ stretches or squeezes it (the area stays 1, so a wider curve is shorter)."
+#| fig-asp: 0.38
+#| out-width: "100%"
+#| fig-width: 9.5
+xs <- seq(0, 160, length.out = 600)
+d1 <- do.call(rbind, lapply(c(40, 100, 120), function(m) data.frame(x = xs, f = dnorm(xs, m, 10), g = paste("μ =", m))))
+xs2 <- seq(0, 20, length.out = 600)
+d2 <- do.call(rbind, lapply(1:3, function(s) data.frame(x = xs2, f = dnorm(xs2, 10, s), g = paste("σ =", s))))
+p1 <- ggplot(d1, aes(x, f, colour = g)) + geom_line(linewidth = .9) + scale_colour_manual(values = c(ink, rust, sage)) +
+  labs(title = "Same σ = 10, different μ", x = NULL, y = NULL, colour = NULL) + theme(axis.text.y = element_blank())
+p2 <- ggplot(d2, aes(x, f, colour = g)) + geom_line(linewidth = .9) + scale_colour_manual(values = c(ink, rust, sage)) +
+  labs(title = "Same μ = 10, different σ", x = NULL, y = NULL, colour = NULL) + theme(axis.text.y = element_blank())
+p1 + p2
+```
+
+## Finding normal probabilities: z-scores
+
+Integrating $f(y)$ requires a computer (`pnorm` in R). By hand we use a **z-table**, which lists areas for the *standard* normal only. That's enough, because any normal can be converted to the standard normal.
+
+::: {.defn}
+[Definition · z-score (standardizing)]{.box-title}
+
+$$z = \frac{y - \mu}{\sigma}$$
+The z-score says **how many standard deviations $y$ lies from the mean** (positive above, negative below). If $Y\sim N(\mu,\sigma)$, then $Z = (Y-\mu)/\sigma \sim N(0,1)$.
+:::
+
+Practice: with $\mu = 3$, $\sigma = 2$: $y = 7$ gives $z = (7-3)/2 = 2$; $y = -1$ gives $z = -2$. With $\mu = 130$, $\sigma = 10$: $y = 99.5$ gives $z = -3.05$, more than 3 SDs below the mean, so very unusual.
+
+**Reading the table.** The course z-table gives $P(Z < z)$, the area to the **left** of $z$: page 1 has negative $z$, page 2 has positive $z$. Find the row by the units and tenths digits and the column by the hundredths digit. For example, $P(Z < 2.00) = 0.9772$ and $P(Z < -3.05) = 0.0011$.
+
+::: {.thm}
+[Procedure · Normal probabilities with a z-table]{.box-title}
+
+1. Convert each $y$ to $z = (y - \mu)/\sigma$.
+2. Look up $P(Z < z)$ in the table.
+3. Combine:
+   - $P(Y < y) = P(Z < z)$
+   - $P(Y > y) = 1 - P(Z < z)$
+   - $P(y_1 < Y < y_2) = P(Z < z_2) - P(Z < z_1)$
+:::
+
+Always sketch the curve and shade the area you want. It catches most sign errors.
+
+::: {.example}
+[Example 2 · Slides: Y ~ N(3, 2) and Y ~ N(130, 10)]{.box-title}
+
+(1) If $Y \sim N(3, 2)$, find $P(Y < 7)$ and $P(Y > -1)$. (2) If $Y\sim N(130, 10)$, find $P(Y = 130)$ and $P(99.5 \le Y \le 130)$.
+
+[Solution]{.solution-label}
+
+(1) $z = 2$, so $P(Y < 7) = P(Z < 2) = 0.9772$. And $z = -2$, so $P(Y > -1) = 1 - P(Z < -2) = 1 - 0.0228 = 0.9772$. The two answers are equal by symmetry.
+
+(2) $P(Y = 130) = 0$, since $Y$ is continuous. For the interval, $z$-scores are $-3.05$ and $0$:
+$$P(99.5 \le Y \le 130) = P(Z < 0) - P(Z < -3.05) = 0.5 - 0.0011 = 0.4989.$$
+:::
+
+```{r}
+#| echo: true
+pnorm(7, mean = 3, sd = 2)                          # original units
+pnorm(2)                                             # or standardize first
+pnorm(-1, 3, 2, lower.tail = FALSE)                  # P(Y > -1)
+pnorm(130, 130, 10) - pnorm(99.5, 130, 10)           # P(99.5 < Y < 130)
+```
+
+::: {.example}
+[Example 3 · Slides: yearly rainfall]{.box-title}
+
+Yearly rainfall in a northern California city is $N(18, 6)$ inches. Find the probability that a year has (a) less than 10 inches; (b) more than 30; (c) between 15 and 21.
+
+[Solution]{.solution-label}
+
+(a) $z = (10 - 18)/6 = -1.33$; $P(Z < -1.33) = 0.0918$.
+
+(b) $z = (30 - 18)/6 = 2$; $1 - P(Z < 2) = 1 - 0.9772 = 0.0228$.
+
+(c) $z = \pm 0.5$; $P(Z < 0.5) - P(Z < -0.5) = 0.6915 - 0.3085 = 0.3830$.
+:::
+
+```{r}
+#| label: f-rain
+#| fig-cap: "The three rainfall probabilities as areas."
+#| fig-asp: 0.32
+#| out-width: "100%"
+#| fig-width: 9.5
+norm_area(18, 6, -Inf, 10, "(a) P(Y < 10)", marks = c(10, 18)) +
+  norm_area(18, 6, 30, Inf, "(b) P(Y > 30)", marks = c(18, 30)) +
+  norm_area(18, 6, 15, 21, "(c) P(15 < Y < 21)", marks = c(15, 21))
+```
+
+## Working backward: percentiles
+
+Sometimes the probability is given and we need the value. Rearranging the z-score formula:
+$$z = \frac{y - \mu}{\sigma}\qquad\Longleftrightarrow\qquad y = \mu + z\,\sigma.$$
+
+::: {.example}
+[Example 4 · Slides: time to finish a test]{.box-title}
+
+Test completion time is $N(40, 5)$ minutes. (1) By when will 25% of the class have finished? (2) By when will only 10% still be working?
+
+[Solution]{.solution-label}
+
+(1) We need $y$ with $P(Y < y) = 0.25$.
+
+[Step 1.]{.step} In the body of the table, find the area closest to 0.25: $z = -0.674$ (0.2514 at $-0.67$, 0.2483 at $-0.68$).
+
+[Step 2.]{.step} Convert back: $y = 40 + (-0.674)(5) = 36.63$ minutes.
+
+(2) "10% still working" means $P(Y > y) = 0.10$, i.e. $P(Y < y) = 0.90$, so $z = 1.282$ and $y = 40 + 1.282(5) = 46.41$ minutes.
+:::
+
+```{r}
+#| echo: true
+qnorm(0.25, mean = 40, sd = 5)                      # or qnorm(0.25) * 5 + 40
+qnorm(0.10, 40, 5, lower.tail = FALSE)              # or qnorm(0.90, 40, 5)
+```
+
+### Critical values worth memorizing
+
+| Area to the left | 0.90 | 0.95 | 0.975 | 0.98 | 0.99 | 0.995 |
+|:---|---:|---:|---:|---:|---:|---:|
+| $z$ | 1.282 | 1.645 | 1.960 | 2.054 | 2.326 | 2.576 |
+
+## Homework 3 problems
+
+::: {.example}
+[Example 5 · HW 3 #4: areas in R]{.box-title}
+
+Use R to find the area under the standard normal curve between (a) $z = -1.35$ and $z = -0.21$; (b) $z = -0.37$ and $z = -1.20$.
+
+[Solution]{.solution-label}
+
+Always subtract the smaller cumulative area from the larger, whatever order the endpoints are given in.
+
+(a) $0.4168 - 0.0885 = 0.3283$. (b) $0.3557 - 0.1151 = 0.2406$.
+:::
+
+```{r}
+#| echo: true
+pnorm(-0.21) - pnorm(-1.35)
+pnorm(-0.37) - pnorm(-1.20)
+```
+
+::: {.example}
+[Example 6 · HW 3 #5: Y ~ N(12, 2), with a z-table]{.box-title}
+
+(a) Find $y_0$ with $P(Y > y_0) = 0.2$. (b) Find $P(Y < 11)$. (c) Find $P(8 < Y < 16)$. (Following the course convention, 2 is the standard deviation.)
+
+[Solution]{.solution-label}
+
+(a) $P(Y > y_0) = 0.2$ means $P(Y < y_0) = 0.8$. The closest table area to 0.8000 is 0.7995 at $z = 0.84$. So $y_0 = 12 + 0.84(2) = 13.68$.
+
+(b) $z = (11 - 12)/2 = -0.5$, so $P(Z < -0.5) = 0.3085$.
+
+(c) $z = (8-12)/2 = -2$ and $z = (16 - 12)/2 = 2$, so $P(Z < 2) - P(Z < -2) = 0.9772 - 0.0228 = 0.9544$, the "95%" of the empirical rule made exact.
+:::
+
+::: {.example}
+[Example 7 · HW 3 #6: College Board scores]{.box-title}
+
+Scores are approximately $N(500, 100)$. What percentage of scores are (a) above 600; (b) above 700; (c) below 450; (d) between 450 and 600? (e) What score puts you in the top 10%?
+
+[Solution]{.solution-label}
+
+(a) $z = 1$: $1 - 0.8413 = 0.1587$, about **15.9%**.
+(b) $z = 2$: $1 - 0.9772 = 0.0228$, about **2.3%**.
+(c) $z = -0.5$: **30.9%**.
+(d) $P(-0.5 < Z < 1) = 0.8413 - 0.3085 = 0.5328$, about **53.3%**.
+(e) The top 10% starts at the 90th percentile: $z = 1.28$, so $y = 500 + 1.28(100) = 628$ (628.2 with $z = 1.2816$).
+:::
+
+::: {.example}
+[Example 8 · HW 3 #8(a) = Ott 4.82(a): TV viewing]{.box-title}
+
+Daily TV hours are $N(5, 1.3)$. What proportion of adults watch more than 7 hours a day?
+
+[Solution]{.solution-label}
+
+$z = (7 - 5)/1.3 = 1.54$, so $P(Z > 1.54) = 1 - 0.9382 = 0.0618$. About 6% of adults. (Part (b) is about a *sample mean*, so it belongs to the [next page](04-05-sampling-distributions.qmd).)
+:::
+
+## Practice problems
+
+**Ott 4.64.** $Y\sim N(50, 8)$. Find $P(y > 53)$, $P(y < 58)$, and $P(38 < y < 62)$.
+
+::: {.callout-tip collapse="true"}
+## Solution
+- $z = 3/8 = 0.375$: $P(Z > 0.375) \approx 1 - 0.6462 = 0.354$.
+- $z = 1$: $0.8413$.
+- $z = \pm 1.5$: $0.9332 - 0.0668 = 0.8664$. (Part (e) of the exercise asks for $P(38 \le y \le 62)$: the same answer, because the endpoints have probability 0.)
+:::
+
+**Ott 4.66.** $Y\sim N(250, 10)$. (a) Show that $y < 260$ has the same probability as $z < 1$. (c) Find $P(y < 260)$ and $P(y > 230)$. (d) Find $P(y > 265)$, $P(y < 242)$, and $P(242 < y < 265)$.
+
+::: {.callout-tip collapse="true"}
+## Solution
+(a) $y < 260 \iff \frac{y - 250}{10} < \frac{260 - 250}{10} = 1$. Standardizing is a strictly increasing transformation, so the events are identical.
+
+(c) $P(Z < 1) = 0.8413$; $P(Z > -2) = 0.9772$.
+
+(d) $P(Z > 1.5) = 0.0668$; $P(Z < -0.8) = 0.2119$; $1 - 0.0668 - 0.2119 = 0.7213$.
+:::
+
+**Ott 4.69.** Travel-voucher reimbursement time is $N(36, 3)$ days. (a) P(more than 30 days)? (b) A voucher was submitted 55 days ago. What might you conclude?
+
+::: {.callout-tip collapse="true"}
+## Solution
+(a) $z = -2$: $P(Z > -2) = 0.9772$.
+
+(b) $z = (55-36)/3 = 6.33$. Under this model the chance of waiting that long is essentially 0. The voucher was probably lost or held up; follow up.
+:::
+
+**Ott 4.72 (with 4.70).** College Board scores are $N(513, 130)$. (a) What score is needed for the top 5%? (b) What score separates the bottom 25% from the top 75%, and what is it called?
+
+::: {.callout-tip collapse="true"}
+## Solution
+(a) $z = 1.645$: $513 + 1.645(130) = 726.9$, so about **727**.
+(b) $z = -0.674$: $513 - 0.674(130) = 425.4$. This is the **first quartile** ($Q_1$, the 25th percentile).
+:::
+
+**Ott 4.83.** NOx emissions of the "Polluter" car are $N(2.1, 0.3)$ g/mile. (a) What proportion exceed the 2.7 limit? (b) Find the 75th percentile. (c) To what value must the mean be lowered so that at most 5% exceed 2.7 (with $\sigma$ unchanged)?
+
+::: {.callout-tip collapse="true"}
+## Solution
+(a) $z = (2.7 - 2.1)/0.3 = 2$: $P(Z > 2) = 0.0228$.
+
+(b) $2.1 + 0.674(0.3) = 2.30$ g/mile.
+
+(c) We need $P(Y > 2.7) = 0.05$, so $2.7$ must sit at $z = 1.645$: $\dfrac{2.7 - \mu_N}{0.3} = 1.645$, giving $\mu_N = 2.7 - 1.645(0.3) = 2.2065$ g/mile.
+:::
+
+## From Practice Exam 1
+
+These questions come from Dr. Roth's Practice Exam 1. Answer first, then open the solution. No R: on the exam you have only a calculator, the z-table, and your cheat sheet.
+
+**Short answer 4.** $Y \sim N(30, 3)$. (a) Find $P(29 < Y < 31)$. (b) Find the 20th percentile.
+
+::: {.callout-tip collapse="true"}
+## Solution
+(a) $z = (29 - 30)/3 = -0.33$ and $z = (31 - 30)/3 = 0.33$:
+$$P(29 < Y < 31) = P(Z < 0.33) - P(Z < -0.33) = 0.631 - 0.369 = 0.262.$$
+
+(b) The z-table area closest to 0.20 is at $z = -0.84$ (more precisely $-0.842$). Then $y = 30 + (-0.842)(3) = 27.47$.
+:::
+
+## Further practice
+
+::: {.further}
+1. **Ott 4.57–4.61.** For $Z \sim N(0,1)$: find $P(Z < 1.23)$, $P(Z > 0.35)$, and $z_0$ with $P(Z < z_0) = 0.5$, $P(Z > z_0) = 0.025$, and $P(Z > z_0) = 0.0091$.
+2. **Ott 4.63.** Find $z_0$ such that $P(-z_0 < Z \le z_0) = 0.90$.
+3. **Ott 4.71.** Monthly sales are $N(155, 45)$ (thousands). Find $P(y < 200)$, $P(y > 100)$, and $P(100 < y < 200)$.
+4. **Ott 4.65(d).** $Y\sim N(250, 50)$: find $k$ such that $P(250 - k < y < 250 + k) = 0.60$.
+
+::: {.callout-note collapse="true"}
+## Answers
+1. 0.8907; 0.3632; 0; 1.96; 2.36.
+2. 1.645.
+3. $z = 1$: 0.8413. $z = -1.22$: 0.8888. Between: 0.7301 (0.7305 exactly).
+4. The central 60% leaves 20% in each tail, so $z = 0.8416$ and $k = 0.8416 \times 50 = 42.1$.
+:::
+:::

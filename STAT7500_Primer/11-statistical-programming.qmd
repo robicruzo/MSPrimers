@@ -1,0 +1,1282 @@
+# Statistical programming {#sec-programming}
+
+::: {.lesson-overview}
+## Lesson overview {.unnumbered}
+
+By the end of this lesson you should be able to:
+
+- Recognize copy-and-paste code as a bug risk, and replace it with a **function**: a name, arguments (with defaults), a body, and a returned value.
+- Test a function on a tiny input whose answer you know, and make it **fail loudly** on bad input with `stop()`.
+- Write functions that take **column names** using `{{ }}` ("embracing"), for both dplyr and ggplot2.
+- Iterate with a `for` loop and with **purrr**'s `map()`, `map_dbl()`/`map_chr()` and `walk()`, and recognize their base-R cousins (`lapply()`, `sapply()`, `replicate()`).
+- Draw random samples with `sample()` and `slice_sample()`: simple, stratified, A/B assignment, train/test, always with `set.seed()`.
+- Use the `d`/`p`/`q`/`r` functions for the normal, binomial and Poisson distributions, and generate fake data.
+- Answer "how often?" questions by **simulation**: one random trial as a function → repeat → summarize.
+- Build a **bootstrap** percentile interval for a statistic with no textbook formula.
+:::
+
+```{r}
+#| include: false
+library(tidyverse)
+library(scales)
+options(tibble.print_min = 6, tibble.print_max = 10, pillar.width = 80)
+```
+
+So far each chapter has added *verbs* for working with data. This one is about **not repeating yourself**. There are three kinds of repetition, and one tool for each:
+
+| Repeat... | Tool | Example |
+|:---|:---|:---|
+| the same **steps** on new inputs | functions | standardize any column |
+| the same function over **many things** | iteration | read 12 monthly files |
+| a **random process** many times | simulation | how often is a flight overbooked? |
+
+Random **sampling** is the building block for simulation, and the chapter ends with the **bootstrap**, which puts all three together.
+
+## Don't repeat yourself
+
+Your manager wants monthly sales, dollar volume and median price for Texas cities, **standardized** (converted to z-scores) so they can share one chart:
+
+```{r}
+tx_std <- txhousing |>
+  mutate(
+    sales  = (sales - mean(sales, na.rm = TRUE)) / sd(sales, na.rm = TRUE),
+    volume = (volume - mean(volume, na.rm = TRUE)) / sd(sales, na.rm = TRUE),
+    median = (median - mean(median, na.rm = TRUE)) / sd(median, na.rm = TRUE)
+  )
+```
+
+It runs without an error or a warning. **Is it correct?**
+
+Look at the `volume` line: it divides by `sd(sales)`. One edit was missed while copying and pasting. R can't catch it, because dividing by the wrong standard deviation is perfectly valid code. The more copies you make, the more places a mistake can hide.
+
+::: {.callout-important}
+## Rule of thumb
+Once you've copied a block of code **twice**, write a function. The formula is then written once, so it's either right everywhere or wrong everywhere (and easy to fix).
+:::
+
+## Functions
+
+### Anatomy of a function
+
+```{r}
+standardize <- function(x) {
+  (x - mean(x, na.rm = TRUE)) / sd(x, na.rm = TRUE)
+}
+```
+
+- **Name:** `standardize`. Use a verb that says what it does.
+- **Arguments:** `x`, the inputs that change from use to use.
+- **Body:** the code inside `{ }`.
+- **Return value:** the **last value computed** is returned automatically. (`return(...)` exists, but is only needed to exit early.)
+
+### Test it where you know the answer
+
+```{r}
+standardize(c(1, 2, 3, 4, 5))
+standardize(c(10, 20, NA, 40))
+```
+
+Before trusting a function on 8,000 rows, check it on 5 values you can verify by hand. Is the middle value 0? (Yes: 3 is the mean.) Is the result symmetric? Did the `NA` stay `NA` without breaking the other values? (Yes, thanks to `na.rm = TRUE`.)
+
+### Use it inside `mutate()`, then let `across()` repeat it
+
+```{r}
+txhousing |>
+  mutate(
+    sales  = standardize(sales),
+    volume = standardize(volume),
+    median = standardize(median)
+  ) |>
+  select(city, date, sales, volume, median)
+```
+
+Better still: `across()` applies **one function** to **many columns**, so even the three calls disappear.
+
+```{r}
+txhousing |>
+  mutate(across(c(sales, volume, median), standardize)) |>
+  select(city, date, sales, volume, median)
+```
+
+::: {.callout-tip collapse="true"}
+## Question: Austin and Abilene have very different markets. How would you standardize *within* each city?
+Add `group_by(city)` before the `mutate()`. A grouped `mutate()` computes `mean()` and `sd()` separately for each city, so each city's values are z-scores relative to *that city's* history. Grouping is itself a kind of iteration: dplyr repeats the calculation for every group.
+
+```{r}
+txhousing |>
+  group_by(city) |>
+  mutate(across(c(sales, volume, median), standardize)) |>
+  ungroup() |>
+  select(city, date, sales, volume, median)
+```
+:::
+
+### Arguments with defaults
+
+Flag unusual values with the boxplot rule, values more than $k\times\text{IQR}$ beyond the quartiles:
+
+```{r}
+is_outlier <- function(x, k = 1.5) {
+  q <- quantile(x, c(0.25, 0.75), na.rm = TRUE)
+  iqr <- q[2] - q[1]
+  x < q[1] - k * iqr | x > q[2] + k * iqr
+}
+
+diamonds |>
+  summarise(
+    n_mild    = sum(is_outlier(price)),          # uses the default k = 1.5
+    n_extreme = sum(is_outlier(price, k = 3))    # overrides the default
+  )
+```
+
+`k = 1.5` in the definition is a **default**: used when the caller doesn't supply `k`. Put the arguments people will usually leave alone *last*, with sensible defaults.
+
+Because `is_outlier()` returns `TRUE`/`FALSE`, it works anywhere a condition does, including `filter()`:
+
+```{r}
+diamonds |>
+  filter(is_outlier(price, k = 3)) |>
+  count(cut)
+```
+
+A reusable rule means **the same definition** of "unusual" is applied in every report.
+
+### Fail loudly: check your inputs
+
+Remember `number_of_cats`, stored as character (@sec-cleaning)? Make the function refuse bad input:
+
+```{r}
+#| error: true
+standardize <- function(x) {
+  if (!is.numeric(x)) {
+    stop("`x` must be numeric, not ", class(x)[1], ".")
+  }
+  (x - mean(x, na.rm = TRUE)) / sd(x, na.rm = TRUE)
+}
+
+standardize(c("1", "2", "two"))
+```
+
+A clear error **now** beats a quiet `NA` three steps later. `if (condition) { ... }` runs its body only when the condition is `TRUE`; `stop()` halts with your message.
+
+### Functions that use column names: `{{ }}`
+
+Suppose you often compute a grouped mean. A first attempt fails:
+
+```{r}
+#| error: true
+group_mean <- function(df, group_var, var) {
+  df |>
+    group_by(group_var) |>
+    summarise(mean = mean(var, na.rm = TRUE))
+}
+
+group_mean(mpg, class, hwy)
+```
+
+`group_by()` looks for a column literally named `group_var`. tidyverse functions let you type bare column names (*tidy evaluation*), and passing those names through your own function needs one extra step: **embrace** the argument with `{{ }}`, which says "use the column *the caller supplied*."
+
+```{r}
+group_mean <- function(df, group_var, var) {
+  df |>
+    group_by({{ group_var }}) |>
+    summarise(mean = mean({{ var }}, na.rm = TRUE), n = n())
+}
+
+group_mean(mpg, class, hwy)
+```
+
+The same works inside `aes()`:
+
+```{r}
+#| fig-asp: 0.45
+hist_of <- function(df, var, binwidth = NULL) {
+  ggplot(df, aes(x = {{ var }})) +
+    geom_histogram(binwidth = binwidth, colour = "white")
+}
+
+hist_of(diamonds, carat, binwidth = 0.1)
+```
+
+::: {.callout-warning}
+## `df$var` doesn't work in a function
+Inside a function, `df$var` looks for a column literally named `var`, the same problem as above. Use `{{ var }}` inside tidyverse verbs instead.
+:::
+
+### When is a function worth it?
+
+- You have copied a block of code **two or more** times.
+- A rule must be applied **consistently** (an outlier rule, a cleaning rule, a fiscal-year rule).
+- You want to **name** a step so the pipeline reads like a description.
+
+Keep functions small: one job, a clear name, tested on a tiny example.
+
+## Iteration
+
+You've been iterating all along without writing a loop:
+
+| You wrote | R repeated it over |
+|:---|:---|
+| `mutate(across(c(sales, volume), standardize))` | columns |
+| `group_by(city) |> summarise(...)` | groups |
+
+Some jobs don't fit inside a data frame: reading **many files**, saving **one plot per** city, running a **simulation** thousands of times. Those need explicit iteration.
+
+```{r}
+#| include: false
+# one file per year, for the examples in this section
+dir.create("data/tx-housing", showWarnings = FALSE, recursive = TRUE)
+for (yr in 2012:2015) {
+  txhousing |>
+    filter(year == yr) |>
+    write_csv(paste0("data/tx-housing/txhousing_", yr, ".csv"))
+}
+```
+
+### Scenario: one file per year
+
+A partner sends a new CSV every year, with the same columns each time:
+
+```{r}
+files <- list.files("data/tx-housing", full.names = TRUE)
+files
+```
+
+`list.files()` returns the paths of everything in a folder; `full.names = TRUE` includes the folder, so the paths work in `read_csv()`. An optional `pattern =` (a regex) keeps only matching names.
+
+### A `for` loop
+
+```{r}
+tx_list <- list()                        # 1. empty container for the results
+
+for (i in 1:length(files)) {             # 2. i = 1, 2, 3, 4: one per file
+  tx_list[[i]] <- read_csv(files[i])     # 3. read the i-th file into slot i
+}
+
+length(tx_list)
+tx_all <- bind_rows(tx_list)             # stack the four data frames
+tx_all |> count(year)
+```
+
+Every loop needs three things: an **output** container, a **sequence** to step through, and a **body** to run each time. `[[i]]` (double brackets) addresses *one element* of a list. (`seq_along(files)` is a safer `1:length(files)`: it gives an empty sequence, rather than `1 0`, when `files` is empty.)
+
+### `map()`: the loop, packaged
+
+The **purrr** package (tidyverse) replaces the loop's bookkeeping with one function. `map(.x, .f)` applies `.f` to each element of `.x` and returns a **list**: `map(c(a, b, c), f)` gives `list(f(a), f(b), f(c))`.
+
+```{r}
+tx_all <- files |>
+  map(read_csv) |>       # read each file into a list
+  bind_rows()            # stack them into one data frame
+
+tx_all |> count(year)
+```
+
+No container to set up and no index `i` to track. And when the 2016 file arrives, this code doesn't change: `list.files()` picks it up automatically.
+
+For CSVs with identical columns, readr can even read and stack in one step: `read_csv(files)`. But the `map()` pattern works for **anything**, e.g. every sheet of an Excel workbook (@sec-strings):
+
+```{r}
+#| eval: false
+path   <- "data/regional-budgets.xlsx"
+sheets <- readxl::excel_sheets(path)
+
+budgets <- sheets |>
+  map(\(s) readxl::read_excel(path, sheet = s)) |>
+  bind_rows()
+```
+
+### Anonymous functions: `\(x)`
+
+When a function is needed only once, write it in place:
+
+```{r}
+map(1:3, \(x) x^2)
+```
+
+`\(x) x^2` is shorthand for `function(x) x^2`. You need it whenever the function needs extra arguments, as in `\(s) read_excel(path, sheet = s)`: "for each sheet name `s`, read that sheet."
+
+### `map` variants return vectors
+
+| Function | Returns |
+|:---|:---|
+| `map()` | a list |
+| `map_dbl()`, `map_int()`, `map_chr()`, `map_lgl()` | a vector of that type |
+| `walk()` | nothing useful (used for side effects: saving files, printing) |
+
+```{r}
+mpg |>
+  select(displ, cty, hwy) |>
+  map_dbl(mean)              # a data frame is a list of columns!
+
+map_chr(files, basename)     # just the file names
+```
+
+### Base R versions
+
+Older course materials and many colleagues use the **apply family**. Same jobs, different names:
+
+| Job | purrr | base R |
+|:---|:---|:---|
+| apply to each element, get a list | `map(x, f)` | `lapply(x, f)` |
+| apply to each element, get a vector | `map_dbl(x, f)` | `sapply(x, f)` |
+| apply to each row or column of a matrix | (none) | `apply(m, 1 or 2, f)` |
+| repeat a random expression `n` times | `map(1:n, \(i) ...)` | `replicate(n, expr)` |
+
+We'll use `replicate()` for simulation: it's short and clear.
+
+### Scenario: one plot per city
+
+First, a function that makes **one** plot:
+
+```{r}
+#| fig-asp: 0.5
+city_plot <- function(city_name) {
+  txhousing |>
+    filter(city == city_name) |>
+    ggplot(aes(x = date, y = median)) +
+    geom_line() +
+    scale_y_continuous(labels = label_dollar()) +
+    labs(title = city_name, x = NULL, y = "Median sale price")
+}
+city_plot("Austin")
+```
+
+Then iterate to save them all:
+
+```{r}
+#| eval: false
+cities <- c("Austin", "Dallas", "Houston", "San Antonio")
+
+walk(cities, \(city) ggsave(
+  filename = paste0("img/median-price-", city, ".png"),  # e.g. img/median-price-Austin.png
+  plot     = city_plot(city),
+  width = 6, height = 4
+))
+
+# the same with a for loop
+for (i in seq_along(cities)) {
+  ggsave(filename = paste0("img/median-price-", cities[i], ".png"),
+         plot = city_plot(cities[i]), width = 6, height = 4)
+}
+```
+
+`walk()` is `map()` for **side effects**: we want the files on disk, not a returned value. Next quarter's update means re-running a few lines, not editing four (or forty) copies.
+
+## Sampling
+
+Random samples show up constantly at work: pulling 50 invoices for an **audit**, choosing records for **quality review**, **randomly assigning** customers to a new email, splitting data into **training** and **test** sets, and building **simulations**.
+
+### `sample()` for vectors
+
+```{r}
+reviewers <- c("Ana", "Ben", "Cal", "Dee", "Eli", "Fay")
+
+sample(reviewers, 2)                   # pick 2, no repeats
+sample(reviewers)                      # a random order (a shuffle)
+sample(1:6, 10, replace = TRUE)        # roll a die 10 times
+```
+
+The default is **without replacement**. Use `replace = TRUE` when the same value can be drawn again. For unequal probabilities, add `prob =`:
+
+```{r}
+sample(c("bronze", "silver", "gold"), size = 12, replace = TRUE, prob = c(0.6, 0.3, 0.1))
+```
+
+### Reproducibility: `set.seed()`
+
+```{r}
+sample(1:100, 3)
+sample(1:100, 3)      # different every time
+
+set.seed(7500)
+sample(1:100, 3)
+set.seed(7500)
+sample(1:100, 3)      # identical after resetting the seed
+```
+
+R's "random" numbers come from a deterministic algorithm started at a **seed**. Fixing the seed makes results **repeatable** for you, a grader or an auditor. Set it **once**, at the top of an analysis or simulation. Resetting it before every draw makes every draw identical, which defeats the purpose.
+
+### `slice_sample()` for data frames
+
+```{r}
+set.seed(7500)
+diamonds |> slice_sample(n = 5)
+```
+
+Use `n =` for a number of rows or `prop =` for a fraction of rows.
+
+**Stratified samples.** A simple random sample may contain very few rows from small groups. Sampling **within** groups guarantees each is represented:
+
+```{r}
+set.seed(7500)
+diamonds |>
+  group_by(cut) |>
+  slice_sample(n = 3) |>
+  ungroup() |>
+  count(cut)
+```
+
+### Random assignment (an A/B test)
+
+200 customers, half to get a new email design:
+
+```{r}
+set.seed(7500)
+customers <- tibble(customer_id = 1:200) |>
+  mutate(group = sample(rep(c("control", "new_email"), length.out = n())))
+customers |> count(group)
+```
+
+`rep(..., length.out = n())` builds exactly 100 of each label; `sample()` shuffles them. That gives **exactly** equal groups. `sample(c("control", "new_email"), 200, replace = TRUE)` would flip a coin per customer instead, giving groups of *roughly* 100 each (e.g. 93 and 107).
+
+### Train/test split
+
+```{r}
+set.seed(7500)
+mpg_id <- mpg |> mutate(id = row_number())
+
+train <- mpg_id |> slice_sample(prop = 0.8)
+test  <- mpg_id |> anti_join(train, by = "id")   # rows NOT in train
+
+c(train = nrow(train), test = nrow(test))
+```
+
+`anti_join()` (@sec-joins) keeps exactly the rows that weren't chosen. The `id` column guarantees a unique key to join on.
+
+## Distributions in R
+
+Every distribution has four functions, named by a prefix plus the distribution's name (`norm`, `binom`, `pois`, `unif`, `exp`, `t`, ...):
+
+| Prefix | Gives | Workplace question |
+|:---|:---|:---|
+| `p` | $P(X\le x)$, the CDF | "What fraction of deliveries take over 4.5 days?" |
+| `q` | the value with a given probability below it (a quantile) | "What delivery time can we promise 95% of customers?" |
+| `d` | density, or $P(X = x)$ for counts | "What's the chance of exactly 2 no-shows?" |
+| `r` | random draws | "Give me 1,000 fake delivery times" |
+
+**Delivery times** are roughly normal with mean 3 days and SD 0.8 days:
+
+```{r}
+pnorm(4.5, mean = 3, sd = 0.8, lower.tail = FALSE)  # P(longer than 4.5 days)
+qnorm(0.95, mean = 3, sd = 0.8)                     # the 95th percentile
+rnorm(5, mean = 3, sd = 0.8)                        # five simulated deliveries
+```
+
+**Counts:**
+
+```{r}
+# A clinic books 20 appointments; each has a 10% no-show rate. P(4 or more no-shows)?
+pbinom(3, size = 20, prob = 0.1, lower.tail = FALSE)
+
+# A help desk averages 12 tickets per hour. P(more than 18 in an hour)?
+ppois(18, lambda = 12, lower.tail = FALSE)
+```
+
+::: {.callout-warning}
+## Watch the boundary with discrete distributions
+`lower.tail = FALSE` gives $P(X > x)$, strictly greater. So "4 **or more**" $= P(X > 3)$ uses `3`, not `4`. For continuous distributions the distinction doesn't matter.
+:::
+
+A distribution is just a tibble you can plot:
+
+```{r}
+#| fig-asp: 0.45
+tibble(no_shows = 0:8) |>
+  mutate(prob = dbinom(no_shows, size = 20, prob = 0.1)) |>
+  ggplot(aes(x = no_shows, y = prob)) +
+  geom_col() +
+  labs(x = "No-shows out of 20", y = "Probability")
+```
+
+### Fake data: start before the real data arrive
+
+```{r}
+set.seed(7500)
+fake_survey <- tibble(
+  id     = 1:500,
+  region = sample(c("North", "South", "East", "West"), 500, replace = TRUE),
+  age    = round(rnorm(500, mean = 42, sd = 12)),
+  visits = rpois(500, lambda = 3),
+  bought = rbinom(500, size = 1, prob = 0.2)
+)
+fake_survey
+```
+
+Fake data let you write and debug your cleaning, summaries and plots **now** and swap in real data later. You can share a reproducible example when asking for help without sharing confidential data. And because you know the truth, you can check whether your code recovers it.
+
+::: {.callout-tip collapse="true"}
+## Question: what about `fake_survey` is unrealistic? (Hint: `age`)
+`rnorm()` is unbounded: with mean 42 and SD 12, a few simulated people are teenagers or younger, and in principle an age could be negative.
+
+```{r}
+range(fake_survey$age)
+```
+
+Fixes: clamp with `pmin(pmax(age, 18), 90)`, or draw from a realistic range, e.g. `sample(18:90, 500, replace = TRUE)`. Fake data should be checked with the same skepticism as real data.
+:::
+
+## Simulation
+
+When the math is hard, or its assumptions don't match reality, **simulate**:
+
+1. Write a **function** that runs the random process **once**.
+2. **Repeat** it many times with `replicate()` or `map()`.
+3. **Summarize** the results: a proportion, a mean, a plot.
+
+That uses all of today's ideas at once: functions, sampling and iteration.
+
+### Scenario: overbooking
+
+A flight has **100 seats**. Historically **95%** of ticketed passengers show up. The airline sells **105** tickets. How often does someone get bumped?
+
+```{r}
+one_flight <- function(tickets = 105, seats = 100, p_show = 0.95) {
+  showed_up <- rbinom(1, size = tickets, prob = p_show)   # passengers who show
+  showed_up > seats                                       # TRUE if someone is bumped
+}
+
+set.seed(7500)
+bumped <- replicate(10000, one_flight())
+mean(bumped)            # proportion of simulated flights with a bump
+```
+
+The mean of a logical vector is the proportion of `TRUE`s. Here the math is available, so check it:
+
+```{r}
+pbinom(100, size = 105, prob = 0.95, lower.tail = FALSE)
+```
+
+The simulation agrees with the exact answer, up to simulation noise. **Now we can trust it on harder versions.** How many tickets keep the bump risk under 5%?
+
+```{r}
+#| fig-asp: 0.5
+set.seed(7500)
+overbook <- tibble(tickets = 100:110) |>
+  mutate(p_bump = map_dbl(tickets, \(t) mean(replicate(10000, one_flight(tickets = t)))))
+
+ggplot(overbook, aes(x = tickets, y = p_bump)) +
+  geom_line() + geom_point() +
+  geom_hline(yintercept = 0.05, linetype = "dashed") +
+  scale_y_continuous(labels = label_percent()) +
+  labs(x = "Tickets sold", y = "P(someone bumped)")
+```
+
+### Where simulation shines: reality is messier
+
+On holiday flights (20% of flights), nearly everyone shows up (99%); on other flights, 94% do. The **average** show rate is still about 95%, but the risk changes:
+
+```{r}
+one_flight_v2 <- function(tickets = 105, seats = 100) {
+  holiday   <- runif(1) < 0.20                   # TRUE on 20% of flights
+  p_show    <- if_else(holiday, 0.99, 0.94)
+  showed_up <- rbinom(1, size = tickets, prob = p_show)
+  showed_up > seats
+}
+```
+
+```{r}
+#| fig-asp: 0.5
+set.seed(7500)
+tibble(tickets = 100:110) |>
+  mutate(
+    simple  = map_dbl(tickets, \(t) mean(replicate(10000, one_flight(t)))),
+    holiday = map_dbl(tickets, \(t) mean(replicate(10000, one_flight_v2(t))))
+  ) |>
+  pivot_longer(-tickets, names_to = "model", values_to = "p_bump") |>
+  ggplot(aes(x = tickets, y = p_bump, colour = model)) +
+  geom_line() + geom_point() +
+  geom_hline(yintercept = 0.05, linetype = "dashed") +
+  scale_y_continuous(labels = label_percent()) +
+  labs(x = "Tickets sold", y = "P(someone bumped)", colour = NULL)
+```
+
+Two new lines of code, the same workflow, and a different policy: **variability** in the show rate, not just its average, drives the risk. That's a question a single `pbinom()` can't answer.
+
+### Scenario: can I trust my confidence interval?
+
+Customer purchase amounts are **right-skewed**: most are small, a few are large. You have $n = 20$ purchases and report `t.test(x)$conf.int`. Does a "95%" interval really capture the true mean 95% of the time? Simulate the **method**, not just the data:
+
+```{r}
+true_mean <- exp(3 + 1.2^2 / 2)    # the mean of this lognormal population
+
+ci_covers <- function(n) {
+  x  <- rlnorm(n, meanlog = 3, sdlog = 1.2)   # one sample of size n
+  ci <- t.test(x)$conf.int                    # the method we'd use
+  ci[1] <= true_mean & true_mean <= ci[2]     # did it capture the truth?
+}
+
+set.seed(7500)
+mean(replicate(10000, ci_covers(n = 20)))
+```
+
+```{r}
+#| fig-asp: 0.5
+set.seed(7500)
+tibble(n = c(10, 20, 50, 100, 250, 1000)) |>
+  mutate(coverage = map_dbl(n, \(size) mean(replicate(5000, ci_covers(size))))) |>
+  ggplot(aes(x = n, y = coverage)) +
+  geom_line() + geom_point() +
+  geom_hline(yintercept = 0.95, linetype = "dashed") +
+  scale_x_log10() +
+  scale_y_continuous(labels = label_percent()) +
+  labs(x = "Sample size (log scale)", y = "Actual coverage of a '95%' CI")
+```
+
+With skewed data the "95%" interval covers the true mean noticeably less often than promised, and it is still short at large $n$. "$n > 30$" is not a universal rule: how large is large enough depends on how skewed the data are. This is the CLT from STAT 7404 seen from the outside, and it's exactly the sort of check simulation makes easy.
+
+## The bootstrap
+
+You audited a random sample of **150 sales** and need to report the **median** price, with a margin of error. `t.test()` gives intervals for *means*, under its assumptions, but there's no simple textbook formula for the uncertainty of a median, a 90th percentile or a ratio.
+
+**Bootstrap idea:** your sample is the best picture of the population you have. **Resample from it, with replacement**, recompute the statistic, and repeat. The spread of those results estimates the statistic's sampling variability.
+
+```{r}
+set.seed(7500)
+audit <- diamonds |> slice_sample(n = 150)          # the sample we have
+
+one_boot <- function(x) median(sample(x, replace = TRUE))
+boot_medians <- replicate(5000, one_boot(audit$price))
+
+quantile(boot_medians, c(0.025, 0.975))             # 95% percentile interval
+```
+
+The same recipe as simulation: a function for one resample, repeated, then summarized. Each resample has the same size as the data (150) but repeats some sales and omits others, mimicking "a different sample of 150."
+
+```{r}
+#| fig-asp: 0.45
+ci <- quantile(boot_medians, c(0.025, 0.975))
+
+ggplot(tibble(median = boot_medians), aes(x = median)) +
+  geom_histogram(bins = 30, colour = "white") +
+  geom_vline(xintercept = ci, colour = "#c0392b", linewidth = 1) +
+  geom_vline(xintercept = median(diamonds$price), linetype = "dashed") +
+  scale_x_continuous(labels = label_dollar()) +
+  labs(x = "Bootstrap median", y = NULL,
+       subtitle = "Red: 95% percentile interval. Dashed: full-data median")
+```
+
+To bootstrap a **different statistic**, change one line, e.g. `one_boot <- function(x) quantile(sample(x, replace = TRUE), 0.9)` for the 90th percentile.
+
+::: {.callout-warning}
+## Cautions
+- The bootstrap can't fix a **biased** sample; it measures only random variability.
+- It works poorly for **extremes** (the maximum) and for very **small** samples.
+- For full-featured bootstrap methods, see the **boot** or **infer** packages.
+:::
+
+## Which tool, when?
+
+| Situation | Reach for |
+|:---|:---|
+| same calculation on several columns | a function + `across()` |
+| same summary for each group | `group_by()` + `summarise()` |
+| many files, sheets or plots | `map()` + `bind_rows()`, `walk()` |
+| choose rows at random | `slice_sample()` + `set.seed()` |
+| a probability under a standard model | `p`/`q`/`d` functions |
+| a probability under a **messy** model | simulate: function + `replicate()` |
+| uncertainty with **no formula** | bootstrap |
+
+::: {.assignment}
+## Assignment {.unnumbered}
+
+### Practice: Statistical programming (week 9 companion) {.unnumbered}
+
+**Before you start.** This chunk creates `data/tx-housing-practice/`, with one CSV per year (2011–2014) of `txhousing`:
+
+```{r}
+dir.create("data/tx-housing-practice", showWarnings = FALSE, recursive = TRUE)
+for (yr in 2011:2014) {
+  txhousing |>
+    filter(year == yr) |>
+    write_csv(paste0("data/tx-housing-practice/txhousing_", yr, ".csv"))
+}
+
+files <- list.files("data/tx-housing-practice", pattern = "201[1-4]", full.names = TRUE)
+files
+```
+
+`pattern = "201[1-4]"` keeps only file names containing 2011–2014 (the `[1-4]` is a regex character class, @sec-strings).
+
+#### Practice 1: A missing-data audit {.unnumbered}
+
+**1a.** Write `prop_missing(x)` that returns the **proportion** of values in `x` that are `NA`.
+
+::: {.callout-tip collapse="true"}
+## Solution
+`is.na(x)` gives a `TRUE`/`FALSE` vector, and the mean of a logical vector is the proportion of `TRUE`s (`TRUE` = 1, `FALSE` = 0):
+
+```{r}
+prop_missing <- function(x) {
+  mean(is.na(x))
+}
+```
+:::
+
+**1b.** Test it on `c(1, NA, 3, NA)`. Write the answer you expect **before** you run it.
+
+::: {.callout-tip collapse="true"}
+## Solution
+*Expected:* 2 of the 4 values are missing, so **0.5**.
+
+```{r}
+prop_missing(c(1, NA, 3, NA))
+```
+
+Test on exactly the vector asked for, the one whose answer you worked out by hand. A different vector (say `c(1, 3, NA)`, expected 1/3) is a fine *second* test, but write its expected answer down first too. The habit that matters is predicting before running.
+:::
+
+**1c.** Audit `txhousing` with `summarise(across(everything(), prop_missing))`, then `pivot_longer()` to one row per variable, sorted from most to least missing.
+
+::: {.callout-tip collapse="true"}
+## Solution
+```{r}
+txhousing |>
+  summarise(across(everything(), prop_missing)) |>
+  pivot_longer(everything(), names_to = "variable", values_to = "prop_missing") |>
+  arrange(desc(prop_missing))
+```
+
+`across(everything(), prop_missing)` gives a 1 × 9 table (one column per variable). `pivot_longer(everything(), ...)` turns those 9 columns into 9 rows (@sec-pivot), and `arrange(desc())` puts the worst first.
+:::
+
+**1d.** Which variables would you ask questions about before analyzing them? What would you ask the person who sent the data?
+
+::: {.callout-tip collapse="true"}
+## Solution
+`inventory` and `listings` (about 17% missing) are the main concern; `median`, `sales` and `volume` are missing about 7% of the time. The identifiers (`city`, `year`, `month`, `date`) are complete. Questions for the sender:
+
+- **Why** are values missing: not reported, not collected yet, or zero activity? (A month with no sales might be recorded as `NA` when it should be `0`, or vice versa.)
+- Is missingness **concentrated** in particular cities or years (e.g. small cities, or early years before listings were tracked)? Check with `txhousing |> group_by(year) |> summarise(across(c(listings, inventory), prop_missing))`.
+- Are `sales`, `volume` and `median` missing **together** (the same rows)? If so, a whole city-month is absent rather than individual fields.
+- How were `listings` and `inventory` defined, and did the definition change over time?
+
+These matter because dropping `NA`s quietly (`na.rm = TRUE`) is only harmless if the missing values look like the rest. If small cities are missing more, averages will lean toward big cities.
+:::
+
+**Bonus.** Add a `digits` argument with default `2` that rounds the result, and check `prop_missing(c(1, NA, NA), digits = 3)` returns `0.667`.
+
+::: {.callout-tip collapse="true"}
+## Solution
+```{r}
+prop_missing <- function(x, digits = 2) {
+  round(mean(is.na(x)), digits)
+}
+
+prop_missing(c(1, NA, NA))               # default: 2 digits
+prop_missing(c(1, NA, NA), digits = 3)
+```
+
+The bonus asks for a default of **2**; `digits = 3` is the caller's override.
+:::
+
+**If you finish early.** Write `describe_var(df, var)` returning a one-row summary of a numeric column (`n`, `n_missing`, `mean`, `median`, `sd`), using `{{ }}`. Try it on a grouped data frame. Why does the grouped version work without changes?
+
+::: {.callout-tip collapse="true"}
+## Solution
+```{r}
+describe_var <- function(df, var) {
+  df |>
+    summarise(
+      n         = n(),
+      n_missing = sum(is.na({{ var }})),
+      mean      = mean({{ var }}, na.rm = TRUE),
+      median    = median({{ var }}, na.rm = TRUE),
+      sd        = sd({{ var }}, na.rm = TRUE)
+    )
+}
+
+describe_var(txhousing, median)
+txhousing |> group_by(year) |> describe_var(median)
+```
+
+Things that don't work here, and why:
+
+- **`df$var`** looks for a column literally named `var` (it gives `NULL` plus a warning, or an error). Inside a tidyverse verb, use `{{ var }}`.
+- **`count()`** is a data-frame verb (it adds an `n` column to a table); inside `summarise()` the row count is `n()`.
+- **`mean(is.na(x)) * ...`** gives a proportion; a *count* of missing values is `sum(is.na(x))`.
+
+**Why the grouped version works:** `summarise()` already computes once per group of whatever data frame it receives. The function just passes `df` into `summarise()`, so a grouped `df` gives one row per group automatically. The function doesn't need to know about groups at all, which is why functions compose so well with dplyr.
+:::
+
+#### Practice 2: A new file every year {.unnumbered}
+
+**2a.** Read all four files by copying and pasting `read_csv()`, then stack them with `bind_rows()`.
+
+::: {.callout-tip collapse="true"}
+## Solution
+```{r}
+tx_2011 <- read_csv(files[1])
+tx_2012 <- read_csv(files[2])
+tx_2013 <- read_csv(files[3])
+tx_2014 <- read_csv(files[4])
+
+tx_copy <- bind_rows(tx_2011, tx_2012, tx_2013, tx_2014)
+tx_copy |> count(year)
+```
+
+Each year has 46 cities × 12 months = 552 rows.
+:::
+
+**2b.** Do the same with `map()` in one pipeline, and check you get the same counts.
+
+::: {.callout-tip collapse="true"}
+## Solution
+```{r}
+tx_all <- files |>
+  map(read_csv) |>
+  bind_rows()
+
+tx_all |> count(year)
+identical(dim(tx_all), dim(tx_copy))
+```
+:::
+
+**2c.** Add a 2015 file, update `files`, and re-run 2a and 2b unchanged. Which version includes 2015 automatically? What would you edit in the other? What if there were 20 years of files?
+
+```{r}
+txhousing |>
+  filter(year == 2015) |>
+  write_csv("data/tx-housing-practice/txhousing_2015.csv")
+
+files <- list.files("data/tx-housing-practice", full.names = TRUE)
+files
+```
+
+::: {.callout-tip collapse="true"}
+## Solution
+Re-running both:
+
+```{r}
+# 2a, unchanged
+tx_2011 <- read_csv(files[1]); tx_2012 <- read_csv(files[2])
+tx_2013 <- read_csv(files[3]); tx_2014 <- read_csv(files[4])
+tx_copy <- bind_rows(tx_2011, tx_2012, tx_2013, tx_2014)
+tx_copy |> count(year)
+
+# 2b, unchanged
+tx_all <- files |> map(read_csv) |> bind_rows()
+tx_all |> count(year)
+```
+
+The **`map()` version** includes 2015 automatically, because it reads whatever is in `files`. The copy-paste version silently ignores `files[5]` (there's no error to warn you). Updating it needs **three edits**: a new `tx_2015 <- read_csv(files[5])` line, adding `tx_2015` to `bind_rows()`, and remembering to do both. With 20 years that's 20 near-identical lines and a 20-name `bind_rows()`: 20 chances for a typo like reading `files[7]` twice. The `map()` pipeline stays three lines whether there are 4 files or 400.
+:::
+
+**2d.** Using `tx_all`, find the city with the **most total sales** in each year. Why might 2015 look different from the other years?
+
+::: {.callout-tip collapse="true"}
+## Solution
+```{r}
+tx_all |>
+  group_by(year, city) |>
+  summarise(total_sales = sum(sales, na.rm = TRUE), .groups = "drop_last") |>
+  slice_max(total_sales, n = 1) |>
+  ungroup()
+```
+
+After `summarise()`, the result is still grouped by `year` (`"drop_last"` drops only `city`), so `slice_max()` picks the top city **within each year**. Houston leads every year.
+
+**2015 looks smaller** because it isn't a full year:
+
+```{r}
+tx_all |> filter(year == 2015) |> count(month)
+```
+
+`txhousing` ends in July 2015, so 2015 totals cover 7 months, not 12. Comparing 2015 totals to other years would wrongly suggest a sales collapse. Compare per-month averages, or the same months (January–July) across years, instead.
+:::
+
+**If you finish early.** Write `city_plot(city_name)`, test it, then use a `for` loop with `ggsave()` to save three cities' plots to `plots/`.
+
+::: {.callout-tip collapse="true"}
+## Solution
+```{r}
+#| eval: false
+dir.create("plots", showWarnings = FALSE)
+
+city_plot <- function(city_name) {
+  txhousing |>
+    filter(city == city_name) |>
+    ggplot(aes(x = date, y = median)) +
+    geom_line() +
+    scale_y_continuous(labels = label_dollar()) +
+    labs(title = city_name, x = NULL, y = "Median sale price")
+}
+
+city_plot("Austin")                         # test on one city first
+
+my_cities <- c("Austin", "Dallas", "El Paso")
+
+for (i in 1:length(my_cities)) {
+  ggsave(
+    filename = paste0("plots/median-price-", my_cities[i], ".png"),
+    plot     = city_plot(my_cities[i]),
+    width = 6, height = 4
+  )
+}
+
+list.files("plots")                         # three files?
+```
+
+`paste0()` builds a different file name for each city. Using a constant name would overwrite the same file three times. City names with spaces ("El Paso") work, but `str_replace_all(city, " ", "-")` gives tidier file names. The `walk()` version is `walk(my_cities, \(c) ggsave(paste0("plots/median-price-", c, ".png"), city_plot(c), width = 6, height = 4))`.
+:::
+
+#### Practice 3: A quality audit {.unnumbered}
+
+**3a.** Set a seed, draw a 1% sample of `diamonds` with `slice_sample()`, and compare its mean price with the full data's.
+
+::: {.callout-tip collapse="true"}
+## Solution
+```{r}
+set.seed(1500)
+audit_1pct <- diamonds |> slice_sample(prop = 0.01)
+
+nrow(audit_1pct)
+mean(audit_1pct$price)
+mean(diamonds$price)
+```
+
+1% of 53,940 is 539 diamonds. The sample mean is close to, but not exactly, the population mean: the difference is **sampling error**.
+:::
+
+**3b.** Draw **10 diamonds of each `color`** and verify with `count()`.
+
+::: {.callout-tip collapse="true"}
+## Solution
+```{r}
+set.seed(1500)
+diamonds |>
+  group_by(color) |>
+  slice_sample(n = 10) |>
+  ungroup() |>
+  count(color)
+```
+
+`group_by()` makes `slice_sample()` draw 10 *within each* color: 7 colors × 10 = 70 rows. Always `ungroup()` afterwards so later steps aren't silently grouped.
+:::
+
+**3c.** Run a seedless 1% sample several times. Roughly how far from the full-data mean do the sample means land?
+
+::: {.callout-tip collapse="true"}
+## Solution
+Rather than re-running by hand, let `replicate()` do it (with a seed, so the page is reproducible):
+
+```{r}
+#| fig-asp: 0.45
+set.seed(2)
+sample_means <- replicate(1000, mean(slice_sample(diamonds, prop = 0.01)$price))
+
+summary(sample_means - mean(diamonds$price))
+sd(sample_means)
+
+ggplot(tibble(m = sample_means), aes(x = m)) +
+  geom_histogram(bins = 30, colour = "white") +
+  geom_vline(xintercept = mean(diamonds$price), linetype = "dashed") +
+  scale_x_continuous(labels = label_dollar()) +
+  labs(x = "Mean price of a 1% sample", y = NULL)
+```
+
+Typical misses are on the order of **\$150–200** (half the sample means land within about \$120 of the truth), about 95% land within roughly \$340 either way, and the occasional sample misses by \$500 or more. That matches the theory: the standard error of a mean is $\sigma/\sqrt n = 3989/\sqrt{539}\approx\$172$, and about 95% of sample means fall within 2 SE (about \$340). (Strictly the SE is a touch smaller here, since we sample 1% of a finite population without replacement, but the correction is negligible.)
+:::
+
+**3d.** Why should the audit report include the seed?
+
+::: {.callout-tip collapse="true"}
+## Solution
+So the exact sample can be **reproduced**. An auditor, a colleague or you next month can re-draw the same 539 diamonds and verify every number. Without the seed, a re-run produces a different sample and different results (as 3c shows), making it impossible to check the work, or to tell whether a discrepancy is a mistake or just a different random draw. A seed also guards against cherry-picking: you can't quietly re-draw until the sample looks good.
+:::
+
+**If you finish early: balanced A/B assignment by region.** Add a `group` column (`"control"`/`"new_email"`) balanced **within each region**.
+
+```{r}
+set.seed(7500)
+customers <- tibble(
+  customer_id = 1:400,
+  region = sample(c("North", "South", "East", "West"), 400,
+                  replace = TRUE, prob = c(0.4, 0.3, 0.2, 0.1))
+)
+```
+
+::: {.callout-tip collapse="true"}
+## Solution
+```{r}
+set.seed(7500)
+customers <- customers |>
+  group_by(region) |>
+  mutate(group = sample(rep(c("control", "new_email"), length.out = n()))) |>
+  ungroup()
+
+customers |> count(region, group) |> pivot_wider(names_from = group, values_from = n)
+```
+
+Inside a grouped `mutate()`, `n()` is the size of **each region**, so `rep(..., length.out = n())` builds a half-and-half label vector for that region, and `sample()` shuffles it within the region. Each region is split as evenly as possible (exactly equal for even sizes; off by one for odd sizes). This is **stratified (blocked) randomization**: the new email can't end up mostly in the West by chance, so region can't confound the comparison.
+:::
+
+#### Practice 4: How many muffins? {.unnumbered}
+
+A coffee shop sells an average of **40 muffins a day**; daily demand is Poisson. Each morning they bake a fixed number.
+
+**4a.** Write `sold_out(baked)` that simulates **one day** and returns `TRUE` if demand exceeds `baked`.
+
+::: {.callout-tip collapse="true"}
+## Solution
+```{r}
+sold_out <- function(baked, avg = 40) {
+  demand <- rpois(1, lambda = avg)   # one day's demand
+  demand > baked                     # TRUE = they sold out (turned customers away)
+}
+
+sold_out(45)
+```
+
+Making `avg` an argument with a default costs nothing now and pays off in the bonus.
+:::
+
+**4b.** Estimate P(sell out) when baking 45 using 10,000 simulated days; check with `ppois()`.
+
+::: {.callout-tip collapse="true"}
+## Solution
+```{r}
+set.seed(7500)
+mean(replicate(10000, sold_out(45)))
+
+ppois(45, lambda = 40, lower.tail = FALSE)
+```
+
+`lower.tail = FALSE` gives $P(\text{demand} > 45)$, strictly greater, which is exactly "sold out" (demand of exactly 45 is fully met). So the first argument is **45**, not 44. Both say about **19%** of days: roughly one day in five.
+:::
+
+**4c.** Estimate P(sell out) for batches 40–55, plot with a dashed line at 5%, and find the **smallest** batch that sells out on at most 5% of days.
+
+::: {.callout-tip collapse="true"}
+## Solution
+```{r}
+#| fig-asp: 0.5
+set.seed(7500)
+muffins <- tibble(baked = 40:55) |>
+  mutate(p_sell_out = map_dbl(baked, \(b) mean(replicate(10000, sold_out(b)))),
+         exact      = ppois(baked, lambda = 40, lower.tail = FALSE))
+
+muffins |>
+  ggplot(aes(x = baked, y = p_sell_out)) +
+  geom_line() + geom_point() +
+  geom_line(aes(y = exact), colour = "grey55", linetype = "dotted") +
+  geom_hline(yintercept = 0.05, linetype = "dashed") +
+  scale_y_continuous(labels = label_percent()) +
+  labs(x = "Muffins baked", y = "P(sell out)", subtitle = "Dotted: exact Poisson")
+
+muffins |> filter(p_sell_out <= 0.05) |> slice_min(baked)
+muffins |> filter(baked %in% 50:52)
+```
+
+**Smallest batch: 51** (sell-out on about 3.9% of days). Notice the trap in the output: filtering on the *simulated* column picks **50**, because 10,000 simulated days happened to give 4.9%. But the exact probability at 50 is 5.3%, just *over* the line. Near a cutoff, simulation noise (here about ±0.4 percentage points) can flip a borderline answer, so check against the exact `ppois()` column when one exists, or simulate more days. `map_dbl()` runs the 10,000-day simulation once per batch size; `\(b)` is "for batch size `b`."
+:::
+
+**Bonus.** Saturdays (1 day in 7) average **60**. Add a step that randomly decides whether the day is a Saturday. With one fixed batch for every day, what batch keeps sell-outs at 5% or less? Is a fixed batch sensible?
+
+::: {.callout-tip collapse="true"}
+## Solution
+```{r}
+sold_out_v2 <- function(baked) {
+  saturday <- runif(1) < 1/7                    # TRUE on about 1 day in 7
+  avg      <- if_else(saturday, 60, 40)
+  rpois(1, lambda = avg) > baked
+}
+
+set.seed(7500)
+muffins2 <- tibble(baked = 40:75) |>
+  mutate(p_sim   = map_dbl(baked, \(b) mean(replicate(10000, sold_out_v2(b)))),
+         p_exact = 6/7 * ppois(baked, 40, lower.tail = FALSE) +
+                   1/7 * ppois(baked, 60, lower.tail = FALSE))
+
+muffins2 |> filter(p_exact <= 0.05) |> slice_min(baked)
+```
+
+The exact column uses the law of total probability (STAT 8400): $P(\text{sell out}) = \frac67 P(\text{Pois}(40) > b) + \frac17 P(\text{Pois}(60) > b)$. With one batch size for every day, the shop needs **63** muffins, 12 more than before, even though Saturdays are only 1 day in 7. The Saturday spike dominates the 5% budget: at 51, Saturdays alone would sell out almost every week.
+
+**Is a fixed batch sensible?** No. Baking 63 every day throws away about 23 muffins on a typical ordinary day. The shop *knows* which day is Saturday, so the sensible policy is a **day-specific batch**: 51 on ordinary days, and a Saturday batch found the same way with `avg = 60`:
+
+```{r}
+tibble(baked = 55:75) |>
+  mutate(p = ppois(baked, 60, lower.tail = FALSE)) |>
+  filter(p <= 0.05) |> slice_min(baked)
+```
+
+So: **51 on ordinary days, 73 on Saturdays**. Each day then sells out at most 5% of the time, with far less waste. This is the same lesson as the holiday overbooking example: a model that matches the **structure** of demand, not just its average, gives a better policy.
+:::
+
+**If you finish early: what about profit?** Each muffin costs **\$1** to bake and sells for **\$3**; unsold muffins are thrown away. Write `one_day_profit(baked)`, estimate average daily profit for batches 35–60, and plot it. Which batch maximizes profit, and how does it compare with the 5% sell-out answer?
+
+::: {.callout-tip collapse="true"}
+## Solution
+```{r}
+#| fig-asp: 0.5
+one_day_profit <- function(baked, avg = 40, price = 3, cost = 1) {
+  demand <- rpois(1, lambda = avg)
+  price * min(demand, baked) - cost * baked   # revenue on muffins sold, cost on all baked
+}
+
+set.seed(7500)
+profit <- tibble(baked = 35:60) |>
+  mutate(avg_profit = map_dbl(baked, \(b) mean(replicate(10000, one_day_profit(b)))))
+
+ggplot(profit, aes(x = baked, y = avg_profit)) +
+  geom_line() + geom_point() +
+  geom_vline(xintercept = 51, linetype = "dashed") +
+  scale_y_continuous(labels = label_dollar()) +
+  labs(x = "Muffins baked", y = "Average daily profit",
+       subtitle = "Dashed: the 5% sell-out batch (51)")
+
+profit |> slice_max(avg_profit)
+```
+
+Profit peaks at around **43** muffins (the curve is flat near the top, so simulation noise can shift the maximum by one). That's well below the 5%-sell-out batch of 51: at 51, the shop throws away about 11 muffins on a typical day.
+
+**Why 43?** Baking one more muffin earns \$2 (\$3 − \$1) if it sells and loses \$1 if it doesn't, so it pays off while $P(\text{demand} > b)\ge 1/3$. The best batch is the smallest $b$ with $P(\text{demand}\le b)\ge 2/3$, i.e. `qpois(2/3, 40)` = 43. (This is the classic *newsvendor* problem.)
+
+**Which to recommend?** It depends on the goal. 43 maximizes average profit but sells out about 30% of days. 51 rarely disappoints customers but costs a few dollars a day. A shop worried about losing regulars to sell-outs, which the profit calculation ignores, might pick something in between. Simulation lets you put a dollar figure on that trade-off.
+:::
+
+#### Practice 5: Bootstrap the 90th percentile {.unnumbered}
+
+```{r}
+set.seed(7500)
+audit <- diamonds |> slice_sample(n = 150)
+```
+
+**5a.** Build a 95% bootstrap percentile interval for the **median** price, then one for the **90th percentile**.
+
+::: {.callout-tip collapse="true"}
+## Solution
+```{r}
+boot_median <- function(x) median(sample(x, replace = TRUE))
+boot_p90    <- function(x) quantile(sample(x, replace = TRUE), 0.9)
+
+set.seed(7500)
+medians <- replicate(5000, boot_median(audit$price))
+p90s    <- replicate(5000, boot_p90(audit$price))
+
+quantile(medians, c(0.025, 0.975))
+quantile(p90s,    c(0.025, 0.975))
+```
+
+Each function draws **one** bootstrap resample (150 prices, with replacement) and returns its statistic; `replicate()` repeats that 5,000 times; the 2.5th and 97.5th percentiles of the results form the interval.
+:::
+
+**5b.** Which interval is wider? Use a histogram of `price` in `audit` to explain why.
+
+::: {.callout-tip collapse="true"}
+## Solution
+```{r}
+#| fig-asp: 0.45
+diff(quantile(medians, c(0.025, 0.975)))
+diff(quantile(p90s,    c(0.025, 0.975)))
+
+ggplot(audit, aes(x = price)) +
+  geom_histogram(binwidth = 500, colour = "white") +
+  geom_vline(xintercept = c(median(audit$price), quantile(audit$price, 0.9)),
+             linetype = "dashed") +
+  scale_x_continuous(labels = label_dollar()) +
+  labs(x = "Price", y = NULL, subtitle = "Dashed: median and 90th percentile")
+```
+
+The **90th-percentile interval is much wider**, more than twice the median's width. Price is strongly **right-skewed**. Near the median the data are dense: many diamonds have prices close together, so resampling barely moves the middle value. Out at the 90th percentile the data are **sparse and spread out**: only about 15 of the 150 diamonds lie above it, and their prices are far apart, so each resample's 90th percentile can land on quite different values. Fewer, more scattered observations mean more sampling variability.
+:::
+
+**5c.** With the full `diamonds` data, does each interval capture the full-data value?
+
+::: {.callout-tip collapse="true"}
+## Solution
+```{r}
+c(median = median(diamonds$price), p90 = quantile(diamonds$price, 0.9))
+c(median_in = between(median(diamonds$price), quantile(medians, .025), quantile(medians, .975)),
+  p90_in    = between(quantile(diamonds$price, 0.9), quantile(p90s, .025), quantile(p90s, .975)))
+```
+
+Check whether each `TRUE`/`FALSE` matches what you see. "95%" describes the **method**: across many audit samples, about 95% of such intervals would capture the population value (if the bootstrap works well here). Any single interval either does or doesn't. Real audits never have this luxury of checking against the truth, which is exactly why simulation studies like the CI-coverage example are valuable.
+:::
+
+**If you finish early.** Bootstrap a 95% interval for the share of sales above **\$5,000** in `audit`, and compare it with `prop.test(...)$conf.int`.
+
+::: {.callout-tip collapse="true"}
+## Solution
+```{r}
+boot_prop <- function(x) mean(sample(x, replace = TRUE) > 5000)
+
+set.seed(7500)
+props <- replicate(5000, boot_prop(audit$price))
+
+mean(audit$price > 5000)                                  # sample proportion
+quantile(props, c(0.025, 0.975))                          # bootstrap interval
+prop.test(sum(audit$price > 5000), nrow(audit))$conf.int  # formula-based interval
+```
+
+The two intervals are **very similar**. For a proportion with $n = 150$ and a share that isn't near 0 or 1, the sampling distribution is close to normal, so the textbook formula and the bootstrap agree. That's reassuring: the bootstrap reproduces the known answer where one exists, which is evidence it's trustworthy where no formula exists (the 90th percentile). (`prop.test()` uses a Wilson-type interval with a continuity correction, so the endpoints differ slightly.)
+:::
+:::
+
+```{r}
+#| include: false
+unlink("data/tx-housing", recursive = TRUE)
+unlink("data/tx-housing-practice", recursive = TRUE)
+```
+
+::: {.knowledge-check}
+## Knowledge check {.unnumbered}
+
+<details><summary>What does a function return if there's no `return()`?</summary>
+The value of the last expression evaluated in its body.
+</details>
+
+<details><summary>Why test a function on `c(1, 2, 3, 4, 5)` before using it on real data?</summary>
+You can verify the answer by hand, so a wrong result is obvious. On 8,000 rows a bug is invisible.
+</details>
+
+<details><summary>`group_mean <- function(df, g) df |> group_by(g) |> ...` errors with "Column `g` is not found". Fix it.</summary>
+Embrace the argument: `group_by({{ g }})`.
+</details>
+
+<details><summary>What three things does every `for` loop need?</summary>
+An output container, a sequence to iterate over, and a body that runs once per element.
+</details>
+
+<details><summary>`map()` vs `map_dbl()` vs `walk()`?</summary>
+`map()` returns a list; `map_dbl()` returns a numeric vector; `walk()` is for side effects (saving files) and returns its input invisibly.
+</details>
+
+<details><summary>What is `\(x) x + 1`?</summary>
+An anonymous function, shorthand for `function(x) x + 1`.
+</details>
+
+<details><summary>`sample(c("A", "B"), 100, replace = TRUE)` vs `sample(rep(c("A", "B"), 50))`?</summary>
+The first flips a coin per unit (roughly 50/50); the second shuffles exactly 50 of each.
+</details>
+
+<details><summary>Why `set.seed()` once at the top rather than before every draw?</summary>
+Once makes the whole analysis reproducible. Resetting before every draw makes the draws identical to each other, which isn't random.
+</details>
+
+<details><summary>P(4 or more) for a binomial count with `pbinom(..., lower.tail = FALSE)`: which first argument?</summary>
+`3`, because `lower.tail = FALSE` gives P(X > x).
+</details>
+
+<details><summary>What are the three steps of a simulation?</summary>
+One random trial as a function; repeat it (`replicate()`/`map()`); summarize (proportion, mean, plot).
+</details>
+
+<details><summary>Why resample *with replacement* in the bootstrap?</summary>
+Without replacement, every resample of size $n$ would be the original sample reshuffled, with the same statistic every time. With replacement, resamples vary the way new samples from the population would.
+</details>
+
+<details><summary>Can the bootstrap fix a biased sample?</summary>
+No. It estimates random sampling variability around whatever the sample shows, bias included.
+</details>
+:::
+
+::: {.resources}
+## Additional resources {.unnumbered}
+
+- R4DS: [Ch. 25 Functions](https://r4ds.hadley.nz/functions.html), [Ch. 26 Iteration](https://r4ds.hadley.nz/iteration.html).
+- [purrr documentation](https://purrr.tidyverse.org/) (see the cheatsheet); [Programming with dplyr](https://dplyr.tidyverse.org/articles/programming.html) for `{{ }}`.
+- *Introduction to Modern Statistics*, [Ch. 12 Confidence intervals with bootstrapping](https://openintro-ims.netlify.app/foundations-bootstrapping).
+- Slides adapted from Michael Posner and Paul Bernhardt.
+:::

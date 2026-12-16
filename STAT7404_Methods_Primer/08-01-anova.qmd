@@ -1,0 +1,425 @@
+# One-Way ANOVA: Comparing Several Means
+
+```{r}
+#| include: false
+source("_common.R")
+```
+
+The [two-sample t-test](06-01-two-sample-t.qmd) compares **two** means. What if there are five soil types, four fertilizers or three grazing regimens? **Analysis of variance (ANOVA)** tests whether *several* population means are all equal, and post hoc procedures then find *which* ones differ (Ott & Longnecker Ch 8, §8.1–8.4, and Ch 9 on multiple comparisons; ANOVA slides).
+
+## ANOVA in one sentence
+
+::: {.keyidea}
+[ANOVA = **AN**alysis **O**f **VA**riance]{.box-title}
+
+- It **does not test variances**. It tests whether differences among **group means** are larger than random error would produce.
+- It's called analysis of *variance* because it **uses variability to test for differences in means**.
+- It splits the total variability of the data into two sources:
+  - variability **between** groups: due to real differences among the group means;
+  - variability **within** groups: random, unattributed variability (individual differences, measurement error, factors we haven't considered).
+:::
+
+Where ANOVA sits among the tests for means:
+
+| Populations | Known variance? | Samples | Test |
+|:---|:---|:---|:---|
+| 1 | yes | — | one-sample $z$ |
+| 1 | no | — | one-sample $t$ |
+| 2 | yes | independent | two-sample $z$ |
+| 2 | no | independent, equal variances | pooled two-sample $t$ |
+| 2 | no | independent, unequal variances | Welch two-sample $t$ |
+| 2 | — | paired | paired $t$ |
+| **3 or more** | no | independent, equal variances | **one-way ANOVA** ← *we are here* |
+
+## Terminology and hypotheses
+
+::: {.defn}
+[Definition · One-way ANOVA terms]{.box-title}
+
+- **Treatment variable (factor):** the *independent* variable. It's **categorical**, with $k > 1$ **levels** (categories, treatments) that form the groups. *One-way* ANOVA has exactly **one** factor.
+- **Response variable:** the *dependent* variable we actually measure. We compare its **means** across the $k$ groups.
+- $n_i$ is the sample size in group $i$, and $n = n_1 + \cdots + n_k$ is the total.
+:::
+
+$$H_0: \mu_1 = \mu_2 = \cdots = \mu_k\qquad\text{vs}\qquad H_a: \text{at least one }\mu_i\text{ differs from the others.}$$
+
+::: {.callout-important}
+## What ANOVA can and can't tell you
+**Can:** whether the group means differ, or are all roughly equal.
+
+**Can't:** *which* means differ (you need a **post hoc test**, such as Tukey's HSD), or the *nature* of the relationship between the factor and the response.
+
+$H_a$ is **not** "all the means are different." One mean differing from the rest is enough to make $H_0$ false.
+:::
+
+::: {.example}
+[Example 1 · ANOVA slides: moisture absorption in soil]{.box-title}
+
+Moisture absorption was measured for five soil types (6 samples each, $n = 30$).
+
+- **Response:** moisture absorption. **Factor:** soil type, with $k = 5$ levels.
+- $H_0: \mu_1 = \mu_2 = \mu_3 = \mu_4 = \mu_5$: mean moisture absorption is the same for all five soil types.
+- $H_a$: mean moisture absorption differs for at least one soil type.
+:::
+
+## The idea: between vs within
+
+```{r}
+#| label: fig-between-within
+#| fig-cap: "Same three group means (bars) in both panels. Left: lots of spread within each group, so the means could differ just by chance. Right: tight groups, so the differences in means stand out. ANOVA formalizes this comparison."
+#| fig-asp: 0.42
+#| fig-width: 8
+#| out-width: "95%"
+set.seed(4)
+mk <- function(s, lab) data.frame(g = rep(c("Group 1", "Group 2", "Group 3"), each = 12),
+  y = rep(c(10, 12, 14), each = 12) + rnorm(36, 0, s), panel = lab)
+d <- rbind(mk(4, "High variability within groups"), mk(0.6, "Low variability within groups"))
+d$panel <- factor(d$panel, levels = unique(d$panel))
+means <- data.frame(g = rep(c("Group 1", "Group 2", "Group 3"), 2), y = rep(c(10, 12, 14), 2),
+                    panel = factor(rep(levels(d$panel), each = 3), levels = levels(d$panel)))
+ggplot(d, aes(g, y)) +
+  geom_jitter(width = 0.12, colour = ink, alpha = 0.6, size = 1.6) +
+  geom_crossbar(data = means, aes(ymin = y, ymax = y), width = 0.5, colour = rust, linewidth = 0.6) +
+  facet_wrap(~panel) + labs(x = NULL, y = "Response")
+```
+
+- If the variability **between** groups outweighs the variability **within** groups, we **reject** $H_0$: the observed differences in means are unlikely to be due to chance alone.
+- If the variability **within** groups outweighs the variability **between** groups, we **fail to reject** $H_0$: there isn't enough evidence that the differences in means aren't just chance.
+
+## The model
+
+::: {.defn}
+[One-way ANOVA model]{.box-title}
+
+$$y_{ij} = \mu_i + \varepsilon_{ij},\qquad i = 1, \dots, k,\quad j = 1, \dots, n_i,$$
+where $y_{ij}$ is the $j$th observation in group $i$, $\mu_i$ is the true mean of group $i$, and $\varepsilon_{ij}$ is random error. We estimate each $\mu_i$ by the **group sample mean** $\bar y_i$. The **overall mean** $\bar y$ is the mean of all $n$ observations.
+
+(Ott writes the same model as $y_{ij} = \mu + \tau_i + \varepsilon_{ij}$, where $\mu$ is an overall mean and $\tau_i = \mu_i - \mu$ is the effect of treatment $i$. Then $H_0$ becomes "all $\tau_i = 0$.")
+:::
+
+## Sums of squares
+
+::: {.thm}
+[The ANOVA partition of variability]{.box-title}
+
+**Between** (group means vs the overall mean):
+$$SSB = \sum_{i=1}^{k}n_i(\bar y_i - \bar y)^2.$$
+**Within** (observations vs their own group mean):
+$$SSW = \sum_{i=1}^{k}\sum_{j=1}^{n_i}(y_{ij} - \bar y_i)^2 = \sum_{i=1}^{k}(n_i - 1)s_i^2.$$
+**Total** (observations vs the overall mean):
+$$SST = \sum_{i=1}^{k}\sum_{j=1}^{n_i}(y_{ij} - \bar y)^2 = SSB + SSW.$$
+:::
+
+The identity $SST = SSB + SSW$ is the "analysis" of variance: total variability is **partitioned** into between and within.
+
+## The F statistic and the ANOVA table
+
+Raw sums of squares aren't comparable: more groups make SSB bigger, and more observations make SSW bigger. So divide each by its **degrees of freedom** to get **mean squares**:
+
+$$MSB = \frac{SSB}{k-1},\qquad MSW = \frac{SSW}{n-k},\qquad F = \frac{MSB}{MSW}\ \sim\ F_{k-1,\,n-k}\ \text{ under }H_0.$$
+
+| Source | Sum of squares | df | Mean square | F |
+|:---|:---|:---:|:---|:---|
+| Between | SSB | $k - 1$ | $MSB = SSB/(k-1)$ | $MSB/MSW$ |
+| Within | SSW | $n - k$ | $MSW = SSW/(n-k)$ | |
+| Total | SST | $n - 1$ | | |
+
+- $F > 1$: between variability outweighs within. $F < 1$: within outweighs between.
+- The **p-value** $= P(F_{k-1,\,n-k} > F)$ decides whether $F$ is *large enough* to reject. The test is always **upper-tailed**.
+- $MSW$ is the **pooled variance** of all $k$ groups (Ott writes $s_W^2$). It generalizes $s_p^2$ from the pooled two-sample $t$-test. With $k = 2$, ANOVA's $F$ equals the pooled $t^2$.
+
+## Conditions
+
+::: {.thm}
+[The four ANOVA conditions]{.box-title}
+
+**Design conditions** (check by considering how the data were collected):
+
+1. Each sample is a **representative, random sample** from its population.
+2. Observations in one sample are **independent** of observations in the other samples.
+
+**Population conditions** (check with graphs, or formal tests):
+
+3. Each treatment population is **normally** (or approximately normally) distributed.\*
+4. The population **variances** are approximately **equal**.\*
+
+\*ANOVA is **robust** to these two: its results stay reliable under moderate violations, especially with equal sample sizes.
+:::
+
+**Checking them in practice:**
+
+- **Normality:** a histogram, boxplot or normal probability plot for each group. With very small groups (e.g. 4 per group) these plots can't tell you much, so say so.
+- **Equal variances:** the course rule of thumb, $\max s_i < 2\min s_i$. Side-by-side boxplots help too: very different IQRs or ranges are a warning sign. Formal tests (Levene's, Brown–Forsythe–Levene) exist (Ott §8.4).
+- **If equal variances fails badly and the sample sizes are unequal:** use an alternative such as the **Kruskal–Wallis test** (nonparametric, `kruskal.test()`; Ott §8.6), **Welch's ANOVA** (`oneway.test(..., var.equal = FALSE)`), or the **Brown–Forsythe test for means**.
+
+## ANOVA in R
+
+```r
+aov_model <- aov(response ~ as.factor(treatment), data = data)   # Step 1: fit the model
+anova(aov_model)                                                # Step 2: print the ANOVA table
+```
+
+- `response` and `treatment` are column names in the data frame `data`.
+- `as.factor()` makes sure R treats the treatment as categorical, even if it is coded as 1, 2, 3.
+- These functions need the **raw data**: they **can't** be used with only summary statistics. (With only $n_i$, $\bar y_i$ and $s_i$, compute SSB and SSW by hand from the formulas above.)
+
+## Reading an ANOVA table: the soil example
+
+R's output for the soil data:
+
+```
+Analysis of Variance Table
+
+Response: absorb
+                 Df Sum Sq Mean Sq F value   Pr(>F)
+as.factor(soil)   4  85356 21339.1  4.3015 0.008752 **
+Residuals        25 124020  4960.8
+```
+
+| Piece of output | What it is |
+|:---|:---|
+| row `as.factor(soil)` | **between** variability (differences among soil types) |
+| row `Residuals` | **within** variability (unattributed: measurement error, individual differences) |
+| `Df` | $k - 1 = 4$ and $n - k = 30 - 5 = 25$ |
+| `Sum Sq` | $SSB = 85{,}356$ and $SSW = 124{,}020$, so $SST = 209{,}376$ |
+| `Mean Sq` | $MSB = 85{,}356/4 = 21{,}339.1$ and $MSW = 124{,}020/25 = 4{,}960.8$ |
+| `F value` | $F = 21{,}339.1/4{,}960.8 = 4.3015$ |
+| `Pr(>F)` | p-value $= P(F_{4,25} > 4.3015) = 0.008752$ |
+
+**Conclusion.** The p-value $0.0088 < \alpha = 0.05$, so we reject $H_0$. There is sufficient evidence that mean moisture absorption differs for at least one of the five soil types.
+
+::: {.callout-note}
+## "But SSW > SSB. Why did we reject?"
+Because sums of squares grow with the number of groups and the number of observations. SSB is spread over only 4 degrees of freedom; SSW over 25. Per degree of freedom, $MSB = 21{,}339$ dwarfs $MSW = 4{,}961$. **Always compare mean squares, not sums of squares.**
+:::
+
+## Full example: crop yield and fertilizer
+
+::: {.example}
+[Example 2 · ANOVA slides: four treatments, 16 plots]{.box-title}
+
+Plots of land received one of four treatments, and crop yield (bushels) was recorded. At $\alpha = 0.05$, does any treatment have a different mean yield?
+
+| Plot | Control | Nitrogen | Phosphorous | Both (N+P) |
+|:---:|:---:|:---:|:---:|:---:|
+| 1 | 32 | 38 | 35 | 45 |
+| 2 | 30 | 40 | 36 | 48 |
+| 3 | 28 | 37 | 34 | 46 |
+| 4 | 34 | 41 | 37 | 47 |
+| $\bar y_i$ | 31.0 | 39.0 | 35.5 | 46.5 |
+| $s_i$ | 2.582 | 1.826 | 1.291 | 1.291 |
+
+**Step 1.** $H_0: \mu_C = \mu_N = \mu_P = \mu_{NP}$. $H_a$: at least one treatment's mean yield differs.
+
+**Step 2. Conditions.**
+
+1. *Random samples?* It wasn't stated whether each treatment was applied to a random sample of plots, so we can't be sure.
+2. *Independent samples?* Each plot appears in only one treatment group (not a matched-pairs design), and we assume the plots are far enough apart that treatments don't leak between them.
+3. *Normality?* With 4 plots per group, histograms can't reliably tell us much about normality.
+4. *Equal variances?* $\max s_i = 2.582 < 2\min s_i = 2(1.291) = 2.582$. This is right at the boundary, so the variances are equal enough by the rule of thumb. ANOVA is robust to these population conditions anyway.
+
+**Step 3. By hand.** $k = 4$, $n_i = 4$, $n = 16$, and the overall mean is $\bar y = (31 + 39 + 35.5 + 46.5)/4 = 38$ (equal $n_i$, so it's the average of the group means).
+$$SSB = 4\left[(31-38)^2 + (39-38)^2 + (35.5-38)^2 + (46.5-38)^2\right] = 4(49 + 1 + 6.25 + 72.25) = 514.$$
+$$SSW = \sum(n_i - 1)s_i^2 = 3\left(6.667 + 3.333 + 1.667 + 1.667\right) = 40.$$
+$$MSB = 514/3 = 171.33,\qquad MSW = 40/12 = 3.333,\qquad F = 171.33/3.333 = 51.4,\quad df = (3, 12).$$
+
+**Step 4a.** Reject if $F > F_{3,12,\,0.05} = 3.49$. Since $51.4 > 3.49$, reject.
+
+**Step 4b.** $P(F_{3,12} > 51.4) = 4.0\times10^{-7}$.
+
+**Step 5.** Our p-value of $4.0\times10^{-7}$ is smaller than $\alpha = 0.05$, so we reject the null hypothesis. We have sufficient evidence at the 0.05 level that the mean crop yield for at least one of the treatments is different.
+:::
+
+```{r}
+#| echo: true
+crop <- data.frame(
+  yield = c(32, 30, 28, 34,  38, 40, 37, 41,  35, 36, 34, 37,  45, 48, 46, 47),
+  treatment = rep(c("c", "n", "p", "np"), each = 4))
+aov_model <- aov(yield ~ as.factor(treatment), data = crop)
+anova(aov_model)
+tapply(crop$yield, crop$treatment, sd)     # equal-variance check
+```
+
+## Which groups differ? Post hoc comparisons
+
+Rejecting $H_0$ says *some* mean differs, not which. Why not run a $t$-test for every pair?
+
+### The galloping $\alpha$ problem
+
+Each test at level $\alpha$ has an $\alpha$ chance of a **Type I error** (finding a difference that isn't there). Run many tests, and the chance of **at least one** false discovery balloons.
+
+::: {.defn}
+[Family-wise error rate (FWER)]{.box-title}
+
+The probability of making **one or more** Type I errors across a family of tests. For $r$ independent tests, each at level $\alpha$:
+$$FWER = 1 - (1 - \alpha)^r.$$
+With $k$ groups there are $c = \binom{k}{2} = k(k-1)/2$ pairwise comparisons.
+:::
+
+With $\alpha = 0.05$ and every null hypothesis true:
+
+| Groups $k$ | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 |
+|:---|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|
+| Pairwise comparisons $c$ | 1 | 3 | 6 | 10 | 15 | 21 | 28 | 36 | 45 |
+| P(at least one false rejection) | 0.05 | 0.143 | 0.265 | 0.401 | 0.537 | 0.659 | 0.762 | 0.842 | 0.901 |
+
+With 10 groups, you'd be 90% likely to "find" a difference even if none exists. **Post hoc procedures** make the pairwise comparisons while controlling the FWER. Run them **after** rejecting $H_0$ in the ANOVA.
+
+### Procedures, from most conservative to most liberal
+
+**For all pairs of groups:**
+
+1. **Bonferroni correction** (controls the FWER the most; most conservative): test each pair at $\alpha/c$.
+2. **Tukey's Honest Significant Difference (HSD)**, the **recommended** choice.
+3. Student–Newman–Keuls (SNK).
+4. Duncan's Multiple Range Test (MRT).
+5. **Fisher's Least Significant Difference (LSD)** (controls the FWER the least; most liberal).
+
+**For other goals:**
+
+- Complex comparisons (e.g. the average of two groups vs a third): **Scheffé's test**.
+- Every treatment vs a control: **Dunnett's test**.
+- Every group vs the "best" group: **Hsu's Multiple Comparisons with the Best (MCB)**.
+- Independent tests in general: **Bonferroni**.
+- Controlling the false discovery rate instead of the FWER: **Benjamini–Hochberg procedure**.
+
+### Tukey's HSD in R
+
+```{r}
+#| echo: true
+tukey_result <- TukeyHSD(aov_model)
+print(tukey_result)
+```
+
+Each row is one pair, e.g. `n-c` is Nitrogen minus Control:
+
+- `diff` is the difference in sample means; `lwr` and `upr` form a confidence interval with **95% family-wise** confidence (all six intervals hold simultaneously with probability 0.95).
+- `p adj` is the p-value adjusted for the multiple comparisons.
+- **A pair differs significantly if its interval excludes 0**, equivalently if `p adj` $< 0.05$.
+
+**Crop example.** Every pair differs at the 0.05 level **except Phosphorous vs Nitrogen** (`p-n`: interval $(-7.33, 0.33)$ contains 0; $p = 0.078$). The ranking: Both (46.5) > Nitrogen (39.0) ≈ Phosphorous (35.5) > Control (31.0), where Nitrogen and Phosphorous aren't significantly different from each other, but Phosphorous *is* above Control ($p = 0.020$).
+
+```{r}
+#| echo: true
+#| fig-asp: 0.7
+#| fig-width: 6
+#| out-width: "70%"
+plot(tukey_result, las = 1)
+```
+
+The plot shows the same intervals: everything that **crosses the dashed line at 0** is *not* significant.
+
+::: {.callout-warning}
+## Common mistakes
+1. **Thinking ANOVA tests whether variances are equal.** It tests *means*; it *uses* variances.
+2. **$H_a$: "all the means are different."** It's "*at least one* differs."
+3. **Comparing SSB and SSW directly.** Compare the **mean squares**, through $F$.
+4. **Degrees of freedom:** between $= k - 1$ (groups), within $= n - k$ (observations minus groups).
+5. **Running all pairwise $t$-tests** instead of a post hoc procedure. The FWER blows up.
+6. **Concluding which groups differ from the ANOVA alone.** That takes Tukey (or another post hoc test).
+7. **Calling `anova()` on summary statistics.** `aov()` needs the raw data.
+:::
+
+## Practice problems
+
+**Ott 8.7.** Twenty-one plots were randomly assigned to three grazing regimens (7 each). The mean soil bulk density (g/cm³) of each plot:
+
+| Grazing regimen | Soil density |
+|:---|:---|
+| Continuous grazing | 2.05, 3.05, 3.12, 1.59, 3.83, 1.53, 1.44 |
+| Three weeks on, one week off | 1.20, 1.48, 3.54, 1.03, 1.45, 1.40, 2.68 |
+| Two weeks on, two weeks off | 1.23, 1.66, 1.70, 1.29, 1.26, 1.05, 2.35 |
+
+(a) Do the regimens differ in their effect on soil compaction? Use $\alpha = .05$. (b) Give the p-value. (c) Do any conditions appear violated?
+
+::: {.callout-tip collapse="true"}
+## Solution
+```{r}
+#| echo: true
+grazing <- data.frame(
+  density = c(2.05, 3.05, 3.12, 1.59, 3.83, 1.53, 1.44,
+              1.20, 1.48, 3.54, 1.03, 1.45, 1.40, 2.68,
+              1.23, 1.66, 1.70, 1.29, 1.26, 1.05, 2.35),
+  regimen = rep(c("Continuous", "3on-1off", "2on-2off"), each = 7))
+graze_aov <- aov(density ~ as.factor(regimen), data = grazing)
+anova(graze_aov)
+tapply(grazing$density, grazing$regimen, mean)
+tapply(grazing$density, grazing$regimen, sd)
+```
+
+**(a)** $H_0: \mu_1 = \mu_2 = \mu_3$ vs $H_a$: at least one regimen's mean density differs. $F = 2.06$ with $df = (2, 18)$. Reject if $F > F_{2,18,\,.05} = 3.55$; $2.06 < 3.55$, so **fail to reject**. There isn't sufficient evidence that the grazing regimens differ in mean soil density (even though continuous grazing has the highest sample mean, 2.37 vs 1.83 and 1.51).
+
+**(b)** $p = P(F_{2,18} > 2.06) = 0.156$.
+
+**(c)** Plots were randomly assigned and each appears in only one group ✓. But the variability is uneven: $s = 0.95$ and $0.93$ for the first two regimens vs $0.44$ for the third, and $0.952 > 2(0.441)$, so the rule of thumb flags unequal variances. Both of the first two groups are also right-skewed (a few large values: 3.83, 3.54). With equal group sizes ANOVA is fairly robust, and the Kruskal–Wallis test (`kruskal.test(density ~ regimen, data = grazing)`, $p = 0.13$) reaches the same conclusion.
+:::
+
+**Ott 8.11.** In a study of five populations with $n_i = 20$ each, the 100 values produced $MSW = s_W^2 = 0$. (a) Are the five sample means equal? (b) What can you conclude about the residuals $e_{ij} = y_{ij} - \bar y_i$?
+
+::: {.callout-tip collapse="true"}
+## Solution
+$MSW = 0$ means $SSW = \sum\sum(y_{ij} - \bar y_i)^2 = 0$, a sum of squares, so **every** term is 0.
+
+**(a)** Not necessarily: $MSW = 0$ says nothing about the *between* variability. The means can be anything.
+
+**(b)** Every residual is 0: within each group, all 20 observations equal their group mean. There is no within-group variability at all.
+:::
+
+**Ott 8.5.** With four groups of **equal** size $n_0$, show that $MSW$ is the average of the four sample variances. Does this hold for unequal sizes?
+
+::: {.callout-tip collapse="true"}
+## Solution
+$MSW = \dfrac{\sum(n_i - 1)s_i^2}{n - k} = \dfrac{(n_0 - 1)(s_1^2 + s_2^2 + s_3^2 + s_4^2)}{4n_0 - 4} = \dfrac{s_1^2 + s_2^2 + s_3^2 + s_4^2}{4}.$
+
+With unequal sizes, $MSW$ is a **weighted** average with weights $n_i - 1$: larger samples estimate the common variance more precisely, so they get more weight. A plain average would ignore that. (Check with the crop data: $(6.667 + 3.333 + 1.667 + 1.667)/4 = 3.333 = MSW$ ✓.)
+:::
+
+**Fill in the table.** An experiment compares $k = 3$ diets with 8 animals each. Part of the ANOVA table:
+
+| Source | SS | df | MS | F |
+|:---|:---:|:---:|:---:|:---:|
+| Between | ? | ? | 45.0 | ? |
+| Within | 210.0 | ? | ? | |
+| Total | ? | ? | | |
+
+Complete the table and test at $\alpha = .05$.
+
+::: {.callout-tip collapse="true"}
+## Solution
+$n = 24$, so $df_B = k - 1 = 2$, $df_W = n - k = 21$, $df_T = 23$.
+
+$SSB = 45.0\times2 = 90.0$; $SST = 90 + 210 = 300$; $MSW = 210/21 = 10.0$; $F = 45/10 = 4.5$.
+
+$F_{2,21,\,.05} = 3.47$, and $4.5 > 3.47$, so reject: at least one diet's mean differs ($p = 0.024$). Run Tukey's HSD next to find out which.
+:::
+
+**FWER.** A researcher compares 5 groups with all pairwise $t$-tests at $\alpha = 0.05$. (a) How many tests? (b) What is the FWER if all nulls are true? (c) What Bonferroni level would keep the FWER at about 0.05?
+
+::: {.callout-tip collapse="true"}
+## Solution
+(a) $\binom52 = 10$. (b) $1 - 0.95^{10} = 0.401$. (c) $0.05/10 = 0.005$ per test.
+:::
+
+```{r}
+#| include: false
+# checks for the fill-in table
+c(qf(.95, 2, 21), pf(4.5, 2, 21, lower.tail = FALSE))
+```
+
+## Day 1 handout: fill-in-the-blank answers
+
+::: {.callout-note collapse="true"}
+## ANOVA day 1 blanks
+- ANOVA does NOT test **variance**! It tests if differences in **group means** are due to random error or not. It's called analysis of variance because it **uses variance to test for differences in the means**.
+- Variability due to actual differences in groups is variability **between** groups; random, unattributed variability is variability **within** groups.
+- The goal of ANOVA is to sample **several populations** and make multiple **comparisons**. This is similar to **t-tests**; however, the multiple comparisons can cause trouble if we are not careful.
+- The treatment variable/factor is the **independent** variable: a **categorical** variable that takes on $k$ **"levels", "categories" or "treatments"** that form the groups. We have only **one** treatment variable in **one-way ANOVA**.
+- The response variable is the **dependent** variable. We compare the **means** of this variable between the $k$ different **treatment groups**.
+- ANOVA can tell you whether there is a difference in the **group means**. It can't tell you which **group means** are different (you need a **post hoc test**, e.g. Tukey's HSD) or the **nature of the relationship** between the independent and dependent variables.
+- $H_0: \mu_1 = \mu_2 = \cdots = \mu_k$; $H_a$: at least one $\mu$ **differs from the others**. Soil: $H_0$: mean moisture absorption is the same across soil types; $H_a$: mean moisture absorption is different in at least one soil type.
+- Assumptions: each sample is a **representative, random sample** from its population; observations are **independent** of observations in the other samples; each treatment population is **normally or approximately normally distributed**; the **variances** of the populations are **approximately equal**.
+- Soil boxplot: group 1 has a fairly larger **IQR and range** than the other groups, so equal variance is **questionable**; check it with a **test of variances**.
+- ANOVA is fairly **robust** to violations of equal variances (results are still **reliable enough**). If sample sizes are **not the same** and the assumption is severely violated, use a **nonparametric** test instead: **Kruskal–Wallis**, **Welch's ANOVA** or **Brown–Forsythe**.
+- If the variability **between** groups outweighs the variability **within** groups, we **reject the null**. If the variability **within** groups outweighs the variability **between** groups, we **fail to reject the null**.
+- In the dot plots, bars are the **sample means** for each group: **high** variability within groups makes it hard to say the means differ; **low** variability within groups suggests a true difference.
+:::

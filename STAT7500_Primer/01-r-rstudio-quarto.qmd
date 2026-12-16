@@ -1,0 +1,343 @@
+# R, RStudio & Quarto {#sec-intro}
+
+::: {.lesson-overview}
+## Lesson overview {.unnumbered}
+
+By the end of this lesson you should be able to:
+
+- Distinguish R (the language) from RStudio (the IDE), and packages from libraries.
+- Install a package once, load it every session, and call a function with `pkg::fn()` notation.
+- Read the anatomy of R code: functions, arguments, assignment, `$`, `?` and comments.
+- Explain what makes an analysis **reproducible**, and which tool handles which part of it.
+- Dissect a Quarto document into YAML, prose and chunks; control chunks with `#|` options.
+- Explain why code that works in the Console can fail when you render.
+:::
+
+## Why this course exists
+
+Data science is the craft of turning raw data into understanding. The course's central goal builds up like a nested sentence, and each clause adds a tool:
+
+> gain insight from data, **reproducibly**, **with literate programming**, **using modern programming tools and techniques**.
+
+"Reproducibly" means someone else (including you, six months from now) can rerun the analysis and get the same tables and figures. "Literate programming" means code, narrative and output live together in one document. "Modern tools" means the **tidyverse**, a coherent family of R packages with a shared grammar.
+
+This is not a traditional statistics course: the emphasis is on *working and thinking with data* (importing, inspecting, wrangling, visualizing) rather than inference and modelling, though statistical thinking pervades all of it.
+
+## R and RStudio
+
+**R** is an open-source statistical programming language. **RStudio** is an *integrated development environment* (IDE): a convenient interface for writing and running R. The canonical analogy: R is the car's engine; RStudio is the dashboard. You can drive with only an engine, but you wouldn't want to.
+
+RStudio has four panes. The **Source** pane (top left) holds your `.qmd` files. The **Console** (bottom left) runs R interactively. **Environment/History** (top right) lists the objects you've created. **Files/Plots/Packages/Help/Viewer** (bottom right) is where you browse files, see plots and read documentation.
+
+::: {.callout-tip}
+## Work inside an R Project
+Your `STAT_7500.Rproj` sets the working directory to the project folder whenever you open it. That is what lets every assignment use short **relative paths** like `"data/nobel.csv"` instead of `"/Users/you/Desktop/..."`, and it's what makes your work portable to another computer.
+:::
+
+## Packages
+
+A **package** is the fundamental unit of shareable R code: functions, their documentation and often sample data, bundled together. There are more than 24,700 of them on **CRAN** (the Comprehensive R Archive Network). Two verbs matter:
+
+```{r}
+#| eval: false
+install.packages("tidyverse")   # once per computer: downloads from CRAN (note the quotes)
+library(tidyverse)              # once per session/document: attaches it (no quotes needed)
+```
+
+Think of `install.packages()` as buying a book and `library()` as taking it off the shelf. You buy it once; you take it down every time you want to read it.
+
+The **tidyverse** is an opinionated collection of packages (`ggplot2`, `dplyr`, `tidyr`, `readr`, `tibble`, `purrr`, `stringr`, `forcats`, `lubridate`) that share an underlying philosophy and grammar. `library(tidyverse)` attaches the core ones at once.
+
+```{r}
+library(tidyverse)
+```
+
+### The `::` operator
+
+`package::function()` calls a function from a package *without* attaching the whole package, and it documents provenance at a glance. You'll see it in the course materials:
+
+```{r}
+#| eval: false
+readxl::read_excel("data/survey.xlsx")   # use read_excel() without library(readxl)
+midwest <- ggplot2::midwest                 # grab a dataset from a specific package
+```
+
+It also resolves name clashes. Loading the tidyverse prints a "Conflicts" message: for instance `dplyr::filter()` masks `stats::filter()`. Whichever package was attached *last* wins the bare name `filter`; `::` lets you pick explicitly.
+
+## A short list of R essentials
+
+**Functions are verbs**, followed in parentheses by what they act on:
+
+```{r}
+#| eval: false
+do_this(to_this)
+do_that(to_this, to_that, with_those)
+```
+
+Arguments can be matched by **position** or by **name**: `seq(1, 10, by = 2)` passes `1` and `10` positionally and `by` by name. Name any argument whose meaning isn't obvious from position.
+
+**Assignment** with `<-` stores a value under a name (shortcut: <kbd>Alt</kbd>+<kbd>-</kbd> / <kbd>Option</kbd>+<kbd>-</kbd>):
+
+```{r}
+x <- 2
+x * 3
+```
+
+**Columns** of a data frame are extracted with `$`:
+
+```{r}
+mean(mtcars$mpg)
+```
+
+**Documentation** for any function or dataset opens with `?` (run it in the Console):
+
+```{r}
+#| eval: false
+?mean
+?midwest
+```
+
+A help page always has the same skeleton: *Description*, *Usage* (the function signature, with defaults), *Arguments*, *Value* (what you get back) and *Examples* (runnable code at the bottom, often the fastest way to learn).
+
+**Comments** start with `#`; R ignores everything after it on the line. Use them to explain *why*, and to temporarily disable a line while debugging.
+
+R is **case-sensitive**: `Mean()`, `MEAN()` and `mean()` are three different names, and only one exists.
+
+## Reproducibility
+
+What does it mean for an analysis to be reproducible? The checklist from class has near-term and long-term goals.
+
+Near-term:
+
+- Are the tables and figures reproducible from the code and data?
+- Does the code actually do what you think it does?
+- Beyond *what* was done, is it clear *why* it was done?
+
+Long-term:
+
+- Can the code be used on other data?
+- Can you extend it to do other things?
+
+Each goal maps onto a tool:
+
+| Need | Tool |
+|:---|:---|
+| Scriptability (every step is code, not mouse clicks) | **R** |
+| Literate programming (code + narrative + output in one place) | **Quarto** |
+| Shareability (portable folders, version history) | **R Projects** & **GitHub** |
+
+## Quarto
+
+[Quarto](https://quarto.org/) documents (`.qmd`) interleave prose and code. Each time you **render**, the analysis runs *from the beginning in a fresh R session*, so the output is guaranteed to reflect the code as written.
+
+### Anatomy of a `.qmd`
+
+A Quarto document has three ingredients:
+
+1. **YAML header**: metadata between two `---` lines at the very top ("YAML Ain't Markup Language").
+2. **Markdown prose**: `# Heading`, `**bold**`, `*italic*`, `` `code` ``, `> blockquote`, lists, links.
+3. **Code chunks**: fenced by three backticks with `{r}`.
+
+````markdown
+---
+title: "UN Votes"
+author: "Your Name"
+format:
+  html:
+    toc: true
+    theme: cosmo
+---
+
+# Introduction
+
+Some **narrative** explaining the question.
+
+```{{r}}
+#| label: load-packages
+#| message: false
+library(tidyverse)
+```
+````
+
+### What rendering does
+
+```{mermaid}
+%%| fig-width: 6.5
+flowchart LR
+  Q[".qmd<br/>(prose + code)"] -->|knitr runs<br/>every chunk| M[".md<br/>(prose + output)"]
+  M -->|pandoc<br/>converts| H[".html<br/>(report)"]
+```
+
+**knitr** executes the R chunks top to bottom and splices their output into a plain Markdown file; **pandoc** then converts that into HTML (or PDF, Word, slides...).
+
+### Chunk options
+
+Options go *inside* the chunk on lines beginning with `#|`, one per line. Note that the code starts on a new line, not inside the curly braces.
+
+| Option | Effect |
+|:---|:---|
+| `#| label: my-plot` | names the chunk (useful for navigation and error messages) |
+| `#| echo: false` | run the code and show output, but hide the code |
+| `#| eval: false` | show the code but don't run it |
+| `#| include: false` | run it but show *nothing* (setup chunks) |
+| `#| message: false` | hide messages (e.g. package start-up chatter) |
+| `#| warning: false` | hide warnings |
+| `#| fig-width: 9` / `#| fig-height: 5` | figure size in inches for this chunk |
+
+### YAML options you'll use
+
+The class templates all share a YAML header like this one:
+
+```yaml
+format:
+  html:
+    self-contained: true   # embed images/CSS so the single .html can be submitted
+    toc: true              # table of contents
+    theme: "cosmo"         # Bootswatch theme
+    df-print: paged        # data frames print as scrollable, paginated tables
+editor_options:
+  chunk_output_type: console   # chunk output goes to the Console, not inline
+```
+
+Indentation in YAML is *syntax*: `toc: true` belongs to `html:` because it is indented beneath it. Two spaces per level; never tabs.
+
+::: {.callout-warning}
+## The environment gotcha
+**The environment of a rendering Quarto document is separate from your Console.** Suppose you run this in the Console:
+
+```{r}
+#| eval: false
+x <- 2
+x * 3   # 6, all looks good
+```
+
+and then put only `x * 3` in a chunk and render. The render fails with `object 'x' not found`, because rendering starts a fresh session that has never seen `x`. Every object a document uses must be created *by a chunk in that document*, above the point where it is used. The same goes for `library()` calls: loading a package in the Console doesn't load it for the render.
+:::
+
+### Visual vs. Source editor
+
+RStudio offers two views of a `.qmd`: **Source** (raw text, what's actually saved) and **Visual** (a WYSIWYG view). They edit the same file. If something looks strange in Visual mode, check Source.
+
+## Worked example: UN votes
+
+The first in-class notebook (`week_01.qmd`) previews where the course is headed. Don't worry about understanding every line yet: you'll meet each verb properly in chapters 4–7. Read it as a sentence.
+
+```{r}
+#| label: un-votes-data
+library(unvotes)
+library(lubridate)
+library(scales)
+
+unvotes <- un_votes |>
+  inner_join(un_roll_calls, by = "rcid") |>        # attach vote metadata (Ch. 7)
+  inner_join(un_roll_call_issues, by = "rcid")     # attach issue labels
+```
+
+```{r}
+#| label: un-votes-plot
+#| fig-width: 10
+#| fig-height: 6
+#| out-width: "100%"
+unvotes |>
+  filter(country %in% c("United Kingdom", "United States", "Turkey")) |>  # keep 3 countries (Ch. 6)
+  mutate(year = year(date)) |>                                             # extract the year
+  group_by(country, year, issue) |>                                        # one group per combo
+  summarize(percent_yes = mean(vote == "yes")) |>                          # share of "yes" votes
+  ggplot(mapping = aes(x = year, y = percent_yes, color = country)) +      # plot it (Ch. 4)
+  geom_point(alpha = 0.4) +
+  geom_smooth(method = "loess", se = FALSE) +
+  facet_wrap(~issue) +
+  scale_y_continuous(labels = percent) +
+  labs(
+    title = "Percentage of 'Yes' votes in the UN General Assembly",
+    subtitle = "1946 to 2019", y = "% Yes", x = "Year", color = "Country"
+  )
+```
+
+Notice the two connective symbols. `|>` (the **pipe**) passes the result of one step into the next; `+` **layers** components onto a plot. Chapter 6 explains why they differ.
+
+A neat trick hidden in that code: `mean(vote == "yes")`. The comparison produces `TRUE`/`FALSE`, R treats `TRUE` as 1 and `FALSE` as 0, so the mean of a logical vector *is the proportion of TRUEs*. You'll use this idiom constantly.
+
+::: {.assignment}
+## Assignment {.unnumbered}
+
+**In class (`week_01.qmd`).** Change the author to your name, change the countries being plotted, and render.
+
+::: {.callout-tip collapse="true"}
+## Solution: changing the countries
+Edit the vector inside `filter()`. Names must match the data *exactly* (spelling and capitalization). List the valid options with:
+
+```{r}
+unvotes |> distinct(country) |> arrange(country) |> slice_head(n = 8)
+```
+:::
+
+**R HW 01, Exercise 6: resize your figures.** Make every figure 3 × 3 inches globally, then make one figure 9 × 15.
+
+::: {.callout-tip collapse="true"}
+## Solution
+Global settings go in the YAML under `html:`; a chunk-level option overrides the global one for that chunk only.
+
+```yaml
+format:
+  html:
+    fig-width: 3
+    fig-height: 3
+```
+
+````markdown
+```{{r}}
+#| fig-width: 9
+#| fig-height: 15
+ggplot(datasaurus_dozen, aes(x = x, y = y, color = dataset)) + ...
+```
+````
+:::
+
+**R HW 01, Exercise 7: change the look.** Swap `theme: "cosmo"` for another [Bootswatch theme](https://quarto.org/docs/output-formats/html-themes.html).
+
+::: {.callout-tip collapse="true"}
+## Solution
+Any of `cerulean`, `cosmo`, `flatly`, `journal`, `litera`, `lumen`, `minty`, `sandstone`, `simplex`, `united`, `yeti`, and others. For example:
+
+```yaml
+format:
+  html:
+    theme: "flatly"
+```
+:::
+
+The rest of R HW 01 (the Datasaurus) is worked in @sec-ggplot.
+:::
+
+::: {.knowledge-check}
+## Knowledge check {.unnumbered}
+
+<details><summary>You ran `install.packages("ggridges")` yesterday. Today `geom_density_ridges()` says "could not find function". Why?</summary>
+Installing puts the package on disk; it must still be *attached* each session with `library(ggridges)` (or called as `ggridges::geom_density_ridges()`).
+</details>
+
+<details><summary>Which chunk option shows code without running it? Which runs code but shows nothing?</summary>
+`#| eval: false` shows without running; `#| include: false` runs but hides both code and output.
+</details>
+
+<details><summary>Your chunk works when you click "Run" but the document fails to render with "object not found". What's the likely cause?</summary>
+The object was created in the Console (or in a chunk *below* this one). Rendering runs top-to-bottom in a clean session; create the object in an earlier chunk of the document.
+</details>
+
+<details><summary>What does `mean(c(TRUE, FALSE, TRUE, TRUE))` return, and why is that useful?</summary>
+`0.75`. Logicals coerce to 1/0, so the mean of a condition is the proportion of observations satisfying it.
+</details>
+
+<details><summary>Where does `toc: true` go, and why does its indentation matter?</summary>
+In the YAML, indented under `html:` (itself under `format:`). YAML uses indentation to express nesting, so a mis-indented option is attached to the wrong parent or rejected.
+</details>
+:::
+
+::: {.resources}
+## Additional resources {.unnumbered}
+
+- R4DS: [Ch. 2 Workflow: basics](https://r4ds.hadley.nz/workflow-basics.html), [Ch. 6 Workflow: scripts and projects](https://r4ds.hadley.nz/workflow-scripts.html), [Ch. 8 Workflow: getting help](https://r4ds.hadley.nz/workflow-help.html), [Ch. 28 Quarto](https://r4ds.hadley.nz/quarto.html).
+- MDSR: [Prologue: Why data science?](https://mdsr-book.github.io/mdsr3e/01-intro.html), [Appendix B: Introduction to R and RStudio](https://mdsr-book.github.io/mdsr3e/B-appR.html), [Appendix D: Reproducible analysis and workflow](https://mdsr-book.github.io/mdsr3e/D-reproducible.html).
+- Quarto docs: [Computations with R](https://quarto.org/docs/computations/r.html) and [HTML options](https://quarto.org/docs/reference/formats/html.html).
+:::

@@ -1,0 +1,333 @@
+# Simple Linear Regression
+
+```{r}
+#| include: false
+source("_common.R")
+```
+
+[Scatterplots and correlation](03-05-scatter-correlation.qmd) *describe* a linear relationship between two quantitative variables. **Simple linear regression (SLR)** goes further: it fits a line, tests whether the relationship is real, and uses the line to **predict** (Ott & Longnecker Ch 11, §11.1–11.4 and 11.6; Ch 11 part 2 slides).
+
+::: {.callout-note}
+## What you're expected to do (from the last slide)
+1. Explain what SLR models are used for, and not used for.
+2. State and check the SLR assumptions using (i) the scatterplot of $x$ and $y$ and (ii) residual plots.
+3. Interpret in context: the parts of the model ($\beta_0$, $\beta_1$, $\hat y_i$, $\epsilon_i$) and $R^2$ from R output.
+4. Use R output to (a) decide whether to reject $H_0: \beta_1 = 0$ in favor of $H_a: \beta_1\ne0$, and (b) predict $y$ for a new value of $x$.
+:::
+
+## Why regression?
+
+We suspect a relationship between two **quantitative** variables, e.g. outdoor temperature and the number of people at a pool. The goal is to use one **explanatory variable** ($x$, temperature) to predict the value of the **response variable** ($y$, number of people).
+
+## The SLR model
+
+::: {.defn}
+[The simple linear regression model]{.box-title}
+
+For observations $(x_1, y_1), \dots, (x_n, y_n)$:
+$$y_i = \beta_0 + \beta_1x_i + \epsilon_i = \hat y_i + \epsilon_i.$$
+
+- **Intercept** $\beta_0$: the predicted value of $y$ when $x = 0$.
+- **Slope** $\beta_1$: the change in $y$ per one-unit increase in $x$.
+- **Fitted (predicted) value** $\hat y_i = \beta_0 + \beta_1x_i$: the point on the line at $x_i$.
+- **Error** $\epsilon_i$, also called the **residual**: the difference between the true value $y_i$ and the model's prediction, $\epsilon_i = y_i - \hat y_i$.
+
+We estimate $\beta_0$ and $\beta_1$ by **least squares** ($\hat\beta_0$, $\hat\beta_1$): the line that makes $\sum(y_i - \hat y_i)^2$ as small as possible. The errors are assumed to have mean 0 and standard deviation $\sigma$.
+:::
+
+::: {.example}
+[Example · Interpreting the pieces for the pool]{.box-title}
+
+$x$ = outdoor temperature (°F), $y$ = number of people at the pool.
+
+- $\beta_0$: the predicted number of people at the pool when it is **0 °F**. (Not meaningful in practice: 0 °F is far outside the data. See *extrapolation* below.)
+- $\beta_1$: the expected change in the number of people at the pool for each **1 °F increase** in temperature.
+- $\hat y_i$: the number of people the model predicts on day $i$, given that day's temperature $x_i$.
+- $\epsilon_i$: how far the actual number of people on day $i$ is from the model's prediction (positive: more people than predicted).
+:::
+
+**The three steps of an SLR analysis (pool example):**
+
+1. Check **assumptions** and evaluate the **fit of the model**.
+2. Test whether there is a **linear** relationship between **temperature** and **the number of people at the pool**.
+3. If there is a **linear** relationship, predict the number of people at the pool for new values of **temperature**.
+
+```{r}
+#| include: false
+# A look-alike of the slides' pool data (the real data weren't shared): 50 days, 60-100 F.
+set.seed(7404)
+temp <- sort(round(runif(50, 60, 100), 1))
+pool <- data.frame(day = seq_along(temp), temp = temp,
+                   people = round(-50.95 + 0.8865 * temp + rnorm(50, 0, 0.87)))
+pool <- pool[sample(nrow(pool)), ]
+pool$day <- seq_len(nrow(pool))
+fit <- lm(people ~ temp, data = pool)
+pool$resid <- resid(fit)
+```
+
+## Assumptions
+
+::: {.thm}
+[Assumptions for simple linear regression]{.box-title}
+
+Check by evaluating the **study design**:
+
+0. Each sample is a **random sample** from its respective **population**.
+
+Check using a **scatterplot** of $x$ and $y$:
+
+1. The relationship between $x$ and $y$ is **linear**.
+
+Check with the **residuals** (you need to **fit the model** first):
+
+2. The errors $\epsilon_i$ have the same **variance** for all values of $x$ (constant variance).
+3. The errors are **independent** of each other.
+4. The errors are **normally distributed**.
+
+Assumptions 2–4 are often called the **residual diagnostics**.
+:::
+
+```{r}
+#| label: fig-slr-checks
+#| fig-cap: "The four plots for checking SLR, on data that look like the slides' pool example. Top left: linear scatter (assumption 1). Top right: residuals vs x form a band of constant width around 0 (assumption 2). Bottom left: residuals vs day show no pattern (assumption 3). Bottom right: the normal Q-Q plot is close to a line (assumption 4)."
+#| fig-asp: 0.75
+#| fig-width: 8
+#| out-width: "95%"
+p1 <- ggplot(pool, aes(temp, people)) + geom_point(colour = ink) +
+  geom_smooth(method = "lm", se = FALSE, colour = gold, formula = y ~ x) +
+  labs(title = "1. Scatterplot: linear?", x = "temperature (F)", y = "people at the pool")
+p2 <- ggplot(pool, aes(temp, resid)) + geom_hline(yintercept = 0) + geom_point(colour = ink) +
+  labs(title = "2. Residuals vs x: constant spread?", x = "temperature (F)", y = "residual")
+p3 <- ggplot(pool, aes(day, resid)) + geom_hline(yintercept = 0) + geom_point(colour = ink) +
+  labs(title = "3. Residuals vs order: independent?", x = "day", y = "residual")
+p4 <- ggplot(pool, aes(sample = resid)) + stat_qq(colour = ink) + stat_qq_line(colour = rust) +
+  labs(title = "4. Normal Q-Q plot: normal?", x = "theoretical quantiles", y = "sample quantiles")
+(p1 + p2) / (p3 + p4)
+```
+
+**What failures look like** (the "other examples" on the slides):
+
+| Assumption | Looks fine | Violated |
+|:---|:---|:---|
+| 1. Linear | points scatter around a straight line | a curve (e.g. a U shape), or no trend at all (a shapeless cloud means no linear relationship to model) |
+| 2. Constant variance | residuals vs $x$ form a horizontal band of even width | a **funnel** (spread grows or shrinks with $x$), or a bow-tie shape |
+| 3. Independent | residuals vs time/order look random | **waves** (runs of positives then negatives) or a **trend** over time |
+| 4. Normal | Q-Q points hug the line | points **curve away** at the ends (skewness, heavy tails) |
+
+In R: `plot(modelfit$fitted.values, resid(modelfit))`, `plot(dat$x, resid(modelfit))`, `qqnorm(resid(modelfit)); qqline(resid(modelfit))`, or `plot(modelfit)` for R's built-in diagnostic plots.
+
+## SLR is a hypothesis test in disguise
+
+If the true slope is 0, $x$ is useless for predicting $y$: the line is flat.
+$$H_0: \beta_1 = 0\ \ (\text{no linear relationship between }x\text{ and }y)\qquad\text{vs}\qquad H_a: \beta_1\ne0\ \ (\text{a linear relationship}).$$
+
+It's also a test for **correlation** between $x$ and $y$ in disguise: $\beta_1 = 0$ exactly when the population correlation $\rho = 0$.
+
+## SLR in R: `lm()` and `summary()`
+
+```r
+modelfit <- lm(formula = y ~ x, data = dat)   # y = response column, x = explanatory column
+summary(modelfit)                             # estimates, standard errors and p-values
+```
+
+The response goes **left** of the `~`, the explanatory variable **right**: `lm(y ~ x)` means "predict $y$ from $x$".
+
+### Reading the summary: the pool example
+
+```
+Call:
+lm(formula = people ~ temp, data = df)
+
+Residuals:
+     Min       1Q   Median       3Q      Max
+-2.00501 -0.57028 -0.03918  0.48972  2.03946
+
+Coefficients:
+             Estimate Std. Error t value Pr(>|t|)
+(Intercept) -50.95238    0.80435  -63.35   <2e-16 ***
+temp          0.88649    0.01025   86.46   <2e-16 ***
+
+Residual standard error: 0.8666 on 48 degrees of freedom
+Multiple R-squared:  0.9936,	Adjusted R-squared:  0.9935
+F-statistic:  7475 on 1 and 48 DF,  p-value: < 2.2e-16
+```
+
+| Block | What it tells you |
+|:---|:---|
+| `Call` | the code used to fit the **model** |
+| `Residuals` | summary statistics of the residuals: the **size of the errors** the model is making. Here typically within about ±0.5 person, at most about 2 |
+| `Coefficients` | information about the **estimated intercept and slope** |
+| bottom block | general model diagnostics: $\hat\sigma$, $R^2$, overall F-test |
+
+**Estimates.** $\hat\beta_0 = -50.952$ (the intercept) and $\hat\beta_1 = 0.886$ (the slope): each extra degree is associated with about 0.89 more people at the pool on average, or about **9 more people per 10 °F**.
+
+**Estimate of $\sigma$.** The **residual standard error**, $\hat\sigma = 0.8666$ people, on $n - 2 = 48$ degrees of freedom (two parameters estimated, so $n = 50$ days).
+
+**Standard errors.** $SE(\hat\beta_0) = 0.80435$ and $SE(\hat\beta_1) = 0.01025$. They quantify the uncertainty in the estimates, and are used to build **confidence intervals** and compute **test statistics**.
+
+**t statistics.** Each row tests whether its coefficient is 0:
+$$t = \frac{\hat\beta_1 - 0}{SE(\hat\beta_1)} = \frac{0.88649}{0.01025} = 86.46\quad\text{tests }H_0: \beta_1 = 0\text{ vs }H_a: \beta_1\ne0,$$
+and $t = -63.35$ tests $H_0: \beta_0 = 0$ vs $H_a: \beta_0\ne0$. It's the familiar (estimate − null value)/SE form.
+
+**p-values.** The `Pr(>|t|)` column gives the **two-sided p-values**. Under $H_0$, $t\sim t_{n-2}$, the same t distribution as before, which is how R gets the p-value. The intercept test is rarely of interest; **the slope row is the one that matters**.
+
+**A 95% CI for the slope:** $\hat\beta_1\pm t_{0.025,\,48}\,SE(\hat\beta_1) = 0.88649\pm2.011(0.01025) = (0.866,\ 0.907)$ people per °F (`confint(modelfit)` in R).
+
+::: {.example}
+[Example · The slope test, in five steps]{.box-title}
+
+1. $H_0: \beta_1 = 0$ (no linear relationship between temperature and pool attendance) vs $H_a: \beta_1\ne0$.
+2. Assumptions: random sample of days (assumed); scatterplot linear; residual plots show constant spread, no pattern over time, and a nearly straight Q-Q plot ✓.
+3. $t = 86.46$, with $df = 48$.
+4. p-value $< 2\times10^{-16}$, below $\alpha = 0.05$ (or really any $\alpha$ we'd set), so we **reject $H_0$**.
+5. There is **sufficient** evidence to conclude that there is **a linear relationship** between the outdoor temperature and the number of people at the pool.
+
+Remember: the null is that there is *no* linear relationship.
+:::
+
+### $R^2$: how much variation the line explains
+
+::: {.defn}
+[$R^2$ (coefficient of determination)]{.box-title}
+
+$R^2$ is the **proportion of the total variation in $y$ explained by the model**, between 0 and 1. Higher is **better**, and **1** means a perfect fit (every point on the line). In SLR, $R^2$ is the proportion of the variation in $y$ explained by **the linear relationship with $x$**, and it equals $r^2$, the square of the correlation.
+
+**Adjusted $R^2$** penalizes adding explanatory variables. It matters in multiple regression; in SLR it's almost identical to $R^2$.
+:::
+
+**Pool, in context:** $R^2 = 0.9936$, so **99.4% of the variation in the number of people at the pool is explained by the linear relationship with outdoor temperature.** The correlation is $r = +\sqrt{0.9936} = 0.997$ (positive, because the slope is positive).
+
+## Prediction
+
+Plug the new $x$ into the fitted line, $\hat y = \hat\beta_0 + \hat\beta_1x$.
+
+::: {.example}
+[Example · How many people at 85 °F?]{.box-title}
+
+$$\hat y = -50.95 + 0.8865x,\qquad\text{so at }x = 85:\quad\hat y = -50.95 + 0.8865(85) = -50.95 + 75.35 = 24.40.$$
+We'd predict about **24 people** at the pool.
+
+In R: `predict(modelfit, newdata = data.frame(temp = 85))`. Add `interval = "prediction"` for a range that should contain the actual count on such a day.
+:::
+
+::: {.callout-warning}
+## Beware of extrapolation
+The data cover temperatures from 60 °F to 100 °F. Can we predict for 105 °F, or 40 °F? **No.** That's **extrapolation**: those temperatures are outside the range of $x$ in the data collected, and we don't know whether the relationship is still **linear** there. (Above 100 °F, attendance might level off, or people might stay home.) The intercept's "0 °F" interpretation is the extreme case.
+:::
+
+## The bigger picture
+
+**SLR is an iterative process.** Confirm you have a random sample and check linearity → fit the model → check the other assumptions. If they hold, interpret p-values and coefficients, make predictions and quantify uncertainty. If not, **transform variables or change the model** (covered in STAT 4315), and repeat.
+
+**There's rarely only one relevant explanatory variable.** In practice we use **multiple** linear regression to predict $y$ from **several** $x$'s, often also **transforming variables** and considering **interactions between them**. For the pool, **day of the week, humidity, or whether school is in session** would also influence attendance. To understand **multiple** linear regression, you first need to understand **simple** linear regression.
+
+**What SLR is not for:** proving causation (unless $x$ was set in a randomized experiment), predicting outside the data's range of $x$, or modeling clearly curved relationships with a straight line.
+
+::: {.callout-warning}
+## Common mistakes
+1. Mixing up the roles: in `lm(y ~ x)`, the **response** comes first.
+2. Interpreting the slope without units or without "on average".
+3. Taking the intercept literally when $x = 0$ is outside the data.
+4. Checking normality on the raw $y$ values instead of the **residuals**.
+5. Reading the **intercept's** p-value as the test of a relationship. Use the **slope's** row.
+6. Saying "$R^2 = 0.99$ means the model is 99% correct." It's the share of **variation in $y$** explained.
+7. Predicting outside the observed range of $x$.
+:::
+
+## Practice problems
+
+**Ott 11.6.** For the data below, R's `summary()` output is shown.
+
+| $x$ | 20 | 36 | 50 | 80 | 95 | 121 | 85 | 63 | 98 | 108 |
+|:---|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|
+| $y$ | 32 | 75 | 87 | 152 | 195 | 274 | 184 | 123 | 136 | 203 |
+
+```{r}
+#| echo: true
+ott116 <- data.frame(x = c(20, 36, 50, 80, 95, 121, 85, 63, 98, 108),
+                     y = c(32, 75, 87, 152, 195, 274, 184, 123, 136, 203))
+fit116 <- lm(y ~ x, data = ott116)
+summary(fit116)
+```
+
+(a) Write the fitted line and interpret the slope. (b) Is there a significant linear relationship at $\alpha = .05$? (c) Interpret $R^2$. (d) Predict $y$ at $x = 77$. (e) Which observation is worst fitted?
+
+::: {.callout-tip collapse="true"}
+## Solution
+**(a)** $\hat y = -9.66 + 2.060x$. Each one-unit increase in $x$ is associated with an average increase of about 2.06 in $y$.
+
+**(b)** $H_0: \beta_1 = 0$ vs $H_a: \beta_1\ne0$. $t = 8.035$ with 8 df, $p = 4.2\times10^{-5} < .05$. Reject: there is sufficient evidence of a linear relationship between $x$ and $y$.
+
+**(c)** $R^2 = 0.890$: 89% of the variation in $y$ is explained by its linear relationship with $x$.
+
+**(d)** $\hat y = -9.66 + 2.060(77) = 149.0$. (77 is inside the data's range, 20–121, so this isn't extrapolation.)
+
+**(e)** The point $(98, 136)$: its fitted value is $-9.66 + 2.060(98) = 192.3$, so its residual is $136 - 192.3 = -56.3$, the largest in size (the residuals' minimum, −56.25, in the output). Check it for a recording error before trusting the fit.
+
+```{r}
+#| echo: true
+predict(fit116, newdata = data.frame(x = 77))
+```
+:::
+
+**Ott 11.4–11.5.** For the data below: (a) find the least-squares line; (b) predict $y$ at $x = 40$; (c) predict $y$ at $x = 100$ and comment on its validity.
+
+| $x$ | 7 | 12 | 14 | 22 | 27 | 33 | 37 | 39 | 42 | 49 | 53 | 61 |
+|:---|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|
+| $y$ | 10.6 | 16.8 | 23.3 | 12.5 | 91.7 | 67.7 | 130.7 | 110.3 | 147.3 | 138.3 | 142.6 | 151.4 |
+
+::: {.callout-tip collapse="true"}
+## Solution
+```{r}
+#| echo: true
+ott113 <- data.frame(x = c(7, 12, 14, 22, 27, 33, 37, 39, 42, 49, 53, 61),
+                     y = c(10.6, 16.8, 23.3, 12.5, 91.7, 67.7, 130.7, 110.3, 147.3, 138.3, 142.6, 151.4))
+fit113 <- lm(y ~ x, data = ott113)
+coef(fit113)
+predict(fit113, newdata = data.frame(x = c(40, 100)))
+```
+
+**(a)** $\hat y = -16.51 + 3.135x$. **(b)** $\hat y(40) = 108.9$.
+
+**(c)** $\hat y(100) = 296.9$, but this is **extrapolation**: the largest $x$ in the data is 61. Worse, the scatterplot levels off above about $x = 40$ (the last five $y$'s are all near 110–151), so the relationship doesn't look linear even inside the data, and the line will badly overshoot at 100. A plot shows this immediately: `plot(ott113$x, ott113$y)`.
+:::
+
+**Reading output.** A study of 30 houses regresses sale price (\$1,000s) on size (100s of ft²). The coefficients table shows: intercept 42.1 (SE 15.3), slope 6.85 (SE 1.12); $R^2 = 0.572$. (a) Compute the slope's $t$ statistic and degrees of freedom. (b) At $\alpha = .05$ is size linearly related to price? ($t_{0.025,\,28} = 2.048$.) (c) Interpret the slope and $R^2$. (d) Predict the price of a 2,000 ft² house.
+
+::: {.callout-tip collapse="true"}
+## Solution
+**(a)** $t = 6.85/1.12 = 6.12$, $df = 30 - 2 = 28$.
+
+**(b)** $|6.12| > 2.048$, so reject $H_0: \beta_1 = 0$: there is sufficient evidence of a linear relationship between size and price.
+
+**(c)** Each additional 100 ft² is associated with an average increase of about \$6,850 in sale price. Size explains 57.2% of the variation in sale prices; the rest is due to other factors (location, age, condition…).
+
+**(d)** 2,000 ft² is $x = 20$: $\hat y = 42.1 + 6.85(20) = 179.1$, about **\$179,100** (assuming 2,000 ft² is within the range of the data).
+:::
+
+## Slides: fill-in-the-blank answers
+
+::: {.callout-note collapse="true"}
+## Ch 11 part 2 (SLR) blanks
+- We suspect a relationship between two **quantitative** variables. Goal: use one **explanatory variable** ($x$) to predict the value of the **response variable** ($y$).
+- Let $x_1, \dots, x_n$ be values of the explanatory variable and $y_1, \dots, y_n$ values of the response. The model: $y_i = \beta_0 + \beta_1x_i + \epsilon_i = \hat y_i + \epsilon_i$.
+  - **Intercept** ($\beta_0$): the predicted value of $y$ when $x = 0$.
+  - **Slope** ($\beta_1$): the estimated change in $y$ per one-unit increase in $x$.
+  - **Error** ($\epsilon_i$): the difference between the model prediction $\hat y_i$ and the true value $y_i$; aka the residual.
+- Pool steps: 1. Check **assumptions** and evaluate **model fit**. 2. Test if there is a **linear** relationship between **temperature** and **the number of people at the pool**. 3. If there is a **linear** relationship, predict for new values of **temperature**.
+- Assumptions: check by evaluating the **study design**: 0. each sample is a **random sample** from its respective **population**. Check using a **scatterplot** of $x$ and $y$: 1. the relationship is linear. Need to **fit the model** to check: 2. the errors have the same **variance** for all $x$; 3. the errors are **independent**; 4. the errors are **normally distributed**. Steps 2–4 are the **residual diagnostics**.
+- The relationship between $x$ and $y$ is **linear**; the residuals have the same **variance**; the residuals are **independent**; the residuals are **normally distributed**.
+- $H_0: \beta_1 = 0$ vs $H_a: \beta_1\ne0$. This is also a test for **correlation** between $X$ and $Y$ in disguise.
+- `lm(formula = y ~ x, data = dat)`: $y$ is the **response** column, $x$ the **explanatory** column. `summary()` gives estimates, CIs and **p-values**.
+- Summary: code used to fit **the model**; residual summaries show the **size of the errors** your model is making; coefficients summarize our **estimated intercept and slope**.
+- Estimators: **$\hat\beta_0$ (intercept)** and **$\hat\beta_1$ (slope)**; estimate for $\sigma$ = **the residual standard error, 0.8666**.
+- Standard errors for **$\hat\beta_0$** and **$\hat\beta_1$** are used to build **confidence intervals** and compute **test statistics**.
+- t statistics for $H_0: \beta_0 = 0$ vs $H_a: \beta_0\ne0$ and $H_0: \beta_1 = 0$ vs $H_a: \beta_1\ne0$. Notice $\dfrac{\hat\beta_1}{SE(\hat\beta_1)} = \dfrac{0.88649}{0.01025} = 86.46$ = the $t$ statistic.
+- **p-values** for each test. The t statistic $\sim t_{n-2}$, the same as our **t-test** before.
+- Slope test: very small p-value, so we **reject $H_0$**. There is **sufficient** evidence that **there is a linear relationship** between outdoor temperature and the number of people at the pool.
+- $R^2$: higher is **better** and **1** means a perfect fit. In SLR, $R^2$ = the proportion of the variation in $y$ explained by **the linear relationship with $x$**. Pool: 99.36% of the variation in the number of people at the pool is explained by its linear relationship with temperature.
+- Prediction: $\hat y = -50.95 + 0.8865x$; at 85 °F, $\hat y = -50.95 + 0.8865(85) = 24.40$; we'd predict **24** people.
+- We don't know if the relationship is still **linear** above 100 °F. Predicting there is **extrapolation**.
+- Iterative process: if the model doesn't satisfy all assumptions, **transform variables / change the model** and refit.
+- In practice we use **multiple** linear regression with **several** explanatory variables, often also **transforming variables** and considering **interactions**. Pool: **e.g. day of the week or humidity** would also matter. To understand **multiple** linear regression, one must first understand **simple** linear regression.
+:::

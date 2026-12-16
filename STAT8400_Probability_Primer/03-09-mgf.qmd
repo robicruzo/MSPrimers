@@ -1,0 +1,377 @@
+# 3.9 Moments & Moment-Generating Functions
+
+```{r}
+#| include: false
+source("_common.R")
+```
+
+The mean $\mu$ and variance $\sigma^2$ locate the center of a distribution and describe its spread, but they don't pin it down: many different distributions share the same mean and standard deviation. **Moments** are a whole family of expectations, of which the mean and variance are the first two members. Taken all together, they (usually) determine the distribution completely. The **moment-generating function** packs every moment into a single function, which turns out to be useful for two quite different jobs: computing moments by differentiation, and *identifying* a distribution from its MGF.
+
+Everything here applies to continuous random variables too (with integrals in place of sums). For now, all the examples are discrete.
+
+## Moments about the origin
+
+::: {.defn}
+[Definition 3.12 · $k$th moment]{.box-title}
+
+The **$k$th moment** of a random variable $Y$ taken about the origin is
+$$\mu'_k = E\big(Y^k\big),\qquad k = 1, 2, 3, \dots$$
+For a discrete random variable, $\mu'_k = \sum_y y^k\,p(y)$.
+:::
+
+"About the origin" means the distances are measured from 0: $\mu'_k = E[(Y - 0)^k]$. The two you already know:
+
+- **First moment** ($k = 1$): $\mu'_1 = E(Y) = \mu$, the mean.
+- **Second moment** ($k = 2$): $\mu'_2 = E(Y^2)$, the ingredient of the variance shortcut $V(Y) = E(Y^2) - [E(Y)]^2 = \mu'_2 - (\mu'_1)^2$.
+
+The name comes from physics. Picture the probabilities $p(y)$ as point masses sitting on a beam at positions $y$. Then $E(Y)$ is the **center of gravity** (the balance point) and $E(Y^2)$ is the **moment of inertia** about the origin.
+
+```{r}
+#| label: f-balance
+#| fig-cap: "The game-of-chance PMF p(y) = (4 − y)/6 as point masses on a beam. The mean, 5/3 ≈ 1.67, is where the beam balances."
+#| fig-asp: 0.42
+#| fig-width: 6.5
+#| out-width: "70%"
+pmf_plot(1:3, (4 - 1:3) / 6, title = NULL) +
+  annotate("segment", x = 5/3, xend = 5/3, y = 0, yend = .55, colour = rust, linetype = "dashed") +
+  annotate("point", x = 5/3, y = -0.025, shape = 17, size = 5, colour = rust) +
+  annotate("text", x = 5/3 + .05, y = .55, label = "mu == 5/3", parse = TRUE, hjust = 0, colour = rust, family = "serif") +
+  scale_y_continuous(breaks = c(0, 1/6, 1/3, 1/2), labels = c("0", "1/6", "1/3", "1/2"))
+```
+
+## Central moments
+
+::: {.defn}
+[Definition 3.13 · $k$th central moment]{.box-title}
+
+The **$k$th central moment** of $Y$ (its $k$th moment *about the mean*) is
+$$\mu_k = E\big[(Y - \mu)^k\big],\qquad k = 1, 2, 3, \dots$$
+where $\mu = E(Y)$.
+:::
+
+Note the notation: a **prime** ($\mu'_k$) means about the origin; **no prime** ($\mu_k$) means about the mean.
+
+::: {.example}
+[Exercise · Ch. 3 notes p. 28: the first central moment]{.box-title}
+
+What is the first central moment, $E[(Y - \mu)^1]$, for every random variable?
+
+[Solution]{.solution-label}
+
+By linearity of expectation, and because $\mu$ is a constant,
+$$E(Y - \mu) = E(Y) - \mu = \mu - \mu = 0.$$
+Always zero, for every distribution. The deviations from the mean balance out exactly, which is precisely what "balance point" means.
+:::
+
+| Central moment | Formula | What it measures |
+|:---|:---|:---|
+| 1st | $E(Y - \mu) = 0$ | nothing (always 0) |
+| 2nd | $E[(Y - \mu)^2] = \sigma^2$ | **spread** (the variance) |
+| 3rd | $E[(Y - \mu)^3]$ | **asymmetry**: positive for a long right tail, negative for a long left tail, 0 if symmetric |
+| 4th | $E[(Y - \mu)^4]$ | **peakedness / tail weight**: how prone the distribution is to extreme values |
+
+Why odd powers detect asymmetry: cubing keeps the *sign* of each deviation. A long right tail contributes large positive cubes that the left side can't cancel. Even powers make everything positive, so they measure size, not direction. The fourth power magnifies large deviations even more than the square does, so it's dominated by the tails.
+
+The 3rd and 4th central moments carry units (cubed and fourth-power units), so in practice they're standardized:
+$$\text{skewness} = \frac{E[(Y-\mu)^3]}{\sigma^3},\qquad \text{kurtosis} = \frac{E[(Y-\mu)^4]}{\sigma^4}.$$
+The notes call $\mu_3$ "skew" and $\mu_4$ "kurtosis" for short. The standardized versions are unit-free, so they compare shapes across distributions (a normal distribution has skewness 0 and kurtosis 3).
+
+WMS notes that moments beyond the third are mostly of theoretical value. Their importance is that, under fairly general conditions, **two random variables with all the same moments have the same distribution**. That's the idea the MGF makes practical.
+
+## The moment-generating function
+
+::: {.defn}
+[Definition 3.14 · Moment-generating function (MGF)]{.box-title}
+
+The **moment-generating function** of a random variable $Y$ is
+$$m(t) = E\big(e^{tY}\big).$$
+For a discrete random variable, $m(t) = \sum_y e^{ty}\,p(y)$.
+
+The MGF *exists* if there is a constant $b > 0$ such that $m(t)$ is finite for all $|t|\le b$.
+:::
+
+::: {.callout-important}
+## $t$ is not a random variable
+$t$ is a dummy variable with no practical meaning; it's there for mathematical convenience. $Y$ is the random variable; $m(t)$ is an ordinary (non-random) function of $t$. All the information about $Y$ is packed into the *shape* of that function near $t = 0$.
+:::
+
+### Why "moment-generating"?
+
+Expand $e^{ty}$ in its Taylor series, $e^{x} = 1 + x + x^2/2! + x^3/3! + \cdots$, and take expectations term by term:
+$$m(t) = E\big(e^{tY}\big) = E\left[1 + tY + \frac{t^2Y^2}{2!} + \frac{t^3Y^3}{3!} + \cdots\right] = 1 + t\mu'_1 + \frac{t^2}{2!}\mu'_2 + \frac{t^3}{3!}\mu'_3 + \cdots$$
+
+**Every moment appears**, as the coefficient of $t^k/k!$. Differentiating $k$ times knocks out the lower terms, and setting $t = 0$ kills the higher ones, leaving exactly $\mu'_k$:
+
+::: {.thm}
+[Theorem 3.12 · Generating moments]{.box-title}
+
+If $m(t)$ exists, then for every positive integer $k$,
+$$\mu'_k = E\big(Y^k\big) = \left.\frac{d^k m(t)}{dt^k}\right|_{t=0} = m^{(k)}(0).$$
+:::
+
+Two quick consequences: $m(0) = E(e^0) = 1$ for every random variable (a handy check on any MGF you derive), and $m'(0) = \mu$.
+
+### Example: the game of chance
+
+::: {.example}
+[Example 1 · Ch. 3 notes p. 29: Game of Chance, revisited]{.box-title}
+
+$Y$ has PMF $p(y) = \dfrac{4 - y}{6}$ for $y = 1, 2, 3$. (a) Find the MGF of $Y$. (b) Use it to find the mean and variance of $Y$.
+
+[Solution]{.solution-label}
+
+**(a)** The PMF values are $p(1) = 3/6 = 1/2$, $p(2) = 2/6 = 1/3$, $p(3) = 1/6$. Sum $e^{ty}p(y)$ over the support:
+$$m(t) = e^{t(1)}\cdot\frac36 + e^{t(2)}\cdot\frac26 + e^{t(3)}\cdot\frac16 = \frac12e^{t} + \frac13e^{2t} + \frac16e^{3t}.$$
+Read the structure: each **exponent** is a value $y$ of $Y$, and each **coefficient** is its probability $p(y)$. Check: $m(0) = \frac12 + \frac13 + \frac16 = 1$. ✓
+
+**(b)** [Step 1.]{.step} Differentiate once (chain rule: $\frac{d}{dt}e^{at} = ae^{at}$):
+$$m'(t) = \frac12e^{t} + \frac23e^{2t} + \frac36e^{3t}\quad\Longrightarrow\quad E(Y) = m'(0) = \frac12 + \frac23 + \frac12 = \frac53\approx 1.67.$$
+
+[Step 2.]{.step} Differentiate again:
+$$m''(t) = \frac12e^{t} + \frac43e^{2t} + \frac96e^{3t}\quad\Longrightarrow\quad E(Y^2) = m''(0) = \frac12 + \frac43 + \frac32 = \frac{10}3.$$
+
+[Step 3.]{.step} The MGF generates moments about the **origin**, not central moments, so assemble the variance with the shortcut:
+$$V(Y) = E(Y^2) - [E(Y)]^2 = \frac{10}3 - \left(\frac53\right)^2 = \frac{30 - 25}{9} = \frac59\approx 0.56.$$
+
+**Check directly:** $E(Y) = 1(\frac12) + 2(\frac13) + 3(\frac16) = \frac53$ and $E(Y^2) = 1(\frac12) + 4(\frac13) + 9(\frac16) = \frac{10}3$. ✓ For a three-point distribution the direct sums are easier. The MGF earns its keep on distributions with infinitely many values, as below.
+:::
+
+```{r}
+#| echo: true
+m <- expression(exp(t)/2 + exp(2*t)/3 + exp(3*t)/6)
+m1 <- D(m, "t"); m2 <- D(m1, "t")     # symbolic derivatives
+t <- 0
+c(mean = eval(m1), E_Y2 = eval(m2), var = eval(m2) - eval(m1)^2)
+```
+
+```{r}
+#| label: f-mgfslope
+#| fig-cap: "The MGF of the game-of-chance variable. It passes through (0, 1) for every distribution, and its slope there is the mean, 5/3 (dashed tangent line); its curvature there is E(Y²)."
+#| fig-asp: 0.5
+#| fig-width: 6.5
+#| out-width: "70%"
+tt <- seq(-1, 0.6, length.out = 300)
+mt <- exp(tt)/2 + exp(2*tt)/3 + exp(3*tt)/6
+ggplot() +
+  geom_line(aes(tt, mt), colour = ink, linewidth = 1) +
+  geom_abline(intercept = 1, slope = 5/3, colour = rust, linetype = "dashed") +
+  geom_point(aes(0, 1), colour = rust, size = 3) +
+  annotate("text", x = 0.05, y = 0.85, label = "slope at t = 0 is E(Y) = 5/3", hjust = 0, family = "serif", colour = rust) +
+  labs(x = "t", y = "m(t)")
+```
+
+## Uniqueness: the MGF identifies the distribution
+
+The second (and in WMS's words, *primary*) use of the MGF:
+
+::: {.thm}
+[Uniqueness of MGFs]{.box-title}
+
+- If the MGF $m(t)$ exists for a probability distribution $p(y)$, it is **unique**.
+- If two random variables have the **same** MGF (for all $|t| < b$, some $b > 0$), they have the **same probability distribution**.
+:::
+
+So if you can recognize an MGF as belonging to a known distribution, you've identified the distribution, with no need to find the PMF any other way.
+
+::: {.example}
+[Example 2 · Ch. 3 notes p. 30: reading off a PMF]{.box-title}
+
+The MGF of $Y$ is $m(t) = \frac25e^{t} + \frac15e^{2t} + \frac25e^{3t}$. Find the probability distribution of $Y$.
+
+[Solution]{.solution-label}
+
+A discrete MGF has the form $\sum_y e^{ty}p(y)$: exponents are values, coefficients are probabilities. Match term by term:
+
+| $y$ | 1 | 2 | 3 |
+|:---:|:---:|:---:|:---:|
+| $p(y)$ | 2/5 | 1/5 | 2/5 |
+
+Check: the probabilities sum to 1. By uniqueness, this is *the* distribution of $Y$. (It's symmetric about 2, so $E(Y) = 2$, and you can confirm $m'(0) = \frac25 + \frac25 + \frac65 = 2$.)
+:::
+
+## MGFs of the common distributions
+
+### Binomial
+
+::: {.example}
+[Example 3 · Ch. 3 notes pp. 30–31 = WMS 3.145–3.146: the binomial MGF]{.box-title}
+
+Let $Y\sim b(n, p)$. (a) Derive its MGF. (b) Use the MGF to find $E(Y)$ and $V(Y)$.
+
+[Solution]{.solution-label}
+
+**(a)** Put $e^{ty}$ next to the binomial PMF and group the two terms raised to the power $y$:
+$$m(t) = \sum_{y=0}^{n} e^{ty}\binom ny p^y(1-p)^{n-y} = \sum_{y=0}^{n}\binom ny\big(pe^{t}\big)^y(1-p)^{n-y}.$$
+That is the **binomial theorem**, $(a + b)^n = \sum_{y=0}^n\binom ny a^yb^{n-y}$, with $a = pe^t$ and $b = 1 - p$:
+$$\boxed{m(t) = \big(pe^{t} + 1 - p\big)^n = (pe^t + q)^n.}$$
+
+**(b) Mean.** Chain rule (outer power $n$, inner derivative $pe^t$):
+$$m'(t) = n\big(pe^t + q\big)^{n-1}pe^t\quad\Longrightarrow\quad E(Y) = m'(0) = n(p + q)^{n-1}p = n(1)^{n-1}p = np.$$
+(The key simplification: at $t = 0$, $pe^0 + q = p + q = 1$.)
+
+**Second moment.** $m'(t)$ is a *product* of $n(pe^t + q)^{n-1}$ and $pe^t$, so use the product rule:
+$$m''(t) = n(n-1)\big(pe^t + q\big)^{n-2}\big(pe^t\big)^2 + n\big(pe^t + q\big)^{n-1}pe^t.$$
+At $t = 0$: $E(Y^2) = m''(0) = n(n-1)p^2 + np$.
+
+**Variance.**
+$$V(Y) = E(Y^2) - [E(Y)]^2 = n(n-1)p^2 + np - n^2p^2 = np - np^2 = np(1-p) = npq.\;\blacksquare$$
+
+Compare with §3.4, where the same results needed the $E[Y(Y-1)]$ trick and two re-indexed sums.
+:::
+
+**Uniqueness in action.** If you're told $m(t) = (0.2e^t + 0.8)^{10}$, that's the binomial form with $p = 0.2$ and $n = 10$, so $Y\sim b(10, 0.2)$. No PMF calculation needed.
+
+### Poisson
+
+::: {.example}
+[Example 4 · WMS Examples 3.23–3.24: the Poisson MGF, mean and variance]{.box-title}
+
+Find the MGF of $Y\sim\text{Pois}(\lambda)$ and use it to find $E(Y)$ and $V(Y)$.
+
+[Solution]{.solution-label}
+
+[Step 1.]{.step} Combine $e^{ty}$ with $\lambda^y$:
+$$m(t) = \sum_{y=0}^\infty e^{ty}\frac{\lambda^ye^{-\lambda}}{y!} = e^{-\lambda}\sum_{y=0}^\infty\frac{(\lambda e^t)^y}{y!}.$$
+
+[Step 2.]{.step} The sum is the Taylor series of $e^{x}$ at $x = \lambda e^t$:
+$$m(t) = e^{-\lambda}e^{\lambda e^t} = e^{\lambda(e^t - 1)}.$$
+
+[Step 3.]{.step} Differentiate (chain rule):
+$$m'(t) = e^{\lambda(e^t-1)}\cdot\lambda e^t,\qquad m''(t) = e^{\lambda(e^t-1)}(\lambda e^t)^2 + e^{\lambda(e^t-1)}\lambda e^t.$$
+At $t = 0$ the exponential factor is $e^0 = 1$, so $E(Y) = \lambda$ and $E(Y^2) = \lambda^2 + \lambda$.
+
+[Step 4.]{.step} $V(Y) = \lambda^2 + \lambda - \lambda^2 = \lambda$.
+:::
+
+::: {.example}
+[Example 5 · WMS Example 3.25: identify the distribution]{.box-title}
+
+$Y$ has MGF $m(t) = e^{3.2(e^t - 1)}$. What is its distribution?
+
+[Solution]{.solution-label}
+
+This is exactly the Poisson MGF $e^{\lambda(e^t-1)}$ with $\lambda = 3.2$. By uniqueness, $Y\sim\text{Pois}(3.2)$, so $E(Y) = V(Y) = 3.2$.
+:::
+
+### Summary table
+
+::: {.keyidea}
+[MGFs for common discrete distributions]{.box-title}
+
+| Distribution | $m(t)$ |
+|:---|:---|
+| Bernoulli$(p)$ | $pe^t + (1-p)$ |
+| Binomial$(n, p)$ | $\big(pe^t + (1-p)\big)^n$ |
+| Geometric$(p)$ | $\dfrac{pe^t}{1 - (1-p)e^t}$ |
+| Negative binomial$(p, r)$ | $\left(\dfrac{pe^t}{1 - (1-p)e^t}\right)^r$ |
+| Hypergeometric | no closed form |
+| Poisson$(\lambda)$ | $e^{\lambda(e^t - 1)}$ |
+:::
+
+Patterns worth noticing:
+
+- The **binomial** MGF is the **Bernoulli** MGF raised to the $n$th power, and the **negative binomial** is the **geometric** raised to the $r$th. A binomial count is a sum of $n$ independent Bernoulli trials; a negative binomial wait is a sum of $r$ independent geometric waits. In general, **the MGF of a sum of independent random variables is the product of their MGFs**, a fact you'll use constantly in later chapters.
+- The geometric MGF exists only where the denominator is positive, $(1-p)e^t < 1$, i.e. for $t < -\ln(1-p)$. That's an interval around 0, so the MGF exists in the sense of Definition 3.14.
+
+### MGF of a linear function
+
+A useful general fact (WMS 3.158): if $W = aY + b$, then
+$$m_W(t) = E\big(e^{t(aY + b)}\big) = e^{bt}E\big(e^{(at)Y}\big) = e^{bt}\,m_Y(at).$$
+Differentiating gives back the familiar $E(W) = aE(Y) + b$ and $V(W) = a^2V(Y)$ (WMS 3.159).
+
+## Practice problems
+
+**WMS 3.147–3.148.** If $Y$ has a geometric distribution with success probability $p$, show that $m(t) = \dfrac{pe^t}{1 - qe^t}$. Then differentiate to find $E(Y)$, $E(Y^2)$ and $V(Y)$.
+
+::: {.callout-tip collapse="true"}
+## Solution
+**MGF.** With $p(y) = q^{y-1}p$, $y = 1, 2, \dots$:
+$$m(t) = \sum_{y=1}^\infty e^{ty}q^{y-1}p = pe^t\sum_{y=1}^\infty\big(qe^t\big)^{y-1} = pe^t\sum_{j=0}^\infty\big(qe^t\big)^j = \frac{pe^t}{1 - qe^t},$$
+a geometric series with ratio $qe^t$, which converges when $qe^t < 1$.
+
+**Mean.** Quotient rule:
+$$m'(t) = \frac{pe^t(1 - qe^t) - pe^t(-qe^t)}{(1 - qe^t)^2} = \frac{pe^t}{(1 - qe^t)^2}.$$
+At $t = 0$: $E(Y) = \dfrac{p}{(1-q)^2} = \dfrac{p}{p^2} = \dfrac1p$.
+
+**Second moment.** Write $m'(t) = pe^t(1 - qe^t)^{-2}$ and use the product rule:
+$$m''(t) = pe^t(1 - qe^t)^{-2} + pe^t\cdot 2qe^t(1 - qe^t)^{-3}.$$
+At $t = 0$: $E(Y^2) = \dfrac{p}{p^2} + \dfrac{2pq}{p^3} = \dfrac1p + \dfrac{2q}{p^2} = \dfrac{1 + q}{p^2}$.
+
+**Variance.** $V(Y) = \dfrac{1 + q}{p^2} - \dfrac1{p^2} = \dfrac{q}{p^2}$, matching §3.5.
+:::
+
+**WMS 3.149–3.151.** Use uniqueness to identify the distribution with MGF (a) $(.6e^t + .4)^3$; (b) $\dfrac{.3e^t}{1 - .7e^t}$. (c) If $m(t) = (.7e^t + .3)^{10}$, find $P(Y\le5)$.
+
+::: {.callout-tip collapse="true"}
+## Solution
+(a) Binomial form $(pe^t + q)^n$ with $p = .6$, $n = 3$: $Y\sim b(3, .6)$.
+
+(b) Geometric form $\dfrac{pe^t}{1 - qe^t}$ with $p = .3$ ($q = .7$ ✓): $Y$ is geometric with $p = .3$.
+
+(c) $Y\sim b(10, .7)$, so $P(Y\le5) = \sum_{y=0}^5\binom{10}y(.7)^y(.3)^{10-y} = .1503$ (Table 1, or `pbinom(5, 10, .7)`).
+:::
+
+**WMS 3.152.** If $Y$ has MGF $m(t) = e^{6(e^t - 1)}$, find $P(|Y - \mu|\le 2\sigma)$.
+
+::: {.callout-tip collapse="true"}
+## Solution
+By uniqueness $Y\sim\text{Pois}(6)$, so $\mu = 6$ and $\sigma = \sqrt6\approx 2.449$. The event is $6 - 4.899\le Y\le 6 + 4.899$, i.e. $1.101\le Y\le 10.899$. Since $Y$ is an integer, that's $2\le Y\le 10$:
+$$P(2\le Y\le 10) = P(Y\le10) - P(Y\le1) = .9574 - .0174 = .9400.$$
+Compare: the empirical rule promises about .95; Tchebysheff (§3.11) guarantees at least .75.
+:::
+
+**WMS 3.153–3.154.** Identify each distribution, and give its mean and variance by inspection: (a) $m(t) = \left[\frac13e^t + \frac23\right]^5$; (b) $m(t) = \dfrac{e^t}{2 - e^t}$; (c) $m(t) = e^{2(e^t - 1)}$.
+
+::: {.callout-tip collapse="true"}
+## Solution
+(a) $b(5, 1/3)$: $\mu = np = 5/3$, $\sigma^2 = npq = 5(1/3)(2/3) = 10/9$.
+
+(b) Divide top and bottom by 2: $\dfrac{\frac12e^t}{1 - \frac12e^t}$, the geometric form with $p = 1/2$. So $\mu = 1/p = 2$ and $\sigma^2 = q/p^2 = (1/2)/(1/4) = 2$.
+
+(c) $\text{Pois}(2)$: $\mu = \sigma^2 = 2$.
+
+Part (b) is the instructive one: the MGF had to be **rearranged** into the standard form before it could be recognized.
+:::
+
+**WMS 3.155.** Let $m(t) = \frac16e^t + \frac26e^{2t} + \frac36e^{3t}$. Find (a) $E(Y)$; (b) $V(Y)$; (c) the distribution of $Y$.
+
+::: {.callout-tip collapse="true"}
+## Solution
+(c) first, by reading the exponents and coefficients: $p(1) = 1/6$, $p(2) = 2/6$, $p(3) = 3/6$.
+
+(a) $m'(t) = \frac16e^t + \frac46e^{2t} + \frac96e^{3t}$, so $E(Y) = m'(0) = \frac{14}6 = \frac73$.
+
+(b) $m''(t) = \frac16e^t + \frac86e^{2t} + \frac{27}6e^{3t}$, so $E(Y^2) = \frac{36}6 = 6$, and $V(Y) = 6 - \frac{49}9 = \frac59$.
+
+This is the mirror image of the game-of-chance distribution (probabilities increasing instead of decreasing), so it has the same variance, $5/9$, and its mean is reflected: $4 - \frac53 = \frac73$.
+:::
+
+**WMS 3.156.** Let $Y$ have MGF $m(t)$. (a) What is $m(0)$? (b) If $W = 3Y$, show $m_W(t) = m(3t)$. (c) If $X = Y - 2$, show $m_X(t) = e^{-2t}m(t)$.
+
+::: {.callout-tip collapse="true"}
+## Solution
+(a) $m(0) = E(e^{0\cdot Y}) = E(1) = 1$.
+
+(b) $m_W(t) = E(e^{t(3Y)}) = E(e^{(3t)Y}) = m(3t)$: the MGF of $Y$ evaluated at $3t$.
+
+(c) $m_X(t) = E(e^{t(Y-2)}) = E(e^{-2t}e^{tY}) = e^{-2t}E(e^{tY}) = e^{-2t}m(t)$, since $e^{-2t}$ is a constant with respect to the expectation over $Y$.
+:::
+
+## Further practice
+
+::: {.further}
+1. **WMS 3.157.** Use the MGFs from 3.156 to show $E(3Y) = 3E(Y)$, $V(3Y) = 9V(Y)$, $E(Y - 2) = E(Y) - 2$ and $V(Y - 2) = V(Y)$.
+2. **WMS 3.160.** For $Y\sim b(n, p)$ and $Y^* = n - Y$, show $m_{Y^*}(t) = (qe^t + p)^n$. What is the distribution of $Y^*$, and why is that "obvious"?
+3. **WMS 3.161.** If $Y$ is geometric, show that $Y^* = Y - 1$ (the number of *failures* before the first success) has MGF $p/(1 - qe^t)$.
+4. **WMS 3.162–3.163.** Let $r(t) = \ln m(t)$. Show $r'(0) = \mu$ and $r''(0) = \sigma^2$, then use this for $m(t) = e^{5(e^t-1)}$.
+5. Find the MGF of a Bernoulli($p$) variable directly from the definition, and use it to find $E(Y)$ and $V(Y)$.
+
+::: {.callout-note collapse="true"}
+## Answers
+1. $m_W'(t) = 3m'(3t)$ gives $E(W) = 3\mu$; $m_W''(0) = 9m''(0)$ gives $E(W^2) = 9E(Y^2)$, so $V(W) = 9V(Y)$. For $X$: $m_X'(0) = -2 + m'(0)$ and $m_X''(0) = 4 - 4m'(0) + m''(0)$, giving $V(X) = V(Y)$.
+2. By 3.158 with $a = -1$, $b = n$: $e^{nt}(pe^{-t} + q)^n = (p + qe^t)^n$, the MGF of $b(n, q)$. Counting failures instead of successes swaps the roles of $p$ and $q$.
+3. By 3.158 with $a = 1$, $b = -1$: $e^{-t}\dfrac{pe^t}{1 - qe^t} = \dfrac{p}{1 - qe^t}$.
+4. $r' = m'/m$, so $r'(0) = m'(0)/m(0) = \mu$ (using $m(0) = 1$); $r'' = [m''m - (m')^2]/m^2$, so $r''(0) = \mu'_2 - \mu^2 = \sigma^2$. Here $r(t) = 5(e^t - 1)$: $r'(0) = r''(0) = 5$.
+5. $m(t) = e^{0}(1-p) + e^{t}p = pe^t + q$; $m'(0) = m''(0) = p$, so $E(Y) = p$ and $V(Y) = p - p^2 = pq$.
+:::
+:::

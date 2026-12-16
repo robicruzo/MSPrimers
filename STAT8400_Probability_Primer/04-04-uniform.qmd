@@ -1,0 +1,471 @@
+# 4.4 The Uniform Distribution
+
+```{r}
+#| include: false
+source("_common.R")
+```
+
+## Before we start: a primer on named distributions (§4.4–4.7)
+
+As in Chapter 3, a handful of **named** continuous distributions describe a huge range of real phenomena. Learn each once and you never have to re-derive its mean, variance or probabilities. For each one, know:
+
+- its **density** $f(y)$, including the **support** (the values $y$ can take), the **parameters**, the **kernel** and the **normalizing constant**;
+- its **mean** $E(Y)$ and **variance** $V(Y)$;
+- its **moment-generating function** $m(t)$.
+
+::: {.defn}
+[Definition · Kernel, normalizing constant, parameters]{.box-title}
+
+Any PMF or PDF splits into two factors:
+
+1. **The normalizing constant**: every factor that does **not** contain $y$. Its job is to make the PDF integrate (or the PMF sum) to 1. Every "find $k$ so that $f$ is a valid density" exercise you've done was a hunt for a normalizing constant.
+2. **The kernel**: every factor that **does** contain $y$. The kernel determines the *shape*, so it's what you look at to **recognize** a distribution. (It's also the key to "integrating like a statistician" and to Bayesian calculations, where we often only care about proportionality.)
+
+**Parameters** are the constants that pin down which member of the family you have; they can appear in both the constant and the kernel.
+:::
+
+For example:
+$$\underbrace{p(y) = \frac{\lambda^ye^{-\lambda}}{y!}}_{\text{Poisson}} = \underbrace{e^{-\lambda}}_{\text{constant}}\cdot\underbrace{\frac{\lambda^y}{y!}}_{\text{kernel}},\qquad\underbrace{f(y) = \frac{1}{\sigma\sqrt{2\pi}}e^{-(y-\mu)^2/(2\sigma^2)}}_{\text{normal}} = \underbrace{\frac{1}{\sigma\sqrt{2\pi}}}_{\text{constant}}\cdot\underbrace{e^{-(y-\mu)^2/(2\sigma^2)}}_{\text{kernel}}.$$
+
+The payoff: if you meet a density proportional to $e^{-(y-3)^2/8}$, you know immediately it's normal with $\mu = 3$ and $\sigma^2 = 4$, and the constant must be $1/(2\sqrt{2\pi})$, with no integration needed.
+
+## The uniform distribution
+
+::: {.example}
+[Example 1 · Class notes: waiting for the elevator]{.box-title}
+
+After you push the button, the elevator takes between 0 and 40 seconds to arrive, and all wait times are equally likely. Let $Y$ be the wait time. Define an appropriate PDF for $Y$.
+
+[Solution]{.solution-label}
+
+"Equally likely" means the density is **flat**: $f(y) = k$ on $[0, 40]$. Draw the picture: it's a rectangle of width 40 and height $k$. Its area must be 1, so $40k = 1$ and
+$$f(y) = \begin{cases}\dfrac{1}{40}, & 0\le y\le40,\\[4pt] 0, & \text{elsewhere.}\end{cases}$$
+:::
+
+::: {.defn}
+[Definition 4.6 · Continuous uniform distribution]{.box-title}
+
+If $\theta_1 < \theta_2$, a random variable $Y$ has a **continuous uniform** distribution on $(\theta_1, \theta_2)$ if
+$$f(y) = \begin{cases}\dfrac{1}{\theta_2 - \theta_1}, & \theta_1\le y\le\theta_2,\\[4pt] 0, & \text{elsewhere.}\end{cases}$$
+Notation: $Y\sim\text{Unif}(\theta_1, \theta_2)$ or $Y\sim U(\theta_1, \theta_2)$.
+
+- **Parameters:** $\theta_1$ and $\theta_2$, the endpoints.
+- **Normalizing constant:** $1/(\theta_2 - \theta_1)$. The kernel is just 1 (on the support): nothing about the shape depends on $y$.
+:::
+
+```{r}
+#| label: f-unif
+#| fig-cap: "Three uniform densities. Each is a rectangle of area 1: the wider the interval, the lower the height."
+#| fig-asp: 0.32
+#| fig-width: 9.5
+#| out-width: "100%"
+mk <- function(a, b, lo, hi) {
+  y <- seq(lo, hi, length.out = 801)
+  data.frame(y = y, f = ifelse(y >= a & y <= b, 1/(b - a), 0),
+             lab = sprintf("Unif(%g, %g)", a, b))
+}
+d <- bind_rows(mk(0, 1, -0.25, 1.25), mk(-2, 2, -2.5, 2.5), mk(20, 40, 17, 43))
+d$lab <- factor(d$lab, levels = unique(d$lab))
+ggplot(d, aes(y, f)) + geom_area(fill = ink, alpha = .25) + geom_line(colour = ink, linewidth = 0.9) +
+  facet_wrap(~lab, scales = "free_x") + coord_cartesian(ylim = c(0, 1.25)) + labs(y = "f(y)")
+```
+
+**Probabilities are lengths.** For any $\theta_1\le a < b\le\theta_2$,
+$$P(a\le Y\le b) = \int_a^b\frac{1}{\theta_2 - \theta_1}\,dy = \frac{b - a}{\theta_2 - \theta_1}:$$
+the fraction of the interval that $[a, b]$ covers. Two subintervals of the same length always have the same probability.
+
+The CDF follows the same way:
+$$F(y) = \begin{cases}0, & y < \theta_1,\\ \dfrac{y - \theta_1}{\theta_2 - \theta_1}, & \theta_1\le y\le\theta_2,\\ 1, & y > \theta_2,\end{cases}$$
+a straight ramp from 0 to 1. ([Example 2 on the previous page](04-02-continuous.qmd#worked-examples) was $\text{Unif}(0, 1)$.)
+
+## Mean, variance and MGF
+
+::: {.thm}
+[Theorem 4.6 · Mean and variance of the uniform]{.box-title}
+
+If $Y\sim\text{Unif}(\theta_1, \theta_2)$, then
+$$\mu = E(Y) = \frac{\theta_1 + \theta_2}{2},\qquad\sigma^2 = V(Y) = \frac{(\theta_2 - \theta_1)^2}{12}.$$
+:::
+
+**Proof of $E(Y)$.**
+$$E(Y) = \int_{\theta_1}^{\theta_2}y\cdot\frac{1}{\theta_2 - \theta_1}\,dy = \frac{1}{\theta_2 - \theta_1}\left[\frac{y^2}{2}\right]_{\theta_1}^{\theta_2} = \frac{\theta_2^2 - \theta_1^2}{2(\theta_2 - \theta_1)} = \frac{(\theta_2 - \theta_1)(\theta_2 + \theta_1)}{2(\theta_2 - \theta_1)} = \frac{\theta_1 + \theta_2}{2}.$$
+The mean is the midpoint, as symmetry demands.
+
+**Proof of $V(Y)$** (WMS 4.41). Similarly, $E(Y^2) = \dfrac{\theta_2^3 - \theta_1^3}{3(\theta_2 - \theta_1)} = \dfrac{\theta_2^2 + \theta_1\theta_2 + \theta_1^2}{3}$, so
+$$V(Y) = \frac{\theta_2^2 + \theta_1\theta_2 + \theta_1^2}{3} - \frac{(\theta_1 + \theta_2)^2}{4} = \frac{4\theta_2^2 + 4\theta_1\theta_2 + 4\theta_1^2 - 3\theta_1^2 - 6\theta_1\theta_2 - 3\theta_2^2}{12} = \frac{(\theta_2 - \theta_1)^2}{12}.$$
+The variance depends only on the **length** of the interval, not where it sits.
+
+::: {.thm}
+[Theorem · MGF of the uniform]{.box-title}
+
+If $Y\sim\text{Unif}(\theta_1, \theta_2)$, then
+$$m(t) = \frac{e^{t\theta_2} - e^{t\theta_1}}{t(\theta_2 - \theta_1)},\quad t\ne0,\qquad m(0) = 1.$$
+:::
+
+**Proof** (WMS 4.141).
+$$m(t) = \int_{\theta_1}^{\theta_2}\frac{e^{ty}}{\theta_2 - \theta_1}\,dy = \frac{1}{\theta_2 - \theta_1}\left[\frac{e^{ty}}{t}\right]_{\theta_1}^{\theta_2} = \frac{e^{t\theta_2} - e^{t\theta_1}}{t(\theta_2 - \theta_1)}.$$
+At $t = 0$ the formula is $0/0$; by L'Hôpital (or directly, $E(e^0) = 1$) we get $m(0) = 1$. Differentiating this MGF is messy, so for the uniform the direct integrals above are the easier route to the moments.
+
+::: {.example}
+[Example 2 · Class notes: the elevator, continued]{.box-title}
+
+With $Y\sim\text{Unif}(0, 40)$: (a) what's the probability we wait between 10 and 20 seconds? (b) Less than 10 seconds? (c) Find the mean and variance of the wait time.
+
+[Solution]{.solution-label}
+
+**(a)** $P(10\le Y\le20) = \dfrac{20 - 10}{40} = 0.25$.
+
+**(b)** $P(Y < 10) = \dfrac{10 - 0}{40} = 0.25$: the same, since both intervals have length 10.
+
+**(c)** $E(Y) = \dfrac{0 + 40}{2} = 20$ seconds; $V(Y) = \dfrac{40^2}{12} = 133.3$ seconds², so $\sigma = 11.5$ seconds.
+:::
+
+```{r}
+#| echo: true
+punif(20, 0, 40) - punif(10, 0, 40)    # (a)
+punif(10, 0, 40)                       # (b)
+c(mean = 20, var = 40^2/12, sd = sqrt(40^2/12))
+```
+
+R's uniform functions take the endpoints: `dunif(y, min, max)`, `punif(q, min, max)`, `qunif(p, min, max)`, `runif(n, min, max)`.
+
+## The uniform and the Poisson process
+
+The uniform shows up naturally alongside the [Poisson](03-08-poisson.qmd). If the number of events (calls to a switchboard, customers at a counter) in $(0, t)$ is Poisson, and we know **exactly one** event occurred in that interval, then the time at which it occurred is **uniformly distributed on $(0, t)$**. Given the count, the Poisson process has no preference for when events happen.
+
+::: {.example}
+[Example 3 · WMS Example 4.7: one customer in 30 minutes]{.box-title}
+
+Customer arrivals follow a Poisson process. During a given 30-minute period, exactly one customer arrived. What's the probability they arrived during the last 5 minutes?
+
+[Solution]{.solution-label}
+
+Given one arrival, the arrival time $Y\sim\text{Unif}(0, 30)$, so
+$$P(25\le Y\le30) = \frac{30 - 25}{30} = \frac16.$$
+Any other 5-minute window has the same probability, 1/6.
+:::
+
+## Practice problems
+
+**WMS 4.39 & 4.40.** A parachutist lands at a random point on a line between markers $A$ and $B$. (a) Find the probability that she is closer to $A$ than to $B$. (b) Find the probability that her distance to $A$ is more than three times her distance to $B$. (c) Three parachutists land independently this way. What is the probability that exactly one lands past the midpoint?
+
+::: {.callout-tip collapse="true"}
+## Solution
+Put $A$ at 0 and $B$ at 1 (any length works, since only fractions matter), so $Y\sim\text{Unif}(0, 1)$.
+
+**(a)** Closer to $A$ means $Y < 1/2$: probability $0.5$.
+
+**(b)** $Y > 3(1 - Y)\iff4Y > 3\iff Y > 3/4$: probability $0.25$.
+
+**(c)** Each lands past the midpoint with probability $1/2$, independently, so the number who do is $\text{Bin}(3, 1/2)$: $P(\text{exactly }1) = \binom31(0.5)^3 = 0.375$.
+:::
+
+**WMS 4.43.** A random circle has radius uniformly distributed on $(0, 1)$. Find the mean and variance of its area $A = \pi R^2$.
+
+::: {.callout-tip collapse="true"}
+## Solution
+$E(R^k) = \int_0^1r^k\,dr = \frac{1}{k+1}$. So
+$$E(A) = \pi E(R^2) = \frac\pi3 = 1.047,\qquad E(A^2) = \pi^2E(R^4) = \frac{\pi^2}{5},$$
+$$V(A) = \frac{\pi^2}{5} - \frac{\pi^2}{9} = \frac{4\pi^2}{45} = 0.877.$$
+Note that $E(A) = \pi/3\ne\pi[E(R)]^2 = \pi/4$: in general $E[g(Y)]\ne g(E[Y])$.
+:::
+
+**WMS 4.45–4.46.** Low bids on intrastate shipping contracts are uniform between 20 and 25 (thousands of dollars). Find the probability that the next low bid is (a) below \$22,000; (b) above \$24,000. (c) Find the expected low bid.
+
+::: {.callout-tip collapse="true"}
+## Solution
+**(a)** $(22 - 20)/5 = 0.4$. **(b)** $(25 - 24)/5 = 0.2$. **(c)** $E(Y) = (20 + 25)/2 = 22.5$, i.e. \$22,500.
+:::
+
+**WMS 4.47.** The delivery time $Y$ of a replacement board is uniform on 1 to 5 days. The cost of a failure is $C = c_0 + c_1Y^2$. (a) Find $P(Y > 2)$. (b) Find $E(C)$ in terms of $c_0$ and $c_1$.
+
+::: {.callout-tip collapse="true"}
+## Solution
+**(a)** $(5 - 2)/4 = 0.75$.
+
+**(b)** $E(Y^2) = \dfrac14\int_1^5y^2\,dy = \dfrac{125 - 1}{12} = \dfrac{31}{3}$, so $E(C) = c_0 + \dfrac{31}{3}c_1$. (Or use $E(Y^2) = V(Y) + \mu^2 = \frac{16}{12} + 9 = \frac{31}{3}$.)
+:::
+
+**WMS 4.48.** Starting at midnight, a computer center is up for one hour, then down for two, on a repeating cycle. Someone calls at a random time between midnight and 5:00 A.M. What's the probability the center is up?
+
+::: {.callout-tip collapse="true"}
+## Solution
+The center is up during $[0, 1)$ and $[3, 4)$, a total of 2 of the 5 hours. With $Y\sim\text{Unif}(0, 5)$: $P(\text{up}) = 2/5 = 0.4$.
+:::
+
+**WMS 4.51–4.52.** The cycle time for concrete trucks is uniform on 50 to 70 minutes. (a) Find $P(Y > 65\mid Y > 55)$. (b) Find the mean and variance.
+
+::: {.callout-tip collapse="true"}
+## Solution
+**(a)** $\dfrac{P(Y > 65)}{P(Y > 55)} = \dfrac{5/20}{15/20} = \dfrac13$. Conditioning a uniform on a subinterval gives another uniform, here on $(55, 70)$.
+
+**(b)** $\mu = 60$ minutes, $\sigma^2 = 20^2/12 = 33.3$.
+:::
+
+**WMS 4.53.** Defective boards from a soldering machine follow a Poisson process. During one eight-hour day, exactly one defective board was found. Find the probability it was produced (a) in the first hour; (b) in the last hour. (c) Given that none was produced in the first four hours, find the probability it was made in the fifth hour.
+
+::: {.callout-tip collapse="true"}
+## Solution
+Given one event, its time $Y\sim\text{Unif}(0, 8)$.
+
+**(a)** $1/8$. **(b)** $1/8$. **(c)** $P(4 < Y < 5\mid Y > 4) = \dfrac{1/8}{4/8} = \dfrac14$.
+:::
+
+## Further practice
+
+::: {.further}
+1. **WMS 4.38.** For $Y\sim\text{Unif}(0, 1)$, find $F(y)$, and show that $P(a\le Y\le a + b)$ depends only on $b$.
+2. **WMS 4.42.** Find the median of $\text{Unif}(\theta_1, \theta_2)$.
+3. **WMS 4.44.** River depth change $Y$ has $f(y) = k$ on $[-2, 2]$. Find $k$ and $F(y)$.
+4. **WMS 4.49.** A call arrives at random within one minute; the switchboard was fully busy for the first 15 seconds. What's the probability the call arrived when it wasn't busy?
+5. **WMS 4.54–4.55.** Arrival-time measurement errors are uniform on $(-0.05, 0.05)$ µs. Find P(accurate to within 0.01 µs), the mean and the variance. Repeat for errors uniform on $(-0.02, 0.05)$.
+6. **WMS 4.56.** In Example 3, find P(the customer arrives in the last 5 minutes | no one arrives in the first 10 minutes).
+7. **WMS 4.57.** Particle diameters are uniform on $(0.01, 0.05)$ cm. Find the mean and variance of the particle volume $\frac43\pi r^3$.
+8. **WMS 4.142.** For $Y\sim\text{Unif}(0, 1)$ and $a > 0$, use MGFs to identify the distributions of $aY$, $-aY$, and $aY + b$.
+
+::: {.callout-note collapse="true"}
+## Answers
+1. $F(y) = y$ on $[0, 1]$; $P(a\le Y\le a + b) = b$, whatever $a$ is.
+2. Solve $(\phi - \theta_1)/(\theta_2 - \theta_1) = 1/2$: $\phi_{.5} = (\theta_1 + \theta_2)/2$, equal to the mean.
+3. $k = 1/4$; $F(y) = 0$ for $y < -2$, $(y + 2)/4$ on $[-2, 2]$, $1$ for $y > 2$.
+4. $45/60 = 0.75$.
+5. $0.02/0.1 = 0.2$; mean 0, variance $0.1^2/12 = 0.000833$. Then: $0.02/0.07 = 0.286$; mean $0.015$, variance $0.07^2/12 = 0.000408$.
+6. Given $Y > 10$, $Y\sim\text{Unif}(10, 30)$: $5/20 = 0.25$.
+7. Radius $r = d/2\sim\text{Unif}(0.005, 0.025)$. $E(V) = 2.04\times10^{-5}$ cm³, $V(V) = 3.48\times10^{-10}$.
+8. $m_{aY}(t) = m_Y(at) = \frac{e^{at} - 1}{at}$: $\text{Unif}(0, a)$. $-aY$: $\text{Unif}(-a, 0)$. $aY + b$: $e^{bt}\frac{e^{at} - 1}{at} = \frac{e^{(a+b)t} - e^{bt}}{at}$: $\text{Unif}(b, a + b)$. Uniqueness of MGFs does the identifying.
+:::
+:::
+
+## Homework solutions: §4.2–4.4 {#hw-4-2-to-4-4}
+
+Every assigned problem from §4.2–4.4, both **turn-in** and **practice**, worked step by step. (Some also appear in shorter form in the practice sections of the earlier pages; the versions here show every step.)
+
+| Section | Turn in | Practice |
+|:---|:---|:---|
+| [§4.2 Quantiles](#hw-4-2) | 4.10a, 4.12b | none |
+| [§4.3 Expected values](#hw-4-3) | 4.22, 4.30, 4.32 | 4.21, 4.25, 4.31 |
+| [§4.4 Uniform](#hw-4-4) | 4.48, 4.50 | 4.39, 4.41, 4.43, 4.51, 4.53 |
+
+::: {.callout-note}
+## Hint from the course page
+For 4.30(c) and 4.31(b): **Tchebysheff's theorem still holds for continuous random variables.** For any $k > 0$, $P(|Y - \mu| < k\sigma)\ge1 - 1/k^2$. "At least 75%" means $k = 2$.
+:::
+
+### §4.2 Quantiles {#hw-4-2}
+
+#### Turn in
+
+**WMS 4.10(a).** Refer to the density of Exercise 4.8, $f(y) = ky(1 - y)$ for $0\le y\le1$. Find the .95-quantile $\phi_{.95}$, such that $P(Y\le\phi_{.95}) = .95$.
+
+::: {.callout-tip collapse="true"}
+## Solution
+[Step 1. Find $k$ (from 4.8).]{.step} $\displaystyle\int_0^1ky(1 - y)\,dy = k\left[\frac{y^2}{2} - \frac{y^3}{3}\right]_0^1 = \frac k6 = 1$, so $k = 6$.
+
+[Step 2. Find $F$.]{.step} For $0\le y\le1$: $\displaystyle F(y) = \int_0^y6t(1 - t)\,dt = 3y^2 - 2y^3$ (with $F = 0$ for $y < 0$ and $F = 1$ for $y > 1$).
+
+[Step 3. Set $F(\phi) = .95$.]{.step}
+$$3\phi^2 - 2\phi^3 = .95\iff g(\phi) = 2\phi^3 - 3\phi^2 + .95 = 0.$$
+This cubic doesn't factor nicely, so solve it numerically **inside the support $[0, 1]$**.
+
+[Step 4. Bracket the root.]{.step} $g(0.86) = +0.0033$ and $g(0.87) = -0.0037$. The sign change puts the root between 0.86 and 0.87.
+
+[Step 5. Refine (one Newton step).]{.step} $g'(\phi) = 6\phi^2 - 6\phi$, so $g'(0.86) = -0.7224$, and
+$$\phi\approx0.86 - \frac{0.0033}{-0.7224} = 0.8646.$$
+
+$$\boxed{\phi_{.95}\approx0.865}$$
+
+**Why only one answer?** The cubic has three real roots ($-0.49$, $0.865$, $1.03$), but only one is in $[0, 1]$, the only place where $F(y) = 3y^2 - 2y^3$. And $F$ is strictly increasing there ($f > 0$), so it crosses .95 exactly once. A calculator solver or `uniroot(function(y) 3*y^2 - 2*y^3 - 0.95, c(0, 1))` gives the same value.
+
+(Part (b), $P(Y < y_0) = .95$, gives the **same** $y_0$, because $P(Y = y_0) = 0$ for a continuous $Y$.)
+:::
+
+**WMS 4.12(b).** A transistor's lifetime $Y$ (hundreds of hours) has $F(y) = 1 - e^{-y^2}$ for $y\ge0$ ($0$ otherwise). Find the 30th percentile, $\phi_{.30}$.
+
+::: {.callout-tip collapse="true"}
+## Solution
+Set $F(\phi) = .30$ and solve for $\phi$:
+$$1 - e^{-\phi^2} = .30\iff e^{-\phi^2} = .70\iff\phi^2 = -\ln(.70) = 0.3567\iff\phi_{.30} = \sqrt{0.3567} = 0.597.$$
+Take the positive root, since lifetimes are nonnegative. So 30% of transistors fail within about **59.7 hours**.
+
+*Check:* $F(0.597) = 1 - e^{-0.3567} = 1 - 0.700 = 0.300$ ✓.
+:::
+
+### §4.3 Expected values {#hw-4-3}
+
+#### Turn in
+
+**WMS 4.22.** If $f(y) = 0.2$ for $-1 < y\le0$, $0.2 + 1.2y$ for $0 < y\le1$, and $0$ elsewhere (Exercise 4.18), find the mean and variance of $Y$.
+
+::: {.callout-tip collapse="true"}
+## Solution
+A piecewise density means piecewise integrals: split every integral at $y = 0$.
+
+[Step 1. $E(Y)$.]{.step}
+$$E(Y) = \int_{-1}^0y(0.2)\,dy + \int_0^1y(0.2 + 1.2y)\,dy = 0.2\left[\frac{y^2}{2}\right]_{-1}^0 + \left[0.1y^2 + 0.4y^3\right]_0^1 = -0.1 + 0.5 = 0.4.$$
+
+[Step 2. $E(Y^2)$.]{.step}
+$$E(Y^2) = \int_{-1}^0 0.2y^2\,dy + \int_0^1(0.2y^2 + 1.2y^3)\,dy = \frac{0.2}{3} + \left(\frac{0.2}{3} + 0.3\right) = 0.0667 + 0.3667 = 0.4333.$$
+
+[Step 3. Variance.]{.step}
+$$V(Y) = 0.4333 - 0.4^2 = 0.2733,\qquad\sigma = 0.523.$$
+
+*Check that $f$ is valid:* $0.2(1) + [0.2 + 0.6] = 1$ ✓ (that's where 4.18's $c = 1.2$ came from).
+:::
+
+**WMS 4.30.** The proportion of time $Y$ that an industrial robot operates during a 40-hour week has $f(y) = 2y$ for $0\le y\le1$. (a) Find $E(Y)$ and $V(Y)$. (b) Weekly profit is $X = 200Y - 60$. Find $E(X)$ and $V(X)$. (c) Find an interval in which the profit should lie for at least 75% of the weeks.
+
+::: {.callout-tip collapse="true"}
+## Solution
+**(a)**
+$$E(Y) = \int_0^1y(2y)\,dy = \frac23,\qquad E(Y^2) = \int_0^12y^3\,dy = \frac12,\qquad V(Y) = \frac12 - \frac49 = \frac{1}{18} = 0.0556.$$
+
+**(b)** $X$ is linear in $Y$, so use $E(aY + b) = aE(Y) + b$ and $V(aY + b) = a^2V(Y)$:
+$$E(X) = 200\cdot\frac23 - 60 = \$73.33,\qquad V(X) = 200^2\cdot\frac{1}{18} = 2222.2,\qquad\sigma_X = \$47.14.$$
+
+**(c)** We know nothing about the *shape* of $X$'s distribution beyond its mean and SD, which is exactly when **Tchebysheff** applies. "At least 75%" means $1 - 1/k^2 = .75$, so $k = 2$:
+$$P(|X - 73.33| < 2(47.14))\ge.75\quad\Rightarrow\quad(73.33 - 94.28,\ 73.33 + 94.28) = (-\$20.95,\ \$167.61).$$
+Profit lies in this interval for at least 75% of weeks. (Since $Y\le1$, profit can never exceed $\$140$, so $(-\$20.95, \$140]$ says the same thing more tightly.)
+:::
+
+**WMS 4.32.** Weekly CPU time (hours) has $f(y) = \frac{3}{64}y^2(4 - y)$ for $0\le y\le4$. (a) Find the expected value and variance of weekly CPU time. (b) CPU time costs the firm \$200 per hour. Find the expected value and variance of the weekly cost. (c) Would you expect the weekly cost to exceed \$600 very often? Why?
+
+::: {.callout-tip collapse="true"}
+## Solution
+**(a)** Multiply out first: $y\cdot y^2(4 - y) = 4y^3 - y^4$.
+$$E(Y) = \frac{3}{64}\int_0^4(4y^3 - y^4)\,dy = \frac{3}{64}\left[y^4 - \frac{y^5}{5}\right]_0^4 = \frac{3}{64}\left(256 - 204.8\right) = 2.4\text{ hours}.$$
+$$E(Y^2) = \frac{3}{64}\int_0^4(4y^4 - y^5)\,dy = \frac{3}{64}\left[\frac{4y^5}{5} - \frac{y^6}{6}\right]_0^4 = \frac{3}{64}(819.2 - 682.67) = 6.4.$$
+$$V(Y) = 6.4 - 2.4^2 = 0.64,\qquad\sigma_Y = 0.8\text{ hours}.$$
+
+**(b)** The weekly cost is $C = 200Y$:
+$$E(C) = 200(2.4) = \$480,\qquad V(C) = 200^2(0.64) = 25{,}600,\qquad\sigma_C = \$160.$$
+
+**(c)** \$600 corresponds to $Y = 3$ hours, which is $(600 - 480)/160 = 0.75$ standard deviations above the mean. That's not far out at all, so we **would** expect it fairly often. (Tchebysheff only says something for $k > 1$, so it can't rule this out.) In fact we can compute it exactly:
+$$P(C > 600) = P(Y > 3) = \frac{3}{64}\int_3^4(4y^2 - y^3)\,dy = \frac{3}{64}\left[\frac{4y^3}{3} - \frac{y^4}{4}\right]_3^4 = \frac{3}{64}(5.583) = 0.262.$$
+About one week in four.
+:::
+
+#### Practice
+
+**WMS 4.21.** If $f(y) = \frac32y^2 + y$ for $0\le y\le1$ (Exercise 4.17), find the mean and variance of $Y$.
+
+::: {.callout-tip collapse="true"}
+## Solution
+$$E(Y) = \int_0^1\left(\tfrac32y^3 + y^2\right)dy = \frac38 + \frac13 = \frac{17}{24} = 0.7083,$$
+$$E(Y^2) = \int_0^1\left(\tfrac32y^4 + y^3\right)dy = \frac{3}{10} + \frac14 = \frac{11}{20} = 0.55,$$
+$$V(Y) = \frac{11}{20} - \left(\frac{17}{24}\right)^2 = 0.55 - 0.5017 = 0.0483,\qquad\sigma = 0.220.$$
+:::
+
+**WMS 4.25.** If $Y$ has distribution function $F(y) = 0$ for $y\le0$, $y/8$ for $0 < y < 2$, $y^2/16$ for $2\le y < 4$, and $1$ for $y\ge4$ (Exercise 4.19), find the mean and variance.
+
+::: {.callout-tip collapse="true"}
+## Solution
+[Step 1. Differentiate to get $f$.]{.step} $f(y) = 1/8$ on $(0, 2)$ and $y/8$ on $(2, 4)$, and $0$ elsewhere. (Check: $2/8 + (16 - 4)/16 = 0.25 + 0.75 = 1$ ✓.)
+
+[Step 2. $E(Y)$.]{.step}
+$$E(Y) = \int_0^2\frac y8\,dy + \int_2^4\frac{y^2}{8}\,dy = \frac{4}{16} + \frac{64 - 8}{24} = 0.25 + 2.333 = \frac{31}{12} = 2.583.$$
+
+[Step 3. $E(Y^2)$.]{.step}
+$$E(Y^2) = \int_0^2\frac{y^2}{8}\,dy + \int_2^4\frac{y^3}{8}\,dy = \frac{8}{24} + \frac{256 - 16}{32} = 0.333 + 7.5 = \frac{47}{6} = 7.833.$$
+
+[Step 4. Variance.]{.step} $V(Y) = \dfrac{47}{6} - \left(\dfrac{31}{12}\right)^2 = \dfrac{1128 - 961}{144} = \dfrac{167}{144} = 1.160$.
+:::
+
+**WMS 4.31.** The pH of water samples from a lake has $f(y) = \frac38(7 - y)^2$ for $5\le y\le7$. (a) Find $E(Y)$ and $V(Y)$. (b) Find an interval shorter than $(5, 7)$ in which at least three-fourths of the pH measurements must lie. (c) Would you expect to see a pH below 5.5 very often? Why?
+
+::: {.callout-tip collapse="true"}
+## Solution
+**(a)** Substitute $u = 7 - y$ (so $u$ runs from 2 down to 0):
+$$E(Y) = \int_5^7y\cdot\frac38(7 - y)^2\,dy = \int_0^2(7 - u)\frac38u^2\,du = 7(1) - \frac38\cdot\frac{16}{4} = 7 - 1.5 = 5.5.$$
+(Here $\int_0^2\frac38u^2du = 1$, and $\frac38u^2$ on $[0, 2]$ is WMS Example 4.6's density, with mean 1.5 and variance 0.15.) Since $Y = 7 - U$, $V(Y) = V(U) = 0.15$ and $\sigma = 0.387$. Direct integration gives the same.
+
+**(b)** Tchebysheff with $k = 2$ (at least $1 - 1/4 = 75\%$):
+$$5.5\pm2(0.387) = (4.73,\ 6.27).$$
+pH can't go below 5, so at least 75% of measurements lie in $(5,\ 6.27)$, which is shorter than $(5, 7)$ ✓.
+
+**(c)** Compute it:
+$$P(Y < 5.5) = \int_5^{5.5}\frac38(7 - y)^2\,dy = \left[-\frac{(7 - y)^3}{8}\right]_5^{5.5} = \frac{8 - 3.375}{8} = 0.578.$$
+**Yes, often:** more than half the time. The density is *highest* at 5 and decreases toward 7, so low pH values are the common ones. (Don't let "below the mean" fool you into "rare.")
+:::
+
+### §4.4 The uniform distribution {#hw-4-4}
+
+#### Turn in
+
+**WMS 4.48.** Beginning at midnight, a computer center is up for one hour and then down for two hours, on a regular cycle. A person unaware of the schedule calls at a random time between midnight and 5:00 A.M. What is the probability the center is up?
+
+::: {.callout-tip collapse="true"}
+## Solution
+Let $Y$ = the time of the call, in hours after midnight. "At a random time" means $Y\sim\text{Unif}(0, 5)$, with $f(y) = 1/5$.
+
+Map the schedule onto $[0, 5]$: **up** $[0, 1)$, down $[1, 3)$, **up** $[3, 4)$, down $[4, 5]$.
+
+The probability is the total length of the "up" intervals over the total length:
+$$P(\text{up}) = P(0\le Y < 1) + P(3\le Y < 4) = \frac15 + \frac15 = \frac25 = 0.4.$$
+:::
+
+**WMS 4.50.** A point randomly located in $(a, b)$ is uniform on $(a, b)$. An efficiency expert picks a random location along a 500-foot assembly line. What is the probability that it is (a) within 25 feet of the end of the line? (b) within 25 feet of the beginning? (c) closer to the beginning than to the end?
+
+::: {.callout-tip collapse="true"}
+## Solution
+Let $Y$ = the distance (feet) from the beginning of the line, so $Y\sim\text{Unif}(0, 500)$ and $P(a\le Y\le b) = (b - a)/500$.
+
+**(a)** Within 25 feet of the end: $P(475\le Y\le500) = 25/500 = 0.05$.
+
+**(b)** Within 25 feet of the beginning: $P(0\le Y\le25) = 25/500 = 0.05$. Equal-length intervals have equal probability, wherever they sit.
+
+**(c)** Closer to the beginning means $Y < 500 - Y$, i.e. $Y < 250$: $P(Y < 250) = 250/500 = 0.5$.
+:::
+
+#### Practice
+
+**WMS 4.39.** A parachutist lands at a random point on a line between markers $A$ and $B$. Find the probability that she is closer to $A$ than to $B$, and the probability that her distance to $A$ is more than three times her distance to $B$.
+
+::: {.callout-tip collapse="true"}
+## Solution
+Measure from $A$ and let the line have length $L$: $Y\sim\text{Unif}(0, L)$. The distance to $A$ is $Y$; the distance to $B$ is $L - Y$.
+
+- Closer to $A$: $Y < L - Y\iff Y < L/2$, so $P = \dfrac{L/2}{L} = 0.5$.
+- Distance to $A$ more than three times the distance to $B$: $Y > 3(L - Y)\iff Y > \tfrac34L$, so $P = \dfrac{L/4}{L} = 0.25$.
+
+The answers don't depend on $L$: for a uniform, only *fractions* of the interval matter.
+:::
+
+**WMS 4.41.** $Y\sim\text{Unif}(\theta_1, \theta_2)$. Derive $V(Y)$.
+
+::: {.callout-tip collapse="true"}
+## Solution
+We know $E(Y) = (\theta_1 + \theta_2)/2$. For the second moment, use $b^3 - a^3 = (b - a)(b^2 + ab + a^2)$:
+$$E(Y^2) = \int_{\theta_1}^{\theta_2}\frac{y^2}{\theta_2 - \theta_1}\,dy = \frac{\theta_2^3 - \theta_1^3}{3(\theta_2 - \theta_1)} = \frac{\theta_2^2 + \theta_1\theta_2 + \theta_1^2}{3}.$$
+Then over a common denominator of 12:
+$$V(Y) = \frac{4(\theta_2^2 + \theta_1\theta_2 + \theta_1^2) - 3(\theta_1^2 + 2\theta_1\theta_2 + \theta_2^2)}{12} = \frac{\theta_2^2 - 2\theta_1\theta_2 + \theta_1^2}{12} = \frac{(\theta_2 - \theta_1)^2}{12}.$$
+:::
+
+**WMS 4.43.** A random circle has radius $R\sim\text{Unif}(0, 1)$. Find the mean and variance of the area $A = \pi R^2$.
+
+::: {.callout-tip collapse="true"}
+## Solution
+Use $E[g(R)] = \int g(r)f(r)\,dr$ with $f(r) = 1$ on $(0, 1)$, so $E(R^k) = \int_0^1r^k\,dr = \frac{1}{k+1}$:
+$$E(A) = \pi E(R^2) = \frac\pi3 = 1.047,\qquad E(A^2) = \pi^2E(R^4) = \frac{\pi^2}{5},$$
+$$V(A) = \frac{\pi^2}{5} - \frac{\pi^2}{9} = \frac{4\pi^2}{45} = 0.877.$$
+**Trap:** $E(A)\ne\pi[E(R)]^2 = \pi/4$. The expectation of a nonlinear function is not the function of the expectation.
+:::
+
+**WMS 4.51.** Concrete trucks' cycle time is uniform on 50 to 70 minutes. What's the probability the cycle time exceeds 65 minutes, given that it exceeds 55 minutes?
+
+::: {.callout-tip collapse="true"}
+## Solution
+$\{Y > 65\}\subset\{Y > 55\}$, so the intersection is just $\{Y > 65\}$:
+$$P(Y > 65\mid Y > 55) = \frac{P(Y > 65)}{P(Y > 55)} = \frac{(70 - 65)/20}{(70 - 55)/20} = \frac{5}{15} = \frac13.$$
+Given $Y > 55$, $Y$ is uniform on $(55, 70)$, and 65–70 is a third of that.
+:::
+
+**WMS 4.53.** Defective circuit boards follow a Poisson process. During one eight-hour day, exactly one defective board was found. (a) What's the probability it was produced during the first hour? (b) During the last hour? (c) Given that none was produced during the first four hours, what's the probability it was produced during the fifth hour?
+
+::: {.callout-tip collapse="true"}
+## Solution
+For a Poisson process, given exactly one event in $(0, 8)$, its time $Y$ is **uniform on $(0, 8)$**.
+
+**(a)** $P(0 < Y < 1) = 1/8$. **(b)** $P(7 < Y < 8) = 1/8$.
+
+**(c)** $P(4 < Y < 5\mid Y > 4) = \dfrac{1/8}{4/8} = \dfrac14$.
+:::

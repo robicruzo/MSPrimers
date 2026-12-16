@@ -1,0 +1,507 @@
+# Pivoting & proportions {#sec-pivot}
+
+::: {.lesson-overview}
+## Lesson overview {.unnumbered}
+
+By the end of this lesson you should be able to:
+
+- Recognize when a table's *shape*, not its content, is blocking your analysis.
+- Reshape with `pivot_longer()` (more rows) and `pivot_wider()` (more columns), naming their key arguments.
+- Predict the dimensions of a pivoted table before running the code.
+- Compute **marginal** and **conditional** proportions from count data with `count()`, `group_by()` and `mutate()`.
+- Explain what `group_by()` does and doesn't do, how `summarise()` peels off grouping, and when to `ungroup()`.
+- Explain Simpson's paradox and spot it in the Berkeley admissions data.
+:::
+
+```{r}
+#| include: false
+library(tidyverse)
+library(scales)
+options(tibble.print_min = 6, tibble.print_max = 12, pillar.width = 80)
+```
+
+## We have the wrong shape
+
+Sometimes the data contain everything you need, but organized in a way that doesn't support the next step. Take a table of customers, one row each, with their purchases spread across columns:
+
+```{r}
+customers <- read_csv("data/sales/customers.csv")
+prices    <- read_csv("data/sales/prices.csv")
+customers
+```
+
+To compute revenue we need to join each *item* to its price, but items are scattered across three columns. We want one row per customer per item.
+
+The **tidyr** package (part of the tidyverse) exists to tidy data:
+
+- **pivoting** between wide and long formats,
+- splitting and combining character columns,
+- nesting and unnesting columns,
+- making explicit how `NA`s should be treated.
+
+## Wider vs. longer
+
+::: {.figure-card}
+![tidyr's pivots, animated (Garrick Aden-Buie, *tidyexplain*)](images/tidyr-longer-wider.gif){width=55%}
+:::
+
+- **Wide** format: more columns, fewer rows. Readable for humans, a natural *display*.
+- **Long** format: more rows, fewer columns. Usually the *tidy* form, ready for grouping, joining and plotting.
+
+### `pivot_longer()`
+
+```{r}
+#| eval: false
+pivot_longer(
+  data,
+  cols,                 # which columns to stack
+  names_to  = "name",   # new column to hold the old column NAMES
+  values_to = "value"   # new column to hold the old column VALUES
+)
+```
+
+```{r}
+purchases <- customers |>
+  pivot_longer(
+    cols      = item_1:item_3,   # stack item_1, item_2, item_3
+    names_to  = "item_no",       # "item_1", "item_2", ... go here
+    values_to = "item"           # "bread", "milk", ... go here
+  )
+purchases
+```
+
+2 customers × 3 item columns → 6 rows. The `id`-like column (`customer_id`) is repeated for each stacked value. Note that customer 2 bought only two items, so one row has `item = NA`; add `values_drop_na = TRUE` to discard it.
+
+**Why pivot?** Because the next step needs it. Now each row is a purchase, so a join works:
+
+```{r}
+purchases |>
+  left_join(prices, by = "item")
+```
+
+### `pivot_wider()`
+
+The inverse operation spreads one column's values across new columns:
+
+```{r}
+#| eval: false
+pivot_wider(
+  data,
+  names_from  = ...,   # column whose VALUES become the new column NAMES
+  values_from = ...    # column whose VALUES fill the new cells
+)
+```
+
+```{r}
+purchases |>
+  pivot_wider(names_from = item_no, values_from = item)
+```
+
+Note: `names_to`/`values_to` take *strings* (new columns don't exist yet); `names_from`/`values_from` take *bare column names* (they do).
+
+::: {.callout-tip}
+## Predicting dimensions
+For `pivot_longer()` with *k* stacked columns: rows × *k* rows, and (columns − *k* + 2) columns. For `pivot_wider()`: one row per unique combination of the *remaining* columns, and one new column per unique value of `names_from`. Predict before you run; the check catches most mistakes.
+:::
+
+## Case study: presidential approval ratings
+
+FiveThirtyEight's model estimates of Donald Trump's approval and disapproval ratings during his first term, for all adults and for voters:
+
+```{r}
+trump <- read_csv("data/trump/trump.csv")
+trump
+```
+
+Our goal: one line for approval, one for disapproval, a panel per subgroup. Check the aesthetic mappings against the data:
+
+- x = `date` ✓ (exists)
+- y = `rating_value` ✗ (spread across two columns)
+- color = `rating_type` ✗ (encoded in column *names*)
+- facet = `subgroup` ✓
+
+ggplot2 maps *columns* to aesthetics, so "which rating" must be a column. Pivot longer:
+
+```{r}
+trump_longer <- trump |>
+  pivot_longer(
+    cols      = c(approval, disapproval),
+    names_to  = "rating_type",
+    values_to = "rating_value"
+  )
+trump_longer
+```
+
+```{r}
+#| fig-width: 9
+#| fig-asp: 0.5
+#| out-width: "100%"
+ggplot(trump_longer,
+       aes(x = date, y = rating_value, color = rating_type, group = rating_type)) +
+  geom_line() +
+  facet_wrap(~ subgroup) +
+  scale_color_manual(values = c("darkgreen", "orange")) +
+  labs(x = "Date", y = "Rating", color = NULL,
+       title = "How (un)popular was Donald Trump?",
+       subtitle = "Estimates based on polls of all adults and polls of likely/registered voters",
+       caption = "Source: FiveThirtyEight modeling estimates") +
+  theme_minimal() +
+  theme(legend.position = "bottom")
+```
+
+`scale_color_manual(values = ...)` assigns colours in the order of the levels (alphabetical: approval, disapproval). This is the pattern to internalize: **when you want to map "which column" to an aesthetic, pivot longer first.**
+
+## Case study: Berkeley admissions
+
+In the early 1970s, UC Berkeley's Graduate Division studied whether admissions were biased by gender. We have one row per applicant to six departments (A–F):
+
+```{r}
+library(dsbox)
+ucbadmit
+```
+
+### Overall admission rates
+
+Count, then convert to proportions *within gender*:
+
+```{r}
+ucbadmit |>
+  count(gender, admit) |>
+  group_by(gender) |>
+  mutate(prop_admit = n / sum(n))
+```
+
+$P(\text{Admit} \mid \text{Female}) = 0.304$ and $P(\text{Admit} \mid \text{Male}) = 0.445$. A 14-point gap.
+
+```{r}
+#| fig-width: 6
+#| fig-asp: 0.35
+#| out-width: "70%"
+ggplot(ucbadmit, aes(y = gender, fill = admit)) +
+  geom_bar(position = "fill") +
+  scale_fill_viridis_d() +
+  labs(title = "Admit by gender", y = NULL, x = NULL)
+```
+
+### By department
+
+```{r}
+#| fig-width: 8
+#| fig-asp: 0.5
+ggplot(ucbadmit, aes(y = gender, fill = admit)) +
+  geom_bar(position = "fill") +
+  facet_wrap(. ~ dept) +
+  scale_x_continuous(labels = label_percent()) +
+  scale_fill_viridis_d() +
+  labs(title = "Admissions by gender and department", x = NULL, y = NULL, fill = NULL) +
+  theme(legend.position = "bottom")
+```
+
+Within departments the gap vanishes; in A, women are admitted at a *higher* rate. A long table is hard to scan, so `pivot_wider()` serves as a presentation tool:
+
+```{r}
+ucbadmit |>
+  count(dept, gender, admit) |>
+  group_by(dept, gender) |>
+  mutate(n_applied = sum(n), prop_admit = n / n_applied) |>
+  filter(admit == "Admitted") |>
+  ungroup() |>
+  select(dept, gender, prop_admit) |>
+  pivot_wider(names_from = gender, values_from = prop_admit)
+```
+
+And the application counts explain everything:
+
+```{r}
+ucbadmit |>
+  count(dept, gender) |>
+  pivot_wider(names_from = gender, values_from = n)
+```
+
+Women applied mostly to departments C–F, which admitted *everyone* at low rates; men applied mostly to A and B, which admitted most applicants. Department is a **confounder**: it's associated with both gender (who applies where) and admission (how selective). Aggregating over it manufactures a gap that doesn't exist within any department.
+
+## Simpson's paradox
+
+**Simpson's paradox**: a relationship between two variables reverses (or disappears) when a third variable is taken into account. A toy example:
+
+```{r}
+#| fig-asp: 0.38
+#| out-width: "100%"
+#| fig-width: 10
+library(patchwork)
+df <- tribble(
+  ~x, ~y, ~z,
+   2,  4, "A",
+   3,  3, "A",
+   4,  2, "A",
+   5,  1, "A",
+   6, 11, "B",
+   7, 10, "B",
+   8,  9, "B",
+   9,  8, "B"
+)
+
+ignoring_z <- ggplot(df, aes(x, y)) +
+  geom_point(size = 3, color = "grey40") +
+  geom_smooth(method = "lm", se = FALSE, color = "grey40") +
+  labs(title = "Ignoring z: positive")
+
+with_z <- ggplot(df, aes(x, y, color = z)) +
+  geom_point(size = 3) +
+  geom_smooth(method = "lm", se = FALSE) +
+  scale_color_viridis_d(end = 0.8) +
+  labs(title = "Conditioning on z: negative within each group")
+
+ignoring_z + with_z
+```
+
+Omitting an important explanatory variable can distort, or even reverse, the measured association between two others. The defence is to ask what else might drive both variables, and to condition on it with colour, facets or grouping.
+
+## A closer look at `group_by()` and `count()`
+
+`group_by()` converts a data frame into a **grouped** data frame: subsequent operations happen *once per group*. On its own it changes nothing visible except a `# Groups:` line in the printout.
+
+**It does not sort.** That's `arrange()`:
+
+```{r}
+ucbadmit |> group_by(gender)     # same row order, now grouped
+ucbadmit |> arrange(gender)      # reordered, not grouped
+```
+
+**It does not count.** That's `count()`, which is shorthand for `group_by()` + `summarise(n = n())`:
+
+```{r}
+ucbadmit |> group_by(gender) |> summarise(n = n())
+ucbadmit |> count(gender)
+```
+
+### How grouping persists
+
+- `count()` returns an **ungrouped** result.
+- `summarise()` **peels off one layer** of grouping (the last variable), and tells you so:
+
+```{r}
+#| message: true
+ucbadmit |>
+  group_by(gender, admit) |>
+  summarise(n = n())
+```
+
+The result is still grouped by `gender`. Control this with `.groups = "drop"` (fully ungroup), `"drop_last"` (the default) or `"keep"`.
+
+- `mutate()` and `filter()` keep the grouping unchanged, which is why a pipeline ending in `group_by(...) |> mutate(...)` hands back a grouped data frame. Any later `sum()` or `mean()` would still be computed per group. End with `ungroup()` to be safe:
+
+```{r}
+ucbadmit |>
+  count(gender, admit) |>
+  group_by(gender) |>
+  mutate(prop_admit = n / sum(n)) |>
+  ungroup()
+```
+
+## Marginal vs. conditional proportions
+
+With two categorical variables, the counts form a contingency table, and three kinds of proportion come from it:
+
+| Kind | Question | Denominator | dplyr recipe |
+|:---|:---|:---|:---|
+| **Marginal** | What share of applicants are women? | grand total | `count(gender) |> mutate(p = n / sum(n))` |
+| **Joint** | What share are admitted women? | grand total | `count(gender, admit) |> mutate(p = n / sum(n))` |
+| **Conditional** | Among women, what share are admitted? | group total | `count(gender, admit) |> group_by(gender) |> mutate(p = n / sum(n))` |
+
+The only difference between joint and conditional is the `group_by()`, because it changes what `sum(n)` adds up. The grouping variable is the one you *condition on*: it goes after the bar in $P(\text{admit} \mid \text{gender})$.
+
+::: {.assignment}
+## Assignment {.unnumbered}
+
+### R HW 06: Pivot & proportions practice {.unnumbered}
+
+```{r}
+scores <- tribble(
+  ~student_id, ~math, ~english,
+  "S1",        90,    92,
+  "S2",        85,    80,
+  "S3",        88,    85,
+  "S4",        95,    74
+)
+```
+
+**Exercise 1.** Reshape `scores` to one row per student per subject. Which function? How many rows and columns, with what names?
+
+::: {.callout-tip collapse="true"}
+## Solution
+`pivot_longer()`, stacking the two subject columns. 4 students × 2 subjects = **8 rows**; **3 columns**: `student_id`, `subject` and `score`.
+
+```{r}
+scores |>
+  pivot_longer(cols = c(math, english),
+               names_to = "subject",
+               values_to = "score")
+```
+:::
+
+```{r}
+patients <- tribble(
+  ~patient_id, ~measurement_time_, ~systolic_bp,
+  "P1",        "Morning",          120,
+  "P1",        "Noon",             115,
+  "P1",        "Evening",          123,
+  "P2",        "Morning",          118,
+  "P2",        "Evening",          121
+)
+```
+
+**Exercise 2.** One row per patient, a column per time of day. Which function, what dimensions, what does the `NA` mean?
+
+::: {.callout-tip collapse="true"}
+## Solution
+`pivot_wider()`. One row per patient (**2 rows**) and one column for the id plus one per distinct time (**4 columns**: `patient_id`, `Morning`, `Noon`, `Evening`).
+
+```{r}
+patients |>
+  pivot_wider(names_from = measurement_time_,
+              values_from = systolic_bp)
+```
+
+The `NA` in P2's `Noon` cell means no noon measurement exists for patient P2. It's an **implicit** missing value (an absent row in the long data) that became **explicit** when we widened. It doesn't mean the blood pressure was zero or normal. (Add `names_prefix = "bp_"` for names like `bp_Morning`.)
+:::
+
+The D1 athletics poll: 1,500 U.S. adults asked about the impact of recent changes in Division I college athletics (transfer portal, NIL compensation, conference realignment).
+
+```{r}
+survey_counts <- tribble(
+  ~age,    ~opinion,            ~n,
+  "18-44", "Very positive",     78,
+  "18-44", "Somewhat positive", 176,
+  "18-44", "Neutral",           162,
+  "18-44", "Somewhat negative", 50,
+  "18-44", "Very negative",     36,
+  "18-44", "Unsure",            197,
+  "45+",   "Very positive",     41,
+  "45+",   "Somewhat positive", 121,
+  "45+",   "Neutral",           186,
+  "45+",   "Somewhat negative", 146,
+  "45+",   "Very negative",     97,
+  "45+",   "Unsure",            210
+) |>
+  mutate(opinion = factor(opinion, levels = c(
+    "Very positive", "Somewhat positive", "Neutral",
+    "Somewhat negative", "Very negative", "Unsure"
+  )))
+```
+
+The data are *already counts*, so we aggregate with `summarise(n = sum(n))`, not `count()`. (`count()` would count *rows*, giving 6 per age group.) Alternatively, `count(age, wt = n)` sums the weights.
+
+**Exercise 3.** Marginal proportions of age.
+
+::: {.callout-tip collapse="true"}
+## Solution
+```{r}
+survey_counts |>
+  group_by(age) |>
+  summarise(n = sum(n)) |>
+  mutate(prop = n / sum(n))
+```
+
+After `summarise()` the single grouping layer is peeled off, so the result is ungrouped and `sum(n)` is the grand total (1,500). 46.6% are 18–44 and 53.4% are 45+.
+:::
+
+**Exercise 4.** Marginal proportions of opinion.
+
+::: {.callout-tip collapse="true"}
+## Solution
+```{r}
+survey_counts |>
+  group_by(opinion) |>
+  summarise(n = sum(n)) |>
+  mutate(prop = n / sum(n))
+```
+
+"Unsure" is the most common response (27%), followed by "Neutral" (23%) and "Somewhat positive" (20%).
+:::
+
+**Exercise 5.** Conditional proportions of opinion given age.
+
+::: {.callout-tip collapse="true"}
+## Solution
+```{r}
+survey_counts |>
+  group_by(age) |>
+  mutate(prop = n / sum(n)) |>
+  ungroup()
+```
+
+Grouping by `age` makes `sum(n)` the *age-group* total, so proportions sum to 1 within each age group. Younger adults are more positive (36% very or somewhat positive among 18–44s vs 20% among those 45+), while older adults are far more negative (30% somewhat or very negative vs 12%). Both groups have many "Unsure" responses (28% and 26%).
+:::
+
+**Exercise 6.** Present the conditional proportions as a 6 × 3 table: opinion, then one column per age group.
+
+::: {.callout-tip collapse="true"}
+## Solution
+```{r}
+survey_counts |>
+  group_by(age) |>
+  mutate(prop = n / sum(n)) |>
+  ungroup() |>
+  select(-n) |>
+  pivot_wider(names_from = age, values_from = prop)
+```
+
+Dropping `n` first is essential: otherwise `pivot_wider()` treats `n` as an identifying column, and you get one row per *opinion-and-count* combination (12 rows riddled with `NA`s). Every column that isn't `names_from` or `values_from` defines the rows.
+
+A picture of the same comparison:
+
+```{r}
+#| fig-width: 7
+#| fig-asp: 0.45
+survey_counts |>
+  ggplot(aes(y = age, x = n, fill = fct_rev(opinion))) +
+  geom_col(position = "fill") +
+  scale_fill_manual(values = c("Very positive" = "#2166ac", "Somewhat positive" = "#67a9cf",
+                               "Neutral" = "#d9d9d9", "Somewhat negative" = "#ef8a62",
+                               "Very negative" = "#b2182b", "Unsure" = "#8c8c8c")) +
+  scale_x_continuous(labels = label_percent()) +
+  labs(x = NULL, y = NULL, fill = NULL,
+       title = "Younger adults view the changes in college athletics more positively") +
+  guides(fill = guide_legend(reverse = TRUE, nrow = 2)) +
+  theme(legend.position = "bottom")
+```
+:::
+:::
+
+::: {.knowledge-check}
+## Knowledge check {.unnumbered}
+
+<details><summary>A table has columns `country`, `1999`, `2000`, `2001` holding case counts. Tidy it.</summary>
+`pivot_longer(cols = c("1999", "2000", "2001"), names_to = "year", values_to = "cases")` (or `cols = -country`). Afterwards `year` is character, so convert it with `mutate(year = as.numeric(year))` or `names_transform`.
+</details>
+
+<details><summary>What's the difference between `names_to` and `names_from`?</summary>
+`names_to` (in `pivot_longer`) is a *string* naming a new column that will hold old column names; `names_from` (in `pivot_wider`) is an existing *column* whose values become new column names.
+</details>
+
+<details><summary>Does `group_by()` sort your data?</summary>
+No. It only records grouping structure; use `arrange()` to sort.
+</details>
+
+<details><summary>After `group_by(a, b) |> summarise(...)`, how is the result grouped?</summary>
+By `a` only: `summarise()` drops the last grouping variable by default. Use `.groups = "drop"` or `ungroup()` to remove grouping entirely.
+</details>
+
+<details><summary>You want $P(\text{opinion} \mid \text{age})$. Which variable goes in `group_by()` before `mutate(prop = n / sum(n))`?</summary>
+`age`: the conditioning variable defines the denominator.
+</details>
+
+<details><summary>In one sentence, why did Berkeley appear to favour men overall?</summary>
+Women disproportionately applied to departments with low admission rates for everyone, so department confounded the aggregate comparison (Simpson's paradox).
+</details>
+:::
+
+::: {.resources}
+## Additional resources {.unnumbered}
+
+- R4DS: [Ch. 5 Data tidying](https://r4ds.hadley.nz/data-tidy.html), [Ch. 3.5 Groups](https://r4ds.hadley.nz/data-transform.html#groups).
+- MDSR: [Ch. 6 Tidy data](https://mdsr-book.github.io/mdsr3e/06-dataII.html).
+- [tidyr pivoting vignette](https://tidyr.tidyverse.org/articles/pivot.html).
+- Bickel, Hammel & O'Connell (1975), "Sex bias in graduate admissions: Data from Berkeley", *Science* 187(4175).
+:::

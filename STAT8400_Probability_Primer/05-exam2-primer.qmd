@@ -1,0 +1,898 @@
+---
+reference-location: margin
+---
+
+# Exam 2 Primer: Every Concept, From Scratch
+
+```{r}
+#| include: false
+source("_common.R")
+```
+
+::: {.callout-note}
+## Read this first
+Feeling lost after a practice set is normal. Most of Exam 2 is **a small number of ideas used over and over**. This page rebuilds each one from the ground up, in the order the textbook (Wackerly, Mendenhall & Scheaffer, *Mathematical Statistics with Applications*, 7th edition, called WMS below) presents them. Each section has four parts:
+
+1. **The idea** in plain words, then the formula.
+2. **A basic example**: the simplest case possible, every step shown.
+3. **An advanced example**: the exam-level version.
+4. **Check yourself**: a quick question with a hidden answer.
+
+Side calculations live in the **margin notes**. Each section header says which [practice problems](05-exam2-practice.qmd) it prepares you for. You don't have to read the page in one sitting: if one practice problem stumped you, jump straight to its section using the table below.
+:::
+
+| Section of this page | WMS | Practice problems it unlocks |
+|:---|:---|:---|
+| [0. Math toolkit](#toolkit) | — | all of them |
+| [1. Random variables and probability mass functions](#rv) | §3.1–3.2 | 1, 3, 10 |
+| [2. Expected value and variance](#ev) | §3.3 | 4, 5d, 9b, 9e |
+| [3. Bernoulli and binomial](#binom) | §3.4 | 1d, 1e, 2a, 2d, 5 |
+| [4. Geometric](#geom) | §3.5 | 1f, 7, 9a–c |
+| [5. Negative binomial](#nb) | §3.6 | 1g, 9d–e |
+| [6. Hypergeometric](#hyper) | §3.7 | 1a, 8 |
+| [7. Poisson](#pois) | §3.8 | 1c, 2b, 6 |
+| [8. Discrete uniform](#dunif) | Ch. 3 | 1b |
+| [9. Choosing the right distribution](#choose) | §3.4–3.8 | 1 |
+| [10. Moment-generating functions (discrete)](#mgf) | §3.9 | 2c, 2d, 3, 10 |
+| [11. Tchebysheff's theorem](#tcheb) | §3.11, 4.10 | 11 |
+| [12. Continuous random variables: densities and distribution functions](#cont) | §4.2 | 12, 14a–b |
+| [13. Quantiles and percentiles](#quant) | §4.2 | 13, 14e |
+| [14. Expected values for continuous variables](#cev) | §4.3 | 14c, 14f, 16a |
+| [15. The continuous uniform distribution](#unif) | §4.4 | 15 |
+| [16. Moment-generating functions (continuous)](#cmgf) | §4.9 | 16 |
+| [17. Exam-day checklist](#checklist) | — | — |
+
+## 0. The math toolkit {#toolkit}
+
+Almost every "I got stuck" moment on this exam is really a stuck **algebra or calculus step**, not a probability step. Here are the only tools you need.
+
+### Sums you must recognize
+
+::: {.keyidea}
+[Three series to know cold]{.box-title}
+
+**Geometric series.** For $|r| < 1$:
+$$\sum_{k=0}^{\infty}r^k = 1 + r + r^2 + \cdots = \frac{1}{1 - r}.$$
+It's behind every geometric-distribution calculation and MGF.
+
+**Exponential series.** For any number $a$:
+$$\sum_{k=0}^{\infty}\frac{a^k}{k!} = 1 + a + \frac{a^2}{2!} + \frac{a^3}{3!} + \cdots = e^a.$$
+It's behind every Poisson calculation.
+
+**Binomial theorem.**
+$$\sum_{k=0}^{n}\binom nk a^kb^{n-k} = (a + b)^n.$$
+It's behind every binomial calculation, and is why binomial probabilities add to $(p + q)^n = 1^n = 1$.
+:::
+
+**Basic example.** Find $\sum_{k=0}^{\infty}\left(\frac13\right)^k$. This is a geometric series with $r = \frac13$, so the sum is $\frac{1}{1 - 1/3} = \frac32$.
+
+**Advanced example.** Find $\sum_{k=1}^{\infty}\left(\frac13\right)^k$. It starts at $k = 1$, so it's missing the $k = 0$ term, which equals 1: $\frac32 - 1 = \frac12$.^[Or factor out one $\frac13$: $\frac13\sum_{k=0}^\infty\left(\frac13\right)^k = \frac13\cdot\frac32 = \frac12$. Both tricks (subtracting missing terms, factoring out powers) come up constantly.]
+
+### Combinations
+
+$\binom nk = \dfrac{n!}{k!\,(n - k)!}$ counts the ways to **choose** $k$ items from $n$ when order doesn't matter. Recall $0! = 1$, $\binom n0 = \binom nn = 1$ and $\binom n1 = n$.
+
+**Basic example.** $\binom42 = \dfrac{4!}{2!\,2!} = \dfrac{24}{4} = 6$. (From $\{A, B, C, D\}$ the pairs are AB, AC, AD, BC, BD, CD.)
+
+**Advanced example.** $\binom{12}{4} = \dfrac{12\cdot11\cdot10\cdot9}{4\cdot3\cdot2\cdot1} = \dfrac{11880}{24} = 495$. Shortcut: write only the top $k$ factors of $n!$ over $k!$.
+
+### Integrals you'll use on every continuous problem
+
+| Rule | Formula | Example |
+|:---|:---|:---|
+| power rule | $\int y^n\,dy = \dfrac{y^{n+1}}{n + 1}$ $(n\ne-1)$ | $\int_0^1 4y^3dy = [y^4]_0^1 = 1$ |
+| exponential | $\int e^{ay}dy = \dfrac{e^{ay}}{a}$ | $\int_0^\infty e^{-2y}dy = \frac12$ |
+| constant multiple | $\int c\,g(y)\,dy = c\int g(y)\,dy$ | pull constants outside first |
+| split | $\int_a^c = \int_a^b + \int_b^c$ | for piecewise densities |
+| $u$-substitution | let $u = $ inside function | $\int3(1 - y)^2dy$: let $u = 1 - y$ |
+| improper integrals | evaluate the limit at $\pm\infty$ | $e^{-y}\to0$ as $y\to\infty$; $e^{y}\to0$ as $y\to-\infty$ |
+| gamma integral | $\int_0^\infty y^ne^{-ay}dy = \dfrac{n!}{a^{n+1}}$ | $\int_0^\infty ye^{-2y}dy = \frac{1}{4}$ |
+
+**Basic example.** $\int_0^2 \frac y2\,dy = \frac12\left[\frac{y^2}{2}\right]_0^2 = \frac12\cdot2 = 1$.
+
+**Advanced example.** $\int_b^1 3(1 - y)^2\,dy$ **without expanding**. Let $u = 1 - y$, so $du = -dy$; when $y = b$, $u = 1 - b$, and when $y = 1$, $u = 0$:
+$$\int_{1-b}^{0}3u^2(-du) = \int_0^{1-b}3u^2\,du = (1 - b)^3.$$
+(The minus sign flips the limits back into order.) This exact move is Practice Problem 13.
+
+## 1. Random variables and probability mass functions {#rv}
+
+*Prepares you for Practice 1, 3 and 10.*
+
+### The idea
+
+An experiment has outcomes (a coin lands heads or tails). A **random variable** is a rule that turns each outcome into a **number**: "the number of heads", "the number of the trial when the first success happens". We name random variables with capital letters ($Y$) and the values they take with lowercase ($y$).
+
+A random variable is **discrete** if its possible values can be listed: $0, 1, 2, \dots$, finitely or infinitely many. (Continuous ones, which can take any value in an interval, come in Section 12.)
+
+::: {.defn}
+[Definition · Probability mass function (WMS §3.2)]{.box-title}
+
+The **probability mass function** (PMF) of a discrete random variable $Y$ is
+$$p(y) = P(Y = y),$$
+the probability that $Y$ takes the value $y$. Every valid PMF satisfies two rules:
+
+1. $0\le p(y)\le1$ for every $y$;
+2. $\sum_{\text{all }y}p(y) = 1$.
+
+The **cumulative distribution function** (CDF) adds up the PMF to the left: $F(y) = P(Y\le y) = \sum_{t\le y}p(t)$.
+:::
+
+### Basic example
+
+Flip a fair coin twice; let $Y$ = the number of heads. The four outcomes HH, HT, TH, TT are equally likely, so:
+
+| $y$ | 0 | 1 | 2 |
+|:---|:---:|:---:|:---:|
+| outcomes | TT | HT, TH | HH |
+| $p(y)$ | $\frac14$ | $\frac24$ | $\frac14$ |
+
+Check: $\frac14 + \frac12 + \frac14 = 1$ ✓. The CDF is $F(0) = \frac14$, $F(1) = \frac34$, $F(2) = 1$: a staircase that jumps at each possible value.
+
+### Advanced example: finding a constant
+
+Let $p(y) = ky$ for $y = 1, 2, 3, 4$. (a) Find $k$. (b) Find $P(Y\le2.5)$.
+
+**(a)** The probabilities must add to 1: $k(1 + 2 + 3 + 4) = 10k = 1$, so $k = \frac{1}{10}$.
+
+**(b)** $Y$ can only be 1, 2, 3 or 4, so "$Y\le2.5$" means "$Y$ is 1 or 2": $P(Y\le2.5) = \frac{1}{10} + \frac{2}{10} = \frac{3}{10}$.^[For a discrete variable, $F$ is flat between the possible values: $F(2.5) = F(2)$. It only jumps *at* 1, 2, 3, 4.]
+
+::: {.callout-tip collapse="true"}
+## Check yourself
+If $p(y) = \frac{c}{y}$ for $y = 1, 2, 3$, what's $c$?
+
+**Answer:** $c\left(1 + \frac12 + \frac13\right) = c\cdot\frac{11}{6} = 1$, so $c = \frac{6}{11}$.
+:::
+
+## 2. Expected value and variance {#ev}
+
+*Prepares you for Practice 4, 5d, 9b and 9e.*
+
+### The idea
+
+The **expected value** (or **mean**) $E(Y) = \mu$ is the long-run average of $Y$ over many repetitions of the experiment. It's a **weighted average** of the possible values, weighted by their probabilities. Think of it as the balance point of the PMF's bar chart.
+
+The **variance** $V(Y) = \sigma^2$ measures spread: the average **squared** distance from the mean. The **standard deviation** (SD), $\sigma = \sqrt{V(Y)}$, puts spread back into the original units.
+
+::: {.defn}
+[Definitions (WMS §3.3)]{.box-title}
+
+$$E(Y) = \sum_y y\,p(y),\qquad E[g(Y)] = \sum_y g(y)\,p(y),$$
+$$V(Y) = E\left[(Y - \mu)^2\right] = E(Y^2) - \mu^2,\qquad\sigma = \sqrt{V(Y)}.$$
+The second form of the variance, "mean of the square minus square of the mean", is almost always easier to compute.
+:::
+
+::: {.keyidea}
+[The rules that solve Practice Problem 4]{.box-title}
+
+For constants $a$ and $b$:
+
+- $E(aY + b) = aE(Y) + b$: the mean shifts and scales.
+- $V(aY + b) = a^2V(Y)$: adding $b$ slides everything over without spreading it; the multiplier is **squared**, so $V(-Y) = V(Y)$.
+- $E(Y^2) = V(Y) + [E(Y)]^2$: rearrange the variance shortcut.
+- $E[g_1(Y) + g_2(Y)] = E[g_1(Y)] + E[g_2(Y)]$: expectation splits over sums.
+- **But** $E(Y^2)\ne[E(Y)]^2$, and in general $E[g(Y)]\ne g(E[Y])$ unless $g$ is linear.
+:::
+
+### Basic example: a fair die
+
+$Y$ = the face showing on a fair die, so $p(y) = \frac16$ for $y = 1, \dots, 6$.
+
+- $E(Y) = \frac16(1 + 2 + 3 + 4 + 5 + 6) = \frac{21}{6} = 3.5$. (You can never roll 3.5. The mean is a balance point, not a "typical roll".)
+- $E(Y^2) = \frac16(1 + 4 + 9 + 16 + 25 + 36) = \frac{91}{6} = 15.17$.
+- $V(Y) = 15.17 - 3.5^2 = 15.17 - 12.25 = 2.92$, and $\sigma = 1.71$.
+
+### Advanced example: rules only, no distribution
+
+Suppose $E(Y) = 2$ and $V(Y) = 3$. Find (a) $V(4 - 2Y)$, (b) $E(Y^2)$, (c) $E[(Y - 1)^2]$, (d) $E(3Y^2 - Y + 1)$.
+
+**(a)** $V(4 - 2Y) = (-2)^2\cdot3 = 12$. The 4 disappears; the $-2$ is squared.
+
+**(b)** $E(Y^2) = V(Y) + \mu^2 = 3 + 4 = 7$.
+
+**(c)** Expand first:^[$(Y - 1)^2 = Y^2 - 2Y + 1$. Expectation goes term by term: $E(Y^2) - 2E(Y) + 1$.] $E(Y^2 - 2Y + 1) = 7 - 4 + 1 = 4$.
+
+**(d)** $3E(Y^2) - E(Y) + 1 = 21 - 2 + 1 = 20$.
+
+The pattern: whenever a problem gives you $E(Y)$ and $V(Y)$ and asks about **squares**, convert the variance into $E(Y^2)$ first.
+
+::: {.callout-tip collapse="true"}
+## Check yourself
+If $E(Y) = 5$ and $V(Y) = 36$, what is $E[(Y + 1)^2]$?
+
+**Answer:** $E(Y^2) + 2E(Y) + 1 = 61 + 10 + 1 = 72$.
+:::
+
+## 3. Bernoulli and binomial distributions {#binom}
+
+*Prepares you for Practice 1d, 1e, 2a, 2d and 5.*
+
+### The idea
+
+A **Bernoulli trial** is a single experiment with exactly two outcomes, called "success" (probability $p$) and "failure" (probability $q = 1 - p$). A **Bernoulli random variable** records one trial: $Y = 1$ for success and $Y = 0$ for failure.
+
+A **binomial experiment** repeats a Bernoulli trial a **fixed number** $n$ of times. The binomial random variable is the **number of successes**. Check these four conditions (WMS §3.4):
+
+1. A fixed number $n$ of trials, decided in advance.
+2. Two outcomes per trial.
+3. The same success probability $p$ on every trial.
+4. Independent trials (one trial's result doesn't change another's).
+
+::: {.thm}
+[Binomial distribution, $Y\sim\text{Bin}(n, p)$]{.box-title}
+
+$$p(y) = \binom ny p^yq^{n-y},\qquad y = 0, 1, \dots, n;$$
+$$E(Y) = np,\qquad V(Y) = npq,\qquad m(t) = (q + pe^t)^n.$$
+
+Where the formula comes from: any **one** specific arrangement of $y$ successes and $n - y$ failures (say SSFF…) has probability $p^yq^{n-y}$, by independence. There are $\binom ny$ such arrangements, and they don't overlap, so you multiply.
+
+Bernoulli is the special case $n = 1$: $E(Y) = p$, $V(Y) = pq$.
+:::
+
+### Basic example: four coin flips
+
+Flip a fair coin 4 times; $Y$ = number of heads, so $Y\sim\text{Bin}(4, 0.5)$.
+
+- $P(Y = 2) = \binom42(0.5)^2(0.5)^2 = 6\cdot\frac{1}{16} = 0.375$.
+- $P(Y\ge1) = 1 - P(Y = 0) = 1 - (0.5)^4 = 0.9375$. **"At least one" almost always means: use the complement.**
+- $E(Y) = 4(0.5) = 2$, $V(Y) = 4(0.5)(0.5) = 1$.
+
+### Advanced example: working backwards from the mean and variance
+
+$Y$ is binomial with mean 8 and variance 4.8. (a) Find $n$ and $p$. (b) Find $P(Y = 8)$.
+
+**(a)** We have two equations, $np = 8$ and $npq = 4.8$. **Divide** the second by the first to cancel $np$:
+$$q = \frac{4.8}{8} = 0.6\ \Rightarrow\ p = 0.4,\qquad n = \frac{8}{0.4} = 20.$$
+
+**(b)** $P(Y = 8) = \binom{20}{8}(0.4)^8(0.6)^{12} = 0.1797$.^[$\binom{20}{8} = 125{,}970$, $(0.4)^8 = 0.000655$ and $(0.6)^{12} = 0.002177$, giving $125970\times0.000655\times0.002177 = 0.1797$. On a calculator: `binompdf(20, 0.4, 8)`; in R, `dbinom(8, 20, 0.4)`.]
+
+**Recognizing a binomial PMF by inspection** (Practice 2d): if you see $\binom ny(\text{something})^y(\text{something else})^{n-y}$ where the two somethings add to 1, it's binomial, with the first something equal to $p$.
+
+::: {.callout-tip collapse="true"}
+## Check yourself
+"A large pool of bulbs, each defective with probability 0.02; test 50." Why binomial and not hypergeometric?
+
+**Answer:** The pool is *large*, so removing a few bulbs doesn't change the defect rate: the trials are effectively independent with constant $p$. Hypergeometric is for sampling without replacement from a **small, known** population where each draw changes the odds.
+:::
+
+## 4. The geometric distribution {#geom}
+
+*Prepares you for Practice 1f, 7 and 9a–c.*
+
+### The idea
+
+Same Bernoulli trials (independent, constant $p$), but now there's **no fixed $n$**: you keep going **until the first success**. $Y$ = the number of the trial on which that first success happens. So $Y$ can be $1, 2, 3, \dots$, forever in principle.
+
+::: {.thm}
+[Geometric distribution (WMS §3.5)]{.box-title}
+
+$$p(y) = q^{y-1}p,\qquad y = 1, 2, 3, \dots;$$
+$$E(Y) = \frac1p,\qquad V(Y) = \frac{q}{p^2},\qquad m(t) = \frac{pe^t}{1 - qe^t}.$$
+
+Where it comes from: "first success on trial $y$" means $y - 1$ failures **then** a success: $q\cdot q\cdots q\cdot p = q^{y-1}p$.
+:::
+
+::: {.keyidea}
+[Tail probabilities: the shortcut]{.box-title}
+
+$$P(Y > k) = q^k\qquad\text{(the first $k$ trials are all failures)}.$$
+
+Then:
+
+- "**more than** $k$ trials" is $P(Y > k) = q^k$;
+- "**at least** $k$ trials" is $P(Y\ge k) = P(Y > k - 1) = q^{k-1}$;
+- "**at most** $k$ trials" is $P(Y\le k) = 1 - q^k$.
+
+Translate the words carefully: this is exactly where Practice 7 ("at least four") and 9c ("more than 4") differ.
+:::
+
+### Basic example: rolling for a six
+
+Roll a fair die until the first six; $p = \frac16$, $q = \frac56$.
+
+- $P(Y = 3) = \left(\frac56\right)^2\frac16 = \frac{25}{216} = 0.116$ (miss, miss, hit).
+- $E(Y) = \frac{1}{1/6} = 6$ rolls on average, which matches the intuition "one in six".
+
+### Advanced example: tails and memorylessness
+
+Same die. (a) Find P(more than 5 rolls are needed). (b) Find P(at least 5 rolls are needed). (c) Given that the first 3 rolls weren't sixes, find P(more than 8 rolls in total).
+
+**(a)** $P(Y > 5) = \left(\frac56\right)^5 = 0.402$.
+
+**(b)** $P(Y\ge5) = P(Y > 4) = \left(\frac56\right)^4 = 0.482$.
+
+**(c)** Conditional probability:
+$$P(Y > 8\mid Y > 3) = \frac{P(Y > 8)}{P(Y > 3)} = \frac{q^8}{q^3} = q^5 = 0.402,$$
+the same as (a)! The die doesn't remember its past failures. This is the **memoryless property** of the geometric distribution (WMS 3.85).^[$\{Y > 8\}$ is inside $\{Y > 3\}$, so their intersection is just $\{Y > 8\}$.]
+
+::: {.callout-tip collapse="true"}
+## Check yourself
+If 39% of people approve, how many calls do you expect to make to reach the first approval, and what's the variance?
+
+**Answer:** $E(Y) = 1/0.39 = 2.56$ calls; $V(Y) = 0.61/0.39^2 = 4.01$.
+:::
+
+## 5. The negative binomial distribution {#nb}
+
+*Prepares you for Practice 1g and 9d–e.*
+
+### The idea
+
+The geometric waits for the **first** success. The **negative binomial** waits for the **$r$th** success. $Y$ = the trial number on which success number $r$ happens, so $Y\ge r$.
+
+::: {.thm}
+[Negative binomial distribution (WMS §3.6)]{.box-title}
+
+$$p(y) = \binom{y - 1}{r - 1}p^rq^{y-r},\qquad y = r, r + 1, \dots;$$
+$$E(Y) = \frac rp,\qquad V(Y) = \frac{rq}{p^2}.$$
+
+Where it comes from: the $r$th success on trial $y$ means:
+
+- trial $y$ **is** a success (probability $p$);
+- among the first $y - 1$ trials, there were exactly $r - 1$ successes, a binomial probability $\binom{y-1}{r-1}p^{r-1}q^{y-r}$.
+
+Multiply them. With $r = 1$ it reduces to the geometric.
+:::
+
+### Basic example
+
+Flip a fair coin. What's the probability the 3rd head comes on the 5th flip?
+
+$r = 3$, $y = 5$: $\binom42(0.5)^3(0.5)^2 = 6\cdot\frac{1}{32} = 0.1875$. (Flip 5 must be a head, and flips 1–4 must contain exactly 2 heads, in any of $\binom42 = 6$ orders.)
+
+### Advanced example
+
+Roll a die until the third six. (a) Find P(it happens on roll 5). (b) Find the mean and SD of the number of rolls.
+
+**(a)** $\binom42\left(\frac16\right)^3\left(\frac56\right)^2 = 6\cdot\frac{1}{216}\cdot\frac{25}{36} = 0.0193$.
+
+**(b)** $E(Y) = \frac{3}{1/6} = 18$ rolls: three times the geometric mean of 6, since each six takes 6 rolls on average. $V(Y) = \frac{3(5/6)}{(1/6)^2} = 90$, so $\sigma = 9.49$ rolls.^[$(1/6)^2 = \frac1{36}$, and $\frac{3\cdot5/6}{1/36} = \frac52\cdot36 = 90$.]
+
+::: {.callout-tip collapse="true"}
+## Check yourself
+"The number of shots needed to make 5 free throws" versus "the number made in 5 shots": which is negative binomial and which is binomial?
+
+**Answer:** "Shots needed to make 5" has a fixed number of *successes*, so it's negative binomial ($r = 5$). "Made in 5 shots" has a fixed number of *trials*, so it's binomial ($n = 5$).
+:::
+
+## 6. The hypergeometric distribution {#hyper}
+
+*Prepares you for Practice 1a and 8.*
+
+### The idea
+
+A **finite** population of $N$ items contains $r$ "successes" (defective phones, red balls, women) and $N - r$ "failures". You draw $n$ items **without replacement**. $Y$ = the number of successes drawn.
+
+The trials are **not** independent here: each draw changes what's left. That's the difference from the binomial.
+
+::: {.thm}
+[Hypergeometric distribution (WMS §3.7)]{.box-title}
+
+$$p(y) = \frac{\binom ry\binom{N - r}{n - y}}{\binom Nn},\qquad E(Y) = \frac{nr}{N},\qquad V(Y) = n\frac rN\cdot\frac{N - r}{N}\cdot\frac{N - n}{N - 1}.$$
+
+Read the PMF as **counting**: (ways to choose $y$ of the $r$ successes) × (ways to choose the other $n - y$ from the $N - r$ failures), over (all ways to choose $n$ of $N$). It's the "equally likely outcomes" rule from Chapter 2.
+:::
+
+### Basic example
+
+An urn has 6 red and 4 blue balls. Draw 3 without replacement. Find P(exactly 2 red).
+$$P(Y = 2) = \frac{\binom62\binom41}{\binom{10}{3}} = \frac{15\cdot4}{120} = 0.5.$$
+**Check that the numbers add up**: top-left plus top-right "small" numbers ($2 + 1$) equal $n = 3$, and the "big" numbers ($6 + 4$) equal $N = 10$.
+
+### Advanced example: "at least" with a complement
+
+A committee of 5 is chosen at random from 8 women and 12 men. (a) Find P(at least 2 women). (b) Find the expected number of women.
+
+**(a)** "At least 2" = 1 − P(0) − P(1), with $\binom{20}{5} = 15{,}504$:^[$\binom{12}{5} = 792$ and $\binom{12}{4} = 495$, so $8\cdot495 = 3960$.]
+$$P(Y\ge2) = 1 - \frac{\binom80\binom{12}{5}}{\binom{20}{5}} - \frac{\binom81\binom{12}{4}}{\binom{20}{5}} = 1 - \frac{792}{15504} - \frac{3960}{15504} = 1 - 0.0511 - 0.2554 = 0.6935.$$
+
+**(b)** $E(Y) = \frac{nr}{N} = \frac{5\cdot8}{20} = 2$, which is the sample size times the proportion of women, exactly like $np$.
+
+::: {.callout-tip collapse="true"}
+## Check yourself
+12 bulbs, 5 defective; choose 4. Write $P(Y = 0)$.
+
+**Answer:** $\dfrac{\binom50\binom74}{\binom{12}{4}} = \dfrac{35}{495} = 0.0707$.
+:::
+
+## 7. The Poisson distribution {#pois}
+
+*Prepares you for Practice 1c, 2b and 6.*
+
+### The idea
+
+The **Poisson** distribution counts events that happen **randomly over time or space at a constant average rate**: calls per hour, flaws per square yard, typos per page. There's no fixed number of trials; $Y$ can be $0, 1, 2, \dots$ with no upper limit.
+
+::: {.thm}
+[Poisson distribution (WMS §3.8)]{.box-title}
+
+$$p(y) = \frac{\lambda^ye^{-\lambda}}{y!},\qquad y = 0, 1, 2, \dots;\qquad E(Y) = V(Y) = \lambda,\qquad m(t) = e^{\lambda(e^t - 1)}.$$
+
+$\lambda$ is the mean number of events **in the interval you're asking about**. The probabilities add to 1 thanks to the exponential series: $\sum\frac{\lambda^y}{y!} = e^\lambda$, and $e^{-\lambda}e^\lambda = 1$.
+:::
+
+::: {.callout-important}
+## Always rescale $\lambda$ to the interval in the question
+If the rate is 4 per square yard and the question is about 3 square yards, then $\lambda = 4\times3 = 12$. If calls come at 6 per hour and the question is about an 8-hour shift, $\lambda = 48$. This one step is the whole trick in Practice 6.
+:::
+
+### Basic example
+
+Typos average 3 per page, so $\lambda = 3$.
+
+- $P(Y = 0) = e^{-3} = 0.0498$.
+- $P(Y = 2) = \frac{3^2e^{-3}}{2!} = 4.5e^{-3} = 0.224$.
+
+### Advanced example: rescaling plus a complement
+
+Customers arrive at an average rate of 2 per 10 minutes. Find P(at most 2 customers in 30 minutes), and P(at least 3).
+
+[Step 1. Rescale.]{.step} 30 minutes is three 10-minute blocks, so $\lambda = 2\times3 = 6$.
+
+[Step 2. Add up the small cases.]{.step}
+$$P(Y\le2) = e^{-6}\left(1 + 6 + \frac{6^2}{2}\right) = 25e^{-6} = 0.062.$$
+
+[Step 3. Complement.]{.step} $P(Y\ge3) = 1 - 0.062 = 0.938$.
+
+**Recognizing a Poisson PMF by inspection** (Practice 2b): if you see (number)$^y$ × $e^{-\text{(number)}}$ / $y!$, it's Poisson only when the **two numbers match**. That's how you know $c = 7$ in $\frac{c^ye^{-7}}{y!}$.
+
+**The Poisson approximation to the binomial.** When $n$ is large and $p$ small, $\text{Bin}(n, p)\approx\text{Poisson}(\lambda = np)$. For Practice 1e, $50(0.02) = 1$.
+
+::: {.callout-tip collapse="true"}
+## Check yourself
+Flaws average 0.5 per meter of cable. What's $\lambda$ for a 10-meter cable, and P(no flaws)?
+
+**Answer:** $\lambda = 5$; $P(Y = 0) = e^{-5} = 0.0067$.
+:::
+
+## 8. The discrete uniform distribution {#dunif}
+
+*Prepares you for Practice 1b.*
+
+If $Y$ takes the values $1, 2, \dots, n$ and **all are equally likely**, then $p(y) = \frac1n$. No trials and no successes, just equal chances: a fair die ($n = 6$) or a random month ($n = 12$).^[Its mean is $\frac{n + 1}{2}$ and its variance $\frac{n^2 - 1}{12}$. For a die, that's 3.5 and $\frac{35}{12} = 2.92$, matching Section 2.]
+
+**Basic example.** A random month: $p(y) = \frac1{12}$ for $y = 1, \dots, 12$, and $P(\text{summer, months 6–8}) = \frac{3}{12} = 0.25$.
+
+**Advanced example.** A random integer from 1 to 20: $P(Y\text{ is a multiple of 3}) = \frac{6}{20} = 0.3$ (the values 3, 6, 9, 12, 15, 18), and $E(Y) = 10.5$.
+
+## 9. Choosing the right distribution {#choose}
+
+*Prepares you for Practice 1.*
+
+This is the most common place to lose points: the math is easy once you know **which** distribution it is. Ask these questions in order:
+
+```{mermaid}
+%%{init: {"flowchart": {"htmlLabels": false}} }%%
+flowchart TD
+  A["What is Y counting?"] --> B("Q1. Without replacement,<br/>from a small population?")
+  B -- yes --> H["Hypergeometric(N, r, n)"]
+  B -- no --> C("Q2. Events at a rate,<br/>over time or space?")
+  C -- yes --> P["Poisson(rate x length)"]
+  C -- no --> D("Q3. Independent trials<br/>with the same p?")
+  D -- no --> U("All values equally likely?")
+  U -- yes --> DU["Discrete uniform"]
+  D -- yes --> E("Q4. Is the number<br/>of trials fixed?")
+  E -- "yes: count successes" --> F("n = 1?")
+  F -- yes --> BE["Bernoulli(p)"]
+  F -- no --> BI["Binomial(n, p)"]
+  E -- "no: count trials" --> G("r = 1?")
+  G -- yes --> GE["Geometric(p)"]
+  G -- no --> NB["Negative binomial(r, p)"]
+```
+
+**The same questions, as a list** (in case the chart doesn't display properly):
+
+1. **Sampling without replacement from a small, known population?** Yes → **hypergeometric**.
+2. **Counting events over time or space at an average rate?** Yes → **Poisson** (rescale the rate to the interval).
+3. **Independent trials with the same $p$ each time?** If not, are all values equally likely? Yes → **discrete uniform**.
+4. If yes, **is the number of trials fixed?**
+   - Yes, counting successes: $n = 1$ → **Bernoulli**, otherwise **binomial**.
+   - No, counting trials until success number $r$: $r = 1$ → **geometric**, otherwise **negative binomial**.
+
+| Distribution | What's fixed | What $Y$ counts | Values | Key words |
+|:---|:---|:---|:---|:---|
+| Bernoulli | 1 trial | success (1) or not (0) | 0, 1 | "whether", "does it work" |
+| Binomial | $n$ trials | successes | $0, \dots, n$ | "out of $n$", "in $n$ tries" |
+| Geometric | 1 success | trials | $1, 2, \dots$ | "until the first", "first occurs on" |
+| Negative binomial | $r$ successes | trials | $r, r + 1, \dots$ | "until the $r$th", "to make 5" |
+| Hypergeometric | $N$, $r$, $n$ | successes in a sample | $0, \dots, \min(n, r)$ | "without replacement", "from a box of 12" |
+| Poisson | a rate | events | $0, 1, 2, \dots$ | "per hour", "per square yard", "average rate" |
+| Discrete uniform | $n$ values | a value | $1, \dots, n$ | "at random", "equally likely" |
+
+**Worked example (advanced).** Classify each.
+
+1. *"A class of 30 has 12 seniors. A random group of 5 is chosen. $Y$ = number of seniors."* → Small, known population, without replacement: **hypergeometric**, $N = 30$, $r = 12$, $n = 5$.
+2. *"10% of a huge population is left-handed. Survey people until you find 3 lefties."* → Fixed number of *successes*: **negative binomial**, $r = 3$, $p = 0.1$.
+3. *"Emails arrive at 20 per hour. $Y$ = emails in 15 minutes."* → **Poisson**, $\lambda = 20\times\frac14 = 5$.
+
+## 10. Moment-generating functions (discrete) {#mgf}
+
+*Prepares you for Practice 2c, 2d, 3 and 10.*
+
+### The idea
+
+The **moment-generating function** (MGF) is a single function of a new variable $t$ that **packs the whole distribution into one formula**:
+$$m(t) = E\left(e^{tY}\right) = \sum_y e^{ty}p(y).$$
+
+It does three jobs:
+
+1. **Generates moments.** The $k$th **moment** of $Y$ is $E(Y^k)$. Differentiate $m(t)$ $k$ times and set $t = 0$: $E(Y^k) = m^{(k)}(0)$.^[Why: $\frac{d}{dt}e^{ty} = ye^{ty}$, and at $t = 0$, $e^0 = 1$. Each derivative brings down another factor of $y$: $m'(0) = \sum yp(y) = E(Y)$, $m''(0) = \sum y^2p(y) = E(Y^2)$.]
+2. **Identifies distributions.** **Uniqueness theorem:** if two random variables have the same MGF, they have the same distribution. So recognizing an MGF tells you the distribution.
+3. **Is readable directly** for small discrete distributions: each term $p(y)e^{ty}$ shows a value $y$ in the exponent and its probability as the coefficient.
+
+Always check that $m(0) = 1$, since $E(e^0) = E(1) = 1$.
+
+| Distribution | MGF |
+|:---|:---|
+| Bernoulli$(p)$ | $q + pe^t$ |
+| Binomial$(n, p)$ | $(q + pe^t)^n$ |
+| Geometric$(p)$ | $\dfrac{pe^t}{1 - qe^t}$ |
+| Negative binomial$(r, p)$ | $\left(\dfrac{pe^t}{1 - qe^t}\right)^r$ |
+| Poisson$(\lambda)$ | $e^{\lambda(e^t - 1)}$ |
+
+### Basic example: build an MGF, then use it
+
+$p(0) = 0.2$, $p(1) = 0.3$, $p(2) = 0.5$.
+
+[Step 1. Build it.]{.step} $m(t) = 0.2e^{0} + 0.3e^{t} + 0.5e^{2t} = 0.2 + 0.3e^t + 0.5e^{2t}$. Check: $m(0) = 1$ ✓.
+
+[Step 2. First derivative.]{.step} $m'(t) = 0.3e^t + 1.0e^{2t}$, so $E(Y) = m'(0) = 1.3$.
+
+[Step 3. Second derivative.]{.step} $m''(t) = 0.3e^t + 2.0e^{2t}$, so $E(Y^2) = 2.3$.
+
+[Step 4. Variance.]{.step} $V(Y) = 2.3 - 1.3^2 = 0.61$.
+
+And **reading backwards** (Practice 3): given $m(t) = 0.2 + 0.3e^t + 0.5e^{2t}$, the values are the exponents (0, 1, 2) and the probabilities are the coefficients.
+
+### Advanced example: massage an MGF into a known form
+
+Identify the distribution with $m(t) = \dfrac{2e^t}{3 - e^t}$, and find its mean and variance.
+
+[Step 1. Make the denominator start with 1.]{.step} The geometric MGF has $1 - qe^t$ downstairs, so divide the top and bottom by 3:
+$$m(t) = \frac{\frac23e^t}{1 - \frac13e^t}.$$
+
+[Step 2. Match the pattern.]{.step} $\dfrac{pe^t}{1 - qe^t}$ with $p = \frac23$ and $q = \frac13$ (and they add to 1 ✓). By uniqueness, $Y$ is **geometric** with $p = \frac23$.
+
+[Step 3. Use known formulas.]{.step} $E(Y) = \frac1p = 1.5$; $V(Y) = \frac{q}{p^2} = \frac{1/3}{4/9} = 0.75$.
+
+The same moves solve Practice 2c, where you multiply the top and bottom by $\frac25$.^[Other disguises to expect: $(0.3e^t + 0.7)^5$ is binomial (order doesn't matter); $e^{4e^t - 4}$ is Poisson with $\lambda = 4$, since $4e^t - 4 = 4(e^t - 1)$.]
+
+::: {.callout-tip collapse="true"}
+## Check yourself
+Which distribution has MGF $e^{3(e^t - 1)}$? What are its mean and variance?
+
+**Answer:** Poisson with $\lambda = 3$; the mean and variance are both 3.
+:::
+
+## 11. Tchebysheff's theorem {#tcheb}
+
+*Prepares you for Practice 11.*
+
+### The idea
+
+If you know **only** the mean $\mu$ and SD $\sigma$ (not the shape of the distribution), you can still guarantee that most of the probability is near the mean.
+
+::: {.thm}
+[Tchebysheff's theorem (WMS §3.11 and §4.10)]{.box-title}
+
+For **any** random variable with mean $\mu$ and SD $\sigma$, and any $k > 1$:
+$$P(|Y - \mu| < k\sigma)\ge1 - \frac{1}{k^2}.$$
+
+| $k$ | 2 | 3 | 4 |
+|:---|:---:|:---:|:---:|
+| at least | 75% | 88.9% | 93.75% |
+
+It works for discrete and continuous variables alike. It's a **guarantee**, often conservative: the true probability is usually higher.
+:::
+
+### Basic example
+
+Test scores have $\mu = 70$ and $\sigma = 5$. At least what fraction of scores fall between 60 and 80?
+
+60 and 80 are $\pm10 = \pm2\sigma$ from the mean, so $k = 2$: at least $1 - \frac14 = 75\%$.
+
+### Advanced example: solving for $k$ or $\sigma$
+
+**(a)** What interval contains at least 96% of the values when $\mu = 100$ and $\sigma = 4$?
+
+Solve $1 - \frac{1}{k^2} = 0.96$: $\frac1{k^2} = 0.04$, $k^2 = 25$, $k = 5$. The interval is $100\pm5(4) = (80, 120)$.
+
+**(b)** A machine must put $Y$ within 2 units of $\mu$ at least 89% of the time. What's the largest allowable $\sigma$?
+
+$1 - \frac{1}{k^2} = 0.89$ gives $k^2 = 9.09$, so $k = 3.015$. We need $k\sigma\le2$, so $\sigma\le\frac{2}{3.015} = 0.663$.^[Practice 11 is the same with 75% and 1 ounce: $k = 2$ and $2\sigma\le1$, so $\sigma\le0.5$.]
+
+The recipe: **turn the percentage into $k$, then set "$k\sigma$ = the allowed distance".**
+
+## 12. Continuous random variables: densities and distribution functions {#cont}
+
+*Prepares you for Practice 12 and 14a–b.*
+
+### The idea
+
+A **continuous** random variable can take **any value in an interval**: a waiting time, a weight. There are uncountably many values, so the probability of any **single exact** value is 0. ("Exactly 2.000000… minutes" never happens.) Instead, probability is spread out like **area under a curve**.
+
+::: {.defn}
+[Probability density function and cumulative distribution function (WMS §4.2)]{.box-title}
+
+A **probability density function** (PDF) $f(y)$ describes how probability is spread out:
+$$P(a\le Y\le b) = \int_a^bf(y)\,dy\quad\text{(the area under $f$ between $a$ and $b$)}.$$
+
+A valid density needs:
+
+1. $f(y)\ge0$ everywhere;
+2. $\int_{-\infty}^{\infty}f(y)\,dy = 1$ (total area 1).
+
+The **cumulative distribution function** (CDF) is the area to the left:
+$$F(y) = P(Y\le y) = \int_{-\infty}^yf(t)\,dt,\qquad\text{and}\qquad f(y) = F'(y).$$
+$F$ starts at 0, climbs (never down), and ends at 1.
+:::
+
+::: {.keyidea}
+[Three facts that save time]{.box-title}
+
+- $P(Y = a) = 0$, so $<$ and $\le$ give the same probability: $P(a < Y < b) = P(a\le Y\le b)$.
+- **Use the CDF for intervals**: $P(a < Y < b) = F(b) - F(a)$, with no new integral.
+- $f(y)$ is a **density**, not a probability. It can exceed 1 (for example, $f(y) = 3y^2$ has $f(1) = 3$); only areas must be at most 1.
+:::
+
+### Basic example
+
+Let $f(y) = 2y$ for $0\le y\le1$ (0 elsewhere).
+
+- **Valid?** $2y\ge0$ on $[0, 1]$, and $\int_0^12y\,dy = [y^2]_0^1 = 1$ ✓.
+- **CDF:** $F(y) = \int_0^y2t\,dt = y^2$ for $0\le y\le1$; $F = 0$ below 0 and $1$ above 1.
+- **Probability:** $P(Y\le0.5) = F(0.5) = 0.25$. Only a quarter, because the density is low near 0.
+- **Interval:** $P(0.5 < Y < 0.8) = F(0.8) - F(0.5) = 0.64 - 0.25 = 0.39$.
+
+### Finding a constant
+
+**Basic.** $f(y) = cy^2$ on $[0, 3]$: $c\int_0^3y^2dy = c\cdot9 = 1$, so $c = \frac19$.
+
+**With the constant in the exponent** (Practice 14a). $f(y) = 3y^c$ on $(0, 1)$: $\int_0^13y^cdy = \frac{3}{c + 1} = 1$, so $c = 2$.
+
+### Advanced example: a piecewise (triangular) density
+
+$$f(y) = \begin{cases}ky, & 0\le y\le1,\\ k(2 - y), & 1 < y\le2,\\ 0, & \text{elsewhere.}\end{cases}$$
+Find $k$, the CDF, and $P(0.5 < Y < 1.5)$.
+
+[Step 1. Find $k$ by splitting the integral at the break point.]{.step}
+$$\int_0^1ky\,dy + \int_1^2k(2 - y)\,dy = \frac k2 + \frac k2 = k = 1.$$
+So $k = 1$.^[Or by geometry: it's a triangle with base 2 and height $k$, so its area is $\frac12(2)(k) = k$. **Drawing the density first** often makes the algebra obvious.]
+
+[Step 2. Build the CDF piece by piece, carrying the accumulated area forward.]{.step}
+
+- $y < 0$: $F(y) = 0$.
+- $0\le y\le1$: $F(y) = \int_0^yt\,dt = \dfrac{y^2}{2}$. At $y = 1$, $F = \frac12$.
+- $1 < y\le2$: $F(y) = \underbrace{\tfrac12}_{\text{area so far}} + \int_1^y(2 - t)\,dt = \tfrac12 + \left[2t - \tfrac{t^2}{2}\right]_1^y = 1 - \dfrac{(2 - y)^2}{2}$.
+- $y > 2$: $F(y) = 1$.
+
+**Always check the pieces join:** $F(1) = \frac12$ from both formulas, and $F(2) = 1$ ✓.
+
+[Step 3. Probability.]{.step} The two endpoints fall in **different** pieces, so use the right formula for each:
+$$P(0.5 < Y < 1.5) = F(1.5) - F(0.5) = \left(1 - \frac{0.25}{2}\right) - \frac{0.25}{2} = 0.875 - 0.125 = 0.75.$$
+
+```{r}
+#| label: f-primer-tri
+#| fig-cap: "The triangular density (left) and its CDF (right). Shaded: P(0.5 < Y < 1.5) = 0.75. The CDF is steepest where the density is highest."
+#| fig-asp: 0.36
+#| fig-width: 9
+#| out-width: "100%"
+y <- seq(-0.4, 2.4, length.out = 701)
+f <- ifelse(y >= 0 & y <= 1, y, ifelse(y > 1 & y <= 2, 2 - y, 0))
+Fy <- ifelse(y < 0, 0, ifelse(y <= 1, y^2/2, ifelse(y <= 2, 1 - (2 - y)^2/2, 1)))
+d <- rbind(data.frame(y = y, v = f, p = "f(y), density"), data.frame(y = y, v = Fy, p = "F(y), CDF"))
+d$p <- factor(d$p, levels = c("f(y), density", "F(y), CDF"))
+sh <- subset(d, p == "f(y), density" & y > 0.5 & y < 1.5)
+ggplot(d, aes(y, v)) + geom_area(data = sh, fill = rust, alpha = .35) +
+  geom_line(colour = ink, linewidth = 1) + facet_wrap(~p, scales = "free_y") + labs(x = "y", y = NULL)
+```
+
+::: {.callout-tip collapse="true"}
+## Check yourself
+For $f(y) = 2y$ on $[0, 1]$, find $P(Y > 0.9\mid Y > 0.5)$.
+
+**Answer:** $\dfrac{1 - F(0.9)}{1 - F(0.5)} = \dfrac{0.19}{0.75} = 0.253$.
+:::
+
+## 13. Quantiles and percentiles {#quant}
+
+*Prepares you for Practice 13 and 14e.*
+
+### The idea
+
+A **quantile** answers the reverse question. Instead of "what's the probability below this value?", it asks "**what value** has this probability below it?" The $p$-quantile $\phi_p$ (the $100p$th **percentile**) solves
+$$F(\phi_p) = p.$$
+The **median** is $\phi_{0.5}$: half the probability on each side.
+
+**Recipe:**
+
+1. Get $F(y)$.
+2. Set it equal to $p$.
+3. Solve for $y$, **keeping only a solution inside the support** (the interval where $f > 0$).
+
+### Basic example
+
+For $f(y) = 2y$ on $[0, 1]$ (so $F(y) = y^2$):
+
+- **Median:** $\phi^2 = 0.5$, so $\phi = \sqrt{0.5} = 0.707$. (The negative root is outside $[0, 1]$.)
+- **90th percentile:** $\phi^2 = 0.9$, so $\phi = 0.949$.
+
+### Advanced example: "exceeded only 5% of the time"
+
+Weekly cost $Y$ (in thousands of dollars) has $f(y) = 2(1 - y)$ on $(0, 1)$. What budget $b$ is exceeded only 5% of the time?
+
+[Step 1. Translate.]{.step} "Exceeded only 5% of the time" means $P(Y > b) = 0.05$, so $b$ is the **95th percentile**.
+
+[Step 2. Use the complement directly.]{.step} By $u$-substitution (Section 0),
+$$P(Y > b) = \int_b^12(1 - y)\,dy = (1 - b)^2.$$
+
+[Step 3. Solve.]{.step} $(1 - b)^2 = 0.05$ gives $1 - b = \sqrt{0.05} = 0.2236$, so $b = 0.776$, i.e. **\$776 per week**.
+
+Notice the hint in Practice 13 ("don't FOIL") is exactly Step 2: keeping $(1 - y)$ together makes the integral one line.^[Expanding $2(1 - y) = 2 - 2y$ also works here, but with $(1 - y)^2$ or $(1 - y)^3$ the expanded version leads to a cubic or quartic you'd have to solve numerically.]
+
+::: {.callout-tip collapse="true"}
+## Check yourself
+If $F(y) = y^4$ on $(0, 1)$, what's the 25th percentile?
+
+**Answer:** $\phi^4 = 0.25$, so $\phi = 0.25^{1/4} = 0.707$.
+:::
+
+## 14. Expected values for continuous random variables {#cev}
+
+*Prepares you for Practice 14c, 14f and 16a.*
+
+### The idea
+
+**Same definitions as Section 2, with integrals instead of sums** and the density instead of the PMF:
+$$E(Y) = \int y\,f(y)\,dy,\qquad E[g(Y)] = \int g(y)\,f(y)\,dy,\qquad V(Y) = E(Y^2) - \mu^2.$$
+All the rules from Section 2 ($E(aY + b)$, $V(aY + b) = a^2V(Y)$, splitting sums) still hold. Integrate only over the support.
+
+### Basic example
+
+For $f(y) = 2y$ on $[0, 1]$:
+
+- $E(Y) = \int_0^1y\cdot2y\,dy = \int_0^12y^2dy = \frac23$.
+- $E(Y^2) = \int_0^12y^3dy = \frac12$.
+- $V(Y) = \frac12 - \frac49 = \frac1{18} = 0.0556$, and $\sigma = 0.236$.
+
+**Shortcut:** for $f(y) = 2y$, $E(Y^k) = \int_0^12y^{k+1}dy = \frac{2}{k + 2}$. Finding a general $E(Y^k)$ formula **once** saves time when a problem needs several moments.
+
+### Advanced example: a nonlinear function of $Y$
+
+With the same $f(y) = 2y$, let $X = Y^2 + 3Y$. Find $E(X)$ and $V(X)$.
+
+[Step 1. Moments of $Y$.]{.step} From the shortcut, $E(Y) = \frac23$, $E(Y^2) = \frac12$, $E(Y^3) = \frac25$ and $E(Y^4) = \frac13$.
+
+[Step 2. Mean of $X$, by linearity.]{.step} $E(X) = E(Y^2) + 3E(Y) = \frac12 + 2 = 2.5$.
+
+[Step 3. Square $X$ first.]{.step} $X^2 = (Y^2 + 3Y)^2 = Y^4 + 6Y^3 + 9Y^2$, so^[$\frac13 + \frac{12}{5} + \frac92 = 0.333 + 2.4 + 4.5 = 7.233$.]
+$$E(X^2) = \tfrac13 + 6\cdot\tfrac25 + 9\cdot\tfrac12 = 7.233.$$
+
+[Step 4. Variance.]{.step} $V(X) = 7.233 - 2.5^2 = 0.983$.
+
+::: {.callout-warning}
+## The trap
+$X$ is **not** a linear function of $Y$, so you **cannot** say $V(X) = (\text{something})^2V(Y)$. For a nonlinear $X$, always compute $E(X^2)$ by expanding the square. That's Practice 14f.
+:::
+
+**Expectations of exponentials.** $E(e^{aY}) = \int e^{ay}f(y)\,dy$ is just $E[g(Y)]$ with $g(y) = e^{ay}$. It's also the MGF evaluated at $t = a$ (next section), which is Practice 16a.
+
+::: {.callout-tip collapse="true"}
+## Check yourself
+For $f(y) = 3y^2$ on $[0, 1]$, find $E(Y)$ and $E(1/Y)$.
+
+**Answer:** $E(Y) = \int_0^13y^3dy = \frac34$. $E(1/Y) = \int_0^13y\,dy = \frac32$. Note $\frac32\ne\frac{1}{3/4}$.
+:::
+
+## 15. The continuous uniform distribution {#unif}
+
+*Prepares you for Practice 15.*
+
+### The idea
+
+"Uniformly distributed on $(\theta_1, \theta_2)$" means **every value in the interval is equally likely**: the density is a flat rectangle.
+
+::: {.thm}
+[Uniform distribution (WMS §4.4)]{.box-title}
+
+$$f(y) = \frac{1}{\theta_2 - \theta_1},\quad\theta_1\le y\le\theta_2;\qquad P(a\le Y\le b) = \frac{b - a}{\theta_2 - \theta_1};$$
+$$E(Y) = \frac{\theta_1 + \theta_2}{2},\qquad V(Y) = \frac{(\theta_2 - \theta_1)^2}{12}.$$
+Probabilities are **fractions of the interval's length**, so no integration is needed.
+:::
+
+### Basic example
+
+$Y\sim\text{Unif}(0, 10)$: $P(3 < Y < 7) = \frac{4}{10} = 0.4$; $E(Y) = 5$; $V(Y) = \frac{100}{12} = 8.33$.
+
+### Advanced example: cost functions and conditioning
+
+Delivery time $Y\sim\text{Unif}(2, 8)$ days. The cost is $C = 10 + 3Y^2$. (a) Find $E(C)$. (b) Find $P(Y > 5\mid Y > 3)$.
+
+**(a)** We need $E(Y^2)$. The fast way uses the variance shortcut:^[Directly: $E(Y^2) = \frac16\int_2^8y^2dy = \frac{512 - 8}{18} = 28$. The same answer.]
+$$E(Y^2) = V(Y) + \mu^2 = \frac{6^2}{12} + 5^2 = 3 + 25 = 28,$$
+so $E(C) = 10 + 3(28) = 94$.
+
+**(b)** $\dfrac{P(Y > 5)}{P(Y > 3)} = \dfrac{3/6}{5/6} = 0.6$. Given $Y > 3$, $Y$ is uniform on $(3, 8)$, and $(5, 8)$ is $\frac35$ of that.
+
+::: {.callout-tip collapse="true"}
+## Check yourself
+$Y\sim\text{Unif}(1, 5)$. Find $P(Y > 2)$ and $E(Y^2)$.
+
+**Answer:** $\frac34$; $E(Y^2) = \frac{16}{12} + 9 = \frac{31}{3}$. That's Practice 15.
+:::
+
+## 16. Moment-generating functions (continuous) {#cmgf}
+
+*Prepares you for Practice 16.*
+
+### The idea
+
+Same definition as Section 10, with an integral: $m(t) = E(e^{tY}) = \int e^{ty}f(y)\,dy$. It's used the same way: $E(Y^k) = m^{(k)}(0)$. The new wrinkle is that an MGF often exists only for some values of $t$, because the integral must **converge**. State that range.
+
+### Basic example: the exponential with mean 1
+
+$f(y) = e^{-y}$ for $y > 0$.
+
+[Step 1. Combine exponents.]{.step} $m(t) = \int_0^\infty e^{ty}e^{-y}dy = \int_0^\infty e^{-(1 - t)y}dy$.
+
+[Step 2. Integrate (needs $1 - t > 0$).]{.step} $= \dfrac{1}{1 - t}$ for $t < 1$.
+
+[Step 3. Differentiate.]{.step} $m'(t) = (1 - t)^{-2}$, so $E(Y) = 1$; $m''(t) = 2(1 - t)^{-3}$, so $E(Y^2) = 2$ and $V(Y) = 1$.
+
+### Advanced example: the exponential with mean 2, plus $E(e^{aY})$
+
+$f(y) = \frac12e^{-y/2}$ for $y > 0$. Find the MGF, the mean and SD, and $E(e^{Y/4})$.
+
+[Step 1. MGF.]{.step}
+$$m(t) = \frac12\int_0^\infty e^{-(1/2 - t)y}dy = \frac12\cdot\frac{1}{1/2 - t} = \frac{1}{1 - 2t},\qquad t < \tfrac12.$$
+
+[Step 2. Moments.]{.step} $m'(t) = 2(1 - 2t)^{-2}$, so $E(Y) = 2$. $m''(t) = 8(1 - 2t)^{-3}$, so $E(Y^2) = 8$ and $V(Y) = 4$; $\sigma = 2$.^[Chain rule: $\frac{d}{dt}(1 - 2t)^{-1} = -1\cdot(1 - 2t)^{-2}\cdot(-2) = 2(1 - 2t)^{-2}$. Then $\frac{d}{dt}2(1 - 2t)^{-2} = 2\cdot(-2)(1 - 2t)^{-3}(-2) = 8(1 - 2t)^{-3}$.]
+
+[Step 3. $E(e^{Y/4})$ is the MGF at $t = \frac14$.]{.step} $m\left(\tfrac14\right) = \frac{1}{1 - 1/2} = 2$. (It's allowed, since $\frac14 < \frac12$.)
+
+**Variables on the negative axis** (Practice 16). If $f(y) = 2e^{2y}$ for $y < 0$, the integral runs from $-\infty$ to 0, and you need $e^{(2+t)y}\to0$ as $y\to-\infty$, so $t > -2$. The algebra is otherwise identical.
+
+::: {.callout-tip collapse="true"}
+## Check yourself
+What's the MGF of $f(y) = 3e^{-3y}$, $y > 0$, and its mean?
+
+**Answer:** $m(t) = \frac{3}{3 - t}$ for $t < 3$; $m'(0) = \frac{3}{9} = \frac13$.
+:::
+
+## 17. Exam-day checklist {#checklist}
+
+::: {.keyidea}
+[Before you start any problem]{.box-title}
+
+1. **Discrete or continuous?** Sums and PMFs, or integrals and densities.
+2. **Which named distribution, if any?** (Section 9.) Write its parameters down first.
+3. **Translate the words** into a probability statement: "at least" is $\ge$; "more than" is $>$; "exceeded only 10% of the time" is $P(Y > b) = 0.1$.
+4. **Rescale** any Poisson rate to the question's interval.
+5. **"At least one"?** Use the complement.
+:::
+
+::: {.callout-warning}
+## The ten most common mistakes
+1. Writing $V(aY + b) = aV(Y) + b$. The right rule is $a^2V(Y)$.
+2. Thinking $E(Y^2) = [E(Y)]^2$. Use $V(Y) + \mu^2$.
+3. Using binomial for sampling without replacement from a small population (it's hypergeometric).
+4. Forgetting to rescale $\lambda$.
+5. Mixing up "at least $k$" ($q^{k-1}$) and "more than $k$" ($q^k$) for the geometric.
+6. Not dividing an MGF so its denominator starts with 1 before matching the geometric form.
+7. Not splitting a piecewise integral at the break points, or not carrying the accumulated area into the next piece of the CDF.
+8. Keeping a quantile solution outside the support.
+9. For nonlinear functions like $X = Y(5 - Y)$, forgetting that you need $E(X^2)$.
+10. Forgetting to state where an MGF exists ($t < 1$, $t > -2$, …).
+:::
+
+| Distribution | PMF / PDF | Mean | Variance | MGF |
+|:---|:---|:---|:---|:---|
+| Bernoulli$(p)$ | $p^yq^{1-y}$ | $p$ | $pq$ | $q + pe^t$ |
+| Binomial$(n, p)$ | $\binom nyp^yq^{n-y}$ | $np$ | $npq$ | $(q + pe^t)^n$ |
+| Geometric$(p)$ | $q^{y-1}p$ | $1/p$ | $q/p^2$ | $\frac{pe^t}{1 - qe^t}$ |
+| Negative binomial$(r, p)$ | $\binom{y-1}{r-1}p^rq^{y-r}$ | $r/p$ | $rq/p^2$ | $\left(\frac{pe^t}{1 - qe^t}\right)^r$ |
+| Hypergeometric$(N, r, n)$ | $\frac{\binom ry\binom{N-r}{n-y}}{\binom Nn}$ | $nr/N$ | $n\frac rN\frac{N-r}{N}\frac{N-n}{N-1}$ | — |
+| Poisson$(\lambda)$ | $\frac{\lambda^ye^{-\lambda}}{y!}$ | $\lambda$ | $\lambda$ | $e^{\lambda(e^t-1)}$ |
+| Discrete uniform$(1..n)$ | $\frac1n$ | $\frac{n+1}{2}$ | $\frac{n^2-1}{12}$ | — |
+| Uniform$(\theta_1, \theta_2)$ | $\frac{1}{\theta_2-\theta_1}$ | $\frac{\theta_1+\theta_2}{2}$ | $\frac{(\theta_2-\theta_1)^2}{12}$ | $\frac{e^{t\theta_2}-e^{t\theta_1}}{t(\theta_2-\theta_1)}$ |
+
+**Next step:** go back to the [practice set](05-exam2-practice.qmd) and try each problem **before** opening its solution, using the section map at the top of this page whenever you get stuck.

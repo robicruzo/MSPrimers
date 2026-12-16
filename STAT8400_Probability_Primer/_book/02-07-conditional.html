@@ -1,0 +1,1505 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en"><head>
+<meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.6.42">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+<title>2.7–2.8 Conditional Probability, Independence &amp; the Multiplicative Law – Probability, Step by Step</title>
+<style>
+code{white-space: pre-wrap;}
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: min(4vw, 1.5em);}
+div.column{flex: auto; overflow-x: auto;}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+</style>
+
+<script src="site_libs/quarto-nav/quarto-nav.js"></script>
+<script src="site_libs/quarto-nav/headroom.min.js"></script>
+<script src="site_libs/clipboard/clipboard.min.js"></script>
+<script src="site_libs/quarto-search/autocomplete.umd.js"></script>
+<script src="site_libs/quarto-search/fuse.min.js"></script>
+<script src="site_libs/quarto-search/quarto-search.js"></script>
+<meta name="quarto:offset" content="./">
+<link href="./02-10-bayes.html" rel="next">
+<link href="./02-09-event-composition.html" rel="prev">
+<script src="site_libs/quarto-html/quarto.js"></script>
+<script src="site_libs/quarto-html/popper.min.js"></script>
+<script src="site_libs/quarto-html/tippy.umd.min.js"></script>
+<script src="site_libs/quarto-html/anchor.min.js"></script>
+<link href="site_libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="site_libs/quarto-html/quarto-syntax-highlighting-38819cdb9cf6e2fcc9343c406aab1b58.css" rel="stylesheet" class="quarto-color-scheme" id="quarto-text-highlighting-styles">
+<link href="site_libs/quarto-html/quarto-syntax-highlighting-dark-373037fe2ef8dbcbedfb555a61f1fb86.css" rel="stylesheet" class="quarto-color-scheme quarto-color-alternate" id="quarto-text-highlighting-styles">
+<script src="site_libs/bootstrap/bootstrap.min.js"></script>
+<link href="site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="site_libs/bootstrap/bootstrap-b8bf24dda26c4a7c94b5df459d5a4a16.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
+<link href="site_libs/bootstrap/bootstrap-dark-01e5da97ad2eced8584ad17c0c7f0af3.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
+<script src="site_libs/quarto-contrib/glightbox/glightbox.min.js"></script>
+<link href="site_libs/quarto-contrib/glightbox/glightbox.min.css" rel="stylesheet">
+<link href="site_libs/quarto-contrib/glightbox/lightbox.css" rel="stylesheet"><script id="quarto-search-options" type="application/json">{
+  "location": "sidebar",
+  "copy-button": false,
+  "collapse-after": 3,
+  "panel-placement": "start",
+  "type": "textbox",
+  "limit": 50,
+  "keyboard-shortcut": [
+    "f",
+    "/",
+    "s"
+  ],
+  "language": {
+    "search-no-results-text": "No results",
+    "search-matching-documents-text": "matching documents",
+    "search-copy-link-title": "Copy link to search",
+    "search-hide-matches-text": "Hide additional matches",
+    "search-more-match-text": "more match in this document",
+    "search-more-matches-text": "more matches in this document",
+    "search-clear-button-title": "Clear",
+    "search-text-placeholder": "",
+    "search-detached-cancel-button-title": "Cancel",
+    "search-submit-button-title": "Submit",
+    "search-label": "Search"
+  }
+}</script><style>html{ scroll-behavior: smooth; }</style>
+<script src="https://cdnjs.cloudflare.com/polyfill/v3/polyfill.min.js?features=es6"></script><script src="mathjax/tex-svg-full.js" type="text/javascript"></script><script type="text/javascript">
+const typesetMath = (el) => {
+  if (window.MathJax) {
+    // MathJax Typeset
+    window.MathJax.typeset([el]);
+  } else if (window.katex) {
+    // KaTeX Render
+    var mathElements = el.getElementsByClassName("math");
+    var macros = [];
+    for (var i = 0; i < mathElements.length; i++) {
+      var texText = mathElements[i].firstChild;
+      if (mathElements[i].tagName == "SPAN") {
+        window.katex.render(texText.data, mathElements[i], {
+          displayMode: mathElements[i].classList.contains('display'),
+          throwOnError: false,
+          macros: macros,
+          fleqn: false
+        });
+      }
+    }
+  }
+}
+window.Quarto = {
+  typesetMath
+};
+</script><link rel="stylesheet" href="styles.css">
+</head>
+<body class="nav-sidebar docked">
+
+<div id="quarto-search-results"></div>
+  <header id="quarto-header" class="headroom fixed-top"><nav class="quarto-secondary-nav"><div class="container-fluid d-flex">
+      <button type="button" class="quarto-btn-toggle btn" data-bs-toggle="collapse" role="button" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Toggle sidebar navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+        <i class="bi bi-layout-text-sidebar-reverse"></i>
+      </button>
+        <nav class="quarto-page-breadcrumbs" aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="./02-01-intro.html">Chapter 2 · Probability</a></li><li class="breadcrumb-item"><a href="./02-07-conditional.html"><span class="chapter-title">2.7–2.8 Conditional Probability, Independence &amp; the Multiplicative Law</span></a></li></ol></nav>
+        <a class="flex-grow-1" role="navigation" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Toggle sidebar navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">      
+        </a>
+      <button type="button" class="btn quarto-search-button" aria-label="Search" onclick="window.quartoOpenSearch();">
+        <i class="bi bi-search"></i>
+      </button>
+    </div>
+  </nav></header><!-- content --><div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article">
+<!-- sidebar -->
+  <nav id="quarto-sidebar" class="sidebar collapse collapse-horizontal quarto-sidebar-collapse-item sidebar-navigation docked overflow-auto"><div class="pt-lg-2 mt-2 text-left sidebar-header">
+    <div class="sidebar-title mb-0 py-0">
+      <a href="./">Probability, Step by Step</a> 
+        <div class="sidebar-tools-main">
+  <a href="" class="quarto-color-scheme-toggle quarto-navigation-tool  px-1" onclick="window.quartoToggleColorScheme(); return false;" title="Toggle dark mode"><i class="bi"></i></a>
+  <a href="" class="quarto-reader-toggle quarto-navigation-tool px-1" onclick="window.quartoToggleReader(); return false;" title="Toggle reader mode">
+  <div class="quarto-reader-toggle-btn">
+  <i class="bi"></i>
+  </div>
+</a>
+</div>
+    </div>
+      </div>
+        <div class="mt-2 flex-shrink-0 align-items-center">
+        <div class="sidebar-search">
+        <div id="quarto-search" class="" title="Search"></div>
+        </div>
+        </div>
+    <div class="sidebar-menu-container"> 
+    <ul class="list-unstyled mt-1">
+<li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./index.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Welcome</span></a>
+  </div>
+</li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-1" role="navigation" aria-expanded="true">
+ <span class="menu-text">Chapter 2 · Probability</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-1" role="navigation" aria-expanded="true" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-1" class="collapse list-unstyled sidebar-section depth1 show">
+<li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./02-01-intro.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">2.1–2.2 What Is Probability?</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./02-03-sets.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">2.3 Set Notation</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./02-04-model.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">2.4 A Probabilistic Model for an Experiment: The Discrete Case</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./02-05-sample-point.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">2.5 The Sample-Point Method</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./02-06-counting.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">2.6 Tools for Counting Sample Points</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./02-09-event-composition.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">2.9 The Event-Composition Method</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./02-07-conditional.html" class="sidebar-item-text sidebar-link active"><span class="chapter-title">2.7–2.8 Conditional Probability, Independence &amp; the Multiplicative Law</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./02-10-bayes.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">2.10 The Law of Total Probability &amp; Bayes' Rule</span></a>
+  </div>
+</li>
+      </ul>
+</li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-2" role="navigation" aria-expanded="true">
+ <span class="menu-text">Chapter 3 · Discrete Random Variables</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-2" role="navigation" aria-expanded="true" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-2" class="collapse list-unstyled sidebar-section depth1 show">
+<li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./03-01-random-variables.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">2.11 &amp; 3.1–3.2 Random Variables and Their Distributions</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./03-03-expectation.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">3.3 Expected Value &amp; Variance</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./03-04-binomial.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">3.4 Bernoulli &amp; Binomial Distributions</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./03-05-geometric.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">3.5 The Geometric Distribution</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./03-06-negative-binomial.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">3.6 The Negative Binomial Distribution</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./03-07-hypergeometric.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">3.7 The Hypergeometric Distribution</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./03-08-poisson.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">3.8 The Poisson Distribution</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./03-09-mgf.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">3.9 Moments &amp; Moment-Generating Functions</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./03-10-pgf.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">3.10 Probability-Generating Functions (Optional)</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./03-11-tchebysheff.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">3.11 Tchebysheff’s Theorem</span></a>
+  </div>
+</li>
+      </ul>
+</li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-3" role="navigation" aria-expanded="true">
+ <span class="menu-text">Chapter 4 · Continuous Random Variables</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-3" role="navigation" aria-expanded="true" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-3" class="collapse list-unstyled sidebar-section depth1 show">
+<li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./04-02-continuous.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">4.2 Continuous Random Variables</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./04-03-expectation.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">4.3 &amp; 4.9 Expected Values for Continuous Random Variables</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./04-04-uniform.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">4.4 The Uniform Distribution</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./04-quiz-week10.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">Week 10 Quiz Primer: §4.2–4.4</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./04-05-normal.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">4.5 The Normal Distribution</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./04-quiz-week12.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">Quiz Primer: §4.5–4.7 and §5.2 (Joint Probability Functions)</span></a>
+  </div>
+</li>
+      </ul>
+</li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-4" role="navigation" aria-expanded="true">
+ <span class="menu-text">Chapter 5 · Multivariate Probability Distributions</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-4" role="navigation" aria-expanded="true" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-4" class="collapse list-unstyled sidebar-section depth1 show">
+<li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./05-02-bivariate.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">5.2 Bivariate Probability Distributions</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./05-03-marginal-conditional.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">5.3 Marginal and Conditional Distributions</span></a>
+  </div>
+</li>
+      </ul>
+</li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-5" role="navigation" aria-expanded="true">
+ <span class="menu-text">Exam Review</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-5" role="navigation" aria-expanded="true" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-5" class="collapse list-unstyled sidebar-section depth1 show">
+<li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./05-final-primer.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">Final Exam Primer: The Whole Course, From Scratch</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./05-final-qbank.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">Final Exam Practice Problems Bank</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./05-final-speedrun.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">Final Speedrun: Sections 10–22 in One Pass</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./05-exam2-primer.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">Exam 2 Primer: Every Concept, From Scratch</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./05-exam2-practice.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">Exam 2 Practice: Chapters 3 and 4</span></a>
+  </div>
+</li>
+      </ul>
+</li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-6" role="navigation" aria-expanded="true">
+ <span class="menu-text">Appendices</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-6" role="navigation" aria-expanded="true" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-6" class="collapse list-unstyled sidebar-section depth1 show">
+<li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./a-formula-sheet.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">Formula Sheet</span></a>
+  </div>
+</li>
+      </ul>
+</li>
+    </ul>
+</div>
+</nav><div id="quarto-sidebar-glass" class="quarto-sidebar-collapse-item" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item"></div>
+<!-- margin-sidebar -->
+    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
+        <nav id="TOC" role="doc-toc" class="toc-active"><h2 id="toc-title">On this page</h2>
+   
+  <ul>
+<li>
+<a href="#updating-on-information" id="toc-updating-on-information" class="nav-link active" data-scroll-target="#updating-on-information">Updating on information</a>
+  <ul class="collapse">
+<li><a href="#conditional-probabilities-are-probabilities" id="toc-conditional-probabilities-are-probabilities" class="nav-link" data-scroll-target="#conditional-probabilities-are-probabilities">Conditional probabilities are probabilities</a></li>
+  </ul>
+</li>
+  <li><a href="#the-independence-day-activity" id="toc-the-independence-day-activity" class="nav-link" data-scroll-target="#the-independence-day-activity">The “Independence Day” activity</a></li>
+  <li><a href="#independence" id="toc-independence" class="nav-link" data-scroll-target="#independence">Independence</a></li>
+  <li>
+<a href="#the-multiplicative-law" id="toc-the-multiplicative-law" class="nav-link" data-scroll-target="#the-multiplicative-law">The multiplicative law</a>
+  <ul class="collapse">
+<li><a href="#independence-of-more-than-two-events" id="toc-independence-of-more-than-two-events" class="nav-link" data-scroll-target="#independence-of-more-than-two-events">Independence of more than two events</a></li>
+  </ul>
+</li>
+  <li><a href="#practice-problems" id="toc-practice-problems" class="nav-link" data-scroll-target="#practice-problems">Practice problems</a></li>
+  <li><a href="#further-practice" id="toc-further-practice" class="nav-link" data-scroll-target="#further-practice">Further practice</a></li>
+  </ul></nav>
+    </div>
+<!-- main -->
+<main class="content" id="quarto-document-content"><header id="title-block-header" class="quarto-title-block default"><nav class="quarto-page-breadcrumbs quarto-title-breadcrumbs d-none d-lg-block" aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="./02-01-intro.html">Chapter 2 · Probability</a></li><li class="breadcrumb-item"><a href="./02-07-conditional.html"><span class="chapter-title">2.7–2.8 Conditional Probability, Independence &amp; the Multiplicative Law</span></a></li></ol></nav><div class="quarto-title">
+<h1 class="title"><span class="chapter-title">2.7–2.8 Conditional Probability, Independence &amp; the Multiplicative Law</span></h1>
+</div>
+
+
+
+<div class="quarto-title-meta">
+
+    
+  
+    
+  </div>
+  
+
+
+</header><p>The probability of an event often depends on what else we know. A Florida angler’s probability of rain tomorrow is one number on an average day, and a much larger number when it has rained for two days straight and a tropical storm is heading up the coast. <strong>Conditional probability</strong> formalizes “the probability of <span class="math inline">\(B\)</span>, <em>given</em> that we know <span class="math inline">\(A\)</span> happened”, and <strong>independence</strong> describes the special case where knowing <span class="math inline">\(A\)</span> changes nothing.</p>
+<section id="updating-on-information" class="level2"><h2 class="anchored" data-anchor-id="updating-on-information">Updating on information</h2>
+<div class="example">
+<p><span class="box-title">Example 1 · Worksheet p.&nbsp;23: two dice</span></p>
+<p>Roll two dice and let <span class="math inline">\(B\)</span> = “the dice add to 4”. (Q1) Before rolling, what is <span class="math inline">\(P(B)\)</span>? (Q2) Suppose the first die shows a 1 (event <span class="math inline">\(A\)</span>). What is the probability of <span class="math inline">\(B\)</span> now?</p>
+<p><span class="solution-label">Solution</span></p>
+<p><strong>Q1.</strong> There are 36 equally likely ordered pairs (§2.6). The pairs summing to 4 are <span class="math inline">\((1,3), (2,2), (3,1)\)</span>, so <span class="math display">\[P(B) = \frac{3}{36} = \frac1{12}.\]</span></p>
+<p><strong>Q2.</strong> Knowing the first die is a 1 <strong>shrinks the sample space</strong> to the 6 points <span class="math inline">\(A = \{(1,1), (1,2), \dots, (1,6)\}\)</span>, still equally likely. Of these, only <span class="math inline">\((1,3)\)</span> sums to 4. So the updated probability is <span class="math display">\[\frac{1}{6}.\]</span></p>
+<p>In terms of the original sample space: <span class="math inline">\(P(A\cap B) = 1/36\)</span> and <span class="math inline">\(P(A) = 6/36\)</span>, and <span class="math inline">\(\dfrac{1/36}{6/36} = \dfrac16\)</span>. That ratio is the definition.</p>
+</div>
+<div class="defn">
+<p><span class="box-title">Definition 2.9 · Conditional probability</span></p>
+<p>The <strong>conditional probability</strong> of an event <span class="math inline">\(B\)</span>, given that event <span class="math inline">\(A\)</span> has occurred, is <span class="math display">\[P(B\mid A) = \frac{P(A\cap B)}{P(A)}, \qquad\text{provided } P(A) &gt; 0.\]</span></p>
+</div>
+<p><strong>Picture it.</strong> Conditioning on <span class="math inline">\(A\)</span> throws away every outcome outside <span class="math inline">\(A\)</span>: the circle <span class="math inline">\(A\)</span> becomes the new sample space. The part of <span class="math inline">\(B\)</span> that survives is <span class="math inline">\(A\cap B\)</span>, and we rescale by <span class="math inline">\(P(A)\)</span> so the new sample space has total probability 1.</p>
+<div class="cell">
+<div class="cell-output-display">
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure"><p><a href="02-07-conditional_files/figure-html/f-cond-1.png" class="lightbox" data-gallery="quarto-lightbox-gallery-1" title="Conditioning on A: everything outside A is discarded, and P(B | A) is the share of A that also lies in B."><img src="02-07-conditional_files/figure-html/f-cond-1.png" class="img-fluid figure-img" style="width:90.0%" alt="Conditioning on A: everything outside A is discarded, and P(B | A) is the share of A that also lies in B."></a></p>
+<figcaption>Conditioning on A: everything outside A is discarded, and P(B | A) is the share of A that also lies in B.</figcaption></figure>
+</div>
+</div>
+</div>
+<p><strong>Relative-frequency check.</strong> Repeat an experiment <span class="math inline">\(N\)</span> times. Then <span class="math inline">\(P(A\cap B)/P(A)\approx \frac{n_{A\cap B}/N}{n_A/N} = \frac{n_{A\cap B}}{n_A}\)</span>: among the trials where <span class="math inline">\(A\)</span> happened, the fraction where <span class="math inline">\(B\)</span> also happened. That is exactly what “probability of <span class="math inline">\(B\)</span> given <span class="math inline">\(A\)</span>” ought to mean.</p>
+<section id="conditional-probabilities-are-probabilities" class="level3"><h3 class="anchored" data-anchor-id="conditional-probabilities-are-probabilities">Conditional probabilities are probabilities</h3>
+<p>For a fixed <span class="math inline">\(A\)</span> with <span class="math inline">\(P(A) &gt; 0\)</span>, the function <span class="math inline">\(B\mapsto P(B\mid A)\)</span> satisfies all the axioms, so every law from §2.4 holds conditionally:</p>
+<div class="thm">
+<p><span class="box-title">Properties of conditional probability · Worksheet p.&nbsp;24</span></p>
+<ul>
+<li><span class="math inline">\(P(B\mid A) \ge 0\)</span></li>
+<li><span class="math inline">\(P(S\mid A) = P(A\mid A) = 1\)</span></li>
+<li>If <span class="math inline">\(B_1,\dots,B_k\)</span> are mutually exclusive, <span class="math inline">\(P(B_1\cup\cdots\cup B_k\mid A) = \sum_{i=1}^{k} P(B_i\mid A)\)</span>
+</li>
+<li>Complement law: <span class="math inline">\(P(\bar B\mid A) = 1 - P(B\mid A)\)</span> (and the additive law holds too: <span class="math inline">\(P(B\cup C\mid A) = P(B\mid A) + P(C\mid A) - P(B\cap C\mid A)\)</span>)</li>
+</ul>
+</div>
+<div class="callout callout-style-default callout-warning callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+Condition on the right event
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p><span class="math inline">\(P(\bar B\mid A) = 1 - P(B\mid A)\)</span> is always true. But <span class="math inline">\(P(B\mid \bar A) \ne 1 - P(B\mid A)\)</span> in general: changing what you condition on changes the sample space (WMS 2.172).</p>
+</div>
+</div>
+<div class="example">
+<p><span class="box-title">Example 2 · WMS Example 2.14</span></p>
+<p>A balanced die is tossed. Find the probability of a 1, given that an odd number was obtained.</p>
+<p><span class="solution-label">Solution</span></p>
+<p><span class="math inline">\(A\)</span> = “observe a 1”, <span class="math inline">\(B\)</span> = “observe an odd number”. Since <span class="math inline">\(A\subset B\)</span>, <span class="math inline">\(A\cap B = A\)</span>, so <span class="math display">\[P(A\mid B) = \frac{P(A)}{P(B)} = \frac{1/6}{1/2} = \frac13.\]</span> That matches intuition: given “odd”, the outcomes 1, 3, 5 remain, equally likely.</p>
+</div>
+</section></section><section id="the-independence-day-activity" class="level2"><h2 class="anchored" data-anchor-id="the-independence-day-activity">The “Independence Day” activity</h2>
+<div class="example">
+<p><span class="box-title">Example 3 · Worksheet pp.&nbsp;24–26: the 100 best movies</span></p>
+<p>Of the New York Times’ 100 best movies of the 21st century so far, here is who has seen what:</p>
+<table class="caption-top table">
+<thead><tr class="header">
+<th style="text-align: left;"></th>
+<th style="text-align: center;">Chris has seen</th>
+<th style="text-align: center;">Chris has not</th>
+<th style="text-align: center;">Total</th>
+</tr></thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;"><strong>Adeline has seen</strong></td>
+<td style="text-align: center;">24</td>
+<td style="text-align: center;">4</td>
+<td style="text-align: center;">28</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><strong>Adeline has not</strong></td>
+<td style="text-align: center;">13</td>
+<td style="text-align: center;">59</td>
+<td style="text-align: center;">72</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><strong>Total</strong></td>
+<td style="text-align: center;">37</td>
+<td style="text-align: center;">63</td>
+<td style="text-align: center;">100</td>
+</tr>
+</tbody>
+</table>
+<p>A movie is chosen at random.</p>
+<p>(a) What is the probability that Chris has seen it? (b) Given that Adeline has seen it, what is the updated probability that Chris has? (c) Does learning that Adeline has seen it change the probability that Chris has? In which direction, and why might that make sense?</p>
+<p><span class="solution-label">Solution</span></p>
+<p>Let <span class="math inline">\(A\)</span> = Adeline has seen the film and <span class="math inline">\(C\)</span> = Chris has seen it.</p>
+<p>(a) <span class="math inline">\(P(C) = 37/100 = 0.37\)</span> (column total over grand total).</p>
+<p>(b) Restrict to the 28 films Adeline has seen (the first row) and count how many Chris has seen: <span class="math display">\[P(C\mid A) = \frac{24}{28} \approx 0.857. \qquad\left(\text{Equivalently } \frac{P(A\cap C)}{P(A)} = \frac{.24}{.28}.\right)\]</span></p>
+<p>(c) Yes. It <strong>increases</strong>, from .37 to .857. That makes sense: they are partners who presumably watch many films together, so one having seen a film is strong evidence the other has too.</p>
+</div>
+<div class="example">
+<p><span class="box-title">Example 3, continued · parts (d)–(f)</span></p>
+<p>(d) Repeat the analysis for two other (made-up) viewers:</p>
+<table class="caption-top table">
+<thead><tr class="header">
+<th style="text-align: left;"></th>
+<th style="text-align: center;">Joe has seen</th>
+<th style="text-align: center;">Joe has not</th>
+<th style="text-align: center;">Total</th>
+</tr></thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;"><strong>McKenna has seen</strong></td>
+<td style="text-align: center;">42</td>
+<td style="text-align: center;">28</td>
+<td style="text-align: center;">70</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><strong>McKenna has not</strong></td>
+<td style="text-align: center;">18</td>
+<td style="text-align: center;">12</td>
+<td style="text-align: center;">30</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><strong>Total</strong></td>
+<td style="text-align: center;">60</td>
+<td style="text-align: center;">40</td>
+<td style="text-align: center;">100</td>
+</tr>
+</tbody>
+</table>
+<p>(e) For which pair would it make sense to say the events are independent? (f) Would you still call Adeline’s and Chris’s viewing <em>dependent</em> even if they never watched films together and didn’t know each other?</p>
+<p><span class="solution-label">Solution</span></p>
+<p>(d) Let <span class="math inline">\(M\)</span> = McKenna has seen it, <span class="math inline">\(J\)</span> = Joe has seen it. <span class="math inline">\(P(J) = 60/100 = 0.60\)</span> and <span class="math inline">\(P(J\mid M) = 42/70 = 0.60\)</span>. Learning that McKenna saw the film <strong>doesn’t change</strong> the probability that Joe did. (Same for the other row: <span class="math inline">\(P(J\mid\bar M) = 18/30 = 0.60\)</span>.)</p>
+<p>(e) McKenna–Joe: information about one is useless for predicting the other. That is what independence means.</p>
+<p>(f) Yes. Statistical dependence is a statement about the <em>numbers</em>, not about a causal or social connection. Even strangers’ viewing could be dependent through a common cause: acclaimed blockbusters are seen by nearly everyone, obscure films by almost no one, so knowing one person saw a film tells you it’s more likely a widely seen film.</p>
+</div>
+</section><section id="independence" class="level2"><h2 class="anchored" data-anchor-id="independence">Independence</h2>
+<div class="defn">
+<p><span class="box-title">Definition 2.10 · Independent events</span></p>
+<p>Two events <span class="math inline">\(A\)</span> and <span class="math inline">\(B\)</span> are <strong>independent</strong> if any one of the following holds:</p>
+<ul>
+<li><span class="math inline">\(P(A\mid B) = P(A)\)</span></li>
+<li><span class="math inline">\(P(B\mid A) = P(B)\)</span></li>
+<li><span class="math inline">\(P(A\cap B) = P(A)\,P(B)\)</span></li>
+</ul>
+<p>Otherwise the events are <strong>dependent</strong>. If one of these holds, all three hold (WMS 2.78).</p>
+</div>
+<p>In words, <strong>statistical independence means that the occurrence of <span class="math inline">\(A\)</span> has no effect on the probability of <span class="math inline">\(B\)</span>.</strong> In practice the product form <span class="math inline">\(P(A\cap B) = P(A)P(B)\)</span> is the easiest to check, and it doesn’t require <span class="math inline">\(P(A) &gt; 0\)</span>.</p>
+<div class="example">
+<p><span class="box-title">Example 4 · Worksheet p.&nbsp;26: show it mathematically</span></p>
+<p>Show that “Adeline has seen the film” and “Chris has seen the film” are dependent, but “McKenna has seen it” and “Joe has seen it” are independent.</p>
+<p><span class="solution-label">Solution</span></p>
+<p><strong>Adeline/Chris.</strong> <span class="math inline">\(P(A)P(C) = (.28)(.37) = .1036\)</span>, but <span class="math inline">\(P(A\cap C) = .24\)</span>. Since <span class="math inline">\(.24\ne.1036\)</span>, they are <strong>dependent</strong>. (Equivalently <span class="math inline">\(P(C\mid A) = .857\ne .37 = P(C)\)</span>.)</p>
+<p><strong>McKenna/Joe.</strong> <span class="math inline">\(P(M)P(J) = (.70)(.60) = .42 = P(M\cap J)\)</span>. ✓ <strong>Independent.</strong></p>
+</div>
+<div class="callout callout-style-default callout-important callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+Independent ≠ mutually exclusive
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>They are almost opposites. If <span class="math inline">\(A\)</span> and <span class="math inline">\(B\)</span> are mutually exclusive with <span class="math inline">\(P(A)&gt;0\)</span> and <span class="math inline">\(P(B)&gt;0\)</span>, then <span class="math inline">\(P(A\cap B) = 0 \ne P(A)P(B)\)</span>, so they are <strong>dependent</strong>. Knowing <span class="math inline">\(A\)</span> happened tells you <span class="math inline">\(B\)</span> certainly did <em>not</em>, which is about as informative as information gets.</p>
+</div>
+</div>
+<div class="example">
+<p><span class="box-title">Example 5 · Worksheet p.&nbsp;27: red and green dice</span></p>
+<p>Roll a green die and a red die. Let <span class="math inline">\(A\)</span> = {green die lands on 6}, <span class="math inline">\(B\)</span> = {red die lands on 5}, <span class="math inline">\(C\)</span> = {sum equals 11}, <span class="math inline">\(D\)</span> = {sum equals 7}. Determine whether each pair is independent: (a) <span class="math inline">\(A, B\)</span>; (b) <span class="math inline">\(A, C\)</span>; (c) <span class="math inline">\(C, D\)</span>; (d) <span class="math inline">\(A, \bar B\)</span>.</p>
+<p><span class="solution-label">Solution</span></p>
+<p>Write outcomes as (green, red); all 36 are equally likely. Then <span class="math inline">\(P(A) = 6/36 = 1/6\)</span> and <span class="math inline">\(P(B) = 1/6\)</span>. <span class="math inline">\(C = \{(5,6),(6,5)\}\)</span>, so <span class="math inline">\(P(C) = 2/36 = 1/18\)</span>. <span class="math inline">\(D = \{(1,6),(2,5),(3,4),(4,3),(5,2),(6,1)\}\)</span>, so <span class="math inline">\(P(D) = 6/36 = 1/6\)</span>.</p>
+<p>(a) <span class="math inline">\(A\cap B = \{(6,5)\}\)</span>: <span class="math inline">\(P(A\cap B) = 1/36 = \tfrac16\cdot\tfrac16 = P(A)P(B)\)</span>. <strong>Independent.</strong></p>
+<p>(b) <span class="math inline">\(A\cap C = \{(6,5)\}\)</span>: <span class="math inline">\(P(A\cap C) = 1/36\)</span>, but <span class="math inline">\(P(A)P(C) = \tfrac16\cdot\tfrac1{18} = \tfrac1{108}\)</span>. <strong>Dependent.</strong> In fact <span class="math inline">\(P(C\mid A) = \frac{1/36}{1/6} = \tfrac16\)</span>, three times <span class="math inline">\(P(C)\)</span>: a green 6 makes a sum of 11 much more reachable.</p>
+<p>(c) A sum can’t be both 11 and 7, so <span class="math inline">\(C\cap D = \varnothing\)</span> and <span class="math inline">\(P(C\cap D) = 0\ne P(C)P(D)\)</span>. <strong>Dependent</strong> (mutually exclusive events with positive probabilities, as in the warning above).</p>
+<p>(d) <span class="math inline">\(A\cap\bar B\)</span> = green 6 and red not 5: 5 outcomes, so <span class="math inline">\(P = 5/36\)</span>. And <span class="math inline">\(P(A)P(\bar B) = \tfrac16\cdot\tfrac56 = \tfrac5{36}\)</span>. <strong>Independent</strong>, as the next theorem guarantees.</p>
+</div>
+<div class="thm">
+<p><span class="box-title">Independence survives complements</span></p>
+<p>If <span class="math inline">\(A\)</span> and <span class="math inline">\(B\)</span> are independent, then so are each of the pairs <span class="math inline">\(A\)</span> and <span class="math inline">\(\bar B\)</span>; <span class="math inline">\(\;\bar A\)</span> and <span class="math inline">\(B\)</span>; <span class="math inline">\(\;\bar A\)</span> and <span class="math inline">\(\bar B\)</span>.</p>
+</div>
+<p><strong>Proof (first pair).</strong> <span class="math inline">\(A = (A\cap B)\cup(A\cap\bar B)\)</span>, disjoint, so <span class="math display">\[P(A\cap\bar B) = P(A) - P(A\cap B) = P(A) - P(A)P(B) = P(A)[1 - P(B)] = P(A)P(\bar B).\;\blacksquare\]</span> The other pairs follow by applying the same argument again.</p>
+<div class="example">
+<p><span class="box-title">Example 6 · WMS Example 2.16</span></p>
+<p>A judge with no taste preference ranks coffee brands X, Y, Z at random. Let <span class="math inline">\(A\)</span> = X preferred to Y, <span class="math inline">\(B\)</span> = X ranked best, <span class="math inline">\(C\)</span> = X ranked second, <span class="math inline">\(D\)</span> = X ranked third. Is <span class="math inline">\(A\)</span> independent of <span class="math inline">\(B\)</span>, <span class="math inline">\(C\)</span>, <span class="math inline">\(D\)</span>?</p>
+<p><span class="solution-label">Solution</span></p>
+<p>The 6 rankings XYZ, XZY, YXZ, YZX, ZXY, ZYX are equally likely. <span class="math inline">\(A = \{XYZ, XZY, ZXY\}\)</span> so <span class="math inline">\(P(A) = 1/2\)</span>.</p>
+<ul>
+<li>
+<span class="math inline">\(B = \{XYZ, XZY\}\subset A\)</span>, so <span class="math inline">\(P(A\mid B) = 1 \ne 1/2\)</span>: dependent.</li>
+<li>
+<span class="math inline">\(C = \{YXZ, ZXY\}\)</span>, and <span class="math inline">\(A\cap C = \{ZXY\}\)</span>, so <span class="math inline">\(P(A\mid C) = 1/2 = P(A)\)</span>: <strong>independent</strong>.</li>
+<li>
+<span class="math inline">\(D = \{YZX, ZYX\}\)</span>, and <span class="math inline">\(A\cap D = \varnothing\)</span>, so <span class="math inline">\(P(A\mid D) = 0\)</span>: dependent.</li>
+</ul>
+</div>
+</section><section id="the-multiplicative-law" class="level2"><h2 class="anchored" data-anchor-id="the-multiplicative-law">The multiplicative law</h2>
+<p>Rearranging the definition of conditional probability gives a formula for intersections:</p>
+<div class="thm">
+<p><span class="box-title">Theorem 2.5 · Multiplicative Law of Probability</span></p>
+<p>The probability of the intersection of two events <span class="math inline">\(A\)</span> and <span class="math inline">\(B\)</span> is <span class="math display">\[P(A\cap B) = P(A)\,P(B\mid A) = P(B)\,P(A\mid B).\]</span> If <span class="math inline">\(A\)</span> and <span class="math inline">\(B\)</span> are independent, then <span class="math inline">\(P(A\cap B) = P(A)\,P(B)\)</span>.</p>
+</div>
+<p>This is just a rearrangement of Definitions 2.9 and 2.10, but it is how intersections are usually computed: find the probability of the first event, then the probability of the second <em>given the first</em>. It extends to any number of events (the <strong>chain rule</strong>): <span class="math display">\[P(A_1\cap A_2\cap\cdots\cap A_k) = P(A_1)\,P(A_2\mid A_1)\,P(A_3\mid A_1\cap A_2)\cdots P(A_k\mid A_1\cap\cdots\cap A_{k-1}).\]</span></p>
+<div class="example">
+<p><span class="box-title">Example 7 · Worksheet pp.&nbsp;28–29: internship applications</span></p>
+<p>You estimate a 60% chance of acceptance to program E and 80% to program F, and assume the two decisions are independent.</p>
+<p>(a) Find P(accepted by both). (b) Find P(accepted by at least one), two different ways. (c) You also apply to programs G and H with chances 70% and 20%. Find P(accepted by all four). Is it unlikely? (d) Find P(accepted by at least one of the four). Is it very likely? (e) Why is independence probably not reasonable here?</p>
+<p><span class="solution-label">Solution</span></p>
+<p>(a) By independence, <span class="math inline">\(P(E\cap F) = (.6)(.8) = 0.48\)</span>.</p>
+<p>(b) <em>Additive law:</em> <span class="math inline">\(P(E\cup F) = .6 + .8 - .48 = 0.92\)</span>. <em>Complement:</em> “at least one” fails only if both reject. Rejections are independent too (independence survives complements), so <span class="math inline">\(P(E\cup F) = 1 - P(\bar E\cap\bar F) = 1 - (.4)(.2) = 1 - .08 = 0.92\)</span>. ✓</p>
+<p>(c) <span class="math inline">\(P(E\cap F\cap G\cap H) = (.6)(.8)(.7)(.2) = 0.0672\)</span>. Yes, fairly unlikely: under 7%, mostly because of H’s 20%.</p>
+<p>(d) <span class="math inline">\(1 - P(\text{all four reject}) = 1 - (.4)(.2)(.3)(.8) = 1 - .0192 = 0.9808\)</span>. Very likely.</p>
+<p>(e) The same application materials (grades, letters, the student) go to every program, and similar programs judge applicants similarly. A rejection from one program is evidence that your application is weaker than you estimated, which lowers your chances elsewhere. The decisions are almost certainly positively dependent, which makes “all four” more likely and “at least one” less likely than the independent calculation says.</p>
+</div>
+<div class="example">
+<p><span class="box-title">Example 8 · WMS Example 2.19: event composition with the multiplicative law</span></p>
+<p>Two of five applicants are selected at random. Find P(exactly one of the two best is selected), using events instead of counting.</p>
+<p><span class="solution-label">Solution</span></p>
+<p>Selection happens in two draws. Exactly one of the best two is selected in four mutually exclusive ways: (best, poor), (poor, best), (2nd best, poor), (poor, 2nd best), where “poor” means one of the three lowest-ranked. By the multiplicative law, <span class="math display">\[P(\text{best first, poor second}) = P(\text{best first})\,P(\text{poor second}\mid\text{best first}) = \tfrac15\cdot\tfrac34 = \tfrac{3}{20},\]</span> and each of the other three orders also has probability <span class="math inline">\(3/20\)</span> (e.g.&nbsp;poor then best: <span class="math inline">\(\tfrac35\cdot\tfrac14\)</span>). Adding: <span class="math inline">\(4\cdot\tfrac3{20} = \tfrac35\)</span>, matching the counting answer in §2.6.</p>
+</div>
+<div class="example">
+<p><span class="box-title">Example 9 · WMS Example 2.20</span></p>
+<p>A patient responds to treatment with probability .9. Three patients respond independently. Find P(at least one responds).</p>
+<p><span class="solution-label">Solution</span></p>
+<p>Compose with the complement: “at least one responds” fails only if all three fail, and by independence <span class="math display">\[P(\text{at least one}) = 1 - (.1)(.1)(.1) = 1 - .001 = .999.\]</span></p>
+</div>
+<div class="example">
+<p><span class="box-title">Example 10 · WMS Example 2.21</span></p>
+<p>Each arriving patient is an emergency case with probability <span class="math inline">\(p = 1/6\)</span>, independently. Find the probability that the <span class="math inline">\(r\)</span>-th patient is the first emergency case.</p>
+<p><span class="solution-label">Solution</span></p>
+<p>The event happens exactly when the first <span class="math inline">\(r-1\)</span> patients are <em>not</em> emergencies and the <span class="math inline">\(r\)</span>-th <em>is</em>. By independence, <span class="math display">\[P(\text{first emergency is patient } r) = \underbrace{\left(\tfrac56\right)\cdots\left(\tfrac56\right)}_{r-1}\cdot\tfrac16 = \left(\tfrac56\right)^{r-1}\tfrac16,\qquad r = 1, 2, 3, \dots\]</span> These sum to 1 by the geometric series <span class="math inline">\(\sum_{i=0}^{\infty} r^i = \frac1{1-r}\)</span> for <span class="math inline">\(|r|&lt;1\)</span>: <span class="math display">\[\sum_{r=1}^{\infty}\left(\tfrac56\right)^{r-1}\tfrac16 = \tfrac16\cdot\frac{1}{1 - 5/6} = 1.\]</span> This is the <strong>geometric distribution</strong>, which returns in §3.5.</p>
+</div>
+<section id="independence-of-more-than-two-events" class="level3"><h3 class="anchored" data-anchor-id="independence-of-more-than-two-events">Independence of more than two events</h3>
+<p>Three events are <strong>mutually independent</strong> if <em>every</em> sub-collection multiplies: <span class="math display">\[P(A\cap B) = P(A)P(B),\quad P(A\cap C) = P(A)P(C),\quad P(B\cap C) = P(B)P(C),\quad P(A\cap B\cap C) = P(A)P(B)P(C).\]</span> Pairwise independence is not enough (see WMS 2.175 below). When a problem says trials are “independent”, it means mutual independence, which is what licenses multiplying many probabilities together.</p>
+</section></section><section id="practice-problems" class="level2"><h2 class="anchored" data-anchor-id="practice-problems">Practice problems</h2>
+<p><strong>WMS 2.71.</strong> <span class="math inline">\(P(A) = .5\)</span>, <span class="math inline">\(P(B) = .3\)</span>, <span class="math inline">\(P(A\cap B) = .1\)</span>. Find (a) <span class="math inline">\(P(A\mid B)\)</span>; (b) <span class="math inline">\(P(B\mid A)\)</span>; (c) <span class="math inline">\(P(A\mid A\cup B)\)</span>; (d) <span class="math inline">\(P(A\mid A\cap B)\)</span>; (e) <span class="math inline">\(P(A\cap B\mid A\cup B)\)</span>.</p>
+<div class="callout callout-style-default callout-tip callout-titled">
+<div class="callout-header d-flex align-content-center" data-bs-toggle="collapse" data-bs-target=".callout-3-contents" aria-controls="callout-3" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+Solution
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-3" class="callout-3-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<p>First, <span class="math inline">\(P(A\cup B) = .5 + .3 - .1 = .7\)</span>.</p>
+<p>(a) <span class="math inline">\(\dfrac{.1}{.3} = \dfrac13\)</span>. (b) <span class="math inline">\(\dfrac{.1}{.5} = \dfrac15\)</span>.</p>
+<p>(c) <span class="math inline">\(A\cap(A\cup B) = A\)</span>, so <span class="math inline">\(\dfrac{P(A)}{P(A\cup B)} = \dfrac{.5}{.7} = \dfrac57\)</span>.</p>
+<p>(d) <span class="math inline">\(A\cap(A\cap B) = A\cap B\)</span>, so <span class="math inline">\(\dfrac{.1}{.1} = 1\)</span>. (If both happened, <span class="math inline">\(A\)</span> certainly happened.)</p>
+<p>(e) <span class="math inline">\((A\cap B)\cap(A\cup B) = A\cap B\)</span>, so <span class="math inline">\(\dfrac{.1}{.7} = \dfrac17\)</span>.</p>
+<p>The general trick: simplify the intersection <em>in the numerator</em> before dividing.</p>
+</div>
+</div>
+</div>
+<p><strong>WMS 2.72.</strong> Exam results by sex (as percentages of all examinees): male–pass 24, female–pass 36, male–fail 16, female–fail 24. With <span class="math inline">\(A\)</span> = pass, <span class="math inline">\(M\)</span> = male, <span class="math inline">\(F\)</span> = female: (a) Are <span class="math inline">\(A\)</span> and <span class="math inline">\(M\)</span> independent? (b) <span class="math inline">\(A\)</span> and <span class="math inline">\(F\)</span>?</p>
+<div class="callout callout-style-default callout-tip callout-titled">
+<div class="callout-header d-flex align-content-center" data-bs-toggle="collapse" data-bs-target=".callout-4-contents" aria-controls="callout-4" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+Solution
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-4" class="callout-4-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<p><span class="math inline">\(P(A) = .60\)</span>, <span class="math inline">\(P(M) = .40\)</span>, <span class="math inline">\(P(F) = .60\)</span>.</p>
+<p>(a) <span class="math inline">\(P(A)P(M) = (.6)(.4) = .24 = P(A\cap M)\)</span>. Independent. (b) <span class="math inline">\(P(A)P(F) = (.6)(.6) = .36 = P(A\cap F)\)</span>. Independent (as the complement theorem guarantees, since <span class="math inline">\(F = \bar M\)</span>).</p>
+</div>
+</div>
+</div>
+<p><strong>WMS 2.73.</strong> Two heterozygous (<span class="math inline">\(rR\)</span>) parents each pass one allele at random; any <span class="math inline">\(R\)</span> gives red flowers. Find P(offspring has (a) at least one dominant allele; (b) at least one recessive allele; (c) one recessive allele, given red flowers).</p>
+<div class="callout callout-style-default callout-tip callout-titled">
+<div class="callout-header d-flex align-content-center" data-bs-toggle="collapse" data-bs-target=".callout-5-contents" aria-controls="callout-5" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+Solution
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-5" class="callout-5-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<p>The four combinations <span class="math inline">\(rr, rR, Rr, RR\)</span> are equally likely.</p>
+<p>(a) Three of four contain an <span class="math inline">\(R\)</span>: <span class="math inline">\(3/4\)</span>. (b) Three of four contain an <span class="math inline">\(r\)</span>: <span class="math inline">\(3/4\)</span>.</p>
+<p>(c) Red means at least one <span class="math inline">\(R\)</span>: <span class="math inline">\(\{rR, Rr, RR\}\)</span>. Of these, two have exactly one <span class="math inline">\(r\)</span>: <span class="math display">\[P(\text{one } r\mid\text{red}) = \frac{2/4}{3/4} = \frac23.\]</span></p>
+</div>
+</div>
+</div>
+<p><strong>WMS 2.75.</strong> Cards are dealt one at a time. (a) If the first 2 are spades, find P(the next 3 are also spades). (b) If the first 3 are spades, find P(the next 2 are). (c) If the first 4 are spades, find P(the next one is).</p>
+<div class="callout callout-style-default callout-tip callout-titled">
+<div class="callout-header d-flex align-content-center" data-bs-toggle="collapse" data-bs-target=".callout-6-contents" aria-controls="callout-6" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+Solution
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-6" class="callout-6-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<p>Condition by removing the known cards, then use the chain rule.</p>
+<p>(a) 50 cards remain, 11 of them spades: <span class="math inline">\(\dfrac{11}{50}\cdot\dfrac{10}{49}\cdot\dfrac{9}{48} = \dfrac{990}{117{,}600}\approx .0084\)</span>. (b) 49 remain, 10 spades: <span class="math inline">\(\dfrac{10}{49}\cdot\dfrac{9}{48}\approx .0383\)</span>. (c) 48 remain, 9 spades: <span class="math inline">\(\dfrac9{48} = .1875\)</span>.</p>
+</div>
+</div>
+</div>
+<p><strong>WMS 2.76.</strong> 10% of consumers are dissatisfied with plumbing jobs; half the complaints concern plumber A, who does 40% of the town’s jobs. Find P(unsatisfactory | A) and P(satisfactory | A).</p>
+<div class="callout callout-style-default callout-tip callout-titled">
+<div class="callout-header d-flex align-content-center" data-bs-toggle="collapse" data-bs-target=".callout-7-contents" aria-controls="callout-7" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+Solution
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-7" class="callout-7-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<p>Let <span class="math inline">\(U\)</span> = unsatisfactory. <span class="math inline">\(P(U) = .10\)</span> and half of those involve A, so <span class="math inline">\(P(U\cap A) = .05\)</span>; also <span class="math inline">\(P(A) = .40\)</span>. <span class="math display">\[P(U\mid A) = \frac{.05}{.40} = .125,\qquad P(\bar U\mid A) = 1 - .125 = .875.\]</span></p>
+</div>
+</div>
+</div>
+<p><strong>WMS 2.90.</strong> The chance of injury on a skydiving jump is 1 in 50, independently across jumps. (a) Find P(injured if she jumps twice). (b) A friend says 50 jumps make injury certain. Is that right?</p>
+<div class="callout callout-style-default callout-tip callout-titled">
+<div class="callout-header d-flex align-content-center" data-bs-toggle="collapse" data-bs-target=".callout-8-contents" aria-controls="callout-8" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+Solution
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-8" class="callout-8-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<p>(a) P(at least one injury in 2) <span class="math inline">\(= 1 - (49/50)^2 = 1 - .9604 = .0396\)</span>. (b) No.&nbsp;Adding <span class="math inline">\(50\times\frac1{50}\)</span> wrongly treats the jumps as mutually exclusive. P(at least one injury in 50) <span class="math inline">\(= 1 - (.98)^{50}\approx 1 - .364 = .636\)</span>: likely, but far from certain.</p>
+</div>
+</div>
+</div>
+<p><strong>WMS 2.96.</strong> <span class="math inline">\(A\)</span> and <span class="math inline">\(B\)</span> are independent with <span class="math inline">\(P(A) = .5\)</span>, <span class="math inline">\(P(B) = .2\)</span>. Find (a) <span class="math inline">\(P(A\cup B)\)</span>; (b) <span class="math inline">\(P(\bar A\cap\bar B)\)</span>; (c) <span class="math inline">\(P(\bar A\cup\bar B)\)</span>.</p>
+<div class="callout callout-style-default callout-tip callout-titled">
+<div class="callout-header d-flex align-content-center" data-bs-toggle="collapse" data-bs-target=".callout-9-contents" aria-controls="callout-9" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+Solution
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-9" class="callout-9-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<p><span class="math inline">\(P(A\cap B) = (.5)(.2) = .1\)</span>.</p>
+<p>(a) <span class="math inline">\(.5 + .2 - .1 = .6\)</span>. (b) Independence of complements: <span class="math inline">\((.5)(.8) = .4\)</span> (check: <span class="math inline">\(1 - .6\)</span> ✓). (c) <span class="math inline">\(1 - P(A\cap B) = .9\)</span>.</p>
+</div>
+</div>
+</div>
+<p><strong>WMS 2.101.</strong> A defective item gets past the first inspector with probability .1; the second inspector misses half of the defectives that get past the first. Find P(a defective gets by both).</p>
+<div class="callout callout-style-default callout-tip callout-titled">
+<div class="callout-header d-flex align-content-center" data-bs-toggle="collapse" data-bs-target=".callout-10-contents" aria-controls="callout-10" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+Solution
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-10" class="callout-10-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<p>Multiplicative law, conditioning on the first miss: <span class="math inline">\(P(M_1\cap M_2) = P(M_1)P(M_2\mid M_1) = (.1)(.5) = .05\)</span>.</p>
+</div>
+</div>
+</div>
+<p><strong>WMS 2.102.</strong> 10% of a population contract disease I, 15% disease II, and 3% both. Find (a) P(at least one); (b) P(both | at least one).</p>
+<div class="callout callout-style-default callout-tip callout-titled">
+<div class="callout-header d-flex align-content-center" data-bs-toggle="collapse" data-bs-target=".callout-11-contents" aria-controls="callout-11" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+Solution
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-11" class="callout-11-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<p>(a) <span class="math inline">\(.10 + .15 - .03 = .22\)</span>. (b) <span class="math inline">\((I\cap II)\cap(I\cup II) = I\cap II\)</span>, so <span class="math inline">\(\dfrac{.03}{.22}\approx .136\)</span>.</p>
+</div>
+</div>
+</div>
+<p><strong>WMS 2.112.</strong> Three radar sets operate independently; each fails to detect a plane with probability .02. Find P(the plane (a) goes undetected; (b) is detected by all three).</p>
+<div class="callout callout-style-default callout-tip callout-titled">
+<div class="callout-header d-flex align-content-center" data-bs-toggle="collapse" data-bs-target=".callout-12-contents" aria-controls="callout-12" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+Solution
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-12" class="callout-12-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<p>(a) All three must fail: <span class="math inline">\((.02)^3 = .000008\)</span>. (b) All three succeed: <span class="math inline">\((.98)^3\approx .9412\)</span>.</p>
+</div>
+</div>
+</div>
+<p><strong>WMS 2.149(c).</strong> (Continuing from §2.9.) 20% have symptom A alone, 30% B alone, 10% both. Find P(both | symptom B).</p>
+<div class="callout callout-style-default callout-tip callout-titled">
+<div class="callout-header d-flex align-content-center" data-bs-toggle="collapse" data-bs-target=".callout-13-contents" aria-controls="callout-13" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+Solution
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-13" class="callout-13-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<p><span class="math inline">\(P(B) = .30 + .10 = .40\)</span>, so <span class="math inline">\(P(A\cap B\mid B) = \dfrac{.10}{.40} = .25\)</span>.</p>
+</div>
+</div>
+</div>
+</section><section id="further-practice" class="level2"><h2 class="anchored" data-anchor-id="further-practice">Further practice</h2>
+<div class="further">
+<ol>
+<li>
+<strong>WMS 2.74.</strong> From the loan-burden table, decide which of (<span class="math inline">\(A\)</span>, <span class="math inline">\(D\)</span>), (<span class="math inline">\(B\)</span>, <span class="math inline">\(D\)</span>), (<span class="math inline">\(C\)</span>, <span class="math inline">\(D\)</span>) are independent.</li>
+<li>
+<strong>WMS 2.77.</strong> For the education/conviction table, find all nine requested probabilities.</li>
+<li>
+<strong>WMS 2.78–2.83.</strong> Short proofs about independence, subsets, and mutually exclusive events.</li>
+<li>
+<strong>WMS 2.95.</strong> A player alternates hands (right .7, left .4), starting with the right, and wins with two consecutive hits in three attempts. Find P(win).</li>
+<li>
+<strong>WMS 2.97–2.98.</strong> Relays close independently with probability .9. Find P(current flows) for three relays in parallel; compare two relays in series with two in parallel.</li>
+<li>
+<strong>WMS 2.113, 2.115–2.118.</strong> Short independence problems (radar, inspection teams, backup lines, a football season, a blood donor race).</li>
+<li>
+<strong>WMS 2.119.</strong> Two dice are tossed repeatedly. Find P(sum 3 before sum 7) and P(sum 4 before sum 7).</li>
+<li>
+<strong>WMS 2.121.</strong> A secretary tries <span class="math inline">\(n\)</span> passwords at random without replacement. Find P(success on the 1st, 2nd, 3rd try); with <span class="math inline">\(n = 7\)</span> and lockout after three failures, find P(access).</li>
+<li>
+<strong>WMS 2.175.</strong> Two fair coin tosses: <span class="math inline">\(A\)</span> = head first, <span class="math inline">\(B\)</span> = head second, <span class="math inline">\(C\)</span> = both tosses match. Are <span class="math inline">\(A, B, C\)</span> mutually independent?</li>
+<li>
+<strong>WMS 2.177.</strong> With injury probability 1/50 per jump, find P(50 jumps without injury) and the largest <span class="math inline">\(n\)</span> with P(no injury in <span class="math inline">\(n\)</span> jumps) <span class="math inline">\(\ge .60\)</span>.</li>
+</ol>
+<div class="callout callout-style-default callout-note callout-titled">
+<div class="callout-header d-flex align-content-center" data-bs-toggle="collapse" data-bs-target=".callout-14-contents" aria-controls="callout-14" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+Answers
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-14" class="callout-14-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<ol>
+<li>Only (<span class="math inline">\(B\)</span>, <span class="math inline">\(D\)</span>): <span class="math inline">\((.30)(.30) = .09\)</span>. The other pairs fail the product test.</li>
+<li>(a) .40 (b) .37 (c) .10 (d) .67 (e) .60 (f) .33 (g) .90 (h) .27 (i) .25.</li>
+<li>
+<span class="math inline">\((.7)(.4) + (.3)(.4)(.7) = .364\)</span>.</li>
+<li>Parallel three: <span class="math inline">\(1 - .1^3 = .999\)</span>, and P(relay 1 worked | current flowed) <span class="math inline">\(= .9/.999\approx .9009\)</span>. Series two: <span class="math inline">\(.81\)</span>; parallel two: <span class="math inline">\(.99\)</span>.</li>
+<li>2.113: <span class="math inline">\((.98)^3(.02)\)</span>; 2.115: (a) <span class="math inline">\(4(.5)^4 = .25\)</span> (b) <span class="math inline">\((.5)^4 = 1/16\)</span>; 2.116: <span class="math inline">\(1 - (.01)^3\)</span>; 2.117: <span class="math inline">\((.75)^4\approx .316\)</span>; 2.118: four donors can be tried in 10 minutes, so <span class="math inline">\(1 - (.6)^4 = .8704\)</span>.</li>
+<li>
+<span class="math inline">\(\frac{2/36}{2/36 + 6/36} = \frac14\)</span> and <span class="math inline">\(\frac{3}{3+6} = \frac13\)</span>.</li>
+<li>
+<span class="math inline">\(\frac1n\)</span>, <span class="math inline">\(\frac1n\)</span>, <span class="math inline">\(\frac1n\)</span>; with <span class="math inline">\(n = 7\)</span>: <span class="math inline">\(3/7\)</span>.</li>
+<li>Pairwise independent (each pair has probability <span class="math inline">\(1/4 = \frac12\cdot\frac12\)</span>) but <span class="math inline">\(P(A\cap B\cap C) = 1/4\ne 1/8\)</span>: <strong>not</strong> mutually independent.</li>
+<li>
+<span class="math inline">\((.98)^{50}\approx .364\)</span>; <span class="math inline">\((.98)^n\ge .60\)</span> gives <span class="math inline">\(n\le 25\)</span>.</li>
+</ol>
+</div>
+</div>
+</div>
+</div>
+
+
+</section></main><!-- /main --><script id="quarto-html-after-body" type="application/javascript">
+window.document.addEventListener("DOMContentLoaded", function (event) {
+  const toggleBodyColorMode = (bsSheetEl) => {
+    const mode = bsSheetEl.getAttribute("data-mode");
+    const bodyEl = window.document.querySelector("body");
+    if (mode === "dark") {
+      bodyEl.classList.add("quarto-dark");
+      bodyEl.classList.remove("quarto-light");
+    } else {
+      bodyEl.classList.add("quarto-light");
+      bodyEl.classList.remove("quarto-dark");
+    }
+  }
+  const toggleBodyColorPrimary = () => {
+    const bsSheetEl = window.document.querySelector("link#quarto-bootstrap");
+    if (bsSheetEl) {
+      toggleBodyColorMode(bsSheetEl);
+    }
+  }
+  toggleBodyColorPrimary();  
+  const disableStylesheet = (stylesheets) => {
+    for (let i=0; i < stylesheets.length; i++) {
+      const stylesheet = stylesheets[i];
+      stylesheet.rel = 'prefetch';
+    }
+  }
+  const enableStylesheet = (stylesheets) => {
+    for (let i=0; i < stylesheets.length; i++) {
+      const stylesheet = stylesheets[i];
+      stylesheet.rel = 'stylesheet';
+    }
+  }
+  const manageTransitions = (selector, allowTransitions) => {
+    const els = window.document.querySelectorAll(selector);
+    for (let i=0; i < els.length; i++) {
+      const el = els[i];
+      if (allowTransitions) {
+        el.classList.remove('notransition');
+      } else {
+        el.classList.add('notransition');
+      }
+    }
+  }
+  const toggleGiscusIfUsed = (isAlternate, darkModeDefault) => {
+    const baseTheme = document.querySelector('#giscus-base-theme')?.value ?? 'light';
+    const alternateTheme = document.querySelector('#giscus-alt-theme')?.value ?? 'dark';
+    let newTheme = '';
+    if(darkModeDefault) {
+      newTheme = isAlternate ? baseTheme : alternateTheme;
+    } else {
+      newTheme = isAlternate ? alternateTheme : baseTheme;
+    }
+    const changeGiscusTheme = () => {
+      // From: https://github.com/giscus/giscus/issues/336
+      const sendMessage = (message) => {
+        const iframe = document.querySelector('iframe.giscus-frame');
+        if (!iframe) return;
+        iframe.contentWindow.postMessage({ giscus: message }, 'https://giscus.app');
+      }
+      sendMessage({
+        setConfig: {
+          theme: newTheme
+        }
+      });
+    }
+    const isGiscussLoaded = window.document.querySelector('iframe.giscus-frame') !== null;
+    if (isGiscussLoaded) {
+      changeGiscusTheme();
+    }
+  }
+  const toggleColorMode = (alternate) => {
+    // Switch the stylesheets
+    const alternateStylesheets = window.document.querySelectorAll('link.quarto-color-scheme.quarto-color-alternate');
+    manageTransitions('#quarto-margin-sidebar .nav-link', false);
+    if (alternate) {
+      enableStylesheet(alternateStylesheets);
+      for (const sheetNode of alternateStylesheets) {
+        if (sheetNode.id === "quarto-bootstrap") {
+          toggleBodyColorMode(sheetNode);
+        }
+      }
+    } else {
+      disableStylesheet(alternateStylesheets);
+      toggleBodyColorPrimary();
+    }
+    manageTransitions('#quarto-margin-sidebar .nav-link', true);
+    // Switch the toggles
+    const toggles = window.document.querySelectorAll('.quarto-color-scheme-toggle');
+    for (let i=0; i < toggles.length; i++) {
+      const toggle = toggles[i];
+      if (toggle) {
+        if (alternate) {
+          toggle.classList.add("alternate");     
+        } else {
+          toggle.classList.remove("alternate");
+        }
+      }
+    }
+    // Hack to workaround the fact that safari doesn't
+    // properly recolor the scrollbar when toggling (#1455)
+    if (navigator.userAgent.indexOf('Safari') > 0 && navigator.userAgent.indexOf('Chrome') == -1) {
+      manageTransitions("body", false);
+      window.scrollTo(0, 1);
+      setTimeout(() => {
+        window.scrollTo(0, 0);
+        manageTransitions("body", true);
+      }, 40);  
+    }
+  }
+  const isFileUrl = () => { 
+    return window.location.protocol === 'file:';
+  }
+  const hasAlternateSentinel = () => {  
+    let styleSentinel = getColorSchemeSentinel();
+    if (styleSentinel !== null) {
+      return styleSentinel === "alternate";
+    } else {
+      return false;
+    }
+  }
+  const setStyleSentinel = (alternate) => {
+    const value = alternate ? "alternate" : "default";
+    if (!isFileUrl()) {
+      window.localStorage.setItem("quarto-color-scheme", value);
+    } else {
+      localAlternateSentinel = value;
+    }
+  }
+  const getColorSchemeSentinel = () => {
+    if (!isFileUrl()) {
+      const storageValue = window.localStorage.getItem("quarto-color-scheme");
+      return storageValue != null ? storageValue : localAlternateSentinel;
+    } else {
+      return localAlternateSentinel;
+    }
+  }
+  const darkModeDefault = true;
+  let localAlternateSentinel = darkModeDefault ? 'alternate' : 'default';
+  // Dark / light mode switch
+  window.quartoToggleColorScheme = () => {
+    // Read the current dark / light value 
+    let toAlternate = !hasAlternateSentinel();
+    toggleColorMode(toAlternate);
+    setStyleSentinel(toAlternate);
+    toggleGiscusIfUsed(toAlternate, darkModeDefault);
+  };
+  // Ensure there is a toggle, if there isn't float one in the top right
+  if (window.document.querySelector('.quarto-color-scheme-toggle') === null) {
+    const a = window.document.createElement('a');
+    a.classList.add('top-right');
+    a.classList.add('quarto-color-scheme-toggle');
+    a.href = "";
+    a.onclick = function() { try { window.quartoToggleColorScheme(); } catch {} return false; };
+    const i = window.document.createElement("i");
+    i.classList.add('bi');
+    a.appendChild(i);
+    window.document.body.appendChild(a);
+  }
+  // Switch to dark mode if need be
+  if (hasAlternateSentinel()) {
+    toggleColorMode(true);
+  } else {
+    toggleColorMode(false);
+  }
+  const icon = "";
+  const anchorJS = new window.AnchorJS();
+  anchorJS.options = {
+    placement: 'right',
+    icon: icon
+  };
+  anchorJS.add('.anchored');
+  const isCodeAnnotation = (el) => {
+    for (const clz of el.classList) {
+      if (clz.startsWith('code-annotation-')) {                     
+        return true;
+      }
+    }
+    return false;
+  }
+  const onCopySuccess = function(e) {
+    // button target
+    const button = e.trigger;
+    // don't keep focus
+    button.blur();
+    // flash "checked"
+    button.classList.add('code-copy-button-checked');
+    var currentTitle = button.getAttribute("title");
+    button.setAttribute("title", "Copied!");
+    let tooltip;
+    if (window.bootstrap) {
+      button.setAttribute("data-bs-toggle", "tooltip");
+      button.setAttribute("data-bs-placement", "left");
+      button.setAttribute("data-bs-title", "Copied!");
+      tooltip = new bootstrap.Tooltip(button, 
+        { trigger: "manual", 
+          customClass: "code-copy-button-tooltip",
+          offset: [0, -8]});
+      tooltip.show();    
+    }
+    setTimeout(function() {
+      if (tooltip) {
+        tooltip.hide();
+        button.removeAttribute("data-bs-title");
+        button.removeAttribute("data-bs-toggle");
+        button.removeAttribute("data-bs-placement");
+      }
+      button.setAttribute("title", currentTitle);
+      button.classList.remove('code-copy-button-checked');
+    }, 1000);
+    // clear code selection
+    e.clearSelection();
+  }
+  const getTextToCopy = function(trigger) {
+      const codeEl = trigger.previousElementSibling.cloneNode(true);
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
+        }
+      }
+      return codeEl.innerText;
+  }
+  const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+    text: getTextToCopy
+  });
+  clipboard.on('success', onCopySuccess);
+  if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+    const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+      text: getTextToCopy,
+      container: window.document.getElementById('quarto-embedded-source-code-modal')
+    });
+    clipboardModal.on('success', onCopySuccess);
+  }
+    var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+    var mailtoRegex = new RegExp(/^mailto:/);
+      var filterRegex = new RegExp('/' + window.location.host + '/');
+    var isInternal = (href) => {
+        return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+    }
+    // Inspect non-navigation links and adorn them if external
+ 	var links = window.document.querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+    for (var i=0; i<links.length; i++) {
+      const link = links[i];
+      if (!isInternal(link.href)) {
+        // undo the damage that might have been done by quarto-nav.js in the case of
+        // links that we want to consider external
+        if (link.dataset.originalHref !== undefined) {
+          link.href = link.dataset.originalHref;
+        }
+          // target, if specified
+          link.setAttribute("target", "_blank");
+          if (link.getAttribute("rel") === null) {
+            link.setAttribute("rel", "noopener");
+          }
+      }
+    }
+  function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+    const config = {
+      allowHTML: true,
+      maxWidth: 500,
+      delay: 100,
+      arrow: false,
+      appendTo: function(el) {
+          return el.parentElement;
+      },
+      interactive: true,
+      interactiveBorder: 10,
+      theme: 'quarto',
+      placement: 'bottom-start',
+    };
+    if (contentFn) {
+      config.content = contentFn;
+    }
+    if (onTriggerFn) {
+      config.onTrigger = onTriggerFn;
+    }
+    if (onUntriggerFn) {
+      config.onUntrigger = onUntriggerFn;
+    }
+    window.tippy(el, config); 
+  }
+  const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+  for (var i=0; i<noterefs.length; i++) {
+    const ref = noterefs[i];
+    tippyHover(ref, function() {
+      // use id or data attribute instead here
+      let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+      try { href = new URL(href).hash; } catch {}
+      const id = href.replace(/^#\/?/, "");
+      const note = window.document.getElementById(id);
+      if (note) {
+        return note.innerHTML;
+      } else {
+        return "";
+      }
+    });
+  }
+  const xrefs = window.document.querySelectorAll('a.quarto-xref');
+  const processXRef = (id, note) => {
+    // Strip column container classes
+    const stripColumnClz = (el) => {
+      el.classList.remove("page-full", "page-columns");
+      if (el.children) {
+        for (const child of el.children) {
+          stripColumnClz(child);
+        }
+      }
+    }
+    stripColumnClz(note)
+    if (id === null || id.startsWith('sec-')) {
+      // Special case sections, only their first couple elements
+      const container = document.createElement("div");
+      if (note.children && note.children.length > 2) {
+        container.appendChild(note.children[0].cloneNode(true));
+        for (let i = 1; i < note.children.length; i++) {
+          const child = note.children[i];
+          if (child.tagName === "P" && child.innerText === "") {
+            continue;
+          } else {
+            container.appendChild(child.cloneNode(true));
+            break;
+          }
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(container);
+        }
+        return container.innerHTML
+      } else {
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        return note.innerHTML;
+      }
+    } else {
+      // Remove any anchor links if they are present
+      const anchorLink = note.querySelector('a.anchorjs-link');
+      if (anchorLink) {
+        anchorLink.remove();
+      }
+      if (window.Quarto?.typesetMath) {
+        window.Quarto.typesetMath(note);
+      }
+      if (note.classList.contains("callout")) {
+        return note.outerHTML;
+      } else {
+        return note.innerHTML;
+      }
+    }
+  }
+  for (var i=0; i<xrefs.length; i++) {
+    const xref = xrefs[i];
+    tippyHover(xref, undefined, function(instance) {
+      instance.disable();
+      let url = xref.getAttribute('href');
+      let hash = undefined; 
+      if (url.startsWith('#')) {
+        hash = url;
+      } else {
+        try { hash = new URL(url).hash; } catch {}
+      }
+      if (hash) {
+        const id = hash.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note !== null) {
+          try {
+            const html = processXRef(id, note.cloneNode(true));
+            instance.setContent(html);
+          } finally {
+            instance.enable();
+            instance.show();
+          }
+        } else {
+          // See if we can fetch this
+          fetch(url.split('#')[0])
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.getElementById(id);
+            if (note !== null) {
+              const html = processXRef(id, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      } else {
+        // See if we can fetch a full url (with no hash to target)
+        // This is a special case and we should probably do some content thinning / targeting
+        fetch(url)
+        .then(res => res.text())
+        .then(html => {
+          const parser = new DOMParser();
+          const htmlDoc = parser.parseFromString(html, "text/html");
+          const note = htmlDoc.querySelector('main.content');
+          if (note !== null) {
+            // This should only happen for chapter cross references
+            // (since there is no id in the URL)
+            // remove the first header
+            if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+              note.children[0].remove();
+            }
+            const html = processXRef(null, note);
+            instance.setContent(html);
+          } 
+        }).finally(() => {
+          instance.enable();
+          instance.show();
+        });
+      }
+    }, function(instance) {
+    });
+  }
+      let selectedAnnoteEl;
+      const selectorForAnnotation = ( cell, annotation) => {
+        let cellAttr = 'data-code-cell="' + cell + '"';
+        let lineAttr = 'data-code-annotation="' +  annotation + '"';
+        const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+        return selector;
+      }
+      const selectCodeLines = (annoteEl) => {
+        const doc = window.document;
+        const targetCell = annoteEl.getAttribute("data-target-cell");
+        const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+        const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+        const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+        const lineIds = lines.map((line) => {
+          return targetCell + "-" + line;
+        })
+        let top = null;
+        let height = null;
+        let parent = null;
+        if (lineIds.length > 0) {
+            //compute the position of the single el (top and bottom and make a div)
+            const el = window.document.getElementById(lineIds[0]);
+            top = el.offsetTop;
+            height = el.offsetHeight;
+            parent = el.parentElement.parentElement;
+          if (lineIds.length > 1) {
+            const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+            const bottom = lastEl.offsetTop + lastEl.offsetHeight;
+            height = bottom - top;
+          }
+          if (top !== null && height !== null && parent !== null) {
+            // cook up a div (if necessary) and position it 
+            let div = window.document.getElementById("code-annotation-line-highlight");
+            if (div === null) {
+              div = window.document.createElement("div");
+              div.setAttribute("id", "code-annotation-line-highlight");
+              div.style.position = 'absolute';
+              parent.appendChild(div);
+            }
+            div.style.top = top - 2 + "px";
+            div.style.height = height + 4 + "px";
+            div.style.left = 0;
+            let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+            if (gutterDiv === null) {
+              gutterDiv = window.document.createElement("div");
+              gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+              gutterDiv.style.position = 'absolute';
+              const codeCell = window.document.getElementById(targetCell);
+              const gutter = codeCell.querySelector('.code-annotation-gutter');
+              gutter.appendChild(gutterDiv);
+            }
+            gutterDiv.style.top = top - 2 + "px";
+            gutterDiv.style.height = height + 4 + "px";
+          }
+          selectedAnnoteEl = annoteEl;
+        }
+      };
+      const unselectCodeLines = () => {
+        const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+        elementsIds.forEach((elId) => {
+          const div = window.document.getElementById(elId);
+          if (div) {
+            div.remove();
+          }
+        });
+        selectedAnnoteEl = undefined;
+      };
+        // Handle positioning of the toggle
+    window.addEventListener(
+      "resize",
+      throttle(() => {
+        elRect = undefined;
+        if (selectedAnnoteEl) {
+          selectCodeLines(selectedAnnoteEl);
+        }
+      }, 10)
+    );
+    function throttle(fn, ms) {
+    let throttle = false;
+    let timer;
+      return (...args) => {
+        if(!throttle) { // first call gets through
+            fn.apply(this, args);
+            throttle = true;
+        } else { // all the others get throttled
+            if(timer) clearTimeout(timer); // cancel #2
+            timer = setTimeout(() => {
+              fn.apply(this, args);
+              timer = throttle = false;
+            }, ms);
+        }
+      };
+    }
+      // Attach click handler to the DT
+      const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+      for (const annoteDlNode of annoteDls) {
+        annoteDlNode.addEventListener('click', (event) => {
+          const clickedEl = event.target;
+          if (clickedEl !== selectedAnnoteEl) {
+            unselectCodeLines();
+            const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+            if (activeEl) {
+              activeEl.classList.remove('code-annotation-active');
+            }
+            selectCodeLines(clickedEl);
+            clickedEl.classList.add('code-annotation-active');
+          } else {
+            // Unselect the line
+            unselectCodeLines();
+            clickedEl.classList.remove('code-annotation-active');
+          }
+        });
+      }
+  const findCites = (el) => {
+    const parentEl = el.parentElement;
+    if (parentEl) {
+      const cites = parentEl.dataset.cites;
+      if (cites) {
+        return {
+          el,
+          cites: cites.split(' ')
+        };
+      } else {
+        return findCites(el.parentElement)
+      }
+    } else {
+      return undefined;
+    }
+  };
+  var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+  for (var i=0; i<bibliorefs.length; i++) {
+    const ref = bibliorefs[i];
+    const citeInfo = findCites(ref);
+    if (citeInfo) {
+      tippyHover(citeInfo.el, function() {
+        var popup = window.document.createElement('div');
+        citeInfo.cites.forEach(function(cite) {
+          var citeDiv = window.document.createElement('div');
+          citeDiv.classList.add('hanging-indent');
+          citeDiv.classList.add('csl-entry');
+          var biblioDiv = window.document.getElementById('ref-' + cite);
+          if (biblioDiv) {
+            citeDiv.innerHTML = biblioDiv.innerHTML;
+          }
+          popup.appendChild(citeDiv);
+        });
+        return popup.innerHTML;
+      });
+    }
+  }
+});
+</script><nav class="page-navigation"><div class="nav-page nav-page-previous">
+      <a href="./02-09-event-composition.html" class="pagination-link" aria-label="2.9 The Event-Composition Method">
+        <i class="bi bi-arrow-left-short"></i> <span class="nav-page-text"><span class="chapter-title">2.9 The Event-Composition Method</span></span>
+      </a>          
+  </div>
+  <div class="nav-page nav-page-next">
+      <a href="./02-10-bayes.html" class="pagination-link" aria-label="2.10 The Law of Total Probability &amp; Bayes' Rule">
+        <span class="nav-page-text"><span class="chapter-title">2.10 The Law of Total Probability &amp; Bayes’ Rule</span></span> <i class="bi bi-arrow-right-short"></i>
+      </a>
+  </div>
+</nav>
+</div> <!-- /content -->
+<script>var lightboxQuarto = GLightbox({"closeEffect":"zoom","descPosition":"bottom","loop":false,"openEffect":"zoom","selector":".lightbox"});
+(function() {
+  let previousOnload = window.onload;
+  window.onload = () => {
+    if (previousOnload) {
+      previousOnload();
+    }
+    lightboxQuarto.on('slide_before_load', (data) => {
+      const { slideIndex, slideNode, slideConfig, player, trigger } = data;
+      const href = trigger.getAttribute('href');
+      if (href !== null) {
+        const imgEl = window.document.querySelector(`a[href="${href}"] img`);
+        if (imgEl !== null) {
+          const srcAttr = imgEl.getAttribute("src");
+          if (srcAttr && srcAttr.startsWith("data:")) {
+            slideConfig.href = srcAttr;
+          }
+        }
+      } 
+    });
+  
+    lightboxQuarto.on('slide_after_load', (data) => {
+      const { slideIndex, slideNode, slideConfig, player, trigger } = data;
+      if (window.Quarto?.typesetMath) {
+        window.Quarto.typesetMath(slideNode);
+      }
+    });
+  
+  };
+  
+})();
+          </script>
+
+
+<script src="site_libs/quarto-html/zenscroll-min.js"></script>
+</body></html>

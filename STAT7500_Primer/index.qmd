@@ -1,0 +1,128 @@
+# Welcome {.unnumbered}
+
+This book is a self-paced primer for **STAT 7500: Statistical Programming** (Dr. Katie Fitzgerald, Villanova University). It distills the six slide decks released so far, the in-class notes, and every R homework into a single curriculum you can work through linearly, the way you would work through *The Rust Programming Language* or a track on The Odin Project.
+
+It is *comprehensive but not verbose*: each chapter explains the concept, shows the idiomatic R syntax, and then hands you the exercises from class and homework with full worked solutions, folded so you can attempt them first.
+
+## How each lesson is built
+
+Every chapter follows the same anatomy, so you always know where you are:
+
+::: {.lesson-overview}
+## Lesson overview {.unnumbered .unlisted}
+
+The learning objectives, phrased as things you will be able to *do*. Come back to this list at the end of the chapter and check yourself against it.
+:::
+
+Then comes the **body**: concepts, syntax and runnable code, built up a layer at a time. Every function name in a code block is a live link to its official documentation, so click freely.
+
+::: {.assignment}
+## Assignment {.unnumbered .unlisted}
+
+The in-class notebook and the R homework that go with the lesson, each exercise restated with a **collapsed solution**. Try first, then compare.
+:::
+
+::: {.knowledge-check}
+## Knowledge check {.unnumbered .unlisted}
+
+<details><summary>Short questions like this one, with the answer folded.</summary>
+If you can answer them all without peeking, you're ready for the next lesson.
+</details>
+:::
+
+::: {.resources}
+## Additional resources {.unnumbered .unlisted}
+
+Pointers into the two course textbooks, [*R for Data Science* (2e)](https://r4ds.hadley.nz/) and [*Modern Data Science with R* (3e)](https://mdsr-book.github.io/mdsr3e/), plus the occasional reference page.
+:::
+
+## Course map
+
+| Lesson | Slide deck | In-class notebook | Homework |
+|:---|:---|:---|:---|
+| [1 · R, RStudio & Quarto](01-r-rstudio-quarto.qmd) | 01 Intro | `week_01.qmd` (UN votes) | R HW 01 (YAML parts) |
+| [2 · Data basics in R](02-data-basics.qmd) | 02 Data & viz (part 1) | — | R HW 02 Ex 4 |
+| [3 · Importing & exporting data](03-import.qmd) | 02 Data & viz (part 2) | — | R HW 02 Ex 1–5 |
+| [4 · The grammar of graphics](04-ggplot-grammar.qmd) | 02 Data & viz (part 3) | — | R HW 01; R HW 02 Ex 6–9 |
+| [5 · Variable types & plot types](05-viz-types.qmd) | 03 Viz types | `week_03.qmd` (midwest) | R HW 03 (ANES) |
+| [6 · Wrangling one table with dplyr](06-dplyr.qmd) | 04 Data wrangling I | `week_04.qmd` (NYC flights) | R HW 04 (midwest & NC) |
+| [7 · Joining data frames](07-joins.qmd) | 05 Data wrangling II | `week_05.qmd` (flights & airports) | R HW 05 (NWSL) |
+| [8 · Pivoting & proportions](08-pivoting.qmd) | 06 Data wrangling III | — | R HW 06 |
+| [9 · Data types, importing & cleaning](09-cleaning.qmd) | 07 Data importing & cleaning | — | R HW 07 (intro survey) |
+| [10 · Working with strings & dates](10-strings-dates.qmd) | 08 Strings & dates | `week_12.qmd` (babynames, movies); Phillies roster | — |
+| [11 · Statistical programming](11-statistical-programming.qmd) | 09 Statistical programming | week 9 practice (Practices 1–5) | — |
+| [12 · Python foundations](12-python-foundations.qmd) | 10 Python foundations | `week_10_practice.qmd` (Demos 1–5, Your turns 1–3) | Python HW 01 |
+| [13 · Python data wrangling I: pandas](13-python-wrangling-1.qmd) | 11 Python wrangling I | `week_11_practice.qmd` (hotels, penguins) | Python HW 02 |
+| [14 · Python data wrangling II: groups, joins, reshaping](14-python-wrangling-2.qmd) | 12 Python wrangling II | `week_12_practice.qmd` (penguins, ucbadmit, flights) | Python HW 03 |
+
+The two appendices are a [function reference](a-reference.qmd) organized by package and a list of [common errors and gotchas](b-gotchas.qmd).
+
+## The arc of the course so far
+
+Everything in these lessons serves one workflow, in R and now in Python. Keep this picture in mind; each chapter zooms into one or two of its boxes.
+
+```{mermaid}
+%%| fig-width: 7
+flowchart LR
+  A[Import<br/><i>read_csv</i>] --> B[Inspect<br/><i>glimpse, dim</i>]
+  B --> C[Wrangle<br/><i>dplyr, tidyr</i>]
+  C --> D[Visualize<br/><i>ggplot2</i>]
+  D --> C
+  D --> E[Communicate<br/><i>Quarto</i>]
+```
+
+Wrangling and visualizing form a loop: a plot raises a question, the question demands a reshaped table, the table produces a better plot. Quarto wraps the whole loop so it can be re-run from scratch by anyone.
+
+## Setting up
+
+Install everything this book uses in one go, running this once in the RStudio **Console** (never inside a `.qmd`, since you don't want to reinstall on every render):
+
+```{r}
+#| eval: false
+install.packages(c(
+  "tidyverse",       # dplyr, ggplot2, readr, tidyr, tibble, forcats, lubridate...
+  "palmerpenguins",  # penguins data
+  "datasauRus",      # the Datasaurus Dozen
+  "nycflights13",    # flights, airports, planes, airlines, weather
+  "unvotes",         # UN General Assembly votes
+  "viridis",         # colour-blind-friendly palettes
+  "ggridges",        # ridge plots
+  "ggbeeswarm",      # beeswarm points
+  "scales",          # percent(), dollar() axis labels
+  "readxl",          # read_excel()
+  "kableExtra",      # formatted tables
+  "maps", "mapdata", # map polygons
+  "hexbin",          # geom_hex()
+  "patchwork"        # combine ggplots side by side
+))
+# dsbox (for the ucbadmit data) and nwslR live on GitHub:
+# install.packages("remotes")
+remotes::install_github("tidyverse/dsbox")
+remotes::install_github("nwslR/nwslR", ref = "v0.0.0.9002")
+```
+
+The data files live in the `data/` folder next to this book, mirroring the `data/` folder of the class templates repo, so every relative path like `"data/nobel.csv"` works exactly as it does in your STAT_7500 project.
+
+## Conventions
+
+- Code you type looks like this; output R prints back is shown beneath it, prefixed with `#>` so that copying a whole block into the console never runs the output by accident.
+
+```{r}
+1 + 1
+```
+
+- `function()` names end in parentheses; `object` and `column` names don't.
+- **Bold** marks a term being defined. *Italics* mark emphasis.
+- Callouts flag things worth slowing down for:
+
+::: {.callout-tip}
+## Tip
+A shortcut or a habit worth adopting.
+:::
+
+::: {.callout-warning}
+## Gotcha
+A mistake that bites nearly everyone at least once.
+:::
+
+Use the sun/moon toggle in the sidebar to switch between light and dark themes, and the search box to jump to any function.

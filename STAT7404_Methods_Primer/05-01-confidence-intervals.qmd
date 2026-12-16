@@ -1,0 +1,317 @@
+# Confidence Intervals for μ
+
+```{r}
+#| include: false
+source("_common.R")
+```
+
+::: {.exam}
+[On Exam 1 · from the exam guide]{.box-title}
+
+- **Describe a confidence interval**, and recognize how the **sample size and confidence level** change its width.
+- For a single mean with σ known: **construct a $100(1-\alpha)\%$ CI (all three steps)** and interpret "confidence" in context. → [Deriving the interval](#deriving-the-interval) · [What "95% confident" means](#what-95-confident-means)
+- Calculate the **minimum sample size** for a specified margin of error. → [Choosing a sample size](#choosing-a-sample-size)
+
+Practice Exam 1 questions on this page: Multiple choice 4 and Short answer 6(b, c). → [jump](#from-practice-exam-1)
+:::
+
+Inference comes in two flavors: **estimating** a parameter (a point estimate plus a confidence interval) and **testing** a claim about it (a hypothesis test). This chapter does both for a single population mean $\mu$, assuming for now that the population standard deviation $\sigma$ is **known**. The slides' roadmap for the coming weeks:
+
+1. inference for a single mean (Chapter 5);
+2. comparing two means (Chapter 6);
+3. inference for variances (Chapter 7);
+4. inference for proportions (Chapter 10).
+
+## Why a point estimate isn't enough
+
+The obvious estimate of $\mu$ is the sample mean $\bar y$, a **point estimate**. But $\bar y$ alone says nothing about **precision**. Two samples can have the same $\bar y = 24.2$, one tightly clustered and one wildly spread out. Precision depends on
+
+1. the sample size $n$, and
+2. the variability of $Y$, measured by $\sigma$,
+
+which combine into the standard error $\sigma/\sqrt n$. We need both the point estimate *and* its sampling distribution.
+
+The slides' fishing analogy captures the idea. You know roughly where the fish ($\mu$) is, because you see a ripple ($\bar y$). Throw a net centered on the ripple. A wider net catches the fish more often, but too wide a net is useless. A **confidence interval** is a net whose width is chosen so it catches $\mu$ a specified percentage of the time.
+
+## Deriving the interval
+
+By the CLT (or exact normality of $Y$),
+$$\frac{\bar Y - \mu}{\sigma/\sqrt n}\sim N(0, 1).$$
+
+::: {.defn}
+[Definitions · Significance level, confidence level, critical value]{.box-title}
+
+- $\alpha$ is the **significance level**; $100(1-\alpha)\%$ is the **confidence level**.
+- The **critical value** $z_{\alpha/2}$ is the value with area $\alpha/2$ to its *right* under the standard normal curve, i.e. the $100(1 - \alpha/2)$th percentile. So $100(1-\alpha)\%$ of the area lies between $-z_{\alpha/2}$ and $z_{\alpha/2}$.
+:::
+
+[Step 1.]{.step} Start from the central area:
+$$P\!\left(-z_{\alpha/2} < \frac{\bar Y - \mu}{\sigma/\sqrt n} < z_{\alpha/2}\right) = 1 - \alpha.$$
+
+[Step 2.]{.step} Multiply through by $\sigma/\sqrt n$:
+$$P\!\left(-z_{\alpha/2}\frac{\sigma}{\sqrt n} < \bar Y - \mu < z_{\alpha/2}\frac{\sigma}{\sqrt n}\right) = 1-\alpha.$$
+
+[Step 3.]{.step} Rearrange to isolate $\mu$:
+$$P\!\left(\bar Y - z_{\alpha/2}\frac{\sigma}{\sqrt n} < \mu < \bar Y + z_{\alpha/2}\frac{\sigma}{\sqrt n}\right) = 1-\alpha.$$
+
+```{r}
+#| label: f-zcrit
+#| fig-cap: "For a 90% interval (α = 0.10), 5% is cut off in each tail, so the critical value is z₀.₀₅ = 1.645."
+#| fig-asp: 0.42
+norm_area(0, 1, -1.645, 1.645, label = FALSE, xlab = "z", marks = c(-1.645, 0, 1.645)) +
+  annotate("text", x = 0, y = 0.15, label = "0.90", family = "serif", size = 6) +
+  annotate("text", x = c(-2.4, 2.4), y = 0.04, label = "0.05", family = "serif", size = 4.5)
+```
+
+::: {.thm}
+[Result · $100(1-\alpha)\%$ confidence interval for $\mu$ ($\sigma$ known)]{.box-title}
+
+$$\bar y \pm z_{\alpha/2}\,\frac{\sigma}{\sqrt n}\qquad\text{i.e.}\qquad\left(\bar y - z_{\alpha/2}\frac{\sigma}{\sqrt n},\ \ \bar y + z_{\alpha/2}\frac{\sigma}{\sqrt n}\right).$$
+
+It has the general form shared by most confidence intervals:
+$$\text{point estimate}\ \pm\ \underbrace{\text{critical value}\times\text{standard error}}_{\text{margin of error (ME)}}.$$
+:::
+
+The critical value and standard error depend on the sampling distribution of the estimate. Here they are $z_{\alpha/2}$ and $\sigma/\sqrt n$; they change when $\sigma$ is unknown (the $t$ distribution, coming soon).
+
+| Confidence | $\alpha$ | $z_{\alpha/2}$ |
+|:---:|:---:|:---:|
+| 90% | 0.10 | 1.645 |
+| 95% | 0.05 | 1.96 |
+| 96% | 0.04 | 2.054 |
+| 99% | 0.01 | 2.576 (slides: 2.58) |
+
+**Higher confidence means a wider interval**, because a bigger net catches the fish more often.
+
+::: {.thm}
+[Procedure · Confidence-interval steps (do steps 1–3a every time)]{.box-title}
+
+1. **Check assumptions:** (i) a random, representative sample; (ii) $\sigma$ known; (iii) $Y$ normal **or** $n$ large ($n \ge 30$ is fine for paper problems).
+2. **Calculate** the interval.
+3. (a) **Interpret the interval** in context. (b) **Interpret "confidence"** (only if asked).
+:::
+
+::: {.example}
+[Example 1 · Slides: Dr. Bernhardt's bears]{.box-title}
+
+Dr. Bernhardt has seen an average of 13 bears in 30 visits to a refuge in North Carolina. Find a 95% confidence interval for the true mean number of bears per visit, if $\sigma = 3$.
+
+[Solution]{.solution-label}
+
+[Step 1.]{.step} **Assumptions:** random sample, assumed; $\sigma = 3$ known ✓; $n = 30 \ge 30$ ✓.
+
+[Step 2.]{.step} **Calculate:** $z_{0.025} = 1.96$, so
+$$13 \pm 1.96\,\frac{3}{\sqrt{30}} = 13 \pm 1.96(0.5477) = 13 \pm 1.07 = (11.93,\ 14.07).$$
+
+[Step 3a.]{.step} **Interpret:** we are 95% confident that the true mean number of bears Dr. Bernhardt sees per visit is between 11.93 and 14.07.
+:::
+
+::: {.example}
+[Example 2 · Slides: a 96% interval]{.box-title}
+
+Find a 96% CI for the bears, given $P(Z < 1.75) = 0.96$ and $P(Z < 2.055) = 0.98$.
+
+[Solution]{.solution-label}
+
+$\alpha = 0.04$, so $\alpha/2 = 0.02$ and we need $P(Z < z) = 0.98$: $z_{0.02} = 2.055$. (The trap is choosing 1.75, which leaves 4% in *one* tail.)
+$$13 \pm 2.055\,\frac{3}{\sqrt{30}} = 13 \pm 1.13 = (11.87,\ 14.13).$$
+Slightly wider than the 95% interval, as it should be.
+:::
+
+```{r}
+#| echo: true
+ybar <- 13; sigma <- 3; n <- 30
+ybar + c(-1, 1) * qnorm(0.975) * sigma / sqrt(n)    # 95%
+ybar + c(-1, 1) * qnorm(0.98)  * sigma / sqrt(n)    # 96%
+```
+
+## What "95% confident" means
+
+Once computed, a specific interval like (11.93, 14.07) either contains $\mu$ or it doesn't. Nothing is random anymore, so we can't say "there's a 95% probability $\mu$ is in it." The 95% describes the **method**:
+
+::: {.keyidea}
+[Key idea · Interpreting the confidence level]{.box-title}
+
+If we repeatedly took random samples from the population and computed a $100(1-\alpha)\%$ interval from each, then $100(1-\alpha)\%$ of those intervals would contain $\mu$. The randomness is in the **interval**, not in $\mu$, which is a fixed unknown constant.
+:::
+
+```{r}
+#| label: f-ci-sim
+#| fig-cap: "Fifty 95% intervals from fifty samples (n = 30) of a population with μ = 13. The intervals move around; μ doesn't. Orange marks the intervals that miss μ; in the long run about 5% do."
+#| fig-asp: 0.75
+#| out-width: "80%"
+set.seed(19)
+ci <- t(replicate(50, { y <- rnorm(30, 13, 3); mean(y) + c(-1, 1) * 1.96 * 3 / sqrt(30) }))
+cd <- data.frame(id = 1:50, lo = ci[, 1], hi = ci[, 2])
+cd$hit <- cd$lo < 13 & cd$hi > 13
+ggplot(cd, aes(y = id, xmin = lo, xmax = hi, colour = hit)) +
+  geom_errorbarh(height = 0, linewidth = 0.8) + geom_point(aes(x = (lo + hi) / 2), size = 1) +
+  geom_vline(xintercept = 13, linetype = 2) +
+  scale_colour_manual(values = c(`TRUE` = ink, `FALSE` = rust), guide = "none") +
+  labs(x = "interval for μ", y = "sample number", title = sprintf("%d of 50 intervals contain μ = 13", sum(cd$hit)))
+```
+
+| A confidence interval **is** | A confidence interval **is not** |
+|:---|:---|
+| a range of plausible values for the population mean | a range that *definitely* contains $\mu$ |
+| produced by a method that captures $\mu$ $100(1-\alpha)\%$ of the time | a range containing $100(1-\alpha)\%$ of individual observations |
+| a reflection of the variability of the *statistic* $\bar Y$ | a range that contains another sample's mean $100(1-\alpha)\%$ of the time |
+
+::: {.example}
+[Example 3 · Slides: true or false?]{.box-title}
+
+Which of these are correct interpretations of a 95% CI? (A) 95% of all values in the distribution are in the interval. (B) There is a 95% chance the sample mean is in the interval. (C) With 95% probability, the population mean (a random quantity) takes a value in the interval. (D) There is a 95% chance another sample's mean would fall in this interval. (E) None of the above.
+
+[Solution]{.solution-label}
+
+**(E).**
+
+- (A) is false: the interval estimates $\mu$, not where individual values lie.
+- (B) is false: the sample mean is *always* in the interval (it's the center).
+- (C) is false: $\mu$ is fixed, not random. The *interval* is what varies.
+- (D) is false: the interval targets $\mu$, not future $\bar y$'s.
+:::
+
+::: {.callout-note}
+## About $\sigma$
+Ott & Longnecker develop these intervals as if $\sigma$ were known (and in large-sample exercises simply plug in $s$). In reality $\sigma$ is almost never known. The fix, the $t$ distribution, is on the [t-inference page](05-04-t-inference.qmd).
+:::
+
+::: {.example}
+[Example 4 · Slides: Phillies home runs]{.box-title}
+
+In 2022 (162 games) the Phillies averaged 1.27 home runs per game with an SD of 1.16. (1) Compute a 96% CI for the mean HR per game, pretending 1.16 is $\sigma$. (2) Give two correct interpretations.
+
+[Solution]{.solution-label}
+
+**Assumptions:** random sample (we treat the season as one), $\sigma$ "known," $n = 162 \ge 30$.
+
+(1) $z_{0.02} = 2.054$:
+$$1.27 \pm 2.054\,\frac{1.16}{\sqrt{162}} = 1.27 \pm 2.054(0.0911) = 1.27 \pm 0.187 = (1.083,\ 1.457).$$
+
+(2) **Interval:** we are 96% confident the true mean number of HRs per game for the Phillies is between 1.083 and 1.457.
+**Confidence:** if we took many random samples of 162 games and computed a 96% CI from each, about 96% of those intervals would contain the true mean.
+:::
+
+## Choosing a sample size
+
+Data cost money. How large must $n$ be to estimate $\mu$ to within a tolerable error?
+
+::: {.thm}
+[Result · Sample size for estimating $\mu$]{.box-title}
+
+To achieve margin of error at most $ME$ with $100(1-\alpha)\%$ confidence:
+$$n = \frac{z_{\alpha/2}^2\,\sigma^2}{ME^2},$$
+**always rounded up**. (The interval's width is $2 \times ME$.)
+:::
+
+**Derivation:** start from $ME = z_{\alpha/2}\,\sigma/\sqrt n$, so $\sqrt n = z_{\alpha/2}\,\sigma/ME$; square both sides.
+
+In practice $\sigma$ is unknown, so use $s$ from a pilot or previous study, or the rough estimate $\sigma \approx \text{range}/4$.
+
+::: {.example}
+[Example 5 · Slides: a blood-pressure drug]{.box-title}
+
+A new drug is claimed to lower systolic BP by 10 points on average, with SD 5. How many patients must a doctor observe for a 95% CI with margin of error at most 2 points?
+
+[Solution]{.solution-label}
+
+$$n \ge \frac{1.96^2 \times 5^2}{2^2} = \frac{3.8416 \times 25}{4} = 24.01.$$
+You can't recruit 0.01 of a patient, and rounding *down* would make the ME slightly too big, so **$n = 25$**.
+:::
+
+```{r}
+#| echo: true
+ceiling((qnorm(0.975) * 5 / 2)^2)
+```
+
+## Practice problems
+
+**Ott 5.5.** Caffeine content (mg) is normal with $\sigma = 7.1$. Fifty samples in one hour average 110 mg. (a) What population can we make inferences about? (b) Find a 95% CI for $\mu$. (c) Explain it to the CEO.
+
+::: {.callout-tip collapse="true"}
+## Solution
+(a) All coffee produced during that one hour.
+
+(b) $110 \pm 1.96(7.1/\sqrt{50}) = 110 \pm 1.968 = (108.03,\ 111.97)$ mg.
+
+(c) "Based on our sample, the average caffeine content of the coffee we made that hour was very likely between about 108 and 112 mg. The method we used gives a range that captures the true average 95% of the time."
+:::
+
+**Ott 5.6–5.7.** In 5.5, (a) what happens to the interval width if confidence rises from 95% to 99%? (b) If $n$ rises from 50 to 100? (c) Intervals are computed every hour, 720 a month. How many 95% intervals per month would you expect to miss $\mu$? With $n = 100$? With 99% confidence?
+
+::: {.callout-tip collapse="true"}
+## Solution
+(a) It grows by a factor of $2.576/1.96 = 1.31$ (31% wider).
+(b) It shrinks by a factor of $1/\sqrt2 = 0.707$ (29% narrower).
+(c) $0.05 \times 720 = 36$. Still **36** with $n = 100$: the sample size affects *width*, not the miss rate. With 99%: $0.01 \times 720 = 7.2$.
+:::
+
+**Ott 5.9.** From 200 randomly selected repeat-offender records in the largest city's courthouse, the mean time between first and second offenses is 2.8 years (SD 1.3). (a) Find a 95% CI. (b) To whom does it apply? (c) Could it be used for all two-time offenders statewide? In a southern state?
+
+::: {.callout-tip collapse="true"}
+## Solution
+(a) Treating $s$ as $\sigma$ (large $n$): $2.8 \pm 1.96(1.3/\sqrt{200}) = 2.8 \pm 0.18 = (2.62,\ 2.98)$ years.
+
+(b) Repeat offenders whose records are in that city's courthouse.
+
+(c) Not reliably. The sample covers only the largest city, which may differ from the rest of the state (an urban/rural difference). Generalizing to a different state is even less justified.
+:::
+
+**Ott 5.13.** The SD of bacteria per plate is about 13 cm². How many cultures are needed for a 99% CI with half-width 3 cm²?
+
+::: {.callout-tip collapse="true"}
+## Solution
+$n = \dfrac{2.576^2 \times 13^2}{3^2} = \dfrac{6.636 \times 169}{9} = 124.6$, so round up to **125**.
+:::
+
+**Ott 5.14.** The mayor wants average rent estimated to within \$100 with 95% confidence. Rents have ranged from \$1,000 to \$3,500. How many apartments must be surveyed?
+
+::: {.callout-tip collapse="true"}
+## Solution
+Estimate $\sigma \approx \text{range}/4 = 2500/4 = 625$. Then
+$$n = \frac{1.96^2 \times 625^2}{100^2} = 150.06,$$
+so round up to **151**.
+:::
+
+## From Practice Exam 1
+
+These questions come from Dr. Roth's Practice Exam 1. Answer first, then open the solution. No R: on the exam you have only a calculator, the z-table, and your cheat sheet.
+
+**Multiple choice 4.** Cosmic Crisp apple weights have $\sigma = 10$ g. What is the smallest sample size for a 95% CI with margin of error 5 g or less? (a) 10 (b) 15 (c) 11 (d) 16
+
+::: {.callout-tip collapse="true"}
+## Answer
+**(d) 16.** $n = \left(\dfrac{z_{\alpha/2}\,\sigma}{ME}\right)^2 = \left(\dfrac{1.96 \times 10}{5}\right)^2 = 15.37$, so round **up** to 16. (Rounding down to 15 gives a margin of error slightly above 5.)
+:::
+
+**Short answer 6(b, c).** US retirement ages have $\sigma = 5.52$ years. A random sample of 100 retirees has $\bar y = 60.84$. (b) Calculate and interpret a 98% CI for the true mean retirement age. (c) What does "98% confident" mean?
+
+::: {.callout-tip collapse="true"}
+## Solution
+(b) **Step 1:** random sample ✓; $\sigma$ known ✓; $n = 100 \ge 30$ ✓ (so the left skew doesn't matter).
+
+**Step 2:** $\alpha = 0.02$, so $\alpha/2 = 0.01$ and $z_{0.01} = 2.33$ (the 99th percentile; 2.326 exactly).
+$$60.84 \pm 2.33\,\frac{5.52}{\sqrt{100}} = 60.84 \pm 2.33(0.552) = 60.84 \pm 1.29 = (59.56,\ 62.12).$$
+
+**Step 3a:** we are 98% confident that the true mean retirement age in the US is between 59.56 and 62.12 years.
+
+(c) **Step 3b:** if we took many random samples of 100 US retirees and computed a 98% CI from each, 98% of those intervals would contain the true mean retirement age. Equivalently: 98% of intervals constructed this way contain the true mean.
+:::
+
+## Further practice
+
+::: {.further}
+1. **Ott 5.10.** For 40 orange trees, the mean and SD of log(larvae counts) are 9.02 and 1.12. Find a 90% CI for the mean.
+2. **Ott 5.12.** Holding confidence and $\sigma$ fixed, how much must $n$ increase to cut the interval width in half?
+3. **Ott 5.15(a).** In 5.14, how many apartments for 99% confidence within \$50?
+4. **Ott 5.8.** For 15 small businesses, the mean profit margin is 7.2% (SD 12.5%). Compute a 99% interval as if $\sigma = 12.5$. Is the city manager right to question its validity?
+
+::: {.callout-note collapse="true"}
+## Answers
+1. $9.02 \pm 1.645(1.12/\sqrt{40}) = (8.73,\ 9.31)$.
+2. Quadruple it, since width $\propto 1/\sqrt n$.
+3. $n = (2.576 \times 625/50)^2 = 1036.7$, so 1,037 (1,041 using $z = 2.58$).
+4. $7.2 \pm 2.576(12.5/\sqrt{15}) = (-1.11,\ 15.51)$. Yes: $n = 15$ is small, and an SD nearly twice the mean suggests skewed data, so neither "Y normal" nor "n large" holds, and the CLT-based interval is suspect.
+:::
+:::

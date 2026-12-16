@@ -1,0 +1,449 @@
+# Two Categorical Variables: $\chi^2$ Tests of Independence and Homogeneity
+
+```{r}
+#| include: false
+source("_common.R")
+```
+
+The [goodness-of-fit test](10-02-goodness-of-fit.qmd) handles **one** categorical variable against claimed proportions. Very often we have **two** categorical variables measured on the same individuals: peanut exposure *and* allergy status, years of experience *and* favorite software, race *and* sentence. This page covers the two $\chi^2$ tests for that situation (Ott & Longnecker §10.5–10.6, pp. 508–515; Ch 10 slides, "Chi-square Test for Independence" onward).
+
+## Contingency tables
+
+::: {.defn}
+[Definition · Contingency table]{.box-title}
+
+A **contingency table** (two-way table) counts how many individuals fall in each combination of the levels of two categorical variables.
+
+- The **row variable** has $r$ levels and the **column variable** has $c$ levels: an $r\times c$ table.
+- $n_{ij}$ is the **observed count** in row $i$, column $j$.
+- The **row totals** and **column totals** are the *marginal counts*. Their sum is the total sample size $n$.
+:::
+
+::: {.example}
+[Example 1 · Ch 10 slides: peanut allergies in children]{.box-title}
+
+Children were randomized to **avoid** or **consume** peanut products. At age 5, each took an oral food challenge (OFC): failing it means an allergic reaction. Two categorical variables, each with 2 levels, give a $2\times2$ table:
+
+| Peanut exposure | OFC: Fail | OFC: Pass | Total |
+|:---|:---:|:---:|:---:|
+| Avoidance | 36 | 227 | **263** |
+| Consumption | 5 | 262 | **267** |
+| **Total** | **41** | **489** | **530** |
+
+The raw data have one row per child (`001, Avoidance, Pass`, …). Tabulating them gives the table above, which is easier for hand calculations. R's `chisq.test()` accepts either form.
+:::
+
+## The idea: what independence predicts
+
+Two variables are **independent** if knowing one tells you nothing about the other. In probability terms (see [Probability rules](04-01-probability.qmd)):
+$$P(\text{row } i\text{ and column } j) = P(\text{row } i)\times P(\text{column } j).$$
+
+::: {.example}
+[Example 2 · Ch 10 slides: high-school tracks and PSSA results]{.box-title}
+
+A high school has three tracks: Career (30% of students), College Prep (50%) and Honors (20%). The PSSA exam has four outcomes: Below Basic (15%), Basic (30%), Proficient (25%) and Advanced (30%). **If track and PSSA result were independent**, each cell's probability would be the product of its margins:
+
+| | Career (0.30) | College Prep (0.50) | Honors (0.20) |
+|:---|:---:|:---:|:---:|
+| Below Basic (0.15) | 0.045 | 0.075 | 0.030 |
+| Basic (0.30) | 0.090 | 0.150 | 0.060 |
+| Proficient (0.25) | 0.075 | 0.125 | 0.050 |
+| Advanced (0.30) | 0.090 | 0.150 | 0.060 |
+
+For example, $P(\text{Below Basic and Career}) = 0.15\times0.30 = 0.045$. With 1,000 students, independence predicts 45 Career students scoring Below Basic.
+:::
+
+In practice we don't know the true margins, so we **estimate them from the table**: $\hat P(\text{row } i) = R_i/n$ and $\hat P(\text{column } j) = C_j/n$. Multiplying by $n$ gives the expected count:
+
+::: {.keyidea}
+[Expected counts under $H_0$]{.box-title}
+
+$$E_{ij} = n\cdot\frac{R_i}{n}\cdot\frac{C_j}{n} = \frac{(\text{row } i\text{ total})(\text{column } j\text{ total})}{n}.$$
+
+The expected counts have the **same margins** as the observed table: a useful arithmetic check.
+:::
+
+## The test statistic
+
+It's the same $X^2$ as in the goodness-of-fit test, now summed over all $rc$ cells:
+$$X^2 = \sum_{i=1}^{r}\sum_{j=1}^{c}\frac{(n_{ij} - E_{ij})^2}{E_{ij}}\ \sim\ \chi^2_{(r-1)(c-1)}\quad\text{under }H_0.$$
+
+**Why $(r-1)(c-1)$ degrees of freedom?** Once the margins are fixed, you can fill in only $(r-1)(c-1)$ cells freely; the last row and last column are then forced by the totals. A $2\times2$ table has just **1** degree of freedom.
+
+Large $X^2$ means the observed counts are far from what independence predicts, so the test is always **upper-tailed**.
+
+## The $\chi^2$ test of independence
+
+::: {.thm}
+[Procedure · $\chi^2$ test of independence (Ch 10 slides)]{.box-title}
+
+1. $H_0$: the two categorical variables are **independent**. $H_a$: they are **dependent** (associated, related).
+2. **Conditions:** a random sample from the population, each individual classified on both variables; at least 80% of the $E_{ij}\ge5$ and no $E_{ij} < 1$.
+3. **Test statistic:** $X^2 = \sum_i\sum_j\dfrac{(n_{ij} - E_{ij})^2}{E_{ij}}$, with $df = (r-1)(c-1)$.
+4. (a) Reject $H_0$ if $X^2 > \chi^2_{(r-1)(c-1),\,\alpha}$. (b) p-value $= P\left(\chi^2_{(r-1)(c-1)} > X^2\right)$.
+5. Conclusion in context.
+:::
+
+::: {.example}
+[Example 1, continued · Is OFC result related to peanut exposure? ($\alpha = 0.05$)]{.box-title}
+
+**Step 1.** $H_0$: peanut exposure and OFC result are independent. $H_a$: OFC result depends on peanut exposure.
+
+**Step 2.** Random assignment to exposure groups (assume the children are representative). Expected counts:
+$$E_{11} = \frac{263\cdot41}{530} = 20.35,\quad E_{12} = \frac{263\cdot489}{530} = 242.65,\quad E_{21} = \frac{267\cdot41}{530} = 20.65,\quad E_{22} = \frac{267\cdot489}{530} = 246.35.$$
+All four are $\ge5$ ✓ (100% of cells), none $< 1$ ✓. Check: $20.35 + 242.65 = 263$ ✓.
+
+**Step 3.**
+$$X^2 = \frac{(36 - 20.35)^2}{20.35} + \frac{(227 - 242.65)^2}{242.65} + \frac{(5 - 20.65)^2}{20.65} + \frac{(262 - 246.35)^2}{246.35}$$
+$$= 12.05 + 1.01 + 11.87 + 0.99 = 25.92,\qquad df = (2-1)(2-1) = 1.$$
+
+**Step 4a.** Reject if $X^2 > \chi^2_{1,\,0.05} = 3.841$. Since $25.92 > 3.841$, reject $H_0$.
+
+**Step 4b.** $P(\chi^2_1 > 25.92) < 0.001$ (software: $3.6\times10^{-7}$).
+
+**Step 5.** We have sufficient evidence at the 0.05 level that OFC result depends on peanut exposure under age 5. The large contributions come from the **Fail** column: 36 allergic children in the avoidance group vs 20.35 expected, and only 5 in the consumption group vs 20.65 expected. Early peanut consumption is associated with *fewer* allergies.
+:::
+
+### In R
+
+The slides compute $X^2$ step by step, then with the built-in function:
+
+```{r}
+#| echo: true
+observed_table <- matrix(c(36, 5, 227, 262), nrow = 2,
+                         dimnames = list(Exposure = c("Avoidance", "Consumption"),
+                                         OFC = c("Fail", "Pass")))
+n <- sum(observed_table)
+df <- prod(dim(observed_table) - 1)                       # (r - 1)(c - 1)
+rows_totals <- rowSums(observed_table)
+col_totals <- colSums(observed_table)
+expected_table <- rows_totals %*% t(col_totals) / n       # R_i * C_j / n for every cell
+expected_table
+x2 <- sum((observed_table - expected_table)^2 / expected_table)
+c(X2 = x2, df = df, p_value = pchisq(x2, df, lower.tail = FALSE))
+```
+
+```{r}
+#| echo: true
+chisq.test(x = observed_table, correct = FALSE)
+```
+
+- You **don't pass expected frequencies**: `chisq.test()` builds them from the margins when you give it a table.
+- `correct = FALSE` turns off Yates' continuity correction, which R applies to $2\times2$ tables by default. The course doesn't use it, so always write `correct = FALSE`.
+- `chisq.test(...)$expected` prints the expected counts, which is handy for checking the conditions.
+
+## The $\chi^2$ test of homogeneity
+
+Suppose that, instead of one random sample classified two ways, we take a **separate random sample from each group** (e.g. randomly sample 300 peanut-avoiders and, separately, 300 peanut-consumers). Now one set of margins is **fixed by the design**, and the natural question is different:
+
+> Is the **distribution** of the response variable the **same** in every group?
+
+::: {.thm}
+[Procedure · $\chi^2$ test of homogeneity (Ch 10 slides)]{.box-title}
+
+With groups in the columns:
+$$H_0: (\pi_{11}, \pi_{21}, \dots, \pi_{r1}) = (\pi_{12}, \pi_{22}, \dots, \pi_{r2}) = \cdots = (\pi_{1c}, \pi_{2c}, \dots, \pi_{rc}),$$
+where $(\pi_{1j}, \dots, \pi_{rj})$ is the distribution of the response in group $j$. In words: the populations are **homogeneous**, meaning the distribution of one variable is the same at every level of the other. $H_a$: at least one set of equalities fails.
+
+Steps 2–4 are **identical** to the independence test: same $E_{ij}$, same $X^2$, same $(r-1)(c-1)$ degrees of freedom, same R code. Only the sampling plan, the hypotheses and the wording of the conclusion change.
+:::
+
+| | Test of independence | Test of homogeneity |
+|:---|:---|:---|
+| **Sampling** | **One** random sample; classify each individual on both variables | **Separate** random samples from each group (subpopulation) |
+| **Fixed by design** | only the grand total $n$ | one set of margins (the group sample sizes) |
+| **$H_0$** | the variables are independent | the response distribution is the same in every group |
+| **$H_a$** | the variables are dependent (related) | the distribution differs for at least one group |
+| **Conclusion** | "…evidence that A and B are related" | "…evidence that the distribution of B differs among the groups" |
+| **Computation** | $E_{ij} = R_iC_j/n$, $X^2$, $df = (r-1)(c-1)$ | identical |
+
+**Important special case: comparing several proportions.** When the response has only **two** levels (survived/died, promoted/not), homogeneity asks whether $\pi_1 = \pi_2 = \cdots = \pi_c$: "Is the survival rate the same for three cancer drugs?" With just two groups, it's the two-proportion test from [Inference for proportions](10-01-proportions.qmd): the $\chi^2$ statistic equals $z^2$ for the **pooled** two-proportion $z$, and the p-values are identical.
+
+::: {.example}
+[Example 3 · Ch 10 slides: SAS, R or Python?]{.box-title}
+
+Burtch Works surveyed data scientists about their preferred tool. Respondents with 0–5 years of experience: 37 SAS, 102 R, 129 Python. With 6–15 years: 165 SAS, 179 R, 154 Python. Are the distributions of preferences different for the two experience levels? ($\alpha = 0.05$)
+
+| Experience | SAS | R | Python | Total |
+|:---|:---:|:---:|:---:|:---:|
+| 0–5 years | 37 | 102 | 129 | 268 |
+| 6–15 years | 165 | 179 | 154 | 498 |
+| Total | 202 | 281 | 283 | 766 |
+
+**Step 1.** $H_0$: the distribution of tool preference is the same for both experience levels. $H_a$: the distributions differ.
+
+**Step 2.** Random sample (given). Expected counts:
+
+| | SAS | R | Python |
+|:---|:---:|:---:|:---:|
+| 0–5 years | $\frac{268\cdot202}{766} = 70.67$ | 98.31 | 99.01 |
+| 6–15 years | 131.33 | 182.69 | 183.99 |
+
+All $\ge5$ ✓, none $< 1$ ✓.
+
+**Step 3.**
+$$X^2 = \frac{(37 - 70.67)^2}{70.67} + \frac{(102 - 98.31)^2}{98.31} + \cdots + \frac{(154 - 183.99)^2}{183.99}$$
+$$= 16.04 + 0.14 + 9.08 + 8.63 + 0.07 + 4.89 = 38.86,\qquad df = (2-1)(3-1) = 2.$$
+
+**Step 4a.** Reject if $X^2 > \chi^2_{2,\,0.05} = 5.991$. Since $38.86 > 5.991$, reject.
+
+**Step 4b.** From the table, $p < 0.001$ (software: $3.6\times10^{-9}$).
+
+**Step 5.** We have sufficient evidence at the 0.05 level that the distribution of preferred statistical tools differs between the two experience groups. The biggest contributions are SAS (newer analysts prefer it far *less* than expected: 37 vs 70.67) and Python (newer analysts prefer it *more*: 129 vs 99.01).
+:::
+
+```{r}
+#| echo: true
+tools <- matrix(c(37, 165, 102, 179, 129, 154), nrow = 2,
+                dimnames = list(Experience = c("0-5 yrs", "6-15 yrs"),
+                                Tool = c("SAS", "R", "Python")))
+chisq.test(tools, correct = FALSE)
+prop.table(tools, margin = 1) |> round(3)     # each experience group's distribution
+```
+
+`prop.table(..., margin = 1)` shows the comparison homogeneity is really making: each **row's** distribution over the tools.
+
+```{r}
+#| label: fig-tools
+#| fig-cap: "Tool preference within each experience group. Under homogeneity the two bars would look alike; here SAS and Python clearly trade places."
+#| fig-asp: 0.4
+#| fig-width: 7
+#| out-width: "85%"
+as.data.frame(as.table(prop.table(tools, 1))) |>
+  ggplot(aes(Experience, Freq, fill = Tool)) +
+  geom_col(width = 0.6) +
+  scale_fill_manual(values = c(gold, ink, sage)) +
+  coord_flip() +
+  labs(x = NULL, y = "Proportion of the experience group", fill = NULL) +
+  theme(legend.position = "top")
+```
+
+## You have been warned: small expected counts
+
+$X^2$ follows a $\chi^2$ distribution only **approximately**, and the approximation breaks down when expected counts are small. That's why we require at least 80% of $E_{ij}\ge5$ and none below 1. If the condition fails:
+
+- **Combine categories** so that the expected counts grow. Be careful: combine only categories that make sense together (e.g. adjacent age groups), and decide *before* looking at which combination gives the result you want. Combining can also hide the very difference you're looking for (compare Ott 10.42 and 10.43 below).
+- **Fisher's exact test** for $2\times2$ tables: `fisher.test(observed_table)`. See [Inference for proportions](10-01-proportions.qmd).
+- A **randomization (permutation) test**: `chisq.test(observed_table, simulate.p.value = TRUE)`. It's computationally heavier but needs no large-count condition.
+
+R itself warns "Chi-squared approximation may be incorrect" when some expected count is below 5.
+
+::: {.callout-warning}
+## Common mistakes
+1. **Checking observed counts instead of expected counts.** The conditions are about the $E_{ij}$.
+2. **Using $df = rc - 1$** (the GOF formula). For a two-way table it's $(r-1)(c-1)$.
+3. **Forgetting `correct = FALSE`** on a $2\times2$ table in R.
+4. **Concluding causation** from a test of independence on observational data. "Related" isn't "causes". (The peanut study was a randomized experiment, so a causal reading is reasonable there.)
+5. **Mixing up the wording.** Independence → "related/associated". Homogeneity → "the distribution differs among the groups".
+:::
+
+## Practice problems
+
+**Ott 10.42 (Homework 8 suggested practice).** A fire department examined 248 random promotion decisions:
+
+| Promotion decision | Under 30 | 30–39 | 40–49 | 50 or older |
+|:---|:---:|:---:|:---:|:---:|
+| Promoted | 9 | 29 | 34 | 12 |
+| Not promoted | 41 | 39 | 46 | 38 |
+
+(a) Graph the promotion information. (b) Is the promotion decision related to age? Use $\alpha = .05$. (c) To what population does your conclusion apply? (d) What other variables should an age-discrimination analysis address?
+
+::: {.callout-tip collapse="true"}
+## Solution
+**(a)** A side-by-side bar chart of the proportion promoted in each age group:
+
+```{r}
+#| echo: true
+#| fig-asp: 0.45
+#| fig-width: 6
+#| out-width: "70%"
+fire <- matrix(c(9, 41, 29, 39, 34, 46, 12, 38), nrow = 2,
+               dimnames = list(Decision = c("Promoted", "Not promoted"),
+                               Age = c("Under 30", "30-39", "40-49", "50+")))
+promoted <- fire["Promoted", ] / colSums(fire)
+barplot(promoted, ylab = "Proportion promoted", col = "steelblue", ylim = c(0, 0.5))
+round(promoted, 3)
+```
+
+**(b)** **Step 1.** $H_0$: promotion decision and age are independent. $H_a$: they are related.
+
+**Step 2.** Random sample of 248 decisions ✓. Expected counts (row total × column total / 248):
+
+| | Under 30 | 30–39 | 40–49 | 50+ |
+|:---|:---:|:---:|:---:|:---:|
+| Promoted | 16.94 | 23.03 | 27.10 | 16.94 |
+| Not promoted | 33.06 | 44.97 | 52.90 | 33.06 |
+
+All $\ge5$ ✓.
+
+**Step 3.** Contributions: 3.718, 1.546, 1.759, 1.438 (promoted row); 1.905, 0.792, 0.901, 0.737 (not promoted row).
+$$X^2 = 12.80,\qquad df = (2-1)(4-1) = 3.$$
+
+**Step 4.** Reject if $X^2 > \chi^2_{3,\,.05} = 7.815$. Since $12.80 > 7.815$, reject ($p = 0.0051$).
+
+**Step 5.** We have sufficient evidence at the .05 level that the promotion decision is related to age. Promotion rates: 18% under 30, 43% for 30–39, 43% for 40–49, 24% for 50 and older. The **youngest** and **oldest** firefighters are promoted less often than expected.
+
+**(c)** Promotion decisions in this department over the past 5 years (the population the 248 were sampled from), not all fire departments.
+
+**(d)** Experience and years of service, performance evaluations, qualifications and exam scores, rank and eligibility for promotion, education, and the number of open positions. Age is tied up with all of these, so a raw association isn't proof of discrimination.
+
+```{r}
+#| echo: true
+chisq.test(fire, correct = FALSE)
+```
+:::
+
+**Ott 10.43.** Suppose the analysis had used only two age groups:
+
+| Promotion decision | 39 or younger | 40 or older |
+|:---|:---:|:---:|
+| Promoted | 38 | 46 |
+| Not promoted | 80 | 84 |
+
+(a) Is age related to promotion? Use $\alpha = .05$. (b) Is your conclusion different from 10.42's?
+
+::: {.callout-tip collapse="true"}
+## Solution
+**(a)** Expected counts: 39.97, 44.03, 78.03, 85.97, all $\ge5$ ✓. $X^2 = 0.28$, $df = 1$, $p = 0.60$. Fail to reject: no evidence that promotion is related to age.
+
+**(b)** Yes, and that's the point of the exercise. Combining the four groups into two put the low-promotion groups (under 30, 50+) together with the high-promotion groups (30–39, 40–49), and the differences **cancel out**. That's why you should be careful when combining categories: the choice of groups can create or hide an association.
+:::
+
+## Homework 8: independence and homogeneity {#hw8}
+
+STAT 7404 Homework 8. Graded for completion. Starred (***) items aren't turned in, but are worked here for practice.
+
+### Problem 1: death-penalty sentences by race (independence, by hand)
+
+**1.** Texas tracks death penalty sentences for persons convicted of murder by race:
+
+| Race | Death penalty | No death penalty | Total |
+|:---|:---:|:---:|:---:|
+| White | 24 | 204 | 228 |
+| Black | 28 | 148 | 176 |
+| Hispanic | 3 | 53 | 56 |
+| Total | 55 | 405 | 460 |
+
+::: {.callout-tip collapse="true"}
+## (a) Can we conclude at the 0.01 level that race is related to receiving the death penalty? (12 pts)
+**Step 1. Hypotheses.** $H_0$: race and receiving the death penalty are independent. $H_a$: race and receiving the death penalty are related.
+
+**Step 2. Conditions.**
+
+- One random sample of persons convicted of murder, each classified by race and by sentence. The problem doesn't say how the cases were selected, so we assume it.
+- Expected counts $E_{ij} = R_iC_j/460$:
+
+| Race | Death penalty | No death penalty |
+|:---|:---:|:---:|
+| White | $228(55)/460 = 27.26$ | $228(405)/460 = 200.74$ |
+| Black | $176(55)/460 = 21.04$ | $176(405)/460 = 154.96$ |
+| Hispanic | $56(55)/460 = 6.70$ | $56(405)/460 = 49.30$ |
+
+All $\ge5$ (the smallest is 6.70) and none $< 1$ ✓.
+
+**Step 3. Test statistic.**
+
+| $(n_{ij} - E_{ij})^2/E_{ij}$ | Death penalty | No death penalty |
+|:---|:---:|:---:|
+| White | 0.390 | 0.053 |
+| Black | 2.300 | 0.312 |
+| Hispanic | 2.040 | 0.277 |
+
+$$X^2 = 0.390 + 0.053 + 2.300 + 0.312 + 2.040 + 0.277 = 5.372,\qquad df = (3-1)(2-1) = 2.$$
+
+**Step 4a.** Reject if $X^2 > \chi^2_{2,\,0.01} = 9.210$. Since $5.372 < 9.210$, do not reject.
+
+**Step 4b.** With 2 df, $4.605 < 5.372 < 5.991$, so $0.05 < p < 0.10$ (exact $p = 0.068$), which is $> 0.01$.
+
+**Step 5. Conclusion.** Fail to reject $H_0$. We do not have sufficient evidence at the 0.01 level that race is related to receiving the death penalty for persons convicted of murder in Texas.
+
+```{r}
+#| echo: true
+death <- matrix(c(24, 28, 3, 204, 148, 53), ncol = 2,
+                dimnames = list(Race = c("White", "Black", "Hispanic"),
+                                Sentence = c("Death", "No death")))
+chisq.test(death, correct = FALSE)
+```
+:::
+
+::: {.callout-tip collapse="true"}
+## (b) As a test of homogeneity, which variable is "given"? (2 pts)
+**Race.** It's the grouping variable a researcher could fix in advance, by deciding how many White, Black and Hispanic cases to sample. The death-penalty outcome is the response that is then observed.
+:::
+
+::: {.callout-tip collapse="true"}
+## (c) How would $H_0$ and $H_a$ change under homogeneity? (4 pts)
+$H_0$: the proportion of persons convicted of murder who receive the death penalty is the same for White, Black and Hispanic defendants ($\pi_W = \pi_B = \pi_H$).
+
+$H_a$: the proportion receiving the death penalty differs for at least one race.
+:::
+
+::: {.callout-tip collapse="true"}
+## (d) How would the interpretation change? (4 pts)
+Instead of whether race and the death penalty are *related*, we'd conclude about whether the *distribution of sentences* is the same across races: "We do not have sufficient evidence at the 0.01 level that the proportion of convicted murderers who receive the death penalty differs among White, Black and Hispanic defendants."
+:::
+
+::: {.callout-tip collapse="true"}
+## (e) How would the sampling strategy differ from the independence test? (4 pts)
+**Independence:** take **one** random sample of persons convicted of murder and classify each person by both race and sentence. Only the grand total (460) is fixed.
+
+**Homogeneity:** take a **separate** random sample from each race, with the sample sizes (e.g. 228, 176, 56) set in advance, and record each person's sentence. The row totals are then fixed by design.
+:::
+
+### Problem 2: dexterity of women and children, 1874 (homogeneity, in R)
+
+**2.** A jewelry factory tested 34 randomly chosen women and 32 randomly chosen children (ages 8–14):
+
+| Category | Women | Children | Total |
+|:---|:---:|:---:|:---:|
+| Dexterous | 17 | 19 | 36 |
+| Clumsy | 17 | 13 | 30 |
+| Total | 34 | 32 | 66 |
+
+::: {.callout-tip collapse="true"}
+## (a) Homogeneity test at the 0.05 level, using R for steps 3–4 (12 pts)
+**Step 1. Hypotheses.** $H_0$: the proportions of dexterous and clumsy workers are the same for women and children. $H_a$: the proportions differ between women and children.
+
+**Step 2. Conditions.** Independent random samples of 34 women and 32 children (given) ✓. Expected counts (from R): 18.55, 17.45, 15.45, 14.55, all $\ge5$ ✓.
+
+```{r}
+#| echo: true
+dexterity <- matrix(c(17, 17, 19, 13), nrow = 2,
+                    dimnames = list(c("Dexterous", "Clumsy"), c("Women", "Children")))
+test <- chisq.test(dexterity, correct = FALSE)
+test
+test$expected
+```
+
+**Step 3.** $X^2 = 0.584$, $df = (2-1)(2-1) = 1$.
+
+**Step 4b.** $p = 0.4446 > 0.05$, so do not reject.
+
+**Step 5. Conclusion.** Fail to reject $H_0$. We do not have sufficient evidence at the 0.05 level that the proportions of dexterous and clumsy workers differ between women and children.
+:::
+
+::: {.callout-note collapse="true"}
+## \*\*\*(b)–(d) Treating it as a test of independence (not turned in)
+**(b)** $H_0$: dexterity and age group (woman or child) are independent. $H_a$: dexterity and age group are related.
+
+**(c)** "We do not have sufficient evidence at the 0.05 level that dexterity is related to age group," instead of a statement comparing the women's and children's distributions.
+
+**(d)** Take **one** random sample of 66 workers and classify each by age group *and* dexterity, so only the total is fixed, rather than separately sampling 34 women and 32 children.
+:::
+
+## Further practice
+
+::: {.further}
+1. In the peanut study, the proportions failing the OFC were $36/263 = 0.137$ (avoidance) and $5/267 = 0.019$ (consumption). Run the **pooled** two-proportion $z$-test and confirm that $z^2 = 25.92$.
+2. For a $3\times4$ table, how many degrees of freedom does the test have? What is the 0.05 cutoff?
+3. A $2\times3$ table has expected counts 2.8, 6.1, 9.0 in the first row and 5.2, 11.3, 16.6 in the second. Are the conditions met?
+4. A researcher randomly samples 100 students from each of four colleges and records whether each student works part-time. Which test is this, and what is $H_0$?
+
+::: {.callout-note collapse="true"}
+## Answers
+1. Pooled $\hat\pi = 41/530 = 0.0774$; $SE = \sqrt{0.0774(0.9226)(1/263 + 1/267)} = 0.0232$; $z = (0.137 - 0.019)/0.0232 = 5.09$; $z^2 = 25.9$ ✓.
+2. $(3-1)(4-1) = 6$; $\chi^2_{6,\,.05} = 12.592$.
+3. Five of six (83%) are $\ge5$ and none is below 1, so yes: the 80% rule is met.
+4. Homogeneity, because the group sizes (100 per college) were fixed by design. $H_0$: the proportion of students who work part-time is the same at all four colleges.
+:::
+:::

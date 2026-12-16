@@ -1,0 +1,1276 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en"><head>
+<meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.6.42">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+<title>5.2 Bivariate Probability Distributions – Probability, Step by Step</title>
+<style>
+code{white-space: pre-wrap;}
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: min(4vw, 1.5em);}
+div.column{flex: auto; overflow-x: auto;}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+</style>
+
+<script src="site_libs/quarto-nav/quarto-nav.js"></script>
+<script src="site_libs/quarto-nav/headroom.min.js"></script>
+<script src="site_libs/clipboard/clipboard.min.js"></script>
+<script src="site_libs/quarto-search/autocomplete.umd.js"></script>
+<script src="site_libs/quarto-search/fuse.min.js"></script>
+<script src="site_libs/quarto-search/quarto-search.js"></script>
+<meta name="quarto:offset" content="./">
+<link href="./05-03-marginal-conditional.html" rel="next">
+<link href="./04-quiz-week12.html" rel="prev">
+<script src="site_libs/quarto-html/quarto.js"></script>
+<script src="site_libs/quarto-html/popper.min.js"></script>
+<script src="site_libs/quarto-html/tippy.umd.min.js"></script>
+<script src="site_libs/quarto-html/anchor.min.js"></script>
+<link href="site_libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="site_libs/quarto-html/quarto-syntax-highlighting-38819cdb9cf6e2fcc9343c406aab1b58.css" rel="stylesheet" class="quarto-color-scheme" id="quarto-text-highlighting-styles">
+<link href="site_libs/quarto-html/quarto-syntax-highlighting-dark-373037fe2ef8dbcbedfb555a61f1fb86.css" rel="stylesheet" class="quarto-color-scheme quarto-color-alternate" id="quarto-text-highlighting-styles">
+<script src="site_libs/bootstrap/bootstrap.min.js"></script>
+<link href="site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="site_libs/bootstrap/bootstrap-b8bf24dda26c4a7c94b5df459d5a4a16.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
+<link href="site_libs/bootstrap/bootstrap-dark-01e5da97ad2eced8584ad17c0c7f0af3.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
+<script src="site_libs/quarto-contrib/glightbox/glightbox.min.js"></script>
+<link href="site_libs/quarto-contrib/glightbox/glightbox.min.css" rel="stylesheet">
+<link href="site_libs/quarto-contrib/glightbox/lightbox.css" rel="stylesheet"><script id="quarto-search-options" type="application/json">{
+  "location": "sidebar",
+  "copy-button": false,
+  "collapse-after": 3,
+  "panel-placement": "start",
+  "type": "textbox",
+  "limit": 50,
+  "keyboard-shortcut": [
+    "f",
+    "/",
+    "s"
+  ],
+  "language": {
+    "search-no-results-text": "No results",
+    "search-matching-documents-text": "matching documents",
+    "search-copy-link-title": "Copy link to search",
+    "search-hide-matches-text": "Hide additional matches",
+    "search-more-match-text": "more match in this document",
+    "search-more-matches-text": "more matches in this document",
+    "search-clear-button-title": "Clear",
+    "search-text-placeholder": "",
+    "search-detached-cancel-button-title": "Cancel",
+    "search-submit-button-title": "Submit",
+    "search-label": "Search"
+  }
+}</script><style>html{ scroll-behavior: smooth; }</style>
+<script src="https://cdnjs.cloudflare.com/polyfill/v3/polyfill.min.js?features=es6"></script><script src="mathjax/tex-svg-full.js" type="text/javascript"></script><script type="text/javascript">
+const typesetMath = (el) => {
+  if (window.MathJax) {
+    // MathJax Typeset
+    window.MathJax.typeset([el]);
+  } else if (window.katex) {
+    // KaTeX Render
+    var mathElements = el.getElementsByClassName("math");
+    var macros = [];
+    for (var i = 0; i < mathElements.length; i++) {
+      var texText = mathElements[i].firstChild;
+      if (mathElements[i].tagName == "SPAN") {
+        window.katex.render(texText.data, mathElements[i], {
+          displayMode: mathElements[i].classList.contains('display'),
+          throwOnError: false,
+          macros: macros,
+          fleqn: false
+        });
+      }
+    }
+  }
+}
+window.Quarto = {
+  typesetMath
+};
+</script><link rel="stylesheet" href="styles.css">
+</head>
+<body class="nav-sidebar docked slimcontent">
+
+<div id="quarto-search-results"></div>
+  <header id="quarto-header" class="headroom fixed-top"><nav class="quarto-secondary-nav"><div class="container-fluid d-flex">
+      <button type="button" class="quarto-btn-toggle btn" data-bs-toggle="collapse" role="button" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Toggle sidebar navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+        <i class="bi bi-layout-text-sidebar-reverse"></i>
+      </button>
+        <nav class="quarto-page-breadcrumbs" aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="./05-02-bivariate.html">Chapter 5 · Multivariate Probability Distributions</a></li><li class="breadcrumb-item"><a href="./05-02-bivariate.html"><span class="chapter-title">5.2 Bivariate Probability Distributions</span></a></li></ol></nav>
+        <a class="flex-grow-1" role="navigation" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Toggle sidebar navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">      
+        </a>
+      <button type="button" class="btn quarto-search-button" aria-label="Search" onclick="window.quartoOpenSearch();">
+        <i class="bi bi-search"></i>
+      </button>
+    </div>
+  </nav></header><!-- content --><div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article">
+<!-- sidebar -->
+  <nav id="quarto-sidebar" class="sidebar collapse collapse-horizontal quarto-sidebar-collapse-item sidebar-navigation docked overflow-auto"><div class="pt-lg-2 mt-2 text-left sidebar-header">
+    <div class="sidebar-title mb-0 py-0">
+      <a href="./">Probability, Step by Step</a> 
+        <div class="sidebar-tools-main">
+  <a href="" class="quarto-color-scheme-toggle quarto-navigation-tool  px-1" onclick="window.quartoToggleColorScheme(); return false;" title="Toggle dark mode"><i class="bi"></i></a>
+  <a href="" class="quarto-reader-toggle quarto-navigation-tool px-1" onclick="window.quartoToggleReader(); return false;" title="Toggle reader mode">
+  <div class="quarto-reader-toggle-btn">
+  <i class="bi"></i>
+  </div>
+</a>
+</div>
+    </div>
+      </div>
+        <div class="mt-2 flex-shrink-0 align-items-center">
+        <div class="sidebar-search">
+        <div id="quarto-search" class="" title="Search"></div>
+        </div>
+        </div>
+    <div class="sidebar-menu-container"> 
+    <ul class="list-unstyled mt-1">
+<li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./index.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Welcome</span></a>
+  </div>
+</li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-1" role="navigation" aria-expanded="true">
+ <span class="menu-text">Chapter 2 · Probability</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-1" role="navigation" aria-expanded="true" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-1" class="collapse list-unstyled sidebar-section depth1 show">
+<li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./02-01-intro.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">2.1–2.2 What Is Probability?</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./02-03-sets.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">2.3 Set Notation</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./02-04-model.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">2.4 A Probabilistic Model for an Experiment: The Discrete Case</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./02-05-sample-point.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">2.5 The Sample-Point Method</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./02-06-counting.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">2.6 Tools for Counting Sample Points</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./02-09-event-composition.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">2.9 The Event-Composition Method</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./02-07-conditional.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">2.7–2.8 Conditional Probability, Independence &amp; the Multiplicative Law</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./02-10-bayes.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">2.10 The Law of Total Probability &amp; Bayes' Rule</span></a>
+  </div>
+</li>
+      </ul>
+</li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-2" role="navigation" aria-expanded="true">
+ <span class="menu-text">Chapter 3 · Discrete Random Variables</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-2" role="navigation" aria-expanded="true" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-2" class="collapse list-unstyled sidebar-section depth1 show">
+<li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./03-01-random-variables.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">2.11 &amp; 3.1–3.2 Random Variables and Their Distributions</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./03-03-expectation.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">3.3 Expected Value &amp; Variance</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./03-04-binomial.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">3.4 Bernoulli &amp; Binomial Distributions</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./03-05-geometric.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">3.5 The Geometric Distribution</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./03-06-negative-binomial.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">3.6 The Negative Binomial Distribution</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./03-07-hypergeometric.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">3.7 The Hypergeometric Distribution</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./03-08-poisson.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">3.8 The Poisson Distribution</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./03-09-mgf.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">3.9 Moments &amp; Moment-Generating Functions</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./03-10-pgf.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">3.10 Probability-Generating Functions (Optional)</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./03-11-tchebysheff.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">3.11 Tchebysheff’s Theorem</span></a>
+  </div>
+</li>
+      </ul>
+</li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-3" role="navigation" aria-expanded="true">
+ <span class="menu-text">Chapter 4 · Continuous Random Variables</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-3" role="navigation" aria-expanded="true" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-3" class="collapse list-unstyled sidebar-section depth1 show">
+<li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./04-02-continuous.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">4.2 Continuous Random Variables</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./04-03-expectation.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">4.3 &amp; 4.9 Expected Values for Continuous Random Variables</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./04-04-uniform.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">4.4 The Uniform Distribution</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./04-quiz-week10.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">Week 10 Quiz Primer: §4.2–4.4</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./04-05-normal.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">4.5 The Normal Distribution</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./04-quiz-week12.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">Quiz Primer: §4.5–4.7 and §5.2 (Joint Probability Functions)</span></a>
+  </div>
+</li>
+      </ul>
+</li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-4" role="navigation" aria-expanded="true">
+ <span class="menu-text">Chapter 5 · Multivariate Probability Distributions</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-4" role="navigation" aria-expanded="true" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-4" class="collapse list-unstyled sidebar-section depth1 show">
+<li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./05-02-bivariate.html" class="sidebar-item-text sidebar-link active"><span class="chapter-title">5.2 Bivariate Probability Distributions</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./05-03-marginal-conditional.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">5.3 Marginal and Conditional Distributions</span></a>
+  </div>
+</li>
+      </ul>
+</li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-5" role="navigation" aria-expanded="true">
+ <span class="menu-text">Exam Review</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-5" role="navigation" aria-expanded="true" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-5" class="collapse list-unstyled sidebar-section depth1 show">
+<li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./05-final-primer.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">Final Exam Primer: The Whole Course, From Scratch</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./05-final-qbank.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">Final Exam Practice Problems Bank</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./05-final-speedrun.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">Final Speedrun: Sections 10–22 in One Pass</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./05-exam2-primer.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">Exam 2 Primer: Every Concept, From Scratch</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./05-exam2-practice.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">Exam 2 Practice: Chapters 3 and 4</span></a>
+  </div>
+</li>
+      </ul>
+</li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-6" role="navigation" aria-expanded="true">
+ <span class="menu-text">Appendices</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-6" role="navigation" aria-expanded="true" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-6" class="collapse list-unstyled sidebar-section depth1 show">
+<li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./a-formula-sheet.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">Formula Sheet</span></a>
+  </div>
+</li>
+      </ul>
+</li>
+    </ul>
+</div>
+</nav><div id="quarto-sidebar-glass" class="quarto-sidebar-collapse-item" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item"></div>
+<!-- margin-sidebar -->
+    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
+        <nav id="TOC" role="doc-toc" class="toc-active"><h2 id="toc-title">On this page</h2>
+   
+  <ul>
+<li><a href="#discrete-the-joint-probability-function-recap" id="toc-discrete-the-joint-probability-function-recap" class="nav-link active" data-scroll-target="#discrete-the-joint-probability-function-recap">Discrete: the joint probability function (recap)</a></li>
+  <li>
+<a href="#continuous-the-joint-density-function" id="toc-continuous-the-joint-density-function" class="nav-link" data-scroll-target="#continuous-the-joint-density-function">Continuous: the joint density function</a>
+  <ul class="collapse">
+<li><a href="#double-integrals-the-recipe-that-never-fails" id="toc-double-integrals-the-recipe-that-never-fails" class="nav-link" data-scroll-target="#double-integrals-the-recipe-that-never-fails">Double integrals: the recipe that never fails</a></li>
+  <li><a href="#basic-example-the-radioactive-particle-class-notes" id="toc-basic-example-the-radioactive-particle-class-notes" class="nav-link" data-scroll-target="#basic-example-the-radioactive-particle-class-notes">Basic example: the radioactive particle (class notes)</a></li>
+  <li><a href="#advanced-example-the-gasoline-tank-class-notes-wms-example-5.4" id="toc-advanced-example-the-gasoline-tank-class-notes-wms-example-5.4" class="nav-link" data-scroll-target="#advanced-example-the-gasoline-tank-class-notes-wms-example-5.4">Advanced example: the gasoline tank (class notes, WMS Example 5.4)</a></li>
+  </ul>
+</li>
+  <li><a href="#homework-5.2-turn-in-problems" id="toc-homework-5.2-turn-in-problems" class="nav-link" data-scroll-target="#homework-5.2-turn-in-problems">Homework: §5.2 turn-in problems</a></li>
+  <li><a href="#common-mistakes" id="toc-common-mistakes" class="nav-link" data-scroll-target="#common-mistakes">Common mistakes</a></li>
+  <li><a href="#further-practice" id="toc-further-practice" class="nav-link" data-scroll-target="#further-practice">Further practice</a></li>
+  </ul></nav>
+    </div>
+<!-- main -->
+<main class="content page-columns page-full" id="quarto-document-content"><header id="title-block-header" class="quarto-title-block default"><nav class="quarto-page-breadcrumbs quarto-title-breadcrumbs d-none d-lg-block" aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="./05-02-bivariate.html">Chapter 5 · Multivariate Probability Distributions</a></li><li class="breadcrumb-item"><a href="./05-02-bivariate.html"><span class="chapter-title">5.2 Bivariate Probability Distributions</span></a></li></ol></nav><div class="quarto-title">
+<h1 class="title"><span class="chapter-title">5.2 Bivariate Probability Distributions</span></h1>
+</div>
+
+
+
+<div class="quarto-title-meta">
+
+    
+  
+    
+  </div>
+  
+
+
+</header><p>Until now every problem had <strong>one</strong> random variable. Chapter 5 tracks <strong>two (or more) at once</strong>, measured on the same outcome: the amount of pollution above two smokestacks, the proportions of two chemicals in one sample, the time two employees spend on their tasks. This page covers WMS §5.2: joint probability functions (discrete), joint densities (continuous), and the joint distribution function. Marginal and conditional distributions come next, in <a href="./05-03-marginal-conditional.html">§5.3</a>.</p>
+<div class="callout callout-style-default callout-note callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+Homework on this page
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>The <strong>turn-in</strong> problems for §5.2 are worked as examples in gold boxes, marked <em>Homework · Turn in</em>: <a href="#hw-5-8">5.8</a>, <a href="#hw-5-10">5.10</a>, <a href="#hw-5-12">5.12</a> and <a href="#hw-5-16">5.16</a>. Joint probability <em>mass</em> functions (the discrete half of §5.2, including 5.2 and 5.4) are worked on the <a href="./04-quiz-week12.html#joint">Week 12 quiz primer</a>.</p>
+</div>
+</div>
+<section id="discrete-the-joint-probability-function-recap" class="level2"><h2 class="anchored" data-anchor-id="discrete-the-joint-probability-function-recap">Discrete: the joint probability function (recap)</h2>
+<div class="defn">
+<p><span class="box-title">Definitions 5.1–5.2 · Theorem 5.1 (discrete)</span></p>
+<p>For discrete <span class="math inline">\(Y_1, Y_2\)</span>, the <strong>joint probability function</strong> is <span class="math inline">\(p(y_1, y_2) = P(Y_1 = y_1, Y_2 = y_2)\)</span>. It is valid when</p>
+<ol>
+<li>
+<span class="math inline">\(p(y_1, y_2)\ge0\)</span> for all <span class="math inline">\(y_1, y_2\)</span>, and</li>
+<li>
+<span class="math inline">\(\sum_{y_1}\sum_{y_2}p(y_1, y_2) = 1\)</span>.</li>
+</ol>
+<p>The <strong>joint distribution function</strong> is <span class="math inline">\(F(y_1, y_2) = P(Y_1\le y_1, Y_2\le y_2) = \sum_{t_1\le y_1}\sum_{t_2\le y_2}p(t_1, t_2)\)</span>.</p>
+</div>
+<p><strong>Example (class notes).</strong> <span class="math inline">\(p(x, y) = \dfrac{x + y}{21}\)</span> for <span class="math inline">\(x = 1, 2, 3\)</span> and <span class="math inline">\(y = 1, 2\)</span>. The six probabilities are <span class="math inline">\(\frac{2}{21}, \frac3{21}, \frac4{21}\)</span> (for <span class="math inline">\(y = 1\)</span>) and <span class="math inline">\(\frac3{21}, \frac4{21}, \frac5{21}\)</span> (for <span class="math inline">\(y = 2\)</span>). They’re all <span class="math inline">\(\ge0\)</span> and sum to <span class="math inline">\(\frac{21}{21} = 1\)</span> ✓. And <span class="math inline">\(F(2, 2) = \frac{2 + 3 + 3 + 4}{21} = \frac{12}{21} = \frac47\)</span>.</p>
+<p>Worked tables, including WMS 5.2 and 5.4, are on the <a href="./04-quiz-week12.html#joint">Week 12 quiz primer</a>.</p>
+</section><section id="continuous-the-joint-density-function" class="level2 page-columns page-full"><h2 class="anchored" data-anchor-id="continuous-the-joint-density-function">Continuous: the joint density function</h2>
+<p>For continuous variables, probability is <strong>volume under a surface</strong>, just as single-variable probability was area under a curve.</p>
+<div class="defn">
+<p><span class="box-title">Definitions 5.3–5.4 · Theorem 5.2 (continuous)</span></p>
+<p><span class="math inline">\(Y_1\)</span> and <span class="math inline">\(Y_2\)</span> are <strong>jointly continuous</strong> if their joint distribution function can be written <span class="math display">\[F(y_1, y_2) = \int_{-\infty}^{y_1}\int_{-\infty}^{y_2}f(t_1, t_2)\,dt_2\,dt_1\]</span> for some function <span class="math inline">\(f(y_1, y_2)\)</span>, the <strong>joint probability density function</strong>. A valid joint density satisfies</p>
+<ol>
+<li>
+<span class="math inline">\(f(y_1, y_2)\ge0\)</span> for all <span class="math inline">\(y_1, y_2\)</span>, and</li>
+<li>
+<span class="math inline">\(\displaystyle\int_{-\infty}^{\infty}\int_{-\infty}^{\infty}f(y_1, y_2)\,dy_1\,dy_2 = 1\)</span> (total volume 1).</li>
+</ol>
+<p>For any region <span class="math inline">\(A\)</span> of the plane: <span class="math inline">\(\displaystyle P\big((Y_1, Y_2)\in A\big) = \iint_A f(y_1, y_2)\,dy_2\,dy_1\)</span>.</p>
+</div>
+<div class="keyidea">
+<p><span class="box-title">Properties of the joint distribution function (Theorem 5.2)</span></p>
+<ul>
+<li>
+<span class="math inline">\(F(-\infty, y_2) = F(y_1, -\infty) = 0\)</span> and <span class="math inline">\(F(\infty, \infty) = 1\)</span>.</li>
+<li>For a rectangle, <span class="math inline">\(P(a_1 &lt; Y_1\le b_1,\ a_2 &lt; Y_2\le b_2) = F(b_1, b_2) - F(b_1, a_2) - F(a_1, b_2) + F(a_1, a_2)\ge0\)</span>.</li>
+<li>Where <span class="math inline">\(f\)</span> is continuous, <span class="math inline">\(f(y_1, y_2) = \dfrac{\partial^2F(y_1, y_2)}{\partial y_1\,\partial y_2}\)</span>.</li>
+</ul>
+</div>
+<section id="double-integrals-the-recipe-that-never-fails" class="level3 page-columns page-full"><h3 class="anchored" data-anchor-id="double-integrals-the-recipe-that-never-fails">Double integrals: the recipe that never fails</h3>
+<p>This is where nearly every mistake happens, and it’s a calculus mistake, not a probability one.</p>
+<ol>
+<li>
+<strong>Draw the support</strong> (where <span class="math inline">\(f &gt; 0\)</span>) in the <span class="math inline">\((y_1, y_2)\)</span> plane.</li>
+<li>
+<strong>Shade the event</strong> you want, intersected with the support.</li>
+<li>
+<strong>Choose an order</strong> of integration. The <strong>inner</strong> integral’s limits may depend on the outer variable; the <strong>outer</strong> integral’s limits must be <strong>constants</strong>.</li>
+<li>If the shaded region’s boundary changes partway across, <strong>split</strong> it into pieces.</li>
+<li>Integrate inside-out (Fubini: either order gives the same answer, as long as the limits describe the same region).</li>
+</ol>
+<div class="callout callout-style-default callout-tip callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+Shortcut: uniform densities
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>If <span class="math inline">\(f(y_1, y_2) = k\)</span> (a constant) on a region <span class="math inline">\(R\)</span>, then <span class="math inline">\(k = 1/\text{area}(R)\)</span> and <span class="math inline">\(P(A) = \dfrac{\text{area}(A\cap R)}{\text{area}(R)}\)</span>. <strong>Probability is a ratio of areas</strong>, so no integration is needed.<a href="#fn1" class="footnote-ref" id="fnref1" role="doc-noteref"><sup>1</sup></a></p>
+</div>
+</div>
+<div class="no-row-height column-margin column-container"><div id="fn1"><p><sup>1</sup>&nbsp;This is the two-dimensional version of “uniform probability is a ratio of lengths” from §4.4.</p></div></div></section><section id="basic-example-the-radioactive-particle-class-notes" class="level3"><h3 class="anchored" data-anchor-id="basic-example-the-radioactive-particle-class-notes">Basic example: the radioactive particle (class notes)</h3>
+<p>A particle lands at a random point <span class="math inline">\((X, Y)\)</span> in the unit square, so <span class="math inline">\(f(x, y) = 1\)</span> for <span class="math inline">\(0\le x\le1\)</span>, <span class="math inline">\(0\le y\le1\)</span>.</p>
+<ul>
+<li>
+<span class="math inline">\(P(0.1\le X\le0.3,\ 0\le Y\le0.5) = \displaystyle\int_0^{0.5}\int_{0.1}^{0.3}1\,dx\,dy = (0.2)(0.5) = \mathbf{0.1}\)</span>, the area of that rectangle.</li>
+<li>
+<strong>Joint CDF.</strong> For <span class="math inline">\(0\le x\le1\)</span> and <span class="math inline">\(0\le y\le1\)</span>, <span class="math inline">\(F(x, y) = \int_0^y\int_0^x1\,ds\,dt = xy\)</span>. In full: <span class="math display">\[F(x, y) = \begin{cases}0, &amp; x &lt; 0\text{ or }y &lt; 0,\\ xy, &amp; 0\le x\le1,\ 0\le y\le1,\\ x, &amp; 0\le x\le1,\ y &gt; 1,\\ y, &amp; x &gt; 1,\ 0\le y\le1,\\ 1, &amp; x &gt; 1,\ y &gt; 1.\end{cases}\]</span>
+</li>
+<li>
+<span class="math inline">\(P(X\le0.2, Y\le0.4) = F(0.2, 0.4) = (0.2)(0.4) = \mathbf{0.08}\)</span>.</li>
+</ul></section><section id="advanced-example-the-gasoline-tank-class-notes-wms-example-5.4" class="level3"><h3 class="anchored" data-anchor-id="advanced-example-the-gasoline-tank-class-notes-wms-example-5.4">Advanced example: the gasoline tank (class notes, WMS Example 5.4)</h3>
+<p><span class="math inline">\(X\)</span> = proportion of the tank stocked at the start of the week, <span class="math inline">\(Y\)</span> = proportion sold during the week (you can’t sell more than you stocked, so <span class="math inline">\(y\le x\)</span>): <span class="math display">\[f(x, y) = \begin{cases}3x, &amp; 0\le y\le x\le1,\\0, &amp; \text{elsewhere.}\end{cases}\]</span></p>
+<p><strong>(a) Less than half the tank stocked, more than a quarter sold:</strong> <span class="math inline">\(P(X &lt; 1/2,\ Y &gt; 1/4)\)</span>. In the support we also need <span class="math inline">\(y\le x\)</span>, so <span class="math inline">\(x\)</span> runs from <span class="math inline">\(1/4\)</span> to <span class="math inline">\(1/2\)</span>, and <span class="math inline">\(y\)</span> from <span class="math inline">\(1/4\)</span> up to <span class="math inline">\(x\)</span>: <span class="math display">\[\int_{1/4}^{1/2}\int_{1/4}^{x}3x\,dy\,dx = \int_{1/4}^{1/2}3x\left(x - \tfrac14\right)dx = \left[x^3 - \tfrac38x^2\right]_{1/4}^{1/2} = \frac{5}{128}\approx\mathbf{0.0391}.\]</span></p>
+<p><strong>(b) More than half stocked, less than three-quarters sold:</strong> <span class="math inline">\(P(X &gt; 1/2,\ Y &lt; 3/4)\)</span>. Now the upper limit for <span class="math inline">\(y\)</span> is <span class="math inline">\(\min(x, 3/4)\)</span>, which <strong>changes at <span class="math inline">\(x = 3/4\)</span></strong>, so split: <span class="math display">\[\int_{1/2}^{3/4}\int_0^{x}3x\,dy\,dx + \int_{3/4}^{1}\int_0^{3/4}3x\,dy\,dx = \int_{1/2}^{3/4}3x^2\,dx + \int_{3/4}^1\tfrac94x\,dx = \frac{38}{128} + \frac{63}{128} = \frac{101}{128}\approx\mathbf{0.789}.\]</span></p>
+<div class="cell">
+<div class="cell-output-display">
+<div id="fig-gas" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-fig figure"><div aria-describedby="fig-gas-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<a href="05-02-bivariate_files/figure-html/fig-gas-1.png" class="lightbox" data-gallery="quarto-lightbox-gallery-1" title="Figure&nbsp;25.1: Gasoline example. The support is the triangle below the diagonal y = x. Left: the event in (a). Right: the event in (b); its top edge is y = x up to x = 3/4, then y = 3/4, which is why the integral splits."><img src="05-02-bivariate_files/figure-html/fig-gas-1.png" class="img-fluid figure-img" style="width:90.0%"></a>
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-gas-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;25.1: Gasoline example. The support is the triangle below the diagonal y = x. Left: the event in (a). Right: the event in (b); its top edge is y = x up to x = 3/4, then y = 3/4, which is why the integral splits.
+</figcaption></figure>
+</div>
+</div>
+</div>
+</section></section><section id="homework-5.2-turn-in-problems" class="level2"><h2 class="anchored" data-anchor-id="homework-5.2-turn-in-problems">Homework: §5.2 turn-in problems</h2>
+<div class="hwbox">
+<p><span class="box-title">WMS 5.8 · Finding <span class="math inline">\(k\)</span> and a joint distribution function</span> <span id="hw-5-8"></span></p>
+<p>Let <span class="math inline">\(Y_1\)</span> and <span class="math inline">\(Y_2\)</span> have joint density <span class="math inline">\(f(y_1, y_2) = ky_1y_2\)</span> for <span class="math inline">\(0\le y_1\le1\)</span>, <span class="math inline">\(0\le y_2\le1\)</span>, and 0 elsewhere.</p>
+<p>(a) Find the value of <span class="math inline">\(k\)</span> that makes this a probability density function. (b) Find the joint distribution function for <span class="math inline">\(Y_1\)</span> and <span class="math inline">\(Y_2\)</span>. (c) Find <span class="math inline">\(P(Y_1\le1/2,\ Y_2\le3/4)\)</span>.</p>
+</div>
+<div class="callout callout-style-default callout-tip callout-titled">
+<div class="callout-header d-flex align-content-center" data-bs-toggle="collapse" data-bs-target=".callout-3-contents" aria-controls="callout-3" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+Solution
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-3" class="callout-3-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<p><strong>(a)</strong> The total volume must be 1: <span class="math display">\[\int_0^1\int_0^1ky_1y_2\,dy_2\,dy_1 = k\int_0^1y_1\,dy_1\int_0^1y_2\,dy_2 = k\cdot\frac12\cdot\frac12 = \frac k4 = 1\ \Rightarrow\ \mathbf{k = 4}.\]</span> (The integrand is a product of a function of <span class="math inline">\(y_1\)</span> and a function of <span class="math inline">\(y_2\)</span>, and the limits are constants, so the double integral splits into two single integrals.)</p>
+<p><strong>(b)</strong> For <span class="math inline">\(0\le y_1\le1\)</span> and <span class="math inline">\(0\le y_2\le1\)</span>: <span class="math display">\[F(y_1, y_2) = \int_0^{y_1}\int_0^{y_2}4t_1t_2\,dt_2\,dt_1 = \left(\int_0^{y_1}2t_1\,dt_1\right)\left(\int_0^{y_2}2t_2\,dt_2\right) = y_1^2y_2^2.\]</span> Outside the square, cap each variable at its support: <span class="math display">\[F(y_1, y_2) = \begin{cases}0, &amp; y_1 &lt; 0\text{ or }y_2 &lt; 0,\\ y_1^2y_2^2, &amp; 0\le y_1\le1,\ 0\le y_2\le1,\\ y_1^2, &amp; 0\le y_1\le1,\ y_2 &gt; 1,\\ y_2^2, &amp; y_1 &gt; 1,\ 0\le y_2\le1,\\ 1, &amp; y_1 &gt; 1,\ y_2 &gt; 1.\end{cases}\]</span></p>
+<p><strong>(c)</strong> <span class="math inline">\(P(Y_1\le1/2, Y_2\le3/4) = F(1/2, 3/4) = \left(\frac14\right)\left(\frac9{16}\right) = \mathbf{\dfrac{9}{64}}\approx0.1406\)</span>.</p>
+</div>
+</div>
+</div>
+<div class="hwbox">
+<p><span class="box-title">WMS 5.10 · Pollution above two smokestacks (uniform on a triangle)</span> <span id="hw-5-10"></span></p>
+<p><span class="math inline">\(Y_1\)</span> = pollutant per sample above the stack <strong>without</strong> a cleaning device, <span class="math inline">\(Y_2\)</span> = above the stack <strong>with</strong> one. Suppose <span class="math display">\[f(y_1, y_2) = \begin{cases}k, &amp; 0\le y_1\le2,\ 0\le y_2\le1,\ 2y_2\le y_1,\\0, &amp; \text{elsewhere,}\end{cases}\]</span> uniform on the triangle bounded by <span class="math inline">\(y_1 = 2\)</span>, <span class="math inline">\(y_2 = 0\)</span> and <span class="math inline">\(2y_2 = y_1\)</span>.</p>
+<p>(a) Find <span class="math inline">\(k\)</span>. (b) Find <span class="math inline">\(P(Y_1\ge3Y_2)\)</span>, the probability that the cleaning device reduces the pollutant by one-third or more.</p>
+</div>
+<div class="callout callout-style-default callout-tip callout-titled">
+<div class="callout-header d-flex align-content-center" data-bs-toggle="collapse" data-bs-target=".callout-4-contents" aria-controls="callout-4" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+Solution
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-4" class="callout-4-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<p><strong>Draw it.</strong> The support is the triangle with vertices <span class="math inline">\((0, 0)\)</span>, <span class="math inline">\((2, 0)\)</span>, <span class="math inline">\((2, 1)\)</span>: below the line <span class="math inline">\(y_2 = y_1/2\)</span>.</p>
+<p><strong>(a)</strong> The density is constant, so <span class="math inline">\(k = 1/\text{area}\)</span>. The triangle has base 2 and height 1, so its area is <span class="math inline">\(\frac12(2)(1) = 1\)</span>, and <span class="math inline">\(\mathbf{k = 1}\)</span>. By integration: <span class="math inline">\(\int_0^2\int_0^{y_1/2}k\,dy_2\,dy_1 = k\int_0^2\frac{y_1}{2}\,dy_1 = k\cdot1\)</span> ✓.</p>
+<p><strong>(b)</strong> <span class="math inline">\(Y_1\ge3Y_2\)</span> means <span class="math inline">\(y_2\le y_1/3\)</span>: below a <em>flatter</em> line through the origin. Inside the support that’s the triangle <span class="math inline">\((0,0), (2,0), (2, 2/3)\)</span>: <span class="math display">\[P(Y_1\ge3Y_2) = \int_0^2\int_0^{y_1/3}1\,dy_2\,dy_1 = \int_0^2\frac{y_1}{3}\,dy_1 = \frac{4}{6} = \mathbf{\frac23}.\]</span> Area check: <span class="math inline">\(\frac12(2)\left(\frac23\right) = \frac23\)</span>, divided by the total area 1 ✓.</p>
+</div>
+</div>
+</div>
+<div class="hwbox">
+<p><span class="box-title">WMS 5.12 · Proportions of two chemicals</span> <span id="hw-5-12"></span></p>
+<p><span class="math inline">\(Y_1\)</span>, <span class="math inline">\(Y_2\)</span> are the proportions of two components in an insecticide sample, with <span class="math display">\[f(y_1, y_2) = \begin{cases}2, &amp; 0\le y_1\le1,\ 0\le y_2\le1,\ 0\le y_1 + y_2\le1,\\0, &amp; \text{elsewhere.}\end{cases}\]</span> Find (a) <span class="math inline">\(P(Y_1\le3/4,\ Y_2\le3/4)\)</span> and (b) <span class="math inline">\(P(Y_1\le1/2,\ Y_2\le1/2)\)</span>.</p>
+</div>
+<div class="callout callout-style-default callout-tip callout-titled">
+<div class="callout-header d-flex align-content-center" data-bs-toggle="collapse" data-bs-target=".callout-5-contents" aria-controls="callout-5" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+Solution
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-5" class="callout-5-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<p>The support is the triangle below <span class="math inline">\(y_1 + y_2 = 1\)</span>, area <span class="math inline">\(\frac12\)</span>, so <span class="math inline">\(f = 2 = 1/\text{area}\)</span> ✓ and probabilities are <span class="math inline">\(2\times\)</span>(area).</p>
+<p><strong>(a)</strong> The square <span class="math inline">\([0, 3/4]^2\)</span> covers all of the triangle <strong>except</strong> two small corner triangles: <span class="math inline">\(y_1 &gt; 3/4\)</span> and <span class="math inline">\(y_2 &gt; 3/4\)</span>. (They can’t overlap, since <span class="math inline">\(y_1 + y_2\le1\)</span>.) Each has legs <span class="math inline">\(\frac14\)</span>, so area <span class="math inline">\(\frac12\left(\frac14\right)^2 = \frac1{32}\)</span>: <span class="math display">\[P = 1 - 2\left(2\cdot\tfrac1{32}\right) = 1 - \tfrac18 = \mathbf{\tfrac78}.\]</span></p>
+<p><strong>(b)</strong> Every point of <span class="math inline">\([0, 1/2]^2\)</span> has <span class="math inline">\(y_1 + y_2\le1\)</span>, so the whole square lies inside the support: <span class="math display">\[P = 2\times\left(\tfrac12\right)^2 = \mathbf{\tfrac12}.\]</span></p>
+<p><em>By integration</em>, (b) is <span class="math inline">\(\int_0^{1/2}\int_0^{1/2}2\,dy_2\,dy_1 = 2\cdot\frac14\)</span> ✓. For (a), integrating directly needs a split at <span class="math inline">\(y_1 = 1/4\)</span> (where the line <span class="math inline">\(y_2 = 1 - y_1\)</span> crosses <span class="math inline">\(3/4\)</span>), so the complement-of-corners argument is much faster.</p>
+</div>
+</div>
+</div>
+<div class="cell">
+<div class="cell-output-display">
+<div id="fig-hw-regions" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-fig figure"><div aria-describedby="fig-hw-regions-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<a href="05-02-bivariate_files/figure-html/fig-hw-regions-1.png" class="lightbox" data-gallery="quarto-lightbox-gallery-2" title="Figure&nbsp;25.2: Regions for 5.10 (left) and 5.12(a) (right). Grey = support, gold = event. In 5.12(a) the event is the support minus the two red corner triangles."><img src="05-02-bivariate_files/figure-html/fig-hw-regions-1.png" class="img-fluid figure-img" style="width:90.0%"></a>
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-hw-regions-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;25.2: Regions for 5.10 (left) and 5.12(a) (right). Grey = support, gold = event. In 5.12(a) the event is the support minus the two red corner triangles.
+</figcaption></figure>
+</div>
+</div>
+</div>
+<div class="hwbox">
+<p><span class="box-title">WMS 5.16 · Two employees’ working time</span> <span id="hw-5-16"></span></p>
+<p><span class="math inline">\(Y_1\)</span>, <span class="math inline">\(Y_2\)</span> are the proportions of a workday that employees I and II spend on their tasks, with <span class="math display">\[f(y_1, y_2) = \begin{cases}y_1 + y_2, &amp; 0\le y_1\le1,\ 0\le y_2\le1,\\0, &amp; \text{elsewhere.}\end{cases}\]</span> (a) Find <span class="math inline">\(P(Y_1 &lt; 1/2,\ Y_2 &gt; 1/4)\)</span>. (b) Find <span class="math inline">\(P(Y_1 + Y_2\le1)\)</span>.</p>
+</div>
+<div class="callout callout-style-default callout-tip callout-titled">
+<div class="callout-header d-flex align-content-center" data-bs-toggle="collapse" data-bs-target=".callout-6-contents" aria-controls="callout-6" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+Solution
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-6" class="callout-6-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<p>The density isn’t constant, so we integrate. (Check it’s valid: <span class="math inline">\(\int_0^1\int_0^1(y_1 + y_2)\,dy_2\,dy_1 = \frac12 + \frac12 = 1\)</span> ✓.)</p>
+<p><strong>(a)</strong> A rectangle, so constant limits: <span class="math display">\[\int_0^{1/2}\int_{1/4}^{1}(y_1 + y_2)\,dy_2\,dy_1 = \int_0^{1/2}\left[y_1y_2 + \tfrac{y_2^2}{2}\right]_{1/4}^{1}dy_1 = \int_0^{1/2}\left(\tfrac34y_1 + \tfrac{15}{32}\right)dy_1.\]</span> <span class="math display">\[= \tfrac34\cdot\tfrac18 + \tfrac{15}{32}\cdot\tfrac12 = \tfrac{3}{32} + \tfrac{15}{64} = \mathbf{\tfrac{21}{64}}\approx0.328.\]</span></p>
+<p><strong>(b)</strong> The region below the line <span class="math inline">\(y_1 + y_2 = 1\)</span>: for each <span class="math inline">\(y_1\in[0, 1]\)</span>, <span class="math inline">\(y_2\)</span> runs from 0 to <span class="math inline">\(1 - y_1\)</span>. <span class="math display">\[\int_0^1\int_0^{1-y_1}(y_1 + y_2)\,dy_2\,dy_1 = \int_0^1\left[y_1(1 - y_1) + \tfrac{(1 - y_1)^2}{2}\right]dy_1.\]</span> The bracket simplifies: <span class="math inline">\((1 - y_1)\left(y_1 + \frac{1 - y_1}{2}\right) = \frac{(1 - y_1)(1 + y_1)}{2} = \frac{1 - y_1^2}{2}\)</span>. So <span class="math display">\[P(Y_1 + Y_2\le1) = \int_0^1\frac{1 - y_1^2}{2}\,dy_1 = \frac12\left(1 - \frac13\right) = \mathbf{\frac13}.\]</span> Sanity check: the event is half the square, but <span class="math inline">\(f\)</span> is <em>smallest</em> near the origin, so the probability is less than <span class="math inline">\(\frac12\)</span> ✓.</p>
+</div>
+</div>
+</div>
+</section><section id="common-mistakes" class="level2"><h2 class="anchored" data-anchor-id="common-mistakes">Common mistakes</h2>
+<div class="callout callout-style-default callout-warning callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+Watch for these
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<ol>
+<li>
+<strong>Integrating over the whole rectangle</strong> when the support is a triangle (5.10, 5.12). Draw the support first.</li>
+<li>
+<strong>Outer limits that depend on a variable.</strong> The outer integral’s limits must be numbers.</li>
+<li>
+<strong>Not splitting</strong> when the region’s boundary changes (gasoline (b), 5.12(a) by integration).</li>
+<li>
+<strong>A joint CDF with only one piece.</strong> Like 5.8(b), give every case: below, inside, and above in each variable.</li>
+<li>
+<strong>Forgetting <span class="math inline">\(k = 1/\text{area}\)</span></strong> for a uniform density, and integrating when a ratio of areas would do.</li>
+</ol>
+</div>
+</div>
+</section><section id="further-practice" class="level2"><h2 class="anchored" data-anchor-id="further-practice">Further practice</h2>
+<div class="further">
+<ol>
+<li>(WMS 5.9) <span class="math inline">\(f(y_1, y_2) = k(1 - y_2)\)</span> for <span class="math inline">\(0\le y_1\le y_2\le1\)</span>. Find <span class="math inline">\(k\)</span>, and <span class="math inline">\(P(Y_1\le3/4,\ Y_2\ge1/2)\)</span>.</li>
+<li>(WMS 5.11) <span class="math inline">\((Y_1, Y_2)\)</span> is uniform on the triangle with vertices <span class="math inline">\((-1, 0)\)</span>, <span class="math inline">\((0, 1)\)</span>, <span class="math inline">\((1, 0)\)</span>. Find <span class="math inline">\(P(Y_1\le3/4,\ Y_2\le3/4)\)</span> and <span class="math inline">\(P(Y_1 - Y_2\ge0)\)</span>.</li>
+<li>(WMS 5.18) <span class="math inline">\(f(y_1, y_2) = \frac18y_1e^{-(y_1 + y_2)/2}\)</span> for <span class="math inline">\(y_1, y_2 &gt; 0\)</span>. Find <span class="math inline">\(P(Y_1 &gt; 1, Y_2 &gt; 1)\)</span>.</li>
+</ol>
+<div class="callout callout-style-default callout-note callout-titled">
+<div class="callout-header d-flex align-content-center" data-bs-toggle="collapse" data-bs-target=".callout-8-contents" aria-controls="callout-8" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+Answers
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-8" class="callout-8-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<ol>
+<li>
+<span class="math inline">\(k\int_0^1(1 - y_2)y_2\,dy_2 = k/6 = 1\)</span>, so <span class="math inline">\(k = 6\)</span>. The event: for <span class="math inline">\(y_2\in[1/2, 1]\)</span>, <span class="math inline">\(y_1\)</span> from 0 to <span class="math inline">\(\min(y_2, 3/4)\)</span>; split at <span class="math inline">\(y_2 = 3/4\)</span>: <span class="math inline">\(\int_{1/2}^{3/4}6(1 - y_2)y_2\,dy_2 + \int_{3/4}^1 6(1 - y_2)\tfrac34\,dy_2 = \tfrac{11}{32} + \tfrac{9}{64} = \tfrac{31}{64}\approx0.484\)</span>.</li>
+<li>Area 1, so <span class="math inline">\(f = 1\)</span>. The event in (a) removes two corners that don’t overlap: <span class="math inline">\(y_1 &gt; 3/4\)</span> (triangle with legs <span class="math inline">\(\frac14\)</span>, area <span class="math inline">\(\frac1{32}\)</span>) and <span class="math inline">\(y_2 &gt; 3/4\)</span> (triangle with base <span class="math inline">\(\frac12\)</span> and height <span class="math inline">\(\frac14\)</span>, area <span class="math inline">\(\frac1{16}\)</span>): <span class="math inline">\(P = 1 - \frac1{32} - \frac1{16} = \frac{29}{32}\)</span>. For (b), <span class="math inline">\(y_1\ge y_2\)</span> is the region right of the line <span class="math inline">\(y_1 = y_2\)</span>: triangle <span class="math inline">\((0,0), (1, 0), (\frac12, \frac12)\)</span>, area <span class="math inline">\(\frac14\)</span>, so <span class="math inline">\(P = \frac14\)</span>.</li>
+<li>It factors: <span class="math inline">\(\left[\int_1^\infty\frac14y_1e^{-y_1/2}dy_1\right]\left[\int_1^\infty\frac12e^{-y_2/2}dy_2\right] = \left(\tfrac32e^{-1/2}\right)\left(e^{-1/2}\right) = \tfrac32e^{-1}\approx0.552\)</span>.</li>
+</ol>
+</div>
+</div>
+</div>
+</div>
+
+
+</section></main><!-- /main --><script id="quarto-html-after-body" type="application/javascript">
+window.document.addEventListener("DOMContentLoaded", function (event) {
+  const toggleBodyColorMode = (bsSheetEl) => {
+    const mode = bsSheetEl.getAttribute("data-mode");
+    const bodyEl = window.document.querySelector("body");
+    if (mode === "dark") {
+      bodyEl.classList.add("quarto-dark");
+      bodyEl.classList.remove("quarto-light");
+    } else {
+      bodyEl.classList.add("quarto-light");
+      bodyEl.classList.remove("quarto-dark");
+    }
+  }
+  const toggleBodyColorPrimary = () => {
+    const bsSheetEl = window.document.querySelector("link#quarto-bootstrap");
+    if (bsSheetEl) {
+      toggleBodyColorMode(bsSheetEl);
+    }
+  }
+  toggleBodyColorPrimary();  
+  const disableStylesheet = (stylesheets) => {
+    for (let i=0; i < stylesheets.length; i++) {
+      const stylesheet = stylesheets[i];
+      stylesheet.rel = 'prefetch';
+    }
+  }
+  const enableStylesheet = (stylesheets) => {
+    for (let i=0; i < stylesheets.length; i++) {
+      const stylesheet = stylesheets[i];
+      stylesheet.rel = 'stylesheet';
+    }
+  }
+  const manageTransitions = (selector, allowTransitions) => {
+    const els = window.document.querySelectorAll(selector);
+    for (let i=0; i < els.length; i++) {
+      const el = els[i];
+      if (allowTransitions) {
+        el.classList.remove('notransition');
+      } else {
+        el.classList.add('notransition');
+      }
+    }
+  }
+  const toggleGiscusIfUsed = (isAlternate, darkModeDefault) => {
+    const baseTheme = document.querySelector('#giscus-base-theme')?.value ?? 'light';
+    const alternateTheme = document.querySelector('#giscus-alt-theme')?.value ?? 'dark';
+    let newTheme = '';
+    if(darkModeDefault) {
+      newTheme = isAlternate ? baseTheme : alternateTheme;
+    } else {
+      newTheme = isAlternate ? alternateTheme : baseTheme;
+    }
+    const changeGiscusTheme = () => {
+      // From: https://github.com/giscus/giscus/issues/336
+      const sendMessage = (message) => {
+        const iframe = document.querySelector('iframe.giscus-frame');
+        if (!iframe) return;
+        iframe.contentWindow.postMessage({ giscus: message }, 'https://giscus.app');
+      }
+      sendMessage({
+        setConfig: {
+          theme: newTheme
+        }
+      });
+    }
+    const isGiscussLoaded = window.document.querySelector('iframe.giscus-frame') !== null;
+    if (isGiscussLoaded) {
+      changeGiscusTheme();
+    }
+  }
+  const toggleColorMode = (alternate) => {
+    // Switch the stylesheets
+    const alternateStylesheets = window.document.querySelectorAll('link.quarto-color-scheme.quarto-color-alternate');
+    manageTransitions('#quarto-margin-sidebar .nav-link', false);
+    if (alternate) {
+      enableStylesheet(alternateStylesheets);
+      for (const sheetNode of alternateStylesheets) {
+        if (sheetNode.id === "quarto-bootstrap") {
+          toggleBodyColorMode(sheetNode);
+        }
+      }
+    } else {
+      disableStylesheet(alternateStylesheets);
+      toggleBodyColorPrimary();
+    }
+    manageTransitions('#quarto-margin-sidebar .nav-link', true);
+    // Switch the toggles
+    const toggles = window.document.querySelectorAll('.quarto-color-scheme-toggle');
+    for (let i=0; i < toggles.length; i++) {
+      const toggle = toggles[i];
+      if (toggle) {
+        if (alternate) {
+          toggle.classList.add("alternate");     
+        } else {
+          toggle.classList.remove("alternate");
+        }
+      }
+    }
+    // Hack to workaround the fact that safari doesn't
+    // properly recolor the scrollbar when toggling (#1455)
+    if (navigator.userAgent.indexOf('Safari') > 0 && navigator.userAgent.indexOf('Chrome') == -1) {
+      manageTransitions("body", false);
+      window.scrollTo(0, 1);
+      setTimeout(() => {
+        window.scrollTo(0, 0);
+        manageTransitions("body", true);
+      }, 40);  
+    }
+  }
+  const isFileUrl = () => { 
+    return window.location.protocol === 'file:';
+  }
+  const hasAlternateSentinel = () => {  
+    let styleSentinel = getColorSchemeSentinel();
+    if (styleSentinel !== null) {
+      return styleSentinel === "alternate";
+    } else {
+      return false;
+    }
+  }
+  const setStyleSentinel = (alternate) => {
+    const value = alternate ? "alternate" : "default";
+    if (!isFileUrl()) {
+      window.localStorage.setItem("quarto-color-scheme", value);
+    } else {
+      localAlternateSentinel = value;
+    }
+  }
+  const getColorSchemeSentinel = () => {
+    if (!isFileUrl()) {
+      const storageValue = window.localStorage.getItem("quarto-color-scheme");
+      return storageValue != null ? storageValue : localAlternateSentinel;
+    } else {
+      return localAlternateSentinel;
+    }
+  }
+  const darkModeDefault = true;
+  let localAlternateSentinel = darkModeDefault ? 'alternate' : 'default';
+  // Dark / light mode switch
+  window.quartoToggleColorScheme = () => {
+    // Read the current dark / light value 
+    let toAlternate = !hasAlternateSentinel();
+    toggleColorMode(toAlternate);
+    setStyleSentinel(toAlternate);
+    toggleGiscusIfUsed(toAlternate, darkModeDefault);
+  };
+  // Ensure there is a toggle, if there isn't float one in the top right
+  if (window.document.querySelector('.quarto-color-scheme-toggle') === null) {
+    const a = window.document.createElement('a');
+    a.classList.add('top-right');
+    a.classList.add('quarto-color-scheme-toggle');
+    a.href = "";
+    a.onclick = function() { try { window.quartoToggleColorScheme(); } catch {} return false; };
+    const i = window.document.createElement("i");
+    i.classList.add('bi');
+    a.appendChild(i);
+    window.document.body.appendChild(a);
+  }
+  // Switch to dark mode if need be
+  if (hasAlternateSentinel()) {
+    toggleColorMode(true);
+  } else {
+    toggleColorMode(false);
+  }
+  const icon = "";
+  const anchorJS = new window.AnchorJS();
+  anchorJS.options = {
+    placement: 'right',
+    icon: icon
+  };
+  anchorJS.add('.anchored');
+  const isCodeAnnotation = (el) => {
+    for (const clz of el.classList) {
+      if (clz.startsWith('code-annotation-')) {                     
+        return true;
+      }
+    }
+    return false;
+  }
+  const onCopySuccess = function(e) {
+    // button target
+    const button = e.trigger;
+    // don't keep focus
+    button.blur();
+    // flash "checked"
+    button.classList.add('code-copy-button-checked');
+    var currentTitle = button.getAttribute("title");
+    button.setAttribute("title", "Copied!");
+    let tooltip;
+    if (window.bootstrap) {
+      button.setAttribute("data-bs-toggle", "tooltip");
+      button.setAttribute("data-bs-placement", "left");
+      button.setAttribute("data-bs-title", "Copied!");
+      tooltip = new bootstrap.Tooltip(button, 
+        { trigger: "manual", 
+          customClass: "code-copy-button-tooltip",
+          offset: [0, -8]});
+      tooltip.show();    
+    }
+    setTimeout(function() {
+      if (tooltip) {
+        tooltip.hide();
+        button.removeAttribute("data-bs-title");
+        button.removeAttribute("data-bs-toggle");
+        button.removeAttribute("data-bs-placement");
+      }
+      button.setAttribute("title", currentTitle);
+      button.classList.remove('code-copy-button-checked');
+    }, 1000);
+    // clear code selection
+    e.clearSelection();
+  }
+  const getTextToCopy = function(trigger) {
+      const codeEl = trigger.previousElementSibling.cloneNode(true);
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
+        }
+      }
+      return codeEl.innerText;
+  }
+  const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+    text: getTextToCopy
+  });
+  clipboard.on('success', onCopySuccess);
+  if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+    const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+      text: getTextToCopy,
+      container: window.document.getElementById('quarto-embedded-source-code-modal')
+    });
+    clipboardModal.on('success', onCopySuccess);
+  }
+    var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+    var mailtoRegex = new RegExp(/^mailto:/);
+      var filterRegex = new RegExp('/' + window.location.host + '/');
+    var isInternal = (href) => {
+        return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+    }
+    // Inspect non-navigation links and adorn them if external
+ 	var links = window.document.querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+    for (var i=0; i<links.length; i++) {
+      const link = links[i];
+      if (!isInternal(link.href)) {
+        // undo the damage that might have been done by quarto-nav.js in the case of
+        // links that we want to consider external
+        if (link.dataset.originalHref !== undefined) {
+          link.href = link.dataset.originalHref;
+        }
+          // target, if specified
+          link.setAttribute("target", "_blank");
+          if (link.getAttribute("rel") === null) {
+            link.setAttribute("rel", "noopener");
+          }
+      }
+    }
+  function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+    const config = {
+      allowHTML: true,
+      maxWidth: 500,
+      delay: 100,
+      arrow: false,
+      appendTo: function(el) {
+          return el.parentElement;
+      },
+      interactive: true,
+      interactiveBorder: 10,
+      theme: 'quarto',
+      placement: 'bottom-start',
+    };
+    if (contentFn) {
+      config.content = contentFn;
+    }
+    if (onTriggerFn) {
+      config.onTrigger = onTriggerFn;
+    }
+    if (onUntriggerFn) {
+      config.onUntrigger = onUntriggerFn;
+    }
+    window.tippy(el, config); 
+  }
+  const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+  for (var i=0; i<noterefs.length; i++) {
+    const ref = noterefs[i];
+    tippyHover(ref, function() {
+      // use id or data attribute instead here
+      let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+      try { href = new URL(href).hash; } catch {}
+      const id = href.replace(/^#\/?/, "");
+      const note = window.document.getElementById(id);
+      if (note) {
+        return note.innerHTML;
+      } else {
+        return "";
+      }
+    });
+  }
+  const xrefs = window.document.querySelectorAll('a.quarto-xref');
+  const processXRef = (id, note) => {
+    // Strip column container classes
+    const stripColumnClz = (el) => {
+      el.classList.remove("page-full", "page-columns");
+      if (el.children) {
+        for (const child of el.children) {
+          stripColumnClz(child);
+        }
+      }
+    }
+    stripColumnClz(note)
+    if (id === null || id.startsWith('sec-')) {
+      // Special case sections, only their first couple elements
+      const container = document.createElement("div");
+      if (note.children && note.children.length > 2) {
+        container.appendChild(note.children[0].cloneNode(true));
+        for (let i = 1; i < note.children.length; i++) {
+          const child = note.children[i];
+          if (child.tagName === "P" && child.innerText === "") {
+            continue;
+          } else {
+            container.appendChild(child.cloneNode(true));
+            break;
+          }
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(container);
+        }
+        return container.innerHTML
+      } else {
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        return note.innerHTML;
+      }
+    } else {
+      // Remove any anchor links if they are present
+      const anchorLink = note.querySelector('a.anchorjs-link');
+      if (anchorLink) {
+        anchorLink.remove();
+      }
+      if (window.Quarto?.typesetMath) {
+        window.Quarto.typesetMath(note);
+      }
+      if (note.classList.contains("callout")) {
+        return note.outerHTML;
+      } else {
+        return note.innerHTML;
+      }
+    }
+  }
+  for (var i=0; i<xrefs.length; i++) {
+    const xref = xrefs[i];
+    tippyHover(xref, undefined, function(instance) {
+      instance.disable();
+      let url = xref.getAttribute('href');
+      let hash = undefined; 
+      if (url.startsWith('#')) {
+        hash = url;
+      } else {
+        try { hash = new URL(url).hash; } catch {}
+      }
+      if (hash) {
+        const id = hash.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note !== null) {
+          try {
+            const html = processXRef(id, note.cloneNode(true));
+            instance.setContent(html);
+          } finally {
+            instance.enable();
+            instance.show();
+          }
+        } else {
+          // See if we can fetch this
+          fetch(url.split('#')[0])
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.getElementById(id);
+            if (note !== null) {
+              const html = processXRef(id, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      } else {
+        // See if we can fetch a full url (with no hash to target)
+        // This is a special case and we should probably do some content thinning / targeting
+        fetch(url)
+        .then(res => res.text())
+        .then(html => {
+          const parser = new DOMParser();
+          const htmlDoc = parser.parseFromString(html, "text/html");
+          const note = htmlDoc.querySelector('main.content');
+          if (note !== null) {
+            // This should only happen for chapter cross references
+            // (since there is no id in the URL)
+            // remove the first header
+            if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+              note.children[0].remove();
+            }
+            const html = processXRef(null, note);
+            instance.setContent(html);
+          } 
+        }).finally(() => {
+          instance.enable();
+          instance.show();
+        });
+      }
+    }, function(instance) {
+    });
+  }
+      let selectedAnnoteEl;
+      const selectorForAnnotation = ( cell, annotation) => {
+        let cellAttr = 'data-code-cell="' + cell + '"';
+        let lineAttr = 'data-code-annotation="' +  annotation + '"';
+        const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+        return selector;
+      }
+      const selectCodeLines = (annoteEl) => {
+        const doc = window.document;
+        const targetCell = annoteEl.getAttribute("data-target-cell");
+        const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+        const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+        const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+        const lineIds = lines.map((line) => {
+          return targetCell + "-" + line;
+        })
+        let top = null;
+        let height = null;
+        let parent = null;
+        if (lineIds.length > 0) {
+            //compute the position of the single el (top and bottom and make a div)
+            const el = window.document.getElementById(lineIds[0]);
+            top = el.offsetTop;
+            height = el.offsetHeight;
+            parent = el.parentElement.parentElement;
+          if (lineIds.length > 1) {
+            const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+            const bottom = lastEl.offsetTop + lastEl.offsetHeight;
+            height = bottom - top;
+          }
+          if (top !== null && height !== null && parent !== null) {
+            // cook up a div (if necessary) and position it 
+            let div = window.document.getElementById("code-annotation-line-highlight");
+            if (div === null) {
+              div = window.document.createElement("div");
+              div.setAttribute("id", "code-annotation-line-highlight");
+              div.style.position = 'absolute';
+              parent.appendChild(div);
+            }
+            div.style.top = top - 2 + "px";
+            div.style.height = height + 4 + "px";
+            div.style.left = 0;
+            let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+            if (gutterDiv === null) {
+              gutterDiv = window.document.createElement("div");
+              gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+              gutterDiv.style.position = 'absolute';
+              const codeCell = window.document.getElementById(targetCell);
+              const gutter = codeCell.querySelector('.code-annotation-gutter');
+              gutter.appendChild(gutterDiv);
+            }
+            gutterDiv.style.top = top - 2 + "px";
+            gutterDiv.style.height = height + 4 + "px";
+          }
+          selectedAnnoteEl = annoteEl;
+        }
+      };
+      const unselectCodeLines = () => {
+        const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+        elementsIds.forEach((elId) => {
+          const div = window.document.getElementById(elId);
+          if (div) {
+            div.remove();
+          }
+        });
+        selectedAnnoteEl = undefined;
+      };
+        // Handle positioning of the toggle
+    window.addEventListener(
+      "resize",
+      throttle(() => {
+        elRect = undefined;
+        if (selectedAnnoteEl) {
+          selectCodeLines(selectedAnnoteEl);
+        }
+      }, 10)
+    );
+    function throttle(fn, ms) {
+    let throttle = false;
+    let timer;
+      return (...args) => {
+        if(!throttle) { // first call gets through
+            fn.apply(this, args);
+            throttle = true;
+        } else { // all the others get throttled
+            if(timer) clearTimeout(timer); // cancel #2
+            timer = setTimeout(() => {
+              fn.apply(this, args);
+              timer = throttle = false;
+            }, ms);
+        }
+      };
+    }
+      // Attach click handler to the DT
+      const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+      for (const annoteDlNode of annoteDls) {
+        annoteDlNode.addEventListener('click', (event) => {
+          const clickedEl = event.target;
+          if (clickedEl !== selectedAnnoteEl) {
+            unselectCodeLines();
+            const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+            if (activeEl) {
+              activeEl.classList.remove('code-annotation-active');
+            }
+            selectCodeLines(clickedEl);
+            clickedEl.classList.add('code-annotation-active');
+          } else {
+            // Unselect the line
+            unselectCodeLines();
+            clickedEl.classList.remove('code-annotation-active');
+          }
+        });
+      }
+  const findCites = (el) => {
+    const parentEl = el.parentElement;
+    if (parentEl) {
+      const cites = parentEl.dataset.cites;
+      if (cites) {
+        return {
+          el,
+          cites: cites.split(' ')
+        };
+      } else {
+        return findCites(el.parentElement)
+      }
+    } else {
+      return undefined;
+    }
+  };
+  var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+  for (var i=0; i<bibliorefs.length; i++) {
+    const ref = bibliorefs[i];
+    const citeInfo = findCites(ref);
+    if (citeInfo) {
+      tippyHover(citeInfo.el, function() {
+        var popup = window.document.createElement('div');
+        citeInfo.cites.forEach(function(cite) {
+          var citeDiv = window.document.createElement('div');
+          citeDiv.classList.add('hanging-indent');
+          citeDiv.classList.add('csl-entry');
+          var biblioDiv = window.document.getElementById('ref-' + cite);
+          if (biblioDiv) {
+            citeDiv.innerHTML = biblioDiv.innerHTML;
+          }
+          popup.appendChild(citeDiv);
+        });
+        return popup.innerHTML;
+      });
+    }
+  }
+});
+</script><nav class="page-navigation"><div class="nav-page nav-page-previous">
+      <a href="./04-quiz-week12.html" class="pagination-link" aria-label="Quiz Primer: §4.5–4.7 and §5.2 (Joint Probability Functions)">
+        <i class="bi bi-arrow-left-short"></i> <span class="nav-page-text"><span class="chapter-title">Quiz Primer: §4.5–4.7 and §5.2 (Joint Probability Functions)</span></span>
+      </a>          
+  </div>
+  <div class="nav-page nav-page-next">
+      <a href="./05-03-marginal-conditional.html" class="pagination-link" aria-label="5.3 Marginal and Conditional Distributions">
+        <span class="nav-page-text"><span class="chapter-title">5.3 Marginal and Conditional Distributions</span></span> <i class="bi bi-arrow-right-short"></i>
+      </a>
+  </div>
+</nav>
+</div> <!-- /content -->
+<script>var lightboxQuarto = GLightbox({"closeEffect":"zoom","descPosition":"bottom","loop":false,"openEffect":"zoom","selector":".lightbox"});
+(function() {
+  let previousOnload = window.onload;
+  window.onload = () => {
+    if (previousOnload) {
+      previousOnload();
+    }
+    lightboxQuarto.on('slide_before_load', (data) => {
+      const { slideIndex, slideNode, slideConfig, player, trigger } = data;
+      const href = trigger.getAttribute('href');
+      if (href !== null) {
+        const imgEl = window.document.querySelector(`a[href="${href}"] img`);
+        if (imgEl !== null) {
+          const srcAttr = imgEl.getAttribute("src");
+          if (srcAttr && srcAttr.startsWith("data:")) {
+            slideConfig.href = srcAttr;
+          }
+        }
+      } 
+    });
+  
+    lightboxQuarto.on('slide_after_load', (data) => {
+      const { slideIndex, slideNode, slideConfig, player, trigger } = data;
+      if (window.Quarto?.typesetMath) {
+        window.Quarto.typesetMath(slideNode);
+      }
+    });
+  
+  };
+  
+})();
+          </script>
+
+
+<script src="site_libs/quarto-html/zenscroll-min.js"></script>
+</body></html>

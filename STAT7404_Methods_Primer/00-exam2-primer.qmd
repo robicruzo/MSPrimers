@@ -1,0 +1,979 @@
+---
+reference-location: margin
+---
+
+# Exam 2 Primer: Every Concept, From Scratch {.unnumbered}
+
+```{r}
+#| include: false
+source("_common.R")
+```
+
+::: {.callout-note}
+## Read this first
+Exam 2 looks like a pile of different formulas. It isn't. **Every procedure on it is the same two recipes**: a confidence interval in three steps and a hypothesis test in five, with a different "statistic" and "standard error" plugged in each time. This page rebuilds those two recipes from scratch, then walks through every procedure on Dr. Roth's **Exam 2 Topics** sheet in the order the course covered them (Ott & Longnecker, Chapters 5, 6, 7 and 10).
+
+Each section has:
+
+1. **The idea** in plain words, then the formula;
+2. **a basic example** with every step shown;
+3. **an advanced example**, exam level. Every question on **Practice Exam 2** appears as one of these, labeled in gold.
+4. **Check yourself**: a quick question with a hidden answer.
+
+Side calculations live in the **margin notes**. If one practice problem stumped you, jump to its section with the table below.
+:::
+
+::: {.exam}
+[Exam 2 at a glance]{.box-title}
+
+- **Covers:** Chapter 5 from inference for a mean with $\sigma$ unknown (plus power and sample size), Chapter 6 (comparing means), Chapter 7 (variances) and **all** of Chapter 10 (categorical data).
+- **Question types:** short answer, multiple choice, true/false, matching.
+- **Provided:** z-, t-, chi-square and F-table excerpts. **Bring:** a calculator (not a phone or computer) and a two-sided 8.5″ × 11″ cheat sheet.
+- **Every CI:** check assumptions (or say you can't), construct, interpret. **Every test:** hypotheses, assumptions, test statistic, rejection region **or** p-value, decision in context.
+:::
+
+| Section of this page | Ott & Longnecker | Practice Exam 2 questions |
+|:---|:---|:---|
+| [0. The two recipes: confidence intervals and hypothesis tests](#recipes) | Ch. 5 | — |
+| [1. Errors, power and sample size (σ known)](#power) | §5.5 | Short answer 6 |
+| [2. One mean, σ unknown: the t distribution](#onet) | §5.7 | MC (CI) 2 |
+| [3. Choosing the right procedure](#choose) | all | all multiple choice |
+| [4. Two independent means](#twot) | §6.2 | Short answer 5 |
+| [5. Paired means](#paired) | §6.4–6.5 | Short answer 1 |
+| [6. One variance: chi-square interval](#onevar) | §7.2 | Short answer 2 |
+| [7. Two variances: the F-test](#twovar) | §7.3 | MC (test) 3 |
+| [8. One proportion](#oneprop) | §10.2 | MC (test) 1 |
+| [9. Two proportions](#twoprop) | §10.3 | Short answer 3, MC (CI) 1 |
+| [10. Chi-square goodness of fit](#gof) | §10.4 | — |
+| [11. Contingency tables: independence and homogeneity](#tables) | §10.5 | Short answer 4, MC (test) 2; **Homework 8** and Ott 10.42 |
+| [12. Exam-day checklist and master table](#checklist) | — | — |
+
+## 0. The two recipes {#recipes}
+
+### The vocabulary
+
+- A **population** is everyone or everything we want to know about. A **parameter** is a number describing the population: the population mean $\mu$, standard deviation $\sigma$, variance $\sigma^2$, or proportion $\pi$. We almost never know it.
+- A **sample** is the part we actually observe. A **statistic** is a number computed from it: the sample mean $\bar y$, sample standard deviation $s$, sample proportion $\hat\pi$. We use statistics to **estimate** parameters.
+- A statistic changes from sample to sample. Its distribution over all possible samples is its **sampling distribution**, and that distribution's standard deviation is the **standard error** (SE): how much the statistic typically misses the parameter by. For a mean, $SE = \sigma/\sqrt n$, which shrinks as $n$ grows.
+
+### Recipe 1: the confidence interval (three steps)
+
+A **confidence interval** (CI) is a range of plausible values for a parameter:
+$$\text{point estimate}\ \pm\ \underbrace{(\text{critical value})\times(\text{standard error})}_{\text{margin of error}}.$$
+
+[Step 1. Check assumptions.]{.step} Usually: a random (representative) sample, plus a shape or size condition (normal population, or a large enough $n$). **If the problem doesn't give enough information to check, say so.**
+
+[Step 2. Construct the interval.]{.step}
+
+[Step 3. Interpret in context.]{.step} *"We are 95% confident that the true [parameter, in words] is between [lower] and [upper] [units]."*
+
+::: {.keyidea}
+[What "95% confident" means]{.box-title}
+
+If we repeated the whole study many times, building an interval the same way each time, **about 95% of those intervals would contain the true parameter**. The 95% describes the long-run success rate of the *method*. A single computed interval either contains the parameter or it doesn't. It does **not** mean "there's a 95% probability that $\mu$ is in this interval."
+:::
+
+**What changes the width?**
+
+| If you… | the margin of error… | because… |
+|:---|:---|:---|
+| increase $n$ | shrinks | SE $\propto 1/\sqrt n$ |
+| increase the confidence level (lower $\alpha$) | grows | a bigger critical value (1.645 → 1.96 → 2.576) |
+| have more variable data (larger $\sigma$ or $s$) | grows | SE $\propto\sigma$ |
+
+### Recipe 2: the hypothesis test (five steps)
+
+A **hypothesis test** decides whether the data give enough evidence against a default claim.
+
+[Step 1. Hypotheses.]{.step} The **null hypothesis** $H_0$ is the default, "no effect" claim, and always contains the equality: $=$, $\le$ or $\ge$. The **alternative hypothesis** $H_a$ is what we're looking for evidence of: $<$, $>$ or $\ne$. The direction comes from the **question's wording**: "increase" gives $>$, "less than" gives $<$, "differ" or "unequal" gives $\ne$.
+
+[Step 2. Assumptions.]{.step} The same checks as for the CI.
+
+[Step 3. Test statistic.]{.step} How many standard errors the estimate is from the null value:
+$$\text{test statistic} = \frac{\text{estimate} - \text{null value}}{\text{standard error}}.$$
+
+[Step 4a. Rejection region (RR).]{.step} The values of the statistic extreme enough to reject $H_0$, set by $\alpha$, the **significance level**: $z > z_\alpha$ (upper-tailed), $z < -z_\alpha$ (lower-tailed), $|z| > z_{\alpha/2}$ (two-tailed).
+
+[Step 4b. p-value.]{.step} The probability, **assuming $H_0$ is true**, of a test statistic at least as extreme as the one observed. Reject $H_0$ if $p\le\alpha$.
+
+[Step 5. Conclusion in context.]{.step} *"We reject [fail to reject] $H_0$. We do [do not] have sufficient evidence at the $\alpha$ level that [$H_a$ in words]."* Never say "accept $H_0$": failing to find evidence isn't proving there's none.
+
+::: {.callout-tip}
+## Interpreting a p-value (a favorite exam question)
+"If [the null hypothesis, in words] were true, the probability of observing a sample [statistic] as extreme as or more extreme than ours would be [p]." A small p-value means the data would be surprising if $H_0$ were true. It is **not** the probability that $H_0$ is true.
+:::
+
+### When are a CI and a test equivalent?
+
+A $100(1 - \alpha)\%$ CI matches a **two-sided** test at level $\alpha$: reject $H_0: \mu = \mu_0$ exactly when $\mu_0$ falls **outside** the interval. (This holds exactly for means. For a single proportion it's approximate, because the CI's SE uses $\hat\pi$ and the test's uses $\pi_0$.)
+
+### Basic example
+
+$\bar y = 50$, $\sigma = 10$ (known), $n = 25$. (a) Give a 95% CI for $\mu$. (b) How does it change with $n = 100$, or at 99%? (c) Does it reject $H_0: \mu = 55$ at $\alpha = 0.05$?
+
+**(a)** $SE = 10/\sqrt{25} = 2$, so $50\pm1.96(2) = 50\pm3.92 = (46.08,\ 53.92)$.
+
+**(b)** $n = 100$: $SE = 1$, margin $1.96$, so the interval is half as wide. At 99%: $2.576(2) = 5.15$, a wider interval.
+
+**(c)** 55 is outside $(46.08, 53.92)$, so a two-sided test at $\alpha = 0.05$ rejects $H_0: \mu = 55$.
+
+::: {.callout-tip collapse="true"}
+## Check yourself
+True or false: "There is a 95% chance that $\mu$ is between 46.08 and 53.92."
+
+**Answer:** False. $\mu$ is fixed; the interval either contains it or not. The 95% refers to how often the method succeeds over many samples.
+:::
+
+## 1. Errors, power and sample size (σ known) {#power}
+
+### The idea
+
+Any test can be wrong in two ways:
+
+| | $H_0$ actually true | $H_0$ actually false |
+|:---|:---|:---|
+| **Reject $H_0$** | **Type I error** (false alarm), probability $\alpha$ | correct, probability = **power** $= 1 - \beta$ |
+| **Fail to reject** | correct | **Type II error** (missed effect), probability $\beta$ |
+
+- **Type I error:** concluding there's an effect when there isn't. We control it directly by choosing $\alpha$.
+- **Type II error:** missing an effect that really exists. Its probability $\beta$ depends on **how big the true effect is**.
+- **Power** $= 1 - \beta$: the probability that the test **detects** a real effect of a given size.
+
+::: {.keyidea}
+[What increases power?]{.box-title}
+
+| Change | Power |
+|:---|:---|
+| larger sample size $n$ | ↑ (smaller SE) |
+| larger $\alpha$ (more lenient) | ↑ (but more Type I errors) |
+| larger **effect size**: true $\mu$ farther from $\mu_0$ | ↑ |
+| less variability (smaller $\sigma$) | ↑ |
+| one-sided instead of two-sided (when the direction is right) | ↑ |
+:::
+
+### How to compute power: three moves
+
+For a z-test (σ known):
+
+1. **Find the rejection region in terms of $\bar y$**, not $z$. For an upper-tailed test, reject if $\bar y > \mu_0 + z_\alpha\frac{\sigma}{\sqrt n}$; this cutoff is often called $\bar y_c$.
+2. **Switch worlds**: now assume the true mean is the alternative value $\mu_a$.
+3. **Power** = P($\bar y$ lands in the rejection region | $\mu = \mu_a$). Standardize using $\mu_a$: $z = \frac{\bar y_c - \mu_a}{\sigma/\sqrt n}$.
+
+### Basic example
+
+$H_0: \mu = 100$ vs $H_a: \mu > 100$, $\sigma = 15$, $n = 36$, $\alpha = 0.05$. Find the power if the true mean is 105.
+
+[Move 1. Cutoff.]{.step} $SE = 15/6 = 2.5$, so reject if $\bar y > 100 + 1.645(2.5) = 104.11$.
+
+[Move 2. Switch worlds.]{.step} Now $\mu = 105$.
+
+[Move 3. Probability.]{.step}
+$$\text{Power} = P(\bar y > 104.11\mid\mu = 105) = P\left(Z > \frac{104.11 - 105}{2.5}\right) = P(Z > -0.36) = 0.64.$$
+So $\beta = 0.36$: about a 36% chance of missing a true mean of 105.
+
+### Power curves
+
+A **power curve** plots power against the true mean $\mu_a$. Compute power at several values and connect the dots:
+
+```{r}
+#| label: f-power-curve
+#| fig-cap: "Power curve for the basic example. At μ = 100 (H₀ true) the 'power' is just α = 0.05; it rises toward 1 as the true mean moves away. A larger n gives a steeper curve."
+#| fig-asp: 0.45
+#| fig-width: 8
+#| out-width: "85%"
+mu <- seq(98, 112, by = 0.1)
+pw <- function(n) 1 - pnorm((100 + qnorm(.95) * 15 / sqrt(n) - mu) / (15 / sqrt(n)))
+d <- rbind(data.frame(mu = mu, power = pw(36), n = "n = 36"),
+           data.frame(mu = mu, power = pw(100), n = "n = 100"))
+ggplot(d, aes(mu, power, colour = n)) + geom_line(linewidth = 1) +
+  geom_hline(yintercept = 0.05, linetype = 2, colour = grey) +
+  annotate("point", x = 105, y = 0.639, colour = ink, size = 2.5) +
+  scale_colour_manual(values = c("n = 36" = ink, "n = 100" = rust)) +
+  labs(x = "true mean μₐ", y = "power", colour = NULL)
+```
+
+| $\mu_a$ | 100 | 102 | 104 | 105 | 106 | 108 | 110 |
+|:---|:---:|:---:|:---:|:---:|:---:|:---:|:---:|
+| power | 0.05 | 0.20 | 0.48 | 0.64 | 0.77 | 0.94 | 0.99 |
+
+### Sample size for a desired power
+
+To make a level-$\alpha$ test have power $1 - \beta$ at a difference $\Delta = |\mu_a - \mu_0|$:
+$$n = \frac{\sigma^2(z_\alpha + z_\beta)^2}{\Delta^2}\quad(\text{one-sided; use }z_{\alpha/2}\text{ if two-sided}),\quad\text{always rounded up.}$$
+For the basic example, power 0.90 at $\mu_a = 105$ needs $n = \frac{225(1.645 + 1.282)^2}{25} = 77.1$, so **78**.^[$z_\beta = z_{0.10} = 1.282$ (area 0.10 to its right). $(2.927)^2 = 8.567$, and $225(8.567)/25 = 77.1$.]
+
+### Advanced example (Practice Exam 2, Short answer 6)
+
+::: {.exam}
+[Practice Exam 2 · Short answer 6]{.box-title}
+
+Kellogg's guarantees its 16 oz boxes average **at least** 80 mg of vitamin C. A competitor tests 40 random boxes (σ = 8 mg known) with an $\alpha = 0.03$ test of whether the mean is **less than** 80. Find the **power** if the true mean is 77 mg.
+:::
+
+[Setup.]{.step} $H_0: \mu\ge80$ vs $H_a: \mu < 80$: lower-tailed. $SE = 8/\sqrt{40} = 1.265$. $z_{0.03} = 1.88$ (the table area closest to 0.03 in the tail).
+
+[Move 1. Cutoff.]{.step} Reject if $\bar y < 80 - 1.88(1.265) = 80 - 2.378 = 77.62$.
+
+[Move 2. Switch worlds.]{.step} Now $\mu = 77$.
+
+[Move 3. Probability.]{.step}
+$$\text{Power} = P(\bar y < 77.62\mid\mu = 77) = P\left(Z < \frac{77.62 - 77}{1.265}\right) = P(Z < 0.49) = 0.689.$$
+
+**Answer: power ≈ 0.69** ($\beta\approx0.31$). If the true mean is 77 mg, this test has about a 69% chance of correctly concluding the mean is below 80.
+
+::: {.callout-warning}
+## The two classic slips
+1. **Standardizing the cutoff with $\mu_0$ in move 3.** Power is computed in the world where $\mu = \mu_a$.
+2. **Getting the tail wrong.** For a lower-tailed test, the rejection region is *below* the cutoff, so power is $P(\bar y < \bar y_c)$.
+:::
+
+::: {.callout-tip collapse="true"}
+## Check yourself
+In the basic example, what's the power if the true mean is exactly 100?
+
+**Answer:** 0.05, which is $\alpha$. When $H_0$ is true, "rejecting" is a Type I error, and its probability is $\alpha$.
+:::
+
+## 2. One mean, σ unknown: the t distribution {#onet}
+
+### The idea
+
+In real life $\sigma$ is unknown, so we estimate it with $s$. That adds uncertainty, and the standardized mean follows a **t distribution** instead of the normal:
+$$t = \frac{\bar y - \mu}{s/\sqrt n},\qquad df = n - 1.$$
+The t distribution is bell-shaped and centered at 0 like $Z$, but with **heavier tails**, so its critical values are larger: you pay for not knowing $\sigma$. As the **degrees of freedom** ($df$) grow, $t$ approaches $Z$; the bottom ($\infty$) row of the t-table *is* the z-table.
+
+::: {.thm}
+[Procedures for one mean, σ unknown]{.box-title}
+
+**Assumptions:** a random sample; the population is approximately normal, **or** $n$ is large ($\ge30$, by the Central Limit Theorem). With small $n$, check a histogram or normal plot for strong skew or outliers.
+
+**CI:** $\bar y\pm t_{\alpha/2,\,n-1}\dfrac{s}{\sqrt n}$.
+
+**Test of $H_0: \mu = \mu_0$:** $t = \dfrac{\bar y - \mu_0}{s/\sqrt n}$ with $df = n - 1$; the RR uses $t_\alpha$ or $t_{\alpha/2}$ from the table.
+:::
+
+**Reading a p-value from the t-table.** The table only gives certain tail areas, so bracket your statistic: find the two table values your $|t|$ falls between in its $df$ row, and read off the tail areas at the top. For a two-sided test, **double** them.
+
+### Basic example
+
+$n = 16$, $\bar y = 12.5$, $s = 2$. (a) 95% CI. (b) Test $H_0: \mu = 12$ vs $H_a: \mu > 12$ at $\alpha = 0.05$.
+
+**(a)** $SE = 2/4 = 0.5$; $t_{0.025,15} = 2.131$, so $12.5\pm2.131(0.5) = 12.5\pm1.07 = (11.43,\ 13.57)$.
+
+**(b)** $t = (12.5 - 12)/0.5 = 1.00$. The RR is $t > t_{0.05,15} = 1.753$, so fail to reject. In the $df = 15$ row, 1.00 lies between 0.691 (area 0.25) and 1.341 (area 0.10), so $0.10 < p < 0.25$ (exactly 0.17).
+
+### Advanced example: a full test with both 4a and 4b
+
+A battery maker claims a mean lifetime of 10.5 hours. Ten random batteries last 9.8, 10.4, 9.5, 10.9, 10.1, 9.7, 10.6, 9.9, 10.3, 9.6 hours. Test the claim at $\alpha = 0.05$, give a 95% CI, and interpret the p-value.
+
+[Step 1.]{.step} $H_0: \mu = 10.5$ vs $H_a: \mu\ne10.5$ (two-sided: we're testing whether the claim is *wrong*).
+
+[Step 2.]{.step} Random sample ✓. $n = 10$ is small, so we need approximate normality. A quick plot of the ten values shows no strong skew or outliers ✓.
+
+[Step 3.]{.step} $\bar y = 10.08$, $s = 0.461$, $SE = 0.461/\sqrt{10} = 0.146$, so $t = (10.08 - 10.5)/0.146 = -2.88$, with $df = 9$.^[$s$ from a calculator's 1-variable stats ($s_x$, not $\sigma_x$). $\sum y = 100.8$.]
+
+[Step 4a.]{.step} RR: $|t| > t_{0.025,9} = 2.262$. Since $2.88 > 2.262$, reject.
+
+[Step 4b.]{.step} In the $df = 9$ row, 2.88 is between 2.821 (area 0.01) and 3.250 (area 0.005). Doubling for two sides: $0.01 < p < 0.02$ (exactly 0.018).
+
+[Step 5.]{.step} Reject $H_0$. There is sufficient evidence at the 0.05 level that the true mean battery lifetime differs from 10.5 hours; it appears lower.
+
+**95% CI:** $10.08\pm2.262(0.146) = (9.75,\ 10.41)$ hours. It excludes 10.5, consistent with the test.
+
+**The p-value in words:** if the true mean lifetime were 10.5 hours, the probability of a sample mean at least as far from 10.5 as ours (in either direction) would be about 0.018.
+
+::: {.exam}
+[Practice Exam 2 · Multiple choice (CI) 2]{.box-title}
+
+Raw patty weights are normal with **unknown mean and variance**; a CI for the mean uses 10 patties. **Answer: (b), a CI for a single mean using the Student-t distribution.** $\sigma$ is unknown, so we use $s$ and the t distribution. The z version needs a known $\sigma$, and the proportion options don't fit a numerical weight.
+:::
+
+::: {.callout-tip collapse="true"}
+## Check yourself
+Why is $t_{0.025,9} = 2.262$ bigger than $z_{0.025} = 1.96$?
+
+**Answer:** Estimating $\sigma$ with $s$ adds uncertainty, so the t distribution has heavier tails, and we need to go farther out to capture the middle 95%.
+:::
+
+## 3. Choosing the right procedure {#choose}
+
+Half the multiple-choice points are "which procedure?". Ask four questions:
+
+1. **What kind of response?** A number (weight, time, hours) or a category (yes/no, on time, age group)?
+2. **What's the parameter?** A center (mean), a spread (variance, SD), or a proportion or distribution?
+3. **How many populations or groups?** One, two, or several?
+4. **For two means: independent groups or pairs?** Are the same subjects measured twice (or naturally matched)?
+
+| Response | Question | Groups | Procedure |
+|:---|:---|:---|:---|
+| numerical | mean | 1 | one-sample **t** (or z if σ known) |
+| numerical | mean | 2 independent | **two-sample t** (pooled if SDs similar, otherwise Welch) |
+| numerical | mean | 2 paired | **paired t** on the differences |
+| numerical | variance / SD / "consistency" | 1 | **chi-square interval** for σ² |
+| numerical | variance / SD / "consistency" | 2 | **F-test** |
+| categorical, 2 outcomes | proportion | 1 | **one-proportion z** |
+| categorical, 2 outcomes | proportions | 2 | **two-proportion z** |
+| categorical, $k$ outcomes | does it match a claimed distribution? | 1 | **chi-square goodness of fit** |
+| two categorical variables | are they related? (one sample, two variables measured) | 1 | **chi-square independence** |
+| one categorical variable | same distribution across several groups? (separate samples) | several | **chi-square homogeneity** |
+
+::: {.exam}
+[Practice Exam 2 · Multiple choice, all five]{.box-title}
+
+**Tests**
+
+1. *Airline claims P(on time) = 0.8; 100 flights recorded on time or not.* One population, a yes/no outcome, a claimed proportion: **(b) test for a single proportion.**
+2. *Is the probability of winning Street Fighter II the same for all ten characters?* Win/lose is a categorical response, compared across **ten groups** (characters): are the win proportions the same in every group? That's **(d) chi-square test for homogeneity**, run on a 2 × 10 table (win/lose × character). A difference in two proportions can't handle ten groups, and an F-test is for variances.
+   - Why not **(a) goodness of fit**? GOF tests **one** categorical variable against a claimed distribution. Here each game has *two* pieces of information (which character, and whether he won), and the question is whether winning depends on character. That's a homogeneity/independence question. (GOF would only fit if he counted wins per character after playing each character equally often, a setup the problem doesn't describe.)
+3. *Which of two employees is more consistent (less variable) in popcorn amounts? 20 buckets each.* Comparing **variability** of two populations: **(b) F-test for two variances.**
+
+**Confidence intervals**
+
+1. *Does the probability Santa finishes his cookies differ between chocolate chip and oatmeal raisin? Large sample of each.* Two groups, a yes/no outcome: **(b) CI for a difference in two proportions.**
+2. *Patty weights, mean and variance unknown, n = 10.* **(b) CI for a single mean using the t distribution** (Section 2).
+:::
+
+**Keywords to listen for:**
+
+- "consistent", "variability", "precision" → **variances**;
+- "the same people twice", "before and after", "each participant gets both", "twins" → **paired**;
+- "related", "associated", "depends on" (with two categorical variables from **one** sample) → **independence**;
+- "the same distribution across groups" (separate samples from each group) → **homogeneity**;
+- "claimed percentages for categories" → **goodness of fit**.
+
+## 4. Two independent means {#twot}
+
+### The idea
+
+Two **separate, independent** random samples, one from each population. The parameter is $\mu_1 - \mu_2$, estimated by $\bar y_1 - \bar y_2$. The only real decision: **can we assume equal population variances?**
+
+::: {.thm}
+[Two-sample t procedures]{.box-title}
+
+**Assumptions:** independent random samples; each population approximately normal (or both $n$'s large).
+
+**Decide on the variances.** Course rule of thumb: if $\dfrac{\text{larger }s}{\text{smaller }s}\le2$, treat the variances as equal (pooled). Otherwise use the unequal-variance (Welch) method. A formal option is the F-test of Section 7.
+
+**Equal variances (pooled):**
+$$s_p^2 = \frac{(n_1 - 1)s_1^2 + (n_2 - 1)s_2^2}{n_1 + n_2 - 2},\quad SE = s_p\sqrt{\frac1{n_1} + \frac1{n_2}},\quad df = n_1 + n_2 - 2.$$
+
+**Unequal variances (Welch):**
+$$SE = \sqrt{\frac{s_1^2}{n_1} + \frac{s_2^2}{n_2}},\qquad df = \frac{\left(\frac{s_1^2}{n_1} + \frac{s_2^2}{n_2}\right)^2}{\frac{(s_1^2/n_1)^2}{n_1 - 1} + \frac{(s_2^2/n_2)^2}{n_2 - 1}}\ \ (\text{round down}).$$
+
+**CI:** $(\bar y_1 - \bar y_2)\pm t_{\alpha/2,\,df}\cdot SE$. **Test** of $H_0: \mu_1 - \mu_2 = D_0$: $t = \dfrac{(\bar y_1 - \bar y_2) - D_0}{SE}$.
+:::
+
+$s_p^2$ is a **weighted average** of the two sample variances: each is weighted by its degrees of freedom, so the larger sample counts more.
+
+### Basic example (pooled)
+
+Group 1: $n_1 = 10$, $\bar y_1 = 25$, $s_1 = 4$. Group 2: $n_2 = 10$, $\bar y_2 = 21$, $s_2 = 5$. Give a 95% CI for $\mu_1 - \mu_2$.
+
+[Variances.]{.step} $5/4 = 1.25\le2$, so pool.
+
+[Pooled SD.]{.step} $s_p^2 = \frac{9(16) + 9(25)}{18} = 20.5$, $s_p = 4.53$; $SE = 4.53\sqrt{0.2} = 2.02$; $df = 18$, $t_{0.025,18} = 2.101$.
+
+[Interval.]{.step} $4\pm2.101(2.02) = 4\pm4.25 = (-0.25,\ 8.25)$. It contains 0, so the data are consistent with no difference.
+
+### Advanced example (Practice Exam 2, Short answer 5)
+
+::: {.exam}
+[Practice Exam 2 · Short answer 5]{.box-title}
+
+Managerial résumés: $n_1 = 46$, $\bar y_1 = 433$ words, $s_1 = 8$. Entry-level résumés: $n_2 = 81$, $\bar y_2 = 392$, $s_2 = 17$. Construct a 96% CI for $\mu_1 - \mu_2$, deciding whether to treat the variances as equal.
+:::
+
+[Step 1. Assumptions.]{.step}
+
+- **Independent samples:** two different sets of résumés ✓. **Representative** samples (given) ✓.
+- **Shape:** both samples are large ($46, 81\ge30$), so the Central Limit Theorem makes $\bar y_1 - \bar y_2$ approximately normal ✓.
+- **Variances:** $17/8 = 2.125 > 2$, so **do not pool**: use the unequal-variance method. (Confirming with an F-test: $F = 17^2/8^2 = 4.52$, far above any reasonable F cutoff for $df$ (80, 45), so the variances differ.)
+
+[Step 2. Construct.]{.step}
+$$SE = \sqrt{\frac{8^2}{46} + \frac{17^2}{81}} = \sqrt{1.391 + 3.568} = \sqrt{4.959} = 2.227.$$
+Welch $df = \frac{4.959^2}{1.391^2/45 + 3.568^2/80}\approx121.7$, so use **121** (or the table's 120 row).^[$4.959^2 = 24.59$; $1.391^2/45 = 0.0430$; $3.568^2/80 = 0.1591$; $24.59/0.2021 = 121.7$.] For 96% confidence, $\alpha = 0.04$ and $\alpha/2 = 0.02$, so $t_{0.02,121}\approx2.076$.^[If your t-table has no 0.02 column, $df\approx120$ is large enough to use $z_{0.02} = 2.054$. That gives $(36.43,\ 45.57)$, essentially the same.]
+$$(433 - 392)\pm2.076(2.227) = 41\pm4.62 = (36.38,\ 45.62).$$
+
+[Step 3. Interpret.]{.step} We are 96% confident that the true mean number of words per résumé is between **36.4 and 45.6 words higher** for managerial positions than for entry-level positions.
+
+::: {.callout-tip collapse="true"}
+## Check yourself
+Why is it wrong to use a two-sample t-test when each person is measured before and after a treatment?
+
+**Answer:** The two sets of measurements aren't independent; they come from the same people. That's paired data (next section).
+:::
+
+## 5. Paired means {#paired}
+
+### The idea
+
+In a **paired** design, each observation in one group is **matched** with one in the other: the same subject measured twice (placebo night and medication night), twins, or before and after. Pairing removes the person-to-person variability, which often makes the test much more powerful.
+
+**The trick:** compute each pair's **difference** $d_i$ (say, medication − placebo) and do a **one-sample t** on the differences. Nothing else is new.
+
+::: {.thm}
+[Paired t procedures]{.box-title}
+
+With $n$ pairs, $\bar d$ the mean difference and $s_d$ the SD of the differences:
+
+- **Assumptions:** a random sample of pairs; the **differences** are approximately normal (or $n$ large).
+- **CI:** $\bar d\pm t_{\alpha/2,\,n-1}\dfrac{s_d}{\sqrt n}$.
+- **Test** of $H_0: \mu_d = D_0$: $t = \dfrac{\bar d - D_0}{s_d/\sqrt n}$, $df = n - 1$.
+- **Sample size for a margin of error $E$:** $n = \left(\dfrac{z_{\alpha/2}\,\sigma_d}{E}\right)^2$.
+- **Sample size for power $1 - \beta$ to detect $\Delta$:** $n = \dfrac{\sigma_d^2(z_\alpha + z_\beta)^2}{\Delta^2}$ (one-sided; $z_{\alpha/2}$ if two-sided). Round up.
+:::
+
+These are the one-sample formulas from Section 1 applied to the differences. **No factor of 2**: the factor of 2 belongs to the two-*independent*-sample formulas.
+
+### Basic example
+
+Five students' scores improve by $d = 2, 3, -1, 4, 2$ points after tutoring. (a) 95% CI for the mean improvement. (b) Test for a positive mean improvement at $\alpha = 0.05$.
+
+$\bar d = 2$, $s_d = 1.871$, $SE = 1.871/\sqrt5 = 0.837$, $df = 4$.
+
+**(a)** $t_{0.025,4} = 2.776$: $2\pm2.776(0.837) = 2\pm2.32 = (-0.32,\ 4.32)$.
+
+**(b)** $H_0: \mu_d\le0$ vs $H_a: \mu_d > 0$. $t = 2/0.837 = 2.39 > t_{0.05,4} = 2.132$, so reject ($0.025 < p < 0.05$). There's evidence at the 0.05 level of a positive mean improvement.
+
+The two parts disagree because the 95% CI matches a **two-sided** test at 0.05, while (b) is one-sided: the one-sided test puts all 5% in the upper tail.
+
+**Sample size for a margin of error** (with a planning value $\sigma_d = 3$): to estimate $\mu_d$ within $E = 1$ point at 95% confidence, $n = (1.96\cdot3/1)^2 = 34.6$, so **35 pairs**.
+
+### Advanced example (Practice Exam 2, Short answer 1)
+
+::: {.exam}
+[Practice Exam 2 · Short answer 1]{.box-title}
+
+Each insomnia patient sleeps one night on placebo and one on medication. $\sigma_d = 0.75$ hours. How large a sample is needed for a test to detect a true mean **increase** of 0.5 hours with $\alpha = 0.05$ and power 0.95?
+:::
+
+[Identify the design.]{.step} The same person gets both treatments: **paired**. The researcher wants to show the medication **increases** sleep, so the test is **one-sided**: $H_a: \mu_d > 0$, with $d$ = medication − placebo.
+
+[Critical values.]{.step} $z_\alpha = z_{0.05} = 1.645$. Power 0.95 means $\beta = 0.05$, so $z_\beta = z_{0.05} = 1.645$.
+
+[Formula.]{.step}
+$$n = \frac{\sigma_d^2(z_\alpha + z_\beta)^2}{\Delta^2} = \frac{0.75^2(1.645 + 1.645)^2}{0.5^2} = \frac{0.5625\times10.824}{0.25} = 24.35.$$
+The arithmetic:^[$(3.29)^2 = 10.824$; $0.5625\times10.824 = 6.089$; $6.089/0.25 = 24.35$.]
+
+**Answer: 25 participants** (always round **up**: 24 would fall just short of 95% power).
+
+::: {.callout-tip collapse="true"}
+## Check yourself
+If the question had asked whether the medication *changes* sleep (either direction), what would $n$ be?
+
+**Answer:** Two-sided, so $z_{\alpha/2} = 1.96$: $n = 0.5625(1.96 + 1.645)^2/0.25 = 29.2$, so **30**.
+:::
+
+## 6. One variance: the chi-square interval {#onevar}
+
+### The idea
+
+Sometimes the question is about **consistency**, not the average: fill amounts, commute times. The parameter is $\sigma^2$ (or $\sigma$), estimated by $s^2$. When the population is **normal**,
+$$\frac{(n - 1)s^2}{\sigma^2}\sim\chi^2_{n-1},$$
+the **chi-square distribution**: positive only, right-skewed, with mean equal to its $df$. Because it isn't symmetric, the interval needs **two different** table values.
+
+::: {.thm}
+[CI for σ² and σ]{.box-title}
+
+$$\left(\frac{(n - 1)s^2}{\chi^2_U},\ \frac{(n - 1)s^2}{\chi^2_L}\right),\qquad\chi^2_U = \chi^2_{n-1,\,\alpha/2},\quad\chi^2_L = \chi^2_{n-1,\,1-\alpha/2}.$$
+- $\chi^2_U$ is the value with area $\alpha/2$ to its right (big); $\chi^2_L$ has area $1 - \alpha/2$ to its right (small).
+- The **big** chi-square value goes under the **lower** endpoint.
+- For $\sigma$, take square roots of both endpoints.
+- **Assumption:** a random sample from a **normal** population. This matters a lot here: unlike the t procedures, the chi-square interval is **not** robust to non-normality, even with large $n$.
+:::
+
+### Basic example
+
+$n = 10$, $s = 4$. 95% CI for $\sigma$.
+
+$df = 9$, $\alpha/2 = 0.025$: $\chi^2_U = \chi^2_{9,0.025} = 19.02$ and $\chi^2_L = \chi^2_{9,0.975} = 2.700$. $(n - 1)s^2 = 9(16) = 144$.
+$$\sigma^2\in\left(\frac{144}{19.02},\ \frac{144}{2.700}\right) = (7.57,\ 53.33),\qquad\sigma\in(2.75,\ 7.30).$$
+Notice $s = 4$ is **not** in the middle: the interval stretches farther up than down.
+
+### Advanced example (Practice Exam 2, Short answer 2)
+
+::: {.exam}
+[Practice Exam 2 · Short answer 2]{.box-title}
+
+Omar's commute, five random days: $s = 3.05$ minutes. Construct an **80%** CI for the true SD, all three steps.
+:::
+
+[Step 1. Assumptions.]{.step}
+
+- Randomly selected days ✓.
+- Commute times **normally distributed**? We're given only $s$, not the data, and with $n = 5$ we couldn't judge normality anyway. **The problem doesn't give enough information to check, so the interval may not be valid.** (Commute times are often right-skewed: a few very slow days.) We proceed anyway.
+
+[Step 2. Construct.]{.step} 80% means $\alpha = 0.20$ and $\alpha/2 = 0.10$; $df = 4$.
+
+- $\chi^2_U = \chi^2_{4,\,0.10} = 7.779$ and $\chi^2_L = \chi^2_{4,\,0.90} = 1.064$.
+- $(n - 1)s^2 = 4(3.05^2) = 4(9.3025) = 37.21$.
+
+$$\sigma^2\in\left(\frac{37.21}{7.779},\ \frac{37.21}{1.064}\right) = (4.78,\ 34.97),\qquad\sigma\in(\sqrt{4.78},\ \sqrt{34.97}) = (2.19,\ 5.91)\text{ minutes}.$$
+
+[Step 3. Interpret.]{.step} We are 80% confident that the true standard deviation of Omar's commute time is between **2.19 and 5.91 minutes** (if the normality assumption holds).
+
+::: {.callout-warning}
+## Two lookup traps
+1. "80%" means the tails hold 0.10 **each**: use the 0.10 and 0.90 columns, not 0.20 and 0.80.
+2. $df = n - 1 = 4$, not 5.
+:::
+
+## 7. Two variances: the F-test {#twovar}
+
+### The idea
+
+To compare the **variability** of two populations (two machines, two employees), use the ratio of sample variances. If the populations have equal variances, $F = s_1^2/s_2^2$ should be near 1. With independent normal samples it follows an **F distribution** with **two** degrees of freedom, numerator $df_1 = n_1 - 1$ and denominator $df_2 = n_2 - 1$ (**order matters**).
+
+::: {.thm}
+[F-test for two variances]{.box-title}
+
+1. **Label the population with the larger sample variance as population 1**, so $F\ge1$ and only the upper-tail table is needed.
+2. **Hypotheses:** $H_0: \sigma_1^2 = \sigma_2^2$ (or $\le$) vs $H_a: \sigma_1^2 > \sigma_2^2$ (one-tailed) or $\sigma_1^2\ne\sigma_2^2$ (two-tailed).
+3. **Assumptions:** independent random samples; **both** populations normal. This test is very sensitive to non-normality.
+4. **Statistic:** $F = s_1^2/s_2^2$, with $df = (n_1 - 1,\ n_2 - 1)$.
+5. **RR:** $F > F_{\alpha}$ (one-tailed) or $F > F_{\alpha/2}$ (two-tailed).
+:::
+
+**Uses:** comparing consistency directly (Practice Exam MC test 3), and checking the equal-variance assumption before a pooled t-test (Section 4).
+
+### Basic example
+
+$s_1 = 6$ ($n_1 = 13$), $s_2 = 4$ ($n_2 = 16$). Is population 1 more variable, at $\alpha = 0.05$?
+
+$F = 36/16 = 2.25$, $df = (12, 15)$. The RR is $F > F_{0.05,12,15} = 2.48$. Since $2.25 < 2.48$, fail to reject: there's not enough evidence that population 1 is more variable.
+
+### Advanced example: the popcorn employees (extending Practice Exam MC test 3)
+
+Employee A's 20 large buckets have SD 1.8 oz, and employee B's 20 have SD 1.1 oz. At $\alpha = 0.05$, does consistency differ?
+
+[Step 1.]{.step} A has the larger SD, so A is population 1. $H_0: \sigma_A^2 = \sigma_B^2$ vs $H_a: \sigma_A^2\ne\sigma_B^2$.
+
+[Step 2.]{.step} Independent samples (different employees) ✓; buckets are an approximately random sample of each employee's fills (assumed); fill amounts approximately normal: **not given, so we can't check**, and the result is valid only if normality holds.
+
+[Step 3.]{.step} $F = 1.8^2/1.1^2 = 3.24/1.21 = 2.68$, with $df = (19, 19)$.
+
+[Step 4a.]{.step} Two-tailed, so use $\alpha/2 = 0.025$: $F_{0.025,19,19}\approx2.53$. Since $2.68 > 2.53$, reject ($p\approx0.04$).
+
+[Step 5.]{.step} We have sufficient evidence at the 0.05 level that the two employees differ in consistency; employee B's fills are less variable.
+
+## 8. One proportion {#oneprop}
+
+### The idea
+
+For a yes/no (binary) variable, the parameter is the population proportion $\pi$, estimated by $\hat\pi = y/n$ (successes over trials). When the sample has enough successes and failures, $\hat\pi$ is approximately normal with $SE = \sqrt{\pi(1 - \pi)/n}$, so the familiar z machinery applies.
+
+::: {.thm}
+[One-proportion procedures (normal approximation)]{.box-title}
+
+| | CI | Test of $H_0: \pi = \pi_0$ |
+|:---|:---|:---|
+| conditions | random sample; $n\hat\pi\ge5$ and $n(1 - \hat\pi)\ge5$ | random sample; $n\pi_0\ge5$ and $n(1 - \pi_0)\ge5$ |
+| formula | $\hat\pi\pm z_{\alpha/2}\sqrt{\dfrac{\hat\pi(1 - \hat\pi)}{n}}$ | $z = \dfrac{\hat\pi - \pi_0}{\sqrt{\pi_0(1 - \pi_0)/n}}$ |
+
+**Sample size** for a margin of error $E$: $n = \dfrac{z_{\alpha/2}^2\,\pi(1 - \pi)}{E^2}$, rounded up. Use a prior estimate of $\pi$ if you have one, otherwise $\pi = 0.5$ (the most conservative choice).
+:::
+
+The CI uses $\hat\pi$ (there's no hypothesized value), while the test uses $\pi_0$ (it assumes $H_0$ is true). That difference is the reason a one-proportion CI and test can occasionally disagree.
+
+### Basic example
+
+120 of 200 randomly surveyed students prefer online homework.
+
+- **95% CI:** $\hat\pi = 0.6$, $SE = \sqrt{0.6(0.4)/200} = 0.0346$, so $0.6\pm1.96(0.0346) = 0.6\pm0.068 = (0.532,\ 0.668)$. Conditions: 120 and 80 are both $\ge5$ ✓.
+- **Sample size for $E = 0.03$** with no prior estimate: $n = 1.96^2(0.25)/0.03^2 = 1067.1$, so **1,068**.
+
+### Advanced example: the airline claim (Practice Exam MC test 1, worked out)
+
+The airline claims P(on time) = 0.8. In a random sample of 100 flights, 74 leave on time. Test the claim at $\alpha = 0.05$.
+
+[Step 1.]{.step} $H_0: \pi = 0.8$ vs $H_a: \pi\ne0.8$ (is the claim wrong in either direction?).
+
+[Step 2.]{.step} Random sample of flights ✓. $n\pi_0 = 80$ and $n(1 - \pi_0) = 20$, both $\ge5$ ✓.
+
+[Step 3.]{.step} $z = \dfrac{0.74 - 0.80}{\sqrt{0.8(0.2)/100}} = \dfrac{-0.06}{0.04} = -1.50$.
+
+[Step 4b.]{.step} $p = 2P(Z < -1.50) = 2(0.0668) = 0.134 > 0.05$.
+
+[Step 5.]{.step} Fail to reject $H_0$. We do not have sufficient evidence at the 0.05 level that the true on-time probability differs from the airline's claimed 0.8.
+
+## 9. Two proportions {#twoprop}
+
+### The idea
+
+Two independent samples, each with a yes/no outcome. The parameter is $\pi_1 - \pi_2$, estimated by $\hat\pi_1 - \hat\pi_2$.
+
+::: {.thm}
+[Two-proportion procedures (normal approximation, course version)]{.box-title}
+
+**Conditions:** independent random samples; at least 5 successes **and** 5 failures in **each** sample: $n_1\hat\pi_1$, $n_1(1 - \hat\pi_1)$, $n_2\hat\pi_2$, $n_2(1 - \hat\pi_2)$ all $\ge5$.
+
+$$SE = \sqrt{\frac{\hat\pi_1(1 - \hat\pi_1)}{n_1} + \frac{\hat\pi_2(1 - \hat\pi_2)}{n_2}}.$$
+
+**CI:** $(\hat\pi_1 - \hat\pi_2)\pm z_{\alpha/2}\,SE$. **Test** of $H_0: \pi_1 = \pi_2$: $z = \dfrac{\hat\pi_1 - \hat\pi_2}{SE}$.
+:::
+
+### Basic example
+
+A 95% CI from Homework 7: 226 of 473 readers of magazine 1 versus 165 of 439 of magazine 2 were aware of an ad. $\hat\pi_1 = 0.478$, $\hat\pi_2 = 0.376$, $SE = 0.0326$:
+$$0.102\pm1.96(0.0326) = (0.038,\ 0.166).$$
+It excludes 0, so there's a significant difference at the 0.05 level.
+
+### Advanced example (Practice Exam 2, Short answer 3)
+
+::: {.exam}
+[Practice Exam 2 · Short answer 3]{.box-title}
+
+Support for a bill: 74% of 49 Americans aged 18–40 and 57% of 63 aged 41+ (independent random samples). At $\alpha = 0.10$, is the proportion of supporters **unequal** between the age groups? All five steps; one of 4a/4b.
+:::
+
+[Step 1. Hypotheses.]{.step} Let 1 = ages 18–40 and 2 = ages 41+. "Unequal" makes it two-sided:
+$$H_0: \pi_1 - \pi_2 = 0\quad\text{vs}\quad H_a: \pi_1 - \pi_2\ne0.$$
+
+[Step 2. Assumptions.]{.step}
+
+- Independent random samples (given) ✓.
+- Successes and failures: $49(0.74) = 36.3$, $49(0.26) = 12.7$, $63(0.57) = 35.9$ and $63(0.43) = 27.1$, all $\ge5$ ✓.
+
+[Step 3. Test statistic.]{.step}^[$0.74(0.26)/49 = 0.003927$; $0.57(0.43)/63 = 0.003890$; the sum is $0.007817$, and its square root is $0.0884$.]
+$$SE = \sqrt{\frac{0.74(0.26)}{49} + \frac{0.57(0.43)}{63}} = 0.0884,\qquad z = \frac{0.74 - 0.57}{0.0884} = \frac{0.17}{0.0884} = 1.92.$$
+
+[Step 4a. Rejection region.]{.step} Two-tailed at $\alpha = 0.10$: reject if $|z| > z_{0.05} = 1.645$. Since $1.92 > 1.645$, **reject**. (Step 4b instead: $p = 2P(Z > 1.92) = 2(0.0274) = 0.055 < 0.10$.)
+
+[Step 5. Conclusion.]{.step} We reject $H_0$. We have sufficient evidence at the 0.10 level that the proportion of Americans aged 18–40 who support the bill differs from the proportion of Americans over 40 who support it; younger Americans appear more supportive.
+
+Note that at $\alpha = 0.05$ this would *not* be significant ($p = 0.055$). The chosen $\alpha$ matters.
+
+::: {.callout-tip collapse="true"}
+## Check yourself
+What's the 90% CI for $\pi_1 - \pi_2$ here, and does it agree with the test?
+
+**Answer:** $0.17\pm1.645(0.0884) = (0.025,\ 0.315)$. It excludes 0, which agrees with rejecting at $\alpha = 0.10$.
+:::
+
+## 10. Chi-square goodness of fit {#gof}
+
+### The idea
+
+One categorical variable with $k$ categories. Does the population follow a **claimed** distribution, $\pi_1, \dots, \pi_k$? Compare the **observed counts** $n_i$ with the **expected counts** $E_i = n\pi_{i0}$ that the claim predicts:
+$$X^2 = \sum_{i=1}^k\frac{(n_i - E_i)^2}{E_i}\sim\chi^2_{k-1}\text{ under }H_0.$$
+Large discrepancies make $X^2$ large, so the test is always **upper-tailed**. The $df = k - 1$ because once $k - 1$ counts are known, the last is fixed by the total.
+
+::: {.thm}
+[Goodness-of-fit test]{.box-title}
+
+1. $H_0$: $\pi_i = \pi_{i0}$ for all $i$ (the claimed distribution). $H_a$: at least one $\pi_i$ differs.
+2. **Assumptions:** a random sample; **expected** counts: at least 80% of the $E_i\ge5$, and none below 1.
+3. $X^2 = \sum(n_i - E_i)^2/E_i$, $df = k - 1$.
+4. RR: $X^2 > \chi^2_{k-1,\,\alpha}$; p-value $= P(\chi^2_{k-1} > X^2)$.
+5. Conclude in context.
+:::
+
+### Basic example: is the die fair?
+
+A die rolled 60 times gives 8, 12, 9, 11, 6, 14 for faces 1–6. If it's fair, every $E_i = 60/6 = 10$ (all $\ge5$ ✓).
+$$X^2 = \frac{(-2)^2 + 2^2 + (-1)^2 + 1^2 + (-4)^2 + 4^2}{10} = \frac{42}{10} = 4.2,\qquad df = 5.$$
+The RR is $X^2 > 11.07$, so fail to reject ($p = 0.52$). The die looks fair.
+
+### Advanced example: candy colors
+
+A candy maker claims its colors are 24% blue, 20% orange, 16% green, 14% yellow, 13% red and 13% brown. A random bag of 300 has 84, 48, 52, 40, 35, 41. Test at $\alpha = 0.05$.
+
+| | Blue | Orange | Green | Yellow | Red | Brown |
+|:---|:---:|:---:|:---:|:---:|:---:|:---:|
+| claimed $\pi_{i0}$ | .24 | .20 | .16 | .14 | .13 | .13 |
+| expected $E_i = 300\pi_{i0}$ | 72 | 60 | 48 | 42 | 39 | 39 |
+| observed $n_i$ | 84 | 48 | 52 | 40 | 35 | 41 |
+| $(n_i - E_i)^2/E_i$ | 2.000 | 2.400 | 0.333 | 0.095 | 0.410 | 0.103 |
+
+All $E_i\ge5$ ✓. $X^2 = 5.34$ with $df = 5$; the RR is $X^2 > 11.07$, so fail to reject ($p = 0.38$). The bag is consistent with the claimed color mix.
+
+## 11. Contingency tables: independence and homogeneity {#tables}
+
+### The idea
+
+Now there are **two** categorical variables, displayed in a **contingency table** (a two-way table of counts), $r$ rows by $c$ columns. Two different study designs lead to the same calculation:
+
+| | **Test of independence** | **Test of homogeneity** |
+|:---|:---|:---|
+| Sampling | **one** random sample; each subject is classified on **two** variables | **separate** random samples from **several** populations (groups); one variable recorded |
+| Totals fixed by design | only the grand total | the totals of each group |
+| Question | are the two variables **related** (associated)? | is the distribution of the variable the **same** in every group? |
+| $H_0$ | the variables are **independent** | the distributions are the **same** (homogeneous) |
+| Example | survey 500 adults, record age group **and** party | sample 200 voters from **each** of 3 states, record party |
+
+Both use the same machinery:
+
+::: {.thm}
+[Chi-square test for a contingency table]{.box-title}
+
+**Expected count** for each cell, assuming $H_0$:
+$$E_{ij} = \frac{(\text{row } i\text{ total})\times(\text{column } j\text{ total})}{\text{grand total}}.$$
+$$X^2 = \sum_{\text{all cells}}\frac{(n_{ij} - E_{ij})^2}{E_{ij}},\qquad df = (r - 1)(c - 1).$$
+
+**Assumptions:** random sample(s); expected counts at least 80% $\ge5$ and none below 1. The RR is $X^2 > \chi^2_{df,\,\alpha}$ (upper-tailed).
+:::
+
+**Why that expected count?** If the variables are independent, $P(\text{row }i\text{ and column }j) = P(\text{row }i)\times P(\text{column }j)$. Estimate each by its share of the grand total and multiply by $n$: $n\cdot\frac{R_i}{n}\cdot\frac{C_j}{n} = \frac{R_iC_j}{n}$.
+
+**Why $(r - 1)(c - 1)$ degrees of freedom?** Once the row and column totals are fixed, you can fill in only $(r - 1)(c - 1)$ cells freely; the rest are forced by the totals.
+
+### Basic example: independence in a 2 × 2 table
+
+200 randomly chosen adults are classified by whether they drink coffee daily and how they sleep:
+
+| | Sleep poorly | Sleep well | Total |
+|:---|:---:|:---:|:---:|
+| Coffee daily | 40 | 60 | 100 |
+| No daily coffee | 30 | 70 | 100 |
+| Total | 70 | 130 | 200 |
+
+**Expected counts:** for example, $E_{11} = 100(70)/200 = 35$. That gives 35, 65 in the first row and 35, 65 in the second, all $\ge5$ ✓.^[Expected counts keep the margins: each row of expected counts adds to the row total (35 + 65 = 100). That's a quick arithmetic check.]
+$$X^2 = \frac{(40 - 35)^2}{35} + \frac{(60 - 65)^2}{65} + \frac{(30 - 35)^2}{35} + \frac{(70 - 65)^2}{65}$$
+$$= 0.714 + 0.385 + 0.714 + 0.385 = 2.20.$$
+$df = (2 - 1)(2 - 1) = 1$, and the RR is $X^2 > 3.841$. Fail to reject ($p = 0.14$): no significant evidence that coffee habits and sleep quality are related.
+
+### Basic example: homogeneity (the Street Fighter idea, with 3 characters)
+
+Jeff plays character A 50 times (30 wins), B 50 times (22 wins) and C 60 times (38 wins). Is the win probability the same for all three? These are three separate samples, one per character, so it's **homogeneity**.
+
+| | A | B | C | Total |
+|:---|:---:|:---:|:---:|:---:|
+| Win | 30 | 22 | 38 | 90 |
+| Lose | 20 | 28 | 22 | 70 |
+| Total | 50 | 50 | 60 | 160 |
+
+Expected wins are $50(90)/160 = 28.125$, 28.125 and $60(90)/160 = 33.75$; expected losses are 21.875, 21.875 and 26.25. All are $\ge5$ ✓. Then $X^2 = 4.56$, $df = (2 - 1)(3 - 1) = 2$, and the RR is $X^2 > 5.991$. Fail to reject ($p = 0.10$): no significant evidence that the win probability depends on the character. With all ten characters it's the same test on a 2 × 10 table, with $df = 9$.
+
+### Advanced example (Practice Exam 2, Short answer 4)
+
+::: {.exam}
+[Practice Exam 2 · Short answer 4]{.box-title}
+
+A random sample of creatine studies, each classified by age group and whether it found a memory improvement:
+
+| | 18–39 | 40–65 | 66+ | Total |
+|:---|:---:|:---:|:---:|:---:|
+| Found improvement | 5 | 19 | 92 | 116 |
+| Did not | 27 | 54 | 17 | 98 |
+| Total | 32 | 73 | 109 | 214 |
+
+At $\alpha = 0.01$, are age group and finding an improvement **related**? All five steps; one of 4a/4b.
+:::
+
+[Which test?]{.step} **One** random sample of studies, each classified on **two** variables, and the question asks whether they're "related": a **chi-square test of independence**.
+
+[Step 1. Hypotheses.]{.step} $H_0$: age group and finding an improvement are **independent** (not related). $H_a$: they are **related** (not independent).
+
+[Step 2. Assumptions.]{.step} A random sample of studies ✓. Expected counts, $E_{ij} = R_iC_j/214$:^[For example, $E_{11} = 116(32)/214 = 17.35$ and $E_{23} = 98(109)/214 = 49.92$. Check: row 1 gives $17.35 + 39.57 + 59.08 = 116$ ✓.]
+
+| Expected | 18–39 | 40–65 | 66+ |
+|:---|:---:|:---:|:---:|
+| Found | 17.35 | 39.57 | 59.08 |
+| Did not | 14.65 | 33.43 | 49.92 |
+
+All six are $\ge5$ ✓.
+
+[Step 3. Test statistic.]{.step} Each cell contributes $(n_{ij} - E_{ij})^2/E_{ij}$:
+
+| Contribution | 18–39 | 40–65 | 66+ |
+|:---|:---:|:---:|:---:|
+| Found | 8.79 | 10.69 | 18.34 |
+| Did not | 10.40 | 12.66 | 21.71 |
+
+$$X^2 = 8.79 + 10.69 + 18.34 + 10.40 + 12.66 + 21.71 = 82.58,\qquad df = (2 - 1)(3 - 1) = 2.$$
+
+[Step 4a. Rejection region.]{.step} Reject if $X^2 > \chi^2_{2,\,0.01} = 9.210$. Since $82.58 > 9.210$, reject. (Step 4b instead: $p < 0.005$, the smallest tail area on the table; it's essentially 0.)
+
+[Step 5. Conclusion.]{.step} We reject $H_0$. We have sufficient evidence at the 0.01 level that the age group studied and finding a memory improvement are related. The 66+ studies found improvements far more often than expected (92 vs 59), and the younger groups far less often.
+
+::: {.callout-tip collapse="true"}
+## Check yourself
+If instead the researcher had sampled 50 studies **from each** age group separately, which test would it be, and would the calculation change?
+
+**Answer:** A test of **homogeneity** (separate samples per group, asking whether the improvement rate is the same across ages). The calculation is identical; only the design, the wording of the hypotheses and the conclusion change.
+:::
+
+### More practice: Homework 8 and Ott 10.42
+
+Homework 8 was released as extra exam practice. It drills exactly what the exam topics list asks for: running both tests, and explaining how independence and homogeneity **differ in design, hypotheses and conclusions**.
+
+::: {.exam}
+[Homework 8 · Problem 1: Texas death-penalty sentences]{.box-title}
+
+| Race | Death penalty | No death penalty | Total |
+|:---|:---:|:---:|:---:|
+| White | 24 | 204 | 228 |
+| Black | 28 | 148 | 176 |
+| Hispanic | 3 | 53 | 56 |
+| Total | 55 | 405 | 460 |
+
+(a) At the 0.01 level, is race related to receiving the death penalty? Test of independence, by hand. (b) Treated as a test of homogeneity, which variable is "given"? (c) How do the hypotheses change? (d) How does the interpretation change? (e) How does the sampling strategy differ?
+:::
+
+**(a) Test of independence**
+
+[Step 1. Hypotheses.]{.step} $H_0$: race and receiving the death penalty are **independent** (not related). $H_a$: race and receiving the death penalty are **related**.
+
+[Step 2. Assumptions.]{.step}
+
+- The data should be a random sample of persons convicted of murder in Texas. The problem doesn't say how the cases were chosen, so **we can't fully check this**. If the table is every case (a census), inference to a larger population needs extra care.
+- Expected counts $E_{ij} = R_iC_j/460$:^[For example, $E_{\text{White, death}} = 228(55)/460 = 27.26$ and $E_{\text{Hispanic, death}} = 56(55)/460 = 6.70$, the smallest. Each row of expected counts still adds to its row total.]
+
+| Expected | Death penalty | No death penalty |
+|:---|:---:|:---:|
+| White | 27.26 | 200.74 |
+| Black | 21.04 | 154.96 |
+| Hispanic | 6.70 | 49.30 |
+
+  All six are $\ge5$ (the smallest is 6.70) ✓.
+
+[Step 3. Test statistic.]{.step}
+
+| $(n_{ij} - E_{ij})^2/E_{ij}$ | Death penalty | No death penalty |
+|:---|:---:|:---:|
+| White | 0.390 | 0.053 |
+| Black | 2.300 | 0.312 |
+| Hispanic | 2.040 | 0.277 |
+
+$$X^2 = 0.390 + 0.053 + 2.300 + 0.312 + 2.040 + 0.277 = 5.37,\qquad df = (3 - 1)(2 - 1) = 2.$$
+
+[Step 4a. Rejection region.]{.step} Reject if $X^2 > \chi^2_{2,\,0.01} = 9.210$. Since $5.37 < 9.210$, **fail to reject**. (Step 4b instead: in the $df = 2$ row, 5.37 is between 4.605 (area 0.10) and 5.991 (area 0.05), so $0.05 < p < 0.10$; exactly 0.068.)
+
+[Step 5. Conclusion.]{.step} We fail to reject $H_0$. We do **not** have sufficient evidence at the 0.01 level that race is related to receiving the death penalty among persons convicted of murder in Texas. (The sample death-penalty rates are 10.5% for White, 15.9% for Black and 5.4% for Hispanic defendants, but differences this size could plausibly arise by chance at the 0.01 standard.)
+
+**(b) Which variable is "given"?** **Race.** In a test of homogeneity, the groups are the populations we sample *from*, and their totals are fixed by the design. It makes sense to take a sample of convicted White, Black and Hispanic defendants and record the **outcome** (death penalty or not) for each. The reverse, fixing how many people got the death penalty and recording their race, would answer a different question.
+
+**(c) Hypotheses for homogeneity.**
+
+- $H_0$: the proportion of convicted murderers who receive the death penalty is the **same** for White, Black and Hispanic defendants. Equivalently, the distribution of sentencing outcomes is the same in all three populations.
+- $H_a$: the proportion who receive the death penalty **differs** for at least one race.
+
+**(d) Interpretation for homogeneity.** "We do not have sufficient evidence at the 0.01 level that the **proportion receiving the death penalty differs across** White, Black and Hispanic convicted murderers." Independence talks about a **relationship between two variables** in one population; homogeneity **compares** one variable's distribution **across several populations**. The calculation, $X^2 = 5.37$ with $df = 2$, is identical.
+
+**(e) Sampling strategy.**
+
+- **Independence:** take **one** random sample of convicted murderers (say, 460 cases) and classify each on **both** race and sentence. Only the grand total is set in advance; the race counts (228, 176, 56) come out of the sampling.
+- **Homogeneity:** take a **separate** random sample from **each race group**, with each sample size chosen in advance (e.g., 228 White, 176 Black and 56 Hispanic defendants, or 150 of each), and record the sentence. The row totals are fixed by design.
+
+::: {.exam}
+[Homework 8 · Problem 2: dexterity in an 1874 jewelry factory]{.box-title}
+
+34 randomly chosen women and 32 randomly chosen children were classified as dexterous or clumsy:
+
+| | Women | Children | Total |
+|:---|:---:|:---:|:---:|
+| Dexterous | 17 | 19 | 36 |
+| Clumsy | 17 | 13 | 30 |
+| Total | 34 | 32 | 66 |
+
+(a) Test of homogeneity at the 0.05 level: do the proportions of dexterous and clumsy differ between women and children? Use R for the statistic and p-value. (b–d, not turned in) How would the hypotheses, interpretation and sampling differ for a test of independence?
+:::
+
+**(a) Test of homogeneity**
+
+[Step 1. Hypotheses.]{.step} $H_0$: the proportion who are dexterous (and therefore clumsy) is the **same** for women and children. $H_a$: the proportions **differ**.
+
+[Step 2. Assumptions.]{.step}
+
+- **Separate** random samples of women and of children (34 and 32 fixed by design) ✓. That design is exactly why homogeneity fits.
+- Expected counts: dexterous women $34(36)/66 = 18.55$; dexterous children $17.45$; clumsy women $15.45$; clumsy children $14.55$. All $\ge5$ ✓.
+
+[Steps 3 and 4b. In R.]{.step}
+
+```{r}
+#| echo: true
+dexterity <- matrix(c(17, 19,
+                      17, 13), nrow = 2, byrow = TRUE,
+                    dimnames = list(c("Dexterous", "Clumsy"), c("Women", "Children")))
+chisq.test(dexterity)                    # R's default for a 2 x 2 table: Yates' continuity correction
+chisq.test(dexterity, correct = FALSE)   # the uncorrected statistic, matching the hand formula
+```
+
+- With R's default (a continuity correction for 2 × 2 tables), $X^2 = 0.267$ and $p = 0.605$.
+- Without the correction (the hand formula), $X^2 = 0.584$ and $p = 0.445$.
+- Either way, $df = 1$ and $p > 0.05$.
+
+[Step 5. Conclusion.]{.step} We fail to reject $H_0$. We do not have sufficient evidence at the 0.05 level that the proportions of dexterous (and clumsy) workers differ between women and children. (In the samples, 50% of women and 59% of children were dexterous.)
+
+**(b–d) If it were a test of independence instead:**
+
+- **Hypotheses:** $H_0$: age group (woman or child) and dexterity are **independent**. $H_a$: they are **related**.
+- **Interpretation:** "no sufficient evidence that dexterity is **related to** being a woman or a child", a statement about the association between two variables in one population of workers.
+- **Sampling:** take **one** random sample of 66 workers and classify each by both age group and dexterity, without fixing in advance how many are women and how many are children.
+
+::: {.exam}
+[Ott 10.42(b) · Fire department promotions (suggested practice)]{.box-title}
+
+A random sample of 248 promotion decisions over 5 years:
+
+| | Under 30 | 30–39 | 40–49 | 50+ | Total |
+|:---|:---:|:---:|:---:|:---:|:---:|
+| Promoted | 9 | 29 | 34 | 12 | 84 |
+| Not promoted | 41 | 39 | 46 | 38 | 164 |
+| Total | 50 | 68 | 80 | 50 | 248 |
+
+Is the promotion decision related to age? Use $\alpha = 0.05$.
+:::
+
+[Which test?]{.step} One random sample of decisions, each classified on two variables, and the question asks "related": **independence**.
+
+[Step 1.]{.step} $H_0$: promotion decision and age group are independent. $H_a$: they are related.
+
+[Step 2.]{.step} Random sample ✓. Expected counts: promoted 16.94, 23.03, 27.10, 16.94; not promoted 33.06, 44.97, 52.90, 33.06. All $\ge5$ ✓.^[For example, $E_{\text{promoted, under 30}} = 84(50)/248 = 16.94$.]
+
+[Step 3.]{.step} The cell contributions are 3.718, 1.546, 1.759, 1.438 (promoted) and 1.905, 0.792, 0.901, 0.737 (not promoted), so $X^2 = 12.80$ with $df = (2 - 1)(4 - 1) = 3$.
+
+[Step 4a.]{.step} Reject if $X^2 > \chi^2_{3,\,0.05} = 7.815$. Since $12.80 > 7.815$, reject ($p = 0.005$).
+
+[Step 5.]{.step} We have sufficient evidence at the 0.05 level that promotion decisions are related to age. Firefighters aged 30–49 were promoted about 43% of the time, compared with 18% of those under 30 and 24% of those 50 or older. The largest contribution to $X^2$ comes from the under-30 group, promoted far less often than independence predicts. The data alone can't say *why*: experience and qualifications are confounders that a discrimination analysis would need to address (that's Ott's part d).
+
+::: {.callout-tip}
+## The pattern across all of these
+1. **Read the design:** one sample classified two ways → **independence**; separate samples from each group → **homogeneity**.
+2. The **arithmetic is identical** ($E_{ij} = R_iC_j/n$, $df = (r - 1)(c - 1)$).
+3. Only the **hypotheses and the conclusion's wording** change: "related" vs "the same across groups".
+:::
+
+## 12. Exam-day checklist and master table {#checklist}
+
+::: {.keyidea}
+[Before every problem]{.box-title}
+
+1. **Identify the procedure** (Section 3): response type, parameter, number of groups, paired or not.
+2. **Write the hypotheses from the wording:** "at least", "no more than" and "equal" go in $H_0$; "increase", "less than" and "differ" go in $H_a$.
+3. **Check assumptions out loud**, and say "can't check" when the information isn't given (then keep going).
+4. **Get the right table value:** $\alpha$ or $\alpha/2$? $df = n - 1$, $n_1 + n_2 - 2$, Welch, $k - 1$ or $(r - 1)(c - 1)$?
+5. **Conclude in context**, using the problem's words. Never "accept $H_0$".
+:::
+
+::: {.callout-warning}
+## The ten most common mistakes
+1. Using $z$ when $\sigma$ is unknown (use $t$ with $df = n - 1$).
+2. Treating paired data as two independent samples, or using the factor of 2 in a paired sample-size formula.
+3. Pooling when the larger SD is more than twice the smaller.
+4. Using $\alpha$ instead of $\alpha/2$ for a two-sided test or CI (or vice versa).
+5. In a chi-square interval, using the 0.20/0.80 columns for 80% confidence (it's 0.10/0.90), or $df = n$.
+6. Not putting the larger variance on top in an F-test.
+7. Using $\hat\pi$ instead of $\pi_0$ in a one-proportion **test** (or $\pi_0$ in a **CI**).
+8. Checking chi-square conditions with **observed** instead of **expected** counts.
+9. Mixing up independence (one sample, two variables) and homogeneity (several samples, one variable).
+10. Computing power with $\mu_0$ instead of $\mu_a$ in the last step, or forgetting to round sample sizes **up**.
+:::
+
+| Procedure | Statistic / interval | SE | df |
+|:---|:---|:---|:---|
+| one mean, σ known | $z = \frac{\bar y - \mu_0}{\sigma/\sqrt n}$ | $\sigma/\sqrt n$ | — |
+| one mean, σ unknown | $t = \frac{\bar y - \mu_0}{s/\sqrt n}$ | $s/\sqrt n$ | $n - 1$ |
+| two means, pooled | $t = \frac{\bar y_1 - \bar y_2 - D_0}{SE}$ | $s_p\sqrt{\frac1{n_1} + \frac1{n_2}}$ | $n_1 + n_2 - 2$ |
+| two means, Welch | same | $\sqrt{\frac{s_1^2}{n_1} + \frac{s_2^2}{n_2}}$ | Welch formula |
+| paired | $t = \frac{\bar d - D_0}{s_d/\sqrt n}$ | $s_d/\sqrt n$ | $n - 1$ (pairs) |
+| one variance (CI) | $\left(\frac{(n-1)s^2}{\chi^2_U}, \frac{(n-1)s^2}{\chi^2_L}\right)$ | — | $n - 1$ |
+| two variances | $F = s_1^2/s_2^2$, larger on top | — | $(n_1 - 1, n_2 - 1)$ |
+| one proportion | CI: $\hat\pi\pm z\sqrt{\frac{\hat\pi(1-\hat\pi)}{n}}$; test: $z = \frac{\hat\pi - \pi_0}{\sqrt{\pi_0(1-\pi_0)/n}}$ | see left | — |
+| two proportions | $z = \frac{\hat\pi_1 - \hat\pi_2}{SE}$ | $\sqrt{\frac{\hat\pi_1(1-\hat\pi_1)}{n_1} + \frac{\hat\pi_2(1-\hat\pi_2)}{n_2}}$ | — |
+| goodness of fit | $X^2 = \sum\frac{(n_i - E_i)^2}{E_i}$, $E_i = n\pi_{i0}$ | — | $k - 1$ |
+| independence / homogeneity | $X^2 = \sum\frac{(n_{ij} - E_{ij})^2}{E_{ij}}$, $E_{ij} = \frac{R_iC_j}{n}$ | — | $(r - 1)(c - 1)$ |
+
+**Sample sizes:** a mean or paired mean within $E$: $n = (z_{\alpha/2}\sigma/E)^2$. A proportion within $E$: $n = z_{\alpha/2}^2\pi(1 - \pi)/E^2$. Power $1 - \beta$ at difference $\Delta$: $n = \sigma^2(z_\alpha + z_\beta)^2/\Delta^2$ (one sample or paired). Always round **up**.
+
+For deeper dives, each section links back to the full chapter pages: [t inference](05-04-t-inference.qmd), [power](05-03-power.qmd), [two-sample t](06-01-two-sample-t.qmd), [paired t](06-02-paired-t.qmd), [variances](07-01-variances.qmd), [proportions](10-01-proportions.qmd), [goodness of fit](10-02-goodness-of-fit.qmd).

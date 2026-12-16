@@ -1,0 +1,1455 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en"><head>
+<meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.6.42">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+<title>3.9 Moments &amp; Moment-Generating Functions – Probability, Step by Step</title>
+<style>
+code{white-space: pre-wrap;}
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: min(4vw, 1.5em);}
+div.column{flex: auto; overflow-x: auto;}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+/* CSS for syntax highlighting */
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { display: inline-block; text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+  { counter-reset: source-line 0; }
+pre.numberSource code > span
+  { position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+  { content: counter(source-line);
+    position: relative; left: -1em; text-align: right; vertical-align: baseline;
+    border: none; display: inline-block;
+    -webkit-touch-callout: none; -webkit-user-select: none;
+    -khtml-user-select: none; -moz-user-select: none;
+    -ms-user-select: none; user-select: none;
+    padding: 0 4px; width: 4em;
+  }
+pre.numberSource { margin-left: 3em;  padding-left: 4px; }
+div.sourceCode
+  {   }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+</style>
+
+<script src="site_libs/quarto-nav/quarto-nav.js"></script>
+<script src="site_libs/quarto-nav/headroom.min.js"></script>
+<script src="site_libs/clipboard/clipboard.min.js"></script>
+<script src="site_libs/quarto-search/autocomplete.umd.js"></script>
+<script src="site_libs/quarto-search/fuse.min.js"></script>
+<script src="site_libs/quarto-search/quarto-search.js"></script>
+<meta name="quarto:offset" content="./">
+<link href="./03-10-pgf.html" rel="next">
+<link href="./03-08-poisson.html" rel="prev">
+<script src="site_libs/quarto-html/quarto.js"></script>
+<script src="site_libs/quarto-html/popper.min.js"></script>
+<script src="site_libs/quarto-html/tippy.umd.min.js"></script>
+<script src="site_libs/quarto-html/anchor.min.js"></script>
+<link href="site_libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="site_libs/quarto-html/quarto-syntax-highlighting-38819cdb9cf6e2fcc9343c406aab1b58.css" rel="stylesheet" class="quarto-color-scheme" id="quarto-text-highlighting-styles">
+<link href="site_libs/quarto-html/quarto-syntax-highlighting-dark-373037fe2ef8dbcbedfb555a61f1fb86.css" rel="stylesheet" class="quarto-color-scheme quarto-color-alternate" id="quarto-text-highlighting-styles">
+<script src="site_libs/bootstrap/bootstrap.min.js"></script>
+<link href="site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="site_libs/bootstrap/bootstrap-b8bf24dda26c4a7c94b5df459d5a4a16.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
+<link href="site_libs/bootstrap/bootstrap-dark-01e5da97ad2eced8584ad17c0c7f0af3.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
+<script src="site_libs/quarto-contrib/glightbox/glightbox.min.js"></script>
+<link href="site_libs/quarto-contrib/glightbox/glightbox.min.css" rel="stylesheet">
+<link href="site_libs/quarto-contrib/glightbox/lightbox.css" rel="stylesheet"><script id="quarto-search-options" type="application/json">{
+  "location": "sidebar",
+  "copy-button": false,
+  "collapse-after": 3,
+  "panel-placement": "start",
+  "type": "textbox",
+  "limit": 50,
+  "keyboard-shortcut": [
+    "f",
+    "/",
+    "s"
+  ],
+  "language": {
+    "search-no-results-text": "No results",
+    "search-matching-documents-text": "matching documents",
+    "search-copy-link-title": "Copy link to search",
+    "search-hide-matches-text": "Hide additional matches",
+    "search-more-match-text": "more match in this document",
+    "search-more-matches-text": "more matches in this document",
+    "search-clear-button-title": "Clear",
+    "search-text-placeholder": "",
+    "search-detached-cancel-button-title": "Cancel",
+    "search-submit-button-title": "Submit",
+    "search-label": "Search"
+  }
+}</script><style>html{ scroll-behavior: smooth; }</style>
+<script src="https://cdnjs.cloudflare.com/polyfill/v3/polyfill.min.js?features=es6"></script><script src="mathjax/tex-svg-full.js" type="text/javascript"></script><script type="text/javascript">
+const typesetMath = (el) => {
+  if (window.MathJax) {
+    // MathJax Typeset
+    window.MathJax.typeset([el]);
+  } else if (window.katex) {
+    // KaTeX Render
+    var mathElements = el.getElementsByClassName("math");
+    var macros = [];
+    for (var i = 0; i < mathElements.length; i++) {
+      var texText = mathElements[i].firstChild;
+      if (mathElements[i].tagName == "SPAN") {
+        window.katex.render(texText.data, mathElements[i], {
+          displayMode: mathElements[i].classList.contains('display'),
+          throwOnError: false,
+          macros: macros,
+          fleqn: false
+        });
+      }
+    }
+  }
+}
+window.Quarto = {
+  typesetMath
+};
+</script><link rel="stylesheet" href="styles.css">
+</head>
+<body class="nav-sidebar docked">
+
+<div id="quarto-search-results"></div>
+  <header id="quarto-header" class="headroom fixed-top"><nav class="quarto-secondary-nav"><div class="container-fluid d-flex">
+      <button type="button" class="quarto-btn-toggle btn" data-bs-toggle="collapse" role="button" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Toggle sidebar navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+        <i class="bi bi-layout-text-sidebar-reverse"></i>
+      </button>
+        <nav class="quarto-page-breadcrumbs" aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="./03-01-random-variables.html">Chapter 3 · Discrete Random Variables</a></li><li class="breadcrumb-item"><a href="./03-09-mgf.html"><span class="chapter-title">3.9 Moments &amp; Moment-Generating Functions</span></a></li></ol></nav>
+        <a class="flex-grow-1" role="navigation" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Toggle sidebar navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">      
+        </a>
+      <button type="button" class="btn quarto-search-button" aria-label="Search" onclick="window.quartoOpenSearch();">
+        <i class="bi bi-search"></i>
+      </button>
+    </div>
+  </nav></header><!-- content --><div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article">
+<!-- sidebar -->
+  <nav id="quarto-sidebar" class="sidebar collapse collapse-horizontal quarto-sidebar-collapse-item sidebar-navigation docked overflow-auto"><div class="pt-lg-2 mt-2 text-left sidebar-header">
+    <div class="sidebar-title mb-0 py-0">
+      <a href="./">Probability, Step by Step</a> 
+        <div class="sidebar-tools-main">
+  <a href="" class="quarto-color-scheme-toggle quarto-navigation-tool  px-1" onclick="window.quartoToggleColorScheme(); return false;" title="Toggle dark mode"><i class="bi"></i></a>
+  <a href="" class="quarto-reader-toggle quarto-navigation-tool px-1" onclick="window.quartoToggleReader(); return false;" title="Toggle reader mode">
+  <div class="quarto-reader-toggle-btn">
+  <i class="bi"></i>
+  </div>
+</a>
+</div>
+    </div>
+      </div>
+        <div class="mt-2 flex-shrink-0 align-items-center">
+        <div class="sidebar-search">
+        <div id="quarto-search" class="" title="Search"></div>
+        </div>
+        </div>
+    <div class="sidebar-menu-container"> 
+    <ul class="list-unstyled mt-1">
+<li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./index.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Welcome</span></a>
+  </div>
+</li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-1" role="navigation" aria-expanded="true">
+ <span class="menu-text">Chapter 2 · Probability</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-1" role="navigation" aria-expanded="true" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-1" class="collapse list-unstyled sidebar-section depth1 show">
+<li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./02-01-intro.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">2.1–2.2 What Is Probability?</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./02-03-sets.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">2.3 Set Notation</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./02-04-model.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">2.4 A Probabilistic Model for an Experiment: The Discrete Case</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./02-05-sample-point.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">2.5 The Sample-Point Method</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./02-06-counting.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">2.6 Tools for Counting Sample Points</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./02-09-event-composition.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">2.9 The Event-Composition Method</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./02-07-conditional.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">2.7–2.8 Conditional Probability, Independence &amp; the Multiplicative Law</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./02-10-bayes.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">2.10 The Law of Total Probability &amp; Bayes' Rule</span></a>
+  </div>
+</li>
+      </ul>
+</li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-2" role="navigation" aria-expanded="true">
+ <span class="menu-text">Chapter 3 · Discrete Random Variables</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-2" role="navigation" aria-expanded="true" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-2" class="collapse list-unstyled sidebar-section depth1 show">
+<li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./03-01-random-variables.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">2.11 &amp; 3.1–3.2 Random Variables and Their Distributions</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./03-03-expectation.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">3.3 Expected Value &amp; Variance</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./03-04-binomial.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">3.4 Bernoulli &amp; Binomial Distributions</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./03-05-geometric.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">3.5 The Geometric Distribution</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./03-06-negative-binomial.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">3.6 The Negative Binomial Distribution</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./03-07-hypergeometric.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">3.7 The Hypergeometric Distribution</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./03-08-poisson.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">3.8 The Poisson Distribution</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./03-09-mgf.html" class="sidebar-item-text sidebar-link active"><span class="chapter-title">3.9 Moments &amp; Moment-Generating Functions</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./03-10-pgf.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">3.10 Probability-Generating Functions (Optional)</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./03-11-tchebysheff.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">3.11 Tchebysheff’s Theorem</span></a>
+  </div>
+</li>
+      </ul>
+</li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-3" role="navigation" aria-expanded="true">
+ <span class="menu-text">Chapter 4 · Continuous Random Variables</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-3" role="navigation" aria-expanded="true" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-3" class="collapse list-unstyled sidebar-section depth1 show">
+<li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./04-02-continuous.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">4.2 Continuous Random Variables</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./04-03-expectation.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">4.3 &amp; 4.9 Expected Values for Continuous Random Variables</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./04-04-uniform.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">4.4 The Uniform Distribution</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./04-quiz-week10.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">Week 10 Quiz Primer: §4.2–4.4</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./04-05-normal.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">4.5 The Normal Distribution</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./04-quiz-week12.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">Quiz Primer: §4.5–4.7 and §5.2 (Joint Probability Functions)</span></a>
+  </div>
+</li>
+      </ul>
+</li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-4" role="navigation" aria-expanded="true">
+ <span class="menu-text">Chapter 5 · Multivariate Probability Distributions</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-4" role="navigation" aria-expanded="true" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-4" class="collapse list-unstyled sidebar-section depth1 show">
+<li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./05-02-bivariate.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">5.2 Bivariate Probability Distributions</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./05-03-marginal-conditional.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">5.3 Marginal and Conditional Distributions</span></a>
+  </div>
+</li>
+      </ul>
+</li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-5" role="navigation" aria-expanded="true">
+ <span class="menu-text">Exam Review</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-5" role="navigation" aria-expanded="true" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-5" class="collapse list-unstyled sidebar-section depth1 show">
+<li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./05-final-primer.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">Final Exam Primer: The Whole Course, From Scratch</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./05-final-qbank.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">Final Exam Practice Problems Bank</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./05-final-speedrun.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">Final Speedrun: Sections 10–22 in One Pass</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./05-exam2-primer.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">Exam 2 Primer: Every Concept, From Scratch</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./05-exam2-practice.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">Exam 2 Practice: Chapters 3 and 4</span></a>
+  </div>
+</li>
+      </ul>
+</li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-6" role="navigation" aria-expanded="true">
+ <span class="menu-text">Appendices</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-6" role="navigation" aria-expanded="true" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-6" class="collapse list-unstyled sidebar-section depth1 show">
+<li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./a-formula-sheet.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">Formula Sheet</span></a>
+  </div>
+</li>
+      </ul>
+</li>
+    </ul>
+</div>
+</nav><div id="quarto-sidebar-glass" class="quarto-sidebar-collapse-item" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item"></div>
+<!-- margin-sidebar -->
+    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
+        <nav id="TOC" role="doc-toc" class="toc-active"><h2 id="toc-title">On this page</h2>
+   
+  <ul>
+<li><a href="#moments-about-the-origin" id="toc-moments-about-the-origin" class="nav-link active" data-scroll-target="#moments-about-the-origin">Moments about the origin</a></li>
+  <li><a href="#central-moments" id="toc-central-moments" class="nav-link" data-scroll-target="#central-moments">Central moments</a></li>
+  <li>
+<a href="#the-moment-generating-function" id="toc-the-moment-generating-function" class="nav-link" data-scroll-target="#the-moment-generating-function">The moment-generating function</a>
+  <ul class="collapse">
+<li><a href="#why-moment-generating" id="toc-why-moment-generating" class="nav-link" data-scroll-target="#why-moment-generating">Why “moment-generating”?</a></li>
+  <li><a href="#example-the-game-of-chance" id="toc-example-the-game-of-chance" class="nav-link" data-scroll-target="#example-the-game-of-chance">Example: the game of chance</a></li>
+  </ul>
+</li>
+  <li><a href="#uniqueness-the-mgf-identifies-the-distribution" id="toc-uniqueness-the-mgf-identifies-the-distribution" class="nav-link" data-scroll-target="#uniqueness-the-mgf-identifies-the-distribution">Uniqueness: the MGF identifies the distribution</a></li>
+  <li>
+<a href="#mgfs-of-the-common-distributions" id="toc-mgfs-of-the-common-distributions" class="nav-link" data-scroll-target="#mgfs-of-the-common-distributions">MGFs of the common distributions</a>
+  <ul class="collapse">
+<li><a href="#binomial" id="toc-binomial" class="nav-link" data-scroll-target="#binomial">Binomial</a></li>
+  <li><a href="#poisson" id="toc-poisson" class="nav-link" data-scroll-target="#poisson">Poisson</a></li>
+  <li><a href="#summary-table" id="toc-summary-table" class="nav-link" data-scroll-target="#summary-table">Summary table</a></li>
+  <li><a href="#mgf-of-a-linear-function" id="toc-mgf-of-a-linear-function" class="nav-link" data-scroll-target="#mgf-of-a-linear-function">MGF of a linear function</a></li>
+  </ul>
+</li>
+  <li><a href="#practice-problems" id="toc-practice-problems" class="nav-link" data-scroll-target="#practice-problems">Practice problems</a></li>
+  <li><a href="#further-practice" id="toc-further-practice" class="nav-link" data-scroll-target="#further-practice">Further practice</a></li>
+  </ul></nav>
+    </div>
+<!-- main -->
+<main class="content" id="quarto-document-content"><header id="title-block-header" class="quarto-title-block default"><nav class="quarto-page-breadcrumbs quarto-title-breadcrumbs d-none d-lg-block" aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="./03-01-random-variables.html">Chapter 3 · Discrete Random Variables</a></li><li class="breadcrumb-item"><a href="./03-09-mgf.html"><span class="chapter-title">3.9 Moments &amp; Moment-Generating Functions</span></a></li></ol></nav><div class="quarto-title">
+<h1 class="title"><span class="chapter-title">3.9 Moments &amp; Moment-Generating Functions</span></h1>
+</div>
+
+
+
+<div class="quarto-title-meta">
+
+    
+  
+    
+  </div>
+  
+
+
+</header><p>The mean <span class="math inline">\(\mu\)</span> and variance <span class="math inline">\(\sigma^2\)</span> locate the center of a distribution and describe its spread, but they don’t pin it down: many different distributions share the same mean and standard deviation. <strong>Moments</strong> are a whole family of expectations, of which the mean and variance are the first two members. Taken all together, they (usually) determine the distribution completely. The <strong>moment-generating function</strong> packs every moment into a single function, which turns out to be useful for two quite different jobs: computing moments by differentiation, and <em>identifying</em> a distribution from its MGF.</p>
+<p>Everything here applies to continuous random variables too (with integrals in place of sums). For now, all the examples are discrete.</p>
+<section id="moments-about-the-origin" class="level2"><h2 class="anchored" data-anchor-id="moments-about-the-origin">Moments about the origin</h2>
+<div class="defn">
+<p><span class="box-title">Definition 3.12 · <span class="math inline">\(k\)</span>th moment</span></p>
+<p>The <strong><span class="math inline">\(k\)</span>th moment</strong> of a random variable <span class="math inline">\(Y\)</span> taken about the origin is <span class="math display">\[\mu'_k = E\big(Y^k\big),\qquad k = 1, 2, 3, \dots\]</span> For a discrete random variable, <span class="math inline">\(\mu'_k = \sum_y y^k\,p(y)\)</span>.</p>
+</div>
+<p>“About the origin” means the distances are measured from 0: <span class="math inline">\(\mu'_k = E[(Y - 0)^k]\)</span>. The two you already know:</p>
+<ul>
+<li>
+<strong>First moment</strong> (<span class="math inline">\(k = 1\)</span>): <span class="math inline">\(\mu'_1 = E(Y) = \mu\)</span>, the mean.</li>
+<li>
+<strong>Second moment</strong> (<span class="math inline">\(k = 2\)</span>): <span class="math inline">\(\mu'_2 = E(Y^2)\)</span>, the ingredient of the variance shortcut <span class="math inline">\(V(Y) = E(Y^2) - [E(Y)]^2 = \mu'_2 - (\mu'_1)^2\)</span>.</li>
+</ul>
+<p>The name comes from physics. Picture the probabilities <span class="math inline">\(p(y)\)</span> as point masses sitting on a beam at positions <span class="math inline">\(y\)</span>. Then <span class="math inline">\(E(Y)\)</span> is the <strong>center of gravity</strong> (the balance point) and <span class="math inline">\(E(Y^2)\)</span> is the <strong>moment of inertia</strong> about the origin.</p>
+<div class="cell">
+<div class="cell-output-display">
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure"><p><a href="03-09-mgf_files/figure-html/f-balance-1.png" class="lightbox" data-gallery="quarto-lightbox-gallery-1" title="The game-of-chance PMF p(y) = (4 − y)/6 as point masses on a beam. The mean, 5/3 ≈ 1.67, is where the beam balances."><img src="03-09-mgf_files/figure-html/f-balance-1.png" class="img-fluid figure-img" style="width:70.0%" alt="The game-of-chance PMF p(y) = (4 − y)/6 as point masses on a beam. The mean, 5/3 ≈ 1.67, is where the beam balances."></a></p>
+<figcaption>The game-of-chance PMF p(y) = (4 − y)/6 as point masses on a beam. The mean, 5/3 ≈ 1.67, is where the beam balances.</figcaption></figure>
+</div>
+</div>
+</div>
+</section><section id="central-moments" class="level2"><h2 class="anchored" data-anchor-id="central-moments">Central moments</h2>
+<div class="defn">
+<p><span class="box-title">Definition 3.13 · <span class="math inline">\(k\)</span>th central moment</span></p>
+<p>The <strong><span class="math inline">\(k\)</span>th central moment</strong> of <span class="math inline">\(Y\)</span> (its <span class="math inline">\(k\)</span>th moment <em>about the mean</em>) is <span class="math display">\[\mu_k = E\big[(Y - \mu)^k\big],\qquad k = 1, 2, 3, \dots\]</span> where <span class="math inline">\(\mu = E(Y)\)</span>.</p>
+</div>
+<p>Note the notation: a <strong>prime</strong> (<span class="math inline">\(\mu'_k\)</span>) means about the origin; <strong>no prime</strong> (<span class="math inline">\(\mu_k\)</span>) means about the mean.</p>
+<div class="example">
+<p><span class="box-title">Exercise · Ch. 3 notes p.&nbsp;28: the first central moment</span></p>
+<p>What is the first central moment, <span class="math inline">\(E[(Y - \mu)^1]\)</span>, for every random variable?</p>
+<p><span class="solution-label">Solution</span></p>
+<p>By linearity of expectation, and because <span class="math inline">\(\mu\)</span> is a constant, <span class="math display">\[E(Y - \mu) = E(Y) - \mu = \mu - \mu = 0.\]</span> Always zero, for every distribution. The deviations from the mean balance out exactly, which is precisely what “balance point” means.</p>
+</div>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 33%">
+<col style="width: 33%">
+<col style="width: 33%">
+</colgroup>
+<thead><tr class="header">
+<th style="text-align: left;">Central moment</th>
+<th style="text-align: left;">Formula</th>
+<th style="text-align: left;">What it measures</th>
+</tr></thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">1st</td>
+<td style="text-align: left;"><span class="math inline">\(E(Y - \mu) = 0\)</span></td>
+<td style="text-align: left;">nothing (always 0)</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">2nd</td>
+<td style="text-align: left;"><span class="math inline">\(E[(Y - \mu)^2] = \sigma^2\)</span></td>
+<td style="text-align: left;">
+<strong>spread</strong> (the variance)</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">3rd</td>
+<td style="text-align: left;"><span class="math inline">\(E[(Y - \mu)^3]\)</span></td>
+<td style="text-align: left;">
+<strong>asymmetry</strong>: positive for a long right tail, negative for a long left tail, 0 if symmetric</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">4th</td>
+<td style="text-align: left;"><span class="math inline">\(E[(Y - \mu)^4]\)</span></td>
+<td style="text-align: left;">
+<strong>peakedness / tail weight</strong>: how prone the distribution is to extreme values</td>
+</tr>
+</tbody>
+</table>
+<p>Why odd powers detect asymmetry: cubing keeps the <em>sign</em> of each deviation. A long right tail contributes large positive cubes that the left side can’t cancel. Even powers make everything positive, so they measure size, not direction. The fourth power magnifies large deviations even more than the square does, so it’s dominated by the tails.</p>
+<p>The 3rd and 4th central moments carry units (cubed and fourth-power units), so in practice they’re standardized: <span class="math display">\[\text{skewness} = \frac{E[(Y-\mu)^3]}{\sigma^3},\qquad \text{kurtosis} = \frac{E[(Y-\mu)^4]}{\sigma^4}.\]</span> The notes call <span class="math inline">\(\mu_3\)</span> “skew” and <span class="math inline">\(\mu_4\)</span> “kurtosis” for short. The standardized versions are unit-free, so they compare shapes across distributions (a normal distribution has skewness 0 and kurtosis 3).</p>
+<p>WMS notes that moments beyond the third are mostly of theoretical value. Their importance is that, under fairly general conditions, <strong>two random variables with all the same moments have the same distribution</strong>. That’s the idea the MGF makes practical.</p>
+</section><section id="the-moment-generating-function" class="level2"><h2 class="anchored" data-anchor-id="the-moment-generating-function">The moment-generating function</h2>
+<div class="defn">
+<p><span class="box-title">Definition 3.14 · Moment-generating function (MGF)</span></p>
+<p>The <strong>moment-generating function</strong> of a random variable <span class="math inline">\(Y\)</span> is <span class="math display">\[m(t) = E\big(e^{tY}\big).\]</span> For a discrete random variable, <span class="math inline">\(m(t) = \sum_y e^{ty}\,p(y)\)</span>.</p>
+<p>The MGF <em>exists</em> if there is a constant <span class="math inline">\(b &gt; 0\)</span> such that <span class="math inline">\(m(t)\)</span> is finite for all <span class="math inline">\(|t|\le b\)</span>.</p>
+</div>
+<div class="callout callout-style-default callout-important callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="math inline">\(t\)</span> is not a random variable
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p><span class="math inline">\(t\)</span> is a dummy variable with no practical meaning; it’s there for mathematical convenience. <span class="math inline">\(Y\)</span> is the random variable; <span class="math inline">\(m(t)\)</span> is an ordinary (non-random) function of <span class="math inline">\(t\)</span>. All the information about <span class="math inline">\(Y\)</span> is packed into the <em>shape</em> of that function near <span class="math inline">\(t = 0\)</span>.</p>
+</div>
+</div>
+<section id="why-moment-generating" class="level3"><h3 class="anchored" data-anchor-id="why-moment-generating">Why “moment-generating”?</h3>
+<p>Expand <span class="math inline">\(e^{ty}\)</span> in its Taylor series, <span class="math inline">\(e^{x} = 1 + x + x^2/2! + x^3/3! + \cdots\)</span>, and take expectations term by term: <span class="math display">\[m(t) = E\big(e^{tY}\big) = E\left[1 + tY + \frac{t^2Y^2}{2!} + \frac{t^3Y^3}{3!} + \cdots\right] = 1 + t\mu'_1 + \frac{t^2}{2!}\mu'_2 + \frac{t^3}{3!}\mu'_3 + \cdots\]</span></p>
+<p><strong>Every moment appears</strong>, as the coefficient of <span class="math inline">\(t^k/k!\)</span>. Differentiating <span class="math inline">\(k\)</span> times knocks out the lower terms, and setting <span class="math inline">\(t = 0\)</span> kills the higher ones, leaving exactly <span class="math inline">\(\mu'_k\)</span>:</p>
+<div class="thm">
+<p><span class="box-title">Theorem 3.12 · Generating moments</span></p>
+<p>If <span class="math inline">\(m(t)\)</span> exists, then for every positive integer <span class="math inline">\(k\)</span>, <span class="math display">\[\mu'_k = E\big(Y^k\big) = \left.\frac{d^k m(t)}{dt^k}\right|_{t=0} = m^{(k)}(0).\]</span></p>
+</div>
+<p>Two quick consequences: <span class="math inline">\(m(0) = E(e^0) = 1\)</span> for every random variable (a handy check on any MGF you derive), and <span class="math inline">\(m'(0) = \mu\)</span>.</p>
+</section><section id="example-the-game-of-chance" class="level3"><h3 class="anchored" data-anchor-id="example-the-game-of-chance">Example: the game of chance</h3>
+<div class="example">
+<p><span class="box-title">Example 1 · Ch. 3 notes p.&nbsp;29: Game of Chance, revisited</span></p>
+<p><span class="math inline">\(Y\)</span> has PMF <span class="math inline">\(p(y) = \dfrac{4 - y}{6}\)</span> for <span class="math inline">\(y = 1, 2, 3\)</span>. (a) Find the MGF of <span class="math inline">\(Y\)</span>. (b) Use it to find the mean and variance of <span class="math inline">\(Y\)</span>.</p>
+<p><span class="solution-label">Solution</span></p>
+<p><strong>(a)</strong> The PMF values are <span class="math inline">\(p(1) = 3/6 = 1/2\)</span>, <span class="math inline">\(p(2) = 2/6 = 1/3\)</span>, <span class="math inline">\(p(3) = 1/6\)</span>. Sum <span class="math inline">\(e^{ty}p(y)\)</span> over the support: <span class="math display">\[m(t) = e^{t(1)}\cdot\frac36 + e^{t(2)}\cdot\frac26 + e^{t(3)}\cdot\frac16 = \frac12e^{t} + \frac13e^{2t} + \frac16e^{3t}.\]</span> Read the structure: each <strong>exponent</strong> is a value <span class="math inline">\(y\)</span> of <span class="math inline">\(Y\)</span>, and each <strong>coefficient</strong> is its probability <span class="math inline">\(p(y)\)</span>. Check: <span class="math inline">\(m(0) = \frac12 + \frac13 + \frac16 = 1\)</span>. ✓</p>
+<p><strong>(b)</strong> <span class="step">Step 1.</span> Differentiate once (chain rule: <span class="math inline">\(\frac{d}{dt}e^{at} = ae^{at}\)</span>): <span class="math display">\[m'(t) = \frac12e^{t} + \frac23e^{2t} + \frac36e^{3t}\quad\Longrightarrow\quad E(Y) = m'(0) = \frac12 + \frac23 + \frac12 = \frac53\approx 1.67.\]</span></p>
+<p><span class="step">Step 2.</span> Differentiate again: <span class="math display">\[m''(t) = \frac12e^{t} + \frac43e^{2t} + \frac96e^{3t}\quad\Longrightarrow\quad E(Y^2) = m''(0) = \frac12 + \frac43 + \frac32 = \frac{10}3.\]</span></p>
+<p><span class="step">Step 3.</span> The MGF generates moments about the <strong>origin</strong>, not central moments, so assemble the variance with the shortcut: <span class="math display">\[V(Y) = E(Y^2) - [E(Y)]^2 = \frac{10}3 - \left(\frac53\right)^2 = \frac{30 - 25}{9} = \frac59\approx 0.56.\]</span></p>
+<p><strong>Check directly:</strong> <span class="math inline">\(E(Y) = 1(\frac12) + 2(\frac13) + 3(\frac16) = \frac53\)</span> and <span class="math inline">\(E(Y^2) = 1(\frac12) + 4(\frac13) + 9(\frac16) = \frac{10}3\)</span>. ✓ For a three-point distribution the direct sums are easier. The MGF earns its keep on distributions with infinitely many values, as below.</p>
+</div>
+<div class="cell">
+<div class="sourceCode" id="cb1"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="va">m</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/expression.html">expression</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/Log.html">exp</a></span><span class="op">(</span><span class="va">t</span><span class="op">)</span><span class="op">/</span><span class="fl">2</span> <span class="op">+</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html">exp</a></span><span class="op">(</span><span class="fl">2</span><span class="op">*</span><span class="va">t</span><span class="op">)</span><span class="op">/</span><span class="fl">3</span> <span class="op">+</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html">exp</a></span><span class="op">(</span><span class="fl">3</span><span class="op">*</span><span class="va">t</span><span class="op">)</span><span class="op">/</span><span class="fl">6</span><span class="op">)</span></span>
+<span><span class="va">m1</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/deriv.html">D</a></span><span class="op">(</span><span class="va">m</span>, <span class="st">"t"</span><span class="op">)</span>; <span class="va">m2</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/deriv.html">D</a></span><span class="op">(</span><span class="va">m1</span>, <span class="st">"t"</span><span class="op">)</span>     <span class="co"># symbolic derivatives</span></span>
+<span><span class="va">t</span> <span class="op">&lt;-</span> <span class="fl">0</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span>mean <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/eval.html">eval</a></span><span class="op">(</span><span class="va">m1</span><span class="op">)</span>, E_Y2 <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/eval.html">eval</a></span><span class="op">(</span><span class="va">m2</span><span class="op">)</span>, var <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/eval.html">eval</a></span><span class="op">(</span><span class="va">m2</span><span class="op">)</span> <span class="op">-</span> <span class="fu"><a href="https://rdrr.io/r/base/eval.html">eval</a></span><span class="op">(</span><span class="va">m1</span><span class="op">)</span><span class="op">^</span><span class="fl">2</span><span class="op">)</span></span>
+<span><span class="co">#&gt;      mean      E_Y2       var </span></span>
+<span><span class="co">#&gt; 1.6666667 3.3333333 0.5555556</span></span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+</div>
+<div class="cell">
+<div class="cell-output-display">
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure"><p><a href="03-09-mgf_files/figure-html/f-mgfslope-1.png" class="lightbox" data-gallery="quarto-lightbox-gallery-2" title="The MGF of the game-of-chance variable. It passes through (0, 1) for every distribution, and its slope there is the mean, 5/3 (dashed tangent line); its curvature there is E(Y²)."><img src="03-09-mgf_files/figure-html/f-mgfslope-1.png" class="img-fluid figure-img" style="width:70.0%" alt="The MGF of the game-of-chance variable. It passes through (0, 1) for every distribution, and its slope there is the mean, 5/3 (dashed tangent line); its curvature there is E(Y²)."></a></p>
+<figcaption>The MGF of the game-of-chance variable. It passes through (0, 1) for every distribution, and its slope there is the mean, 5/3 (dashed tangent line); its curvature there is E(Y²).</figcaption></figure>
+</div>
+</div>
+</div>
+</section></section><section id="uniqueness-the-mgf-identifies-the-distribution" class="level2"><h2 class="anchored" data-anchor-id="uniqueness-the-mgf-identifies-the-distribution">Uniqueness: the MGF identifies the distribution</h2>
+<p>The second (and in WMS’s words, <em>primary</em>) use of the MGF:</p>
+<div class="thm">
+<p><span class="box-title">Uniqueness of MGFs</span></p>
+<ul>
+<li>If the MGF <span class="math inline">\(m(t)\)</span> exists for a probability distribution <span class="math inline">\(p(y)\)</span>, it is <strong>unique</strong>.</li>
+<li>If two random variables have the <strong>same</strong> MGF (for all <span class="math inline">\(|t| &lt; b\)</span>, some <span class="math inline">\(b &gt; 0\)</span>), they have the <strong>same probability distribution</strong>.</li>
+</ul>
+</div>
+<p>So if you can recognize an MGF as belonging to a known distribution, you’ve identified the distribution, with no need to find the PMF any other way.</p>
+<div class="example">
+<p><span class="box-title">Example 2 · Ch. 3 notes p.&nbsp;30: reading off a PMF</span></p>
+<p>The MGF of <span class="math inline">\(Y\)</span> is <span class="math inline">\(m(t) = \frac25e^{t} + \frac15e^{2t} + \frac25e^{3t}\)</span>. Find the probability distribution of <span class="math inline">\(Y\)</span>.</p>
+<p><span class="solution-label">Solution</span></p>
+<p>A discrete MGF has the form <span class="math inline">\(\sum_y e^{ty}p(y)\)</span>: exponents are values, coefficients are probabilities. Match term by term:</p>
+<table class="caption-top table">
+<thead><tr class="header">
+<th style="text-align: center;"><span class="math inline">\(y\)</span></th>
+<th style="text-align: center;">1</th>
+<th style="text-align: center;">2</th>
+<th style="text-align: center;">3</th>
+</tr></thead>
+<tbody><tr class="odd">
+<td style="text-align: center;"><span class="math inline">\(p(y)\)</span></td>
+<td style="text-align: center;">2/5</td>
+<td style="text-align: center;">1/5</td>
+<td style="text-align: center;">2/5</td>
+</tr></tbody>
+</table>
+<p>Check: the probabilities sum to 1. By uniqueness, this is <em>the</em> distribution of <span class="math inline">\(Y\)</span>. (It’s symmetric about 2, so <span class="math inline">\(E(Y) = 2\)</span>, and you can confirm <span class="math inline">\(m'(0) = \frac25 + \frac25 + \frac65 = 2\)</span>.)</p>
+</div>
+</section><section id="mgfs-of-the-common-distributions" class="level2"><h2 class="anchored" data-anchor-id="mgfs-of-the-common-distributions">MGFs of the common distributions</h2>
+<section id="binomial" class="level3"><h3 class="anchored" data-anchor-id="binomial">Binomial</h3>
+<div class="example">
+<p><span class="box-title">Example 3 · Ch. 3 notes pp.&nbsp;30–31 = WMS 3.145–3.146: the binomial MGF</span></p>
+<p>Let <span class="math inline">\(Y\sim b(n, p)\)</span>. (a) Derive its MGF. (b) Use the MGF to find <span class="math inline">\(E(Y)\)</span> and <span class="math inline">\(V(Y)\)</span>.</p>
+<p><span class="solution-label">Solution</span></p>
+<p><strong>(a)</strong> Put <span class="math inline">\(e^{ty}\)</span> next to the binomial PMF and group the two terms raised to the power <span class="math inline">\(y\)</span>: <span class="math display">\[m(t) = \sum_{y=0}^{n} e^{ty}\binom ny p^y(1-p)^{n-y} = \sum_{y=0}^{n}\binom ny\big(pe^{t}\big)^y(1-p)^{n-y}.\]</span> That is the <strong>binomial theorem</strong>, <span class="math inline">\((a + b)^n = \sum_{y=0}^n\binom ny a^yb^{n-y}\)</span>, with <span class="math inline">\(a = pe^t\)</span> and <span class="math inline">\(b = 1 - p\)</span>: <span class="math display">\[\boxed{m(t) = \big(pe^{t} + 1 - p\big)^n = (pe^t + q)^n.}\]</span></p>
+<p><strong>(b) Mean.</strong> Chain rule (outer power <span class="math inline">\(n\)</span>, inner derivative <span class="math inline">\(pe^t\)</span>): <span class="math display">\[m'(t) = n\big(pe^t + q\big)^{n-1}pe^t\quad\Longrightarrow\quad E(Y) = m'(0) = n(p + q)^{n-1}p = n(1)^{n-1}p = np.\]</span> (The key simplification: at <span class="math inline">\(t = 0\)</span>, <span class="math inline">\(pe^0 + q = p + q = 1\)</span>.)</p>
+<p><strong>Second moment.</strong> <span class="math inline">\(m'(t)\)</span> is a <em>product</em> of <span class="math inline">\(n(pe^t + q)^{n-1}\)</span> and <span class="math inline">\(pe^t\)</span>, so use the product rule: <span class="math display">\[m''(t) = n(n-1)\big(pe^t + q\big)^{n-2}\big(pe^t\big)^2 + n\big(pe^t + q\big)^{n-1}pe^t.\]</span> At <span class="math inline">\(t = 0\)</span>: <span class="math inline">\(E(Y^2) = m''(0) = n(n-1)p^2 + np\)</span>.</p>
+<p><strong>Variance.</strong> <span class="math display">\[V(Y) = E(Y^2) - [E(Y)]^2 = n(n-1)p^2 + np - n^2p^2 = np - np^2 = np(1-p) = npq.\;\blacksquare\]</span></p>
+<p>Compare with §3.4, where the same results needed the <span class="math inline">\(E[Y(Y-1)]\)</span> trick and two re-indexed sums.</p>
+</div>
+<p><strong>Uniqueness in action.</strong> If you’re told <span class="math inline">\(m(t) = (0.2e^t + 0.8)^{10}\)</span>, that’s the binomial form with <span class="math inline">\(p = 0.2\)</span> and <span class="math inline">\(n = 10\)</span>, so <span class="math inline">\(Y\sim b(10, 0.2)\)</span>. No PMF calculation needed.</p>
+</section><section id="poisson" class="level3"><h3 class="anchored" data-anchor-id="poisson">Poisson</h3>
+<div class="example">
+<p><span class="box-title">Example 4 · WMS Examples 3.23–3.24: the Poisson MGF, mean and variance</span></p>
+<p>Find the MGF of <span class="math inline">\(Y\sim\text{Pois}(\lambda)\)</span> and use it to find <span class="math inline">\(E(Y)\)</span> and <span class="math inline">\(V(Y)\)</span>.</p>
+<p><span class="solution-label">Solution</span></p>
+<p><span class="step">Step 1.</span> Combine <span class="math inline">\(e^{ty}\)</span> with <span class="math inline">\(\lambda^y\)</span>: <span class="math display">\[m(t) = \sum_{y=0}^\infty e^{ty}\frac{\lambda^ye^{-\lambda}}{y!} = e^{-\lambda}\sum_{y=0}^\infty\frac{(\lambda e^t)^y}{y!}.\]</span></p>
+<p><span class="step">Step 2.</span> The sum is the Taylor series of <span class="math inline">\(e^{x}\)</span> at <span class="math inline">\(x = \lambda e^t\)</span>: <span class="math display">\[m(t) = e^{-\lambda}e^{\lambda e^t} = e^{\lambda(e^t - 1)}.\]</span></p>
+<p><span class="step">Step 3.</span> Differentiate (chain rule): <span class="math display">\[m'(t) = e^{\lambda(e^t-1)}\cdot\lambda e^t,\qquad m''(t) = e^{\lambda(e^t-1)}(\lambda e^t)^2 + e^{\lambda(e^t-1)}\lambda e^t.\]</span> At <span class="math inline">\(t = 0\)</span> the exponential factor is <span class="math inline">\(e^0 = 1\)</span>, so <span class="math inline">\(E(Y) = \lambda\)</span> and <span class="math inline">\(E(Y^2) = \lambda^2 + \lambda\)</span>.</p>
+<p><span class="step">Step 4.</span> <span class="math inline">\(V(Y) = \lambda^2 + \lambda - \lambda^2 = \lambda\)</span>.</p>
+</div>
+<div class="example">
+<p><span class="box-title">Example 5 · WMS Example 3.25: identify the distribution</span></p>
+<p><span class="math inline">\(Y\)</span> has MGF <span class="math inline">\(m(t) = e^{3.2(e^t - 1)}\)</span>. What is its distribution?</p>
+<p><span class="solution-label">Solution</span></p>
+<p>This is exactly the Poisson MGF <span class="math inline">\(e^{\lambda(e^t-1)}\)</span> with <span class="math inline">\(\lambda = 3.2\)</span>. By uniqueness, <span class="math inline">\(Y\sim\text{Pois}(3.2)\)</span>, so <span class="math inline">\(E(Y) = V(Y) = 3.2\)</span>.</p>
+</div>
+</section><section id="summary-table" class="level3"><h3 class="anchored" data-anchor-id="summary-table">Summary table</h3>
+<div class="keyidea">
+<p><span class="box-title">MGFs for common discrete distributions</span></p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 50%">
+<col style="width: 50%">
+</colgroup>
+<thead><tr class="header">
+<th style="text-align: left;">Distribution</th>
+<th style="text-align: left;"><span class="math inline">\(m(t)\)</span></th>
+</tr></thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">Bernoulli<span class="math inline">\((p)\)</span>
+</td>
+<td style="text-align: left;"><span class="math inline">\(pe^t + (1-p)\)</span></td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Binomial<span class="math inline">\((n, p)\)</span>
+</td>
+<td style="text-align: left;"><span class="math inline">\(\big(pe^t + (1-p)\big)^n\)</span></td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Geometric<span class="math inline">\((p)\)</span>
+</td>
+<td style="text-align: left;"><span class="math inline">\(\dfrac{pe^t}{1 - (1-p)e^t}\)</span></td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Negative binomial<span class="math inline">\((p, r)\)</span>
+</td>
+<td style="text-align: left;"><span class="math inline">\(\left(\dfrac{pe^t}{1 - (1-p)e^t}\right)^r\)</span></td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Hypergeometric</td>
+<td style="text-align: left;">no closed form</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Poisson<span class="math inline">\((\lambda)\)</span>
+</td>
+<td style="text-align: left;"><span class="math inline">\(e^{\lambda(e^t - 1)}\)</span></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>Patterns worth noticing:</p>
+<ul>
+<li>The <strong>binomial</strong> MGF is the <strong>Bernoulli</strong> MGF raised to the <span class="math inline">\(n\)</span>th power, and the <strong>negative binomial</strong> is the <strong>geometric</strong> raised to the <span class="math inline">\(r\)</span>th. A binomial count is a sum of <span class="math inline">\(n\)</span> independent Bernoulli trials; a negative binomial wait is a sum of <span class="math inline">\(r\)</span> independent geometric waits. In general, <strong>the MGF of a sum of independent random variables is the product of their MGFs</strong>, a fact you’ll use constantly in later chapters.</li>
+<li>The geometric MGF exists only where the denominator is positive, <span class="math inline">\((1-p)e^t &lt; 1\)</span>, i.e.&nbsp;for <span class="math inline">\(t &lt; -\ln(1-p)\)</span>. That’s an interval around 0, so the MGF exists in the sense of Definition 3.14.</li>
+</ul></section><section id="mgf-of-a-linear-function" class="level3"><h3 class="anchored" data-anchor-id="mgf-of-a-linear-function">MGF of a linear function</h3>
+<p>A useful general fact (WMS 3.158): if <span class="math inline">\(W = aY + b\)</span>, then <span class="math display">\[m_W(t) = E\big(e^{t(aY + b)}\big) = e^{bt}E\big(e^{(at)Y}\big) = e^{bt}\,m_Y(at).\]</span> Differentiating gives back the familiar <span class="math inline">\(E(W) = aE(Y) + b\)</span> and <span class="math inline">\(V(W) = a^2V(Y)\)</span> (WMS 3.159).</p>
+</section></section><section id="practice-problems" class="level2"><h2 class="anchored" data-anchor-id="practice-problems">Practice problems</h2>
+<p><strong>WMS 3.147–3.148.</strong> If <span class="math inline">\(Y\)</span> has a geometric distribution with success probability <span class="math inline">\(p\)</span>, show that <span class="math inline">\(m(t) = \dfrac{pe^t}{1 - qe^t}\)</span>. Then differentiate to find <span class="math inline">\(E(Y)\)</span>, <span class="math inline">\(E(Y^2)\)</span> and <span class="math inline">\(V(Y)\)</span>.</p>
+<div class="callout callout-style-default callout-tip callout-titled">
+<div class="callout-header d-flex align-content-center" data-bs-toggle="collapse" data-bs-target=".callout-2-contents" aria-controls="callout-2" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+Solution
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-2" class="callout-2-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<p><strong>MGF.</strong> With <span class="math inline">\(p(y) = q^{y-1}p\)</span>, <span class="math inline">\(y = 1, 2, \dots\)</span>: <span class="math display">\[m(t) = \sum_{y=1}^\infty e^{ty}q^{y-1}p = pe^t\sum_{y=1}^\infty\big(qe^t\big)^{y-1} = pe^t\sum_{j=0}^\infty\big(qe^t\big)^j = \frac{pe^t}{1 - qe^t},\]</span> a geometric series with ratio <span class="math inline">\(qe^t\)</span>, which converges when <span class="math inline">\(qe^t &lt; 1\)</span>.</p>
+<p><strong>Mean.</strong> Quotient rule: <span class="math display">\[m'(t) = \frac{pe^t(1 - qe^t) - pe^t(-qe^t)}{(1 - qe^t)^2} = \frac{pe^t}{(1 - qe^t)^2}.\]</span> At <span class="math inline">\(t = 0\)</span>: <span class="math inline">\(E(Y) = \dfrac{p}{(1-q)^2} = \dfrac{p}{p^2} = \dfrac1p\)</span>.</p>
+<p><strong>Second moment.</strong> Write <span class="math inline">\(m'(t) = pe^t(1 - qe^t)^{-2}\)</span> and use the product rule: <span class="math display">\[m''(t) = pe^t(1 - qe^t)^{-2} + pe^t\cdot 2qe^t(1 - qe^t)^{-3}.\]</span> At <span class="math inline">\(t = 0\)</span>: <span class="math inline">\(E(Y^2) = \dfrac{p}{p^2} + \dfrac{2pq}{p^3} = \dfrac1p + \dfrac{2q}{p^2} = \dfrac{1 + q}{p^2}\)</span>.</p>
+<p><strong>Variance.</strong> <span class="math inline">\(V(Y) = \dfrac{1 + q}{p^2} - \dfrac1{p^2} = \dfrac{q}{p^2}\)</span>, matching §3.5.</p>
+</div>
+</div>
+</div>
+<p><strong>WMS 3.149–3.151.</strong> Use uniqueness to identify the distribution with MGF (a) <span class="math inline">\((.6e^t + .4)^3\)</span>; (b) <span class="math inline">\(\dfrac{.3e^t}{1 - .7e^t}\)</span>. (c) If <span class="math inline">\(m(t) = (.7e^t + .3)^{10}\)</span>, find <span class="math inline">\(P(Y\le5)\)</span>.</p>
+<div class="callout callout-style-default callout-tip callout-titled">
+<div class="callout-header d-flex align-content-center" data-bs-toggle="collapse" data-bs-target=".callout-3-contents" aria-controls="callout-3" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+Solution
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-3" class="callout-3-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<p>(a) Binomial form <span class="math inline">\((pe^t + q)^n\)</span> with <span class="math inline">\(p = .6\)</span>, <span class="math inline">\(n = 3\)</span>: <span class="math inline">\(Y\sim b(3, .6)\)</span>.</p>
+<p>(b) Geometric form <span class="math inline">\(\dfrac{pe^t}{1 - qe^t}\)</span> with <span class="math inline">\(p = .3\)</span> (<span class="math inline">\(q = .7\)</span> ✓): <span class="math inline">\(Y\)</span> is geometric with <span class="math inline">\(p = .3\)</span>.</p>
+<p>(c) <span class="math inline">\(Y\sim b(10, .7)\)</span>, so <span class="math inline">\(P(Y\le5) = \sum_{y=0}^5\binom{10}y(.7)^y(.3)^{10-y} = .1503\)</span> (Table 1, or <code>pbinom(5, 10, .7)</code>).</p>
+</div>
+</div>
+</div>
+<p><strong>WMS 3.152.</strong> If <span class="math inline">\(Y\)</span> has MGF <span class="math inline">\(m(t) = e^{6(e^t - 1)}\)</span>, find <span class="math inline">\(P(|Y - \mu|\le 2\sigma)\)</span>.</p>
+<div class="callout callout-style-default callout-tip callout-titled">
+<div class="callout-header d-flex align-content-center" data-bs-toggle="collapse" data-bs-target=".callout-4-contents" aria-controls="callout-4" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+Solution
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-4" class="callout-4-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<p>By uniqueness <span class="math inline">\(Y\sim\text{Pois}(6)\)</span>, so <span class="math inline">\(\mu = 6\)</span> and <span class="math inline">\(\sigma = \sqrt6\approx 2.449\)</span>. The event is <span class="math inline">\(6 - 4.899\le Y\le 6 + 4.899\)</span>, i.e.&nbsp;<span class="math inline">\(1.101\le Y\le 10.899\)</span>. Since <span class="math inline">\(Y\)</span> is an integer, that’s <span class="math inline">\(2\le Y\le 10\)</span>: <span class="math display">\[P(2\le Y\le 10) = P(Y\le10) - P(Y\le1) = .9574 - .0174 = .9400.\]</span> Compare: the empirical rule promises about .95; Tchebysheff (§3.11) guarantees at least .75.</p>
+</div>
+</div>
+</div>
+<p><strong>WMS 3.153–3.154.</strong> Identify each distribution, and give its mean and variance by inspection: (a) <span class="math inline">\(m(t) = \left[\frac13e^t + \frac23\right]^5\)</span>; (b) <span class="math inline">\(m(t) = \dfrac{e^t}{2 - e^t}\)</span>; (c) <span class="math inline">\(m(t) = e^{2(e^t - 1)}\)</span>.</p>
+<div class="callout callout-style-default callout-tip callout-titled">
+<div class="callout-header d-flex align-content-center" data-bs-toggle="collapse" data-bs-target=".callout-5-contents" aria-controls="callout-5" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+Solution
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-5" class="callout-5-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<p>(a) <span class="math inline">\(b(5, 1/3)\)</span>: <span class="math inline">\(\mu = np = 5/3\)</span>, <span class="math inline">\(\sigma^2 = npq = 5(1/3)(2/3) = 10/9\)</span>.</p>
+<p>(b) Divide top and bottom by 2: <span class="math inline">\(\dfrac{\frac12e^t}{1 - \frac12e^t}\)</span>, the geometric form with <span class="math inline">\(p = 1/2\)</span>. So <span class="math inline">\(\mu = 1/p = 2\)</span> and <span class="math inline">\(\sigma^2 = q/p^2 = (1/2)/(1/4) = 2\)</span>.</p>
+<p>(c) <span class="math inline">\(\text{Pois}(2)\)</span>: <span class="math inline">\(\mu = \sigma^2 = 2\)</span>.</p>
+<p>Part (b) is the instructive one: the MGF had to be <strong>rearranged</strong> into the standard form before it could be recognized.</p>
+</div>
+</div>
+</div>
+<p><strong>WMS 3.155.</strong> Let <span class="math inline">\(m(t) = \frac16e^t + \frac26e^{2t} + \frac36e^{3t}\)</span>. Find (a) <span class="math inline">\(E(Y)\)</span>; (b) <span class="math inline">\(V(Y)\)</span>; (c) the distribution of <span class="math inline">\(Y\)</span>.</p>
+<div class="callout callout-style-default callout-tip callout-titled">
+<div class="callout-header d-flex align-content-center" data-bs-toggle="collapse" data-bs-target=".callout-6-contents" aria-controls="callout-6" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+Solution
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-6" class="callout-6-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<p>(c) first, by reading the exponents and coefficients: <span class="math inline">\(p(1) = 1/6\)</span>, <span class="math inline">\(p(2) = 2/6\)</span>, <span class="math inline">\(p(3) = 3/6\)</span>.</p>
+<p>(a) <span class="math inline">\(m'(t) = \frac16e^t + \frac46e^{2t} + \frac96e^{3t}\)</span>, so <span class="math inline">\(E(Y) = m'(0) = \frac{14}6 = \frac73\)</span>.</p>
+<p>(b) <span class="math inline">\(m''(t) = \frac16e^t + \frac86e^{2t} + \frac{27}6e^{3t}\)</span>, so <span class="math inline">\(E(Y^2) = \frac{36}6 = 6\)</span>, and <span class="math inline">\(V(Y) = 6 - \frac{49}9 = \frac59\)</span>.</p>
+<p>This is the mirror image of the game-of-chance distribution (probabilities increasing instead of decreasing), so it has the same variance, <span class="math inline">\(5/9\)</span>, and its mean is reflected: <span class="math inline">\(4 - \frac53 = \frac73\)</span>.</p>
+</div>
+</div>
+</div>
+<p><strong>WMS 3.156.</strong> Let <span class="math inline">\(Y\)</span> have MGF <span class="math inline">\(m(t)\)</span>. (a) What is <span class="math inline">\(m(0)\)</span>? (b) If <span class="math inline">\(W = 3Y\)</span>, show <span class="math inline">\(m_W(t) = m(3t)\)</span>. (c) If <span class="math inline">\(X = Y - 2\)</span>, show <span class="math inline">\(m_X(t) = e^{-2t}m(t)\)</span>.</p>
+<div class="callout callout-style-default callout-tip callout-titled">
+<div class="callout-header d-flex align-content-center" data-bs-toggle="collapse" data-bs-target=".callout-7-contents" aria-controls="callout-7" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+Solution
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-7" class="callout-7-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<p>(a) <span class="math inline">\(m(0) = E(e^{0\cdot Y}) = E(1) = 1\)</span>.</p>
+<p>(b) <span class="math inline">\(m_W(t) = E(e^{t(3Y)}) = E(e^{(3t)Y}) = m(3t)\)</span>: the MGF of <span class="math inline">\(Y\)</span> evaluated at <span class="math inline">\(3t\)</span>.</p>
+<p>(c) <span class="math inline">\(m_X(t) = E(e^{t(Y-2)}) = E(e^{-2t}e^{tY}) = e^{-2t}E(e^{tY}) = e^{-2t}m(t)\)</span>, since <span class="math inline">\(e^{-2t}\)</span> is a constant with respect to the expectation over <span class="math inline">\(Y\)</span>.</p>
+</div>
+</div>
+</div>
+</section><section id="further-practice" class="level2"><h2 class="anchored" data-anchor-id="further-practice">Further practice</h2>
+<div class="further">
+<ol>
+<li>
+<strong>WMS 3.157.</strong> Use the MGFs from 3.156 to show <span class="math inline">\(E(3Y) = 3E(Y)\)</span>, <span class="math inline">\(V(3Y) = 9V(Y)\)</span>, <span class="math inline">\(E(Y - 2) = E(Y) - 2\)</span> and <span class="math inline">\(V(Y - 2) = V(Y)\)</span>.</li>
+<li>
+<strong>WMS 3.160.</strong> For <span class="math inline">\(Y\sim b(n, p)\)</span> and <span class="math inline">\(Y^* = n - Y\)</span>, show <span class="math inline">\(m_{Y^*}(t) = (qe^t + p)^n\)</span>. What is the distribution of <span class="math inline">\(Y^*\)</span>, and why is that “obvious”?</li>
+<li>
+<strong>WMS 3.161.</strong> If <span class="math inline">\(Y\)</span> is geometric, show that <span class="math inline">\(Y^* = Y - 1\)</span> (the number of <em>failures</em> before the first success) has MGF <span class="math inline">\(p/(1 - qe^t)\)</span>.</li>
+<li>
+<strong>WMS 3.162–3.163.</strong> Let <span class="math inline">\(r(t) = \ln m(t)\)</span>. Show <span class="math inline">\(r'(0) = \mu\)</span> and <span class="math inline">\(r''(0) = \sigma^2\)</span>, then use this for <span class="math inline">\(m(t) = e^{5(e^t-1)}\)</span>.</li>
+<li>Find the MGF of a Bernoulli(<span class="math inline">\(p\)</span>) variable directly from the definition, and use it to find <span class="math inline">\(E(Y)\)</span> and <span class="math inline">\(V(Y)\)</span>.</li>
+</ol>
+<div class="callout callout-style-default callout-note callout-titled">
+<div class="callout-header d-flex align-content-center" data-bs-toggle="collapse" data-bs-target=".callout-8-contents" aria-controls="callout-8" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+Answers
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-8" class="callout-8-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<ol>
+<li>
+<span class="math inline">\(m_W'(t) = 3m'(3t)\)</span> gives <span class="math inline">\(E(W) = 3\mu\)</span>; <span class="math inline">\(m_W''(0) = 9m''(0)\)</span> gives <span class="math inline">\(E(W^2) = 9E(Y^2)\)</span>, so <span class="math inline">\(V(W) = 9V(Y)\)</span>. For <span class="math inline">\(X\)</span>: <span class="math inline">\(m_X'(0) = -2 + m'(0)\)</span> and <span class="math inline">\(m_X''(0) = 4 - 4m'(0) + m''(0)\)</span>, giving <span class="math inline">\(V(X) = V(Y)\)</span>.</li>
+<li>By 3.158 with <span class="math inline">\(a = -1\)</span>, <span class="math inline">\(b = n\)</span>: <span class="math inline">\(e^{nt}(pe^{-t} + q)^n = (p + qe^t)^n\)</span>, the MGF of <span class="math inline">\(b(n, q)\)</span>. Counting failures instead of successes swaps the roles of <span class="math inline">\(p\)</span> and <span class="math inline">\(q\)</span>.</li>
+<li>By 3.158 with <span class="math inline">\(a = 1\)</span>, <span class="math inline">\(b = -1\)</span>: <span class="math inline">\(e^{-t}\dfrac{pe^t}{1 - qe^t} = \dfrac{p}{1 - qe^t}\)</span>.</li>
+<li>
+<span class="math inline">\(r' = m'/m\)</span>, so <span class="math inline">\(r'(0) = m'(0)/m(0) = \mu\)</span> (using <span class="math inline">\(m(0) = 1\)</span>); <span class="math inline">\(r'' = [m''m - (m')^2]/m^2\)</span>, so <span class="math inline">\(r''(0) = \mu'_2 - \mu^2 = \sigma^2\)</span>. Here <span class="math inline">\(r(t) = 5(e^t - 1)\)</span>: <span class="math inline">\(r'(0) = r''(0) = 5\)</span>.</li>
+<li>
+<span class="math inline">\(m(t) = e^{0}(1-p) + e^{t}p = pe^t + q\)</span>; <span class="math inline">\(m'(0) = m''(0) = p\)</span>, so <span class="math inline">\(E(Y) = p\)</span> and <span class="math inline">\(V(Y) = p - p^2 = pq\)</span>.</li>
+</ol>
+</div>
+</div>
+</div>
+</div>
+
+
+</section></main><!-- /main --><script id="quarto-html-after-body" type="application/javascript">
+window.document.addEventListener("DOMContentLoaded", function (event) {
+  const toggleBodyColorMode = (bsSheetEl) => {
+    const mode = bsSheetEl.getAttribute("data-mode");
+    const bodyEl = window.document.querySelector("body");
+    if (mode === "dark") {
+      bodyEl.classList.add("quarto-dark");
+      bodyEl.classList.remove("quarto-light");
+    } else {
+      bodyEl.classList.add("quarto-light");
+      bodyEl.classList.remove("quarto-dark");
+    }
+  }
+  const toggleBodyColorPrimary = () => {
+    const bsSheetEl = window.document.querySelector("link#quarto-bootstrap");
+    if (bsSheetEl) {
+      toggleBodyColorMode(bsSheetEl);
+    }
+  }
+  toggleBodyColorPrimary();  
+  const disableStylesheet = (stylesheets) => {
+    for (let i=0; i < stylesheets.length; i++) {
+      const stylesheet = stylesheets[i];
+      stylesheet.rel = 'prefetch';
+    }
+  }
+  const enableStylesheet = (stylesheets) => {
+    for (let i=0; i < stylesheets.length; i++) {
+      const stylesheet = stylesheets[i];
+      stylesheet.rel = 'stylesheet';
+    }
+  }
+  const manageTransitions = (selector, allowTransitions) => {
+    const els = window.document.querySelectorAll(selector);
+    for (let i=0; i < els.length; i++) {
+      const el = els[i];
+      if (allowTransitions) {
+        el.classList.remove('notransition');
+      } else {
+        el.classList.add('notransition');
+      }
+    }
+  }
+  const toggleGiscusIfUsed = (isAlternate, darkModeDefault) => {
+    const baseTheme = document.querySelector('#giscus-base-theme')?.value ?? 'light';
+    const alternateTheme = document.querySelector('#giscus-alt-theme')?.value ?? 'dark';
+    let newTheme = '';
+    if(darkModeDefault) {
+      newTheme = isAlternate ? baseTheme : alternateTheme;
+    } else {
+      newTheme = isAlternate ? alternateTheme : baseTheme;
+    }
+    const changeGiscusTheme = () => {
+      // From: https://github.com/giscus/giscus/issues/336
+      const sendMessage = (message) => {
+        const iframe = document.querySelector('iframe.giscus-frame');
+        if (!iframe) return;
+        iframe.contentWindow.postMessage({ giscus: message }, 'https://giscus.app');
+      }
+      sendMessage({
+        setConfig: {
+          theme: newTheme
+        }
+      });
+    }
+    const isGiscussLoaded = window.document.querySelector('iframe.giscus-frame') !== null;
+    if (isGiscussLoaded) {
+      changeGiscusTheme();
+    }
+  }
+  const toggleColorMode = (alternate) => {
+    // Switch the stylesheets
+    const alternateStylesheets = window.document.querySelectorAll('link.quarto-color-scheme.quarto-color-alternate');
+    manageTransitions('#quarto-margin-sidebar .nav-link', false);
+    if (alternate) {
+      enableStylesheet(alternateStylesheets);
+      for (const sheetNode of alternateStylesheets) {
+        if (sheetNode.id === "quarto-bootstrap") {
+          toggleBodyColorMode(sheetNode);
+        }
+      }
+    } else {
+      disableStylesheet(alternateStylesheets);
+      toggleBodyColorPrimary();
+    }
+    manageTransitions('#quarto-margin-sidebar .nav-link', true);
+    // Switch the toggles
+    const toggles = window.document.querySelectorAll('.quarto-color-scheme-toggle');
+    for (let i=0; i < toggles.length; i++) {
+      const toggle = toggles[i];
+      if (toggle) {
+        if (alternate) {
+          toggle.classList.add("alternate");     
+        } else {
+          toggle.classList.remove("alternate");
+        }
+      }
+    }
+    // Hack to workaround the fact that safari doesn't
+    // properly recolor the scrollbar when toggling (#1455)
+    if (navigator.userAgent.indexOf('Safari') > 0 && navigator.userAgent.indexOf('Chrome') == -1) {
+      manageTransitions("body", false);
+      window.scrollTo(0, 1);
+      setTimeout(() => {
+        window.scrollTo(0, 0);
+        manageTransitions("body", true);
+      }, 40);  
+    }
+  }
+  const isFileUrl = () => { 
+    return window.location.protocol === 'file:';
+  }
+  const hasAlternateSentinel = () => {  
+    let styleSentinel = getColorSchemeSentinel();
+    if (styleSentinel !== null) {
+      return styleSentinel === "alternate";
+    } else {
+      return false;
+    }
+  }
+  const setStyleSentinel = (alternate) => {
+    const value = alternate ? "alternate" : "default";
+    if (!isFileUrl()) {
+      window.localStorage.setItem("quarto-color-scheme", value);
+    } else {
+      localAlternateSentinel = value;
+    }
+  }
+  const getColorSchemeSentinel = () => {
+    if (!isFileUrl()) {
+      const storageValue = window.localStorage.getItem("quarto-color-scheme");
+      return storageValue != null ? storageValue : localAlternateSentinel;
+    } else {
+      return localAlternateSentinel;
+    }
+  }
+  const darkModeDefault = true;
+  let localAlternateSentinel = darkModeDefault ? 'alternate' : 'default';
+  // Dark / light mode switch
+  window.quartoToggleColorScheme = () => {
+    // Read the current dark / light value 
+    let toAlternate = !hasAlternateSentinel();
+    toggleColorMode(toAlternate);
+    setStyleSentinel(toAlternate);
+    toggleGiscusIfUsed(toAlternate, darkModeDefault);
+  };
+  // Ensure there is a toggle, if there isn't float one in the top right
+  if (window.document.querySelector('.quarto-color-scheme-toggle') === null) {
+    const a = window.document.createElement('a');
+    a.classList.add('top-right');
+    a.classList.add('quarto-color-scheme-toggle');
+    a.href = "";
+    a.onclick = function() { try { window.quartoToggleColorScheme(); } catch {} return false; };
+    const i = window.document.createElement("i");
+    i.classList.add('bi');
+    a.appendChild(i);
+    window.document.body.appendChild(a);
+  }
+  // Switch to dark mode if need be
+  if (hasAlternateSentinel()) {
+    toggleColorMode(true);
+  } else {
+    toggleColorMode(false);
+  }
+  const icon = "";
+  const anchorJS = new window.AnchorJS();
+  anchorJS.options = {
+    placement: 'right',
+    icon: icon
+  };
+  anchorJS.add('.anchored');
+  const isCodeAnnotation = (el) => {
+    for (const clz of el.classList) {
+      if (clz.startsWith('code-annotation-')) {                     
+        return true;
+      }
+    }
+    return false;
+  }
+  const onCopySuccess = function(e) {
+    // button target
+    const button = e.trigger;
+    // don't keep focus
+    button.blur();
+    // flash "checked"
+    button.classList.add('code-copy-button-checked');
+    var currentTitle = button.getAttribute("title");
+    button.setAttribute("title", "Copied!");
+    let tooltip;
+    if (window.bootstrap) {
+      button.setAttribute("data-bs-toggle", "tooltip");
+      button.setAttribute("data-bs-placement", "left");
+      button.setAttribute("data-bs-title", "Copied!");
+      tooltip = new bootstrap.Tooltip(button, 
+        { trigger: "manual", 
+          customClass: "code-copy-button-tooltip",
+          offset: [0, -8]});
+      tooltip.show();    
+    }
+    setTimeout(function() {
+      if (tooltip) {
+        tooltip.hide();
+        button.removeAttribute("data-bs-title");
+        button.removeAttribute("data-bs-toggle");
+        button.removeAttribute("data-bs-placement");
+      }
+      button.setAttribute("title", currentTitle);
+      button.classList.remove('code-copy-button-checked');
+    }, 1000);
+    // clear code selection
+    e.clearSelection();
+  }
+  const getTextToCopy = function(trigger) {
+      const codeEl = trigger.previousElementSibling.cloneNode(true);
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
+        }
+      }
+      return codeEl.innerText;
+  }
+  const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+    text: getTextToCopy
+  });
+  clipboard.on('success', onCopySuccess);
+  if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+    const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+      text: getTextToCopy,
+      container: window.document.getElementById('quarto-embedded-source-code-modal')
+    });
+    clipboardModal.on('success', onCopySuccess);
+  }
+    var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+    var mailtoRegex = new RegExp(/^mailto:/);
+      var filterRegex = new RegExp('/' + window.location.host + '/');
+    var isInternal = (href) => {
+        return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+    }
+    // Inspect non-navigation links and adorn them if external
+ 	var links = window.document.querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+    for (var i=0; i<links.length; i++) {
+      const link = links[i];
+      if (!isInternal(link.href)) {
+        // undo the damage that might have been done by quarto-nav.js in the case of
+        // links that we want to consider external
+        if (link.dataset.originalHref !== undefined) {
+          link.href = link.dataset.originalHref;
+        }
+          // target, if specified
+          link.setAttribute("target", "_blank");
+          if (link.getAttribute("rel") === null) {
+            link.setAttribute("rel", "noopener");
+          }
+      }
+    }
+  function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+    const config = {
+      allowHTML: true,
+      maxWidth: 500,
+      delay: 100,
+      arrow: false,
+      appendTo: function(el) {
+          return el.parentElement;
+      },
+      interactive: true,
+      interactiveBorder: 10,
+      theme: 'quarto',
+      placement: 'bottom-start',
+    };
+    if (contentFn) {
+      config.content = contentFn;
+    }
+    if (onTriggerFn) {
+      config.onTrigger = onTriggerFn;
+    }
+    if (onUntriggerFn) {
+      config.onUntrigger = onUntriggerFn;
+    }
+    window.tippy(el, config); 
+  }
+  const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+  for (var i=0; i<noterefs.length; i++) {
+    const ref = noterefs[i];
+    tippyHover(ref, function() {
+      // use id or data attribute instead here
+      let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+      try { href = new URL(href).hash; } catch {}
+      const id = href.replace(/^#\/?/, "");
+      const note = window.document.getElementById(id);
+      if (note) {
+        return note.innerHTML;
+      } else {
+        return "";
+      }
+    });
+  }
+  const xrefs = window.document.querySelectorAll('a.quarto-xref');
+  const processXRef = (id, note) => {
+    // Strip column container classes
+    const stripColumnClz = (el) => {
+      el.classList.remove("page-full", "page-columns");
+      if (el.children) {
+        for (const child of el.children) {
+          stripColumnClz(child);
+        }
+      }
+    }
+    stripColumnClz(note)
+    if (id === null || id.startsWith('sec-')) {
+      // Special case sections, only their first couple elements
+      const container = document.createElement("div");
+      if (note.children && note.children.length > 2) {
+        container.appendChild(note.children[0].cloneNode(true));
+        for (let i = 1; i < note.children.length; i++) {
+          const child = note.children[i];
+          if (child.tagName === "P" && child.innerText === "") {
+            continue;
+          } else {
+            container.appendChild(child.cloneNode(true));
+            break;
+          }
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(container);
+        }
+        return container.innerHTML
+      } else {
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        return note.innerHTML;
+      }
+    } else {
+      // Remove any anchor links if they are present
+      const anchorLink = note.querySelector('a.anchorjs-link');
+      if (anchorLink) {
+        anchorLink.remove();
+      }
+      if (window.Quarto?.typesetMath) {
+        window.Quarto.typesetMath(note);
+      }
+      if (note.classList.contains("callout")) {
+        return note.outerHTML;
+      } else {
+        return note.innerHTML;
+      }
+    }
+  }
+  for (var i=0; i<xrefs.length; i++) {
+    const xref = xrefs[i];
+    tippyHover(xref, undefined, function(instance) {
+      instance.disable();
+      let url = xref.getAttribute('href');
+      let hash = undefined; 
+      if (url.startsWith('#')) {
+        hash = url;
+      } else {
+        try { hash = new URL(url).hash; } catch {}
+      }
+      if (hash) {
+        const id = hash.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note !== null) {
+          try {
+            const html = processXRef(id, note.cloneNode(true));
+            instance.setContent(html);
+          } finally {
+            instance.enable();
+            instance.show();
+          }
+        } else {
+          // See if we can fetch this
+          fetch(url.split('#')[0])
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.getElementById(id);
+            if (note !== null) {
+              const html = processXRef(id, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      } else {
+        // See if we can fetch a full url (with no hash to target)
+        // This is a special case and we should probably do some content thinning / targeting
+        fetch(url)
+        .then(res => res.text())
+        .then(html => {
+          const parser = new DOMParser();
+          const htmlDoc = parser.parseFromString(html, "text/html");
+          const note = htmlDoc.querySelector('main.content');
+          if (note !== null) {
+            // This should only happen for chapter cross references
+            // (since there is no id in the URL)
+            // remove the first header
+            if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+              note.children[0].remove();
+            }
+            const html = processXRef(null, note);
+            instance.setContent(html);
+          } 
+        }).finally(() => {
+          instance.enable();
+          instance.show();
+        });
+      }
+    }, function(instance) {
+    });
+  }
+      let selectedAnnoteEl;
+      const selectorForAnnotation = ( cell, annotation) => {
+        let cellAttr = 'data-code-cell="' + cell + '"';
+        let lineAttr = 'data-code-annotation="' +  annotation + '"';
+        const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+        return selector;
+      }
+      const selectCodeLines = (annoteEl) => {
+        const doc = window.document;
+        const targetCell = annoteEl.getAttribute("data-target-cell");
+        const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+        const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+        const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+        const lineIds = lines.map((line) => {
+          return targetCell + "-" + line;
+        })
+        let top = null;
+        let height = null;
+        let parent = null;
+        if (lineIds.length > 0) {
+            //compute the position of the single el (top and bottom and make a div)
+            const el = window.document.getElementById(lineIds[0]);
+            top = el.offsetTop;
+            height = el.offsetHeight;
+            parent = el.parentElement.parentElement;
+          if (lineIds.length > 1) {
+            const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+            const bottom = lastEl.offsetTop + lastEl.offsetHeight;
+            height = bottom - top;
+          }
+          if (top !== null && height !== null && parent !== null) {
+            // cook up a div (if necessary) and position it 
+            let div = window.document.getElementById("code-annotation-line-highlight");
+            if (div === null) {
+              div = window.document.createElement("div");
+              div.setAttribute("id", "code-annotation-line-highlight");
+              div.style.position = 'absolute';
+              parent.appendChild(div);
+            }
+            div.style.top = top - 2 + "px";
+            div.style.height = height + 4 + "px";
+            div.style.left = 0;
+            let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+            if (gutterDiv === null) {
+              gutterDiv = window.document.createElement("div");
+              gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+              gutterDiv.style.position = 'absolute';
+              const codeCell = window.document.getElementById(targetCell);
+              const gutter = codeCell.querySelector('.code-annotation-gutter');
+              gutter.appendChild(gutterDiv);
+            }
+            gutterDiv.style.top = top - 2 + "px";
+            gutterDiv.style.height = height + 4 + "px";
+          }
+          selectedAnnoteEl = annoteEl;
+        }
+      };
+      const unselectCodeLines = () => {
+        const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+        elementsIds.forEach((elId) => {
+          const div = window.document.getElementById(elId);
+          if (div) {
+            div.remove();
+          }
+        });
+        selectedAnnoteEl = undefined;
+      };
+        // Handle positioning of the toggle
+    window.addEventListener(
+      "resize",
+      throttle(() => {
+        elRect = undefined;
+        if (selectedAnnoteEl) {
+          selectCodeLines(selectedAnnoteEl);
+        }
+      }, 10)
+    );
+    function throttle(fn, ms) {
+    let throttle = false;
+    let timer;
+      return (...args) => {
+        if(!throttle) { // first call gets through
+            fn.apply(this, args);
+            throttle = true;
+        } else { // all the others get throttled
+            if(timer) clearTimeout(timer); // cancel #2
+            timer = setTimeout(() => {
+              fn.apply(this, args);
+              timer = throttle = false;
+            }, ms);
+        }
+      };
+    }
+      // Attach click handler to the DT
+      const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+      for (const annoteDlNode of annoteDls) {
+        annoteDlNode.addEventListener('click', (event) => {
+          const clickedEl = event.target;
+          if (clickedEl !== selectedAnnoteEl) {
+            unselectCodeLines();
+            const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+            if (activeEl) {
+              activeEl.classList.remove('code-annotation-active');
+            }
+            selectCodeLines(clickedEl);
+            clickedEl.classList.add('code-annotation-active');
+          } else {
+            // Unselect the line
+            unselectCodeLines();
+            clickedEl.classList.remove('code-annotation-active');
+          }
+        });
+      }
+  const findCites = (el) => {
+    const parentEl = el.parentElement;
+    if (parentEl) {
+      const cites = parentEl.dataset.cites;
+      if (cites) {
+        return {
+          el,
+          cites: cites.split(' ')
+        };
+      } else {
+        return findCites(el.parentElement)
+      }
+    } else {
+      return undefined;
+    }
+  };
+  var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+  for (var i=0; i<bibliorefs.length; i++) {
+    const ref = bibliorefs[i];
+    const citeInfo = findCites(ref);
+    if (citeInfo) {
+      tippyHover(citeInfo.el, function() {
+        var popup = window.document.createElement('div');
+        citeInfo.cites.forEach(function(cite) {
+          var citeDiv = window.document.createElement('div');
+          citeDiv.classList.add('hanging-indent');
+          citeDiv.classList.add('csl-entry');
+          var biblioDiv = window.document.getElementById('ref-' + cite);
+          if (biblioDiv) {
+            citeDiv.innerHTML = biblioDiv.innerHTML;
+          }
+          popup.appendChild(citeDiv);
+        });
+        return popup.innerHTML;
+      });
+    }
+  }
+});
+</script><nav class="page-navigation"><div class="nav-page nav-page-previous">
+      <a href="./03-08-poisson.html" class="pagination-link" aria-label="3.8 The Poisson Distribution">
+        <i class="bi bi-arrow-left-short"></i> <span class="nav-page-text"><span class="chapter-title">3.8 The Poisson Distribution</span></span>
+      </a>          
+  </div>
+  <div class="nav-page nav-page-next">
+      <a href="./03-10-pgf.html" class="pagination-link" aria-label="3.10 Probability-Generating Functions (Optional)">
+        <span class="nav-page-text"><span class="chapter-title">3.10 Probability-Generating Functions (Optional)</span></span> <i class="bi bi-arrow-right-short"></i>
+      </a>
+  </div>
+</nav>
+</div> <!-- /content -->
+<script>var lightboxQuarto = GLightbox({"closeEffect":"zoom","descPosition":"bottom","loop":false,"openEffect":"zoom","selector":".lightbox"});
+(function() {
+  let previousOnload = window.onload;
+  window.onload = () => {
+    if (previousOnload) {
+      previousOnload();
+    }
+    lightboxQuarto.on('slide_before_load', (data) => {
+      const { slideIndex, slideNode, slideConfig, player, trigger } = data;
+      const href = trigger.getAttribute('href');
+      if (href !== null) {
+        const imgEl = window.document.querySelector(`a[href="${href}"] img`);
+        if (imgEl !== null) {
+          const srcAttr = imgEl.getAttribute("src");
+          if (srcAttr && srcAttr.startsWith("data:")) {
+            slideConfig.href = srcAttr;
+          }
+        }
+      } 
+    });
+  
+    lightboxQuarto.on('slide_after_load', (data) => {
+      const { slideIndex, slideNode, slideConfig, player, trigger } = data;
+      if (window.Quarto?.typesetMath) {
+        window.Quarto.typesetMath(slideNode);
+      }
+    });
+  
+  };
+  
+})();
+          </script>
+
+
+<script src="site_libs/quarto-html/zenscroll-min.js"></script>
+</body></html>

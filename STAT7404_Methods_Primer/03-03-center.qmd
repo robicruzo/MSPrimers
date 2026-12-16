@@ -1,0 +1,274 @@
+# Measures of Center & Percentiles
+
+```{r}
+#| include: false
+source("_common.R")
+```
+
+::: {.exam}
+[On Exam 1 · from the exam guide]{.box-title}
+
+- Calculate the **mean, median, mode, and percentiles** by hand. → [Mode, median, and mean](#mode-median-and-mean) · [Percentiles](#percentiles)
+- Choose an appropriate measure of center for the shape of the data, and know how skew orders the mean, median, and mode.
+
+Practice Exam 1 question on this page: Multiple choice 1. → [jump](#from-practice-exam-1)
+:::
+
+Shape is easiest to describe with a picture; **center** and **spread** are easiest to describe with numbers. If you had to pick one number to represent the whole data set, which would it be? For a symmetric, unimodal histogram the answer is obvious (the middle). For skewed or multimodal data, it isn't, and that is why we have three measures of center.
+
+## Mode, median, and mean
+
+::: {.defn}
+[Definitions · Measures of center (central tendency)]{.box-title}
+
+For measurements $y_1, y_2, \dots, y_n$, with ordered values $y_{(1)} \le y_{(2)} \le \cdots \le y_{(n)}$:
+
+- **Mode:** the value that occurs most often. A data set can have several modes, or none.
+- **Median** $\tilde y$: the middle value of the *ordered* data.
+  - If $n$ is odd: $\tilde y = y_{((n+1)/2)}$, the value in position $(n+1)/2$.
+  - If $n$ is even: $\tilde y = \dfrac{y_{(n/2)} + y_{(n/2+1)}}{2}$, the average of the two middle values.
+- **Mean** $\bar y$: the arithmetic average,
+$$\bar y = \frac{\sum_{i=1}^{n} y_i}{n}.$$
+:::
+
+The median splits the histogram into two halves of **equal area**. The mean is the **balance point**: if the histogram were cut out of wood, it would balance on a fulcrum placed at $\bar y$.
+
+::: {.example}
+[Example 1 · Slides: copperhead snakes]{.box-title}
+
+A biologist measured eight copperhead snakes in Knox County, Ohio (inches): 9, 9, 6, 20, 15, 12, 14, 40. Find the mean, median, and mode. Which measure of center is best?
+
+[Solution]{.solution-label}
+
+[Step 1.]{.step} **Order the data:** 6, 9, 9, 12, 14, 15, 20, 40.
+
+[Step 2.]{.step} **Mean:** $\bar y = \dfrac{6+9+9+12+14+15+20+40}{8} = \dfrac{125}{8} = 15.625$ inches.
+
+[Step 3.]{.step} **Median:** $n = 8$ is even, so average the 4th and 5th ordered values: $\tilde y = \dfrac{12+14}{2} = 13$ inches.
+
+[Step 4.]{.step} **Mode:** 9 appears twice, more than any other value, so the mode is 9 inches.
+
+[Step 5.]{.step} **Which is best?** The 40-inch snake drags the mean up to 15.6, larger than six of the eight snakes. The data are right-skewed, so the **median (13 in)** better represents a typical snake.
+:::
+
+```{r}
+#| echo: true
+snakes <- c(9, 9, 6, 20, 15, 12, 14, 40)
+mean(snakes); median(snakes)
+table(snakes)                                   # counts of each value
+table(snakes)[which.max(table(snakes))]        # the mode (R has no mode() for this)
+```
+
+### Mean versus median
+
+| Mean | Median |
+|:---|:---|
+| uses **every** value | uses only the middle value(s) |
+| easily pulled by extreme values | **resistant (robust)** to extreme values |
+| best for roughly symmetric data with few outliers | best for skewed data or data with outliers |
+
+When the distribution is roughly symmetric with no outliers, mean ≈ median, and either works.
+
+::: {.keyidea}
+[Key idea · Shape determines the order of mean, median, and mode]{.box-title}
+
+- **Symmetric:** mean = median = mode.
+- **Right-skewed:** the mode sits at the peak, the **mean is pulled toward the tail** (to the right), and the median falls between: mode < median < mean.
+- **Left-skewed:** the mirror image: mean < median < mode.
+
+So comparing mean and median tells you about skew even without a picture: mean > median suggests right skew.
+:::
+
+```{r}
+#| label: f-skewcenter
+#| fig-cap: "The mean (solid) is dragged toward the long tail; the median (dashed) resists. The dotted line marks the mode."
+#| fig-asp: 0.36
+#| out-width: "100%"
+#| fig-width: 9.5
+cp <- function(f, xs, title) {
+  d <- data.frame(x = xs, y = f(xs))
+  mode_x <- xs[which.max(d$y)]
+  w <- d$y / sum(d$y); mu <- sum(xs * w); md <- xs[which.min(abs(cumsum(w) - 0.5))]
+  ggplot(d, aes(x, y)) + geom_area(fill = ink, alpha = 0.25) + geom_line(colour = ink) +
+    geom_vline(xintercept = mu, colour = rust, linewidth = 0.9) +
+    geom_vline(xintercept = md, colour = sage, linewidth = 0.9, linetype = 2) +
+    geom_vline(xintercept = mode_x, colour = "grey30", linetype = 3) +
+    labs(title = title, x = NULL, y = NULL) + theme(axis.text = element_blank())
+}
+xs <- seq(0, 12, length.out = 800)
+cp(function(x) dnorm(x, 6, 1.5), xs, "Symmetric") +
+  cp(function(x) dgamma(x, 2, 0.7), xs, "Right-skewed") +
+  cp(function(x) dgamma(12 - x, 2, 0.7), xs, "Left-skewed")
+```
+
+### Parameters vs statistics, again
+
+| | Population (parameter) | Sample (statistic) |
+|:---|:---:|:---:|
+| mean | $\mu$ ("mu") | $\bar y$ |
+| median | $M$ | $\tilde y$ |
+
+We almost never know $\mu$ or $M$; we estimate them with $\bar y$ and $\tilde y$.
+
+## Percentiles
+
+::: {.defn}
+[Definition · Percentile]{.box-title}
+
+The **$p$th percentile** of an ordered set of $n$ measurements is a value with (at most) $p\%$ of the measurements at or below it. The median is the 50th percentile.
+
+Two common ways to assign a percentile to the $i$th ordered observation $y_{(i)}$:
+$$p = 100\times\frac{i}{n}\qquad\text{or}\qquad p = 100\times\frac{i - 0.5}{n}.$$
+:::
+
+::: {.example}
+[Example 2 · Slides: snake percentiles]{.box-title}
+
+Assign percentiles to the eight ordered snake lengths using both formulas.
+
+[Solution]{.solution-label}
+
+| $i$ | Length | $100\,i/8$ | $100\,(i-0.5)/8$ |
+|:---:|---:|---:|---:|
+| 1 | 6 | 12.5 | 6.25 |
+| 2 | 9 | 25 | 18.75 |
+| 3 | 9 | 37.5 | 31.25 |
+| 4 | 12 | 50 | 43.75 |
+| 5 | 14 | 62.5 | 56.25 |
+| 6 | 15 | 75 | 68.75 |
+| 7 | 20 | 87.5 | 81.25 |
+| 8 | 40 | 100 | 93.75 |
+
+The two versions disagree noticeably. **For small data sets, different (equally valid) percentile methods give quite different answers**, which is why HW 1 accepted any reasonable method.
+:::
+
+R's `quantile()` implements nine different methods via the `type` argument. The course script uses `type = 2`, which averages at discontinuities, much like taking the median of the lower and upper halves. R's default is `type = 7`.
+
+```{r}
+#| echo: true
+quantile(snakes, type = 2)            # 0%, 25%, 50%, 75%, 100%
+quantile(snakes, c(.10, .90), type = 2)
+```
+
+## Worked examples
+
+::: {.example}
+[Example 3 · HW 1 #5 = Ott 3.14]{.box-title}
+
+Compute the mean, median, and mode: 155, 25, 30, 52, 142, 35, 51, 26, 2, 23, 270, 74, 29, 29, 29, 29, 51, 83, 9, 69.
+
+[Solution]{.solution-label}
+
+- **Mean:** the sum is 1,213, so $\bar y = 1213/20 = 60.65$.
+- **Median:** ordered: 2, 9, 23, 25, 26, 29, 29, 29, 29, **30, 35**, 51, 51, 52, 69, 74, 83, 142, 155, 270. With $n = 20$, average the 10th and 11th values: $(30 + 35)/2 = 32.5$.
+- **Mode:** 29 (four times).
+
+Mean (60.65) is far above the median (32.5): strong right skew, driven by 142, 155, and 270.
+:::
+
+::: {.example}
+[Example 4 · HW 1 #6 = Ott 3.21: DDE-to-PCB ratios in gull eggs]{.box-title}
+
+- **Terrestrial feeders:** 76.50, 6.03, 3.51, 9.96, 4.24, 7.74, 9.54, 41.70, 1.84, 2.50, 1.54
+- **Aquatic feeders:** 0.27, 0.61, 0.54, 0.14, 0.63, 0.23, 0.56, 0.48, 0.16, 0.18
+
+(a) Find the mean and median of all 21 ratios. (b) Find them for each feeder type. (c) Comment on sensitivity to extremes. (d) Recommend a measure.
+
+[Solution]{.solution-label}
+
+(a) All 21: mean 8.04, median 1.54.
+
+(b) Terrestrial: mean 15.01, median 6.03. Aquatic: mean 0.38, median 0.375.
+
+(c) The mean is very sensitive to extreme values: two terrestrial values (76.50 and 41.70) pull the terrestrial mean to 15.0, more than double the median. The median barely notices them.
+
+(d) The combined data and the terrestrial data are strongly right-skewed, so use the **median**. The aquatic data are roughly symmetric, so mean and median agree (0.38 vs 0.375) and either is fine.
+:::
+
+```{r}
+#| echo: true
+terrestrial <- c(76.50, 6.03, 3.51, 9.96, 4.24, 7.74, 9.54, 41.70, 1.84, 2.50, 1.54)
+aquatic     <- c(0.27, 0.61, 0.54, 0.14, 0.63, 0.23, 0.56, 0.48, 0.16, 0.18)
+c(mean = mean(c(terrestrial, aquatic)), median = median(c(terrestrial, aquatic)))
+sapply(list(terrestrial = terrestrial, aquatic = aquatic), function(x) c(mean = mean(x), median = median(x)))
+```
+
+::: {.example}
+[Example 5 · HW 1 #9(a, b): DMV wait times]{.box-title}
+
+Wait times (minutes): 80, 87, 84, 74, 98, 82, 96, 96, 109, 78, 94, 83, 89, 88, 81, 118, 75, 86, 92, 92. (a) Find the 25th percentile. (b) The DMV advertises that 90% of customers wait 80 minutes or less. Is that fair?
+
+[Solution]{.solution-label}
+
+Ordered: 74, 75, 78, 80, **81**, 82, 83, 84, 86, 87, 88, 89, 92, 92, 94, 96, 96, **98**, 109, 118.
+
+(a) With $p = 100\,i/n$, the 5th value has $p = 25$, so the 25th percentile is **81 minutes**. Other methods give 81.5 (`type = 2`) or 81.75 (R's default). Any of these is acceptable.
+
+(b) The 90th percentile is around 98–104 minutes (the 18th value, 98, by the first formula). So 90% of waits are at or below about 98 minutes, not 80. In fact only 4 of the 20 waits (20%) were 80 minutes or less. **The claim is not fair.**
+:::
+
+## Practice problems
+
+**Ott 3.15–3.16.** (a) Compute the mean, median, and mode of: 35, 81, 96, 45, 109, 126, 71, 15, 8, 79, 56, 73, 58, 17, 82, 29, 58, 68, 24, 5, 24. (b) Replace 109 and 126 with 378 and 517 and recompute. What changed?
+
+::: {.callout-tip collapse="true"}
+## Solution
+(a) $n = 21$, sum $= 1159$, so $\bar y = 55.19$. Ordered, the 11th value is the median: **58**. Modes: **24 and 58** (each appears twice).
+
+(b) The sum rises by $(378 + 517) - (109 + 126) = 660$, so the new mean is $1819/21 = 86.62$, up more than 31 points. The median and modes are **unchanged** (58; 24 and 58), because the changed values were already above the median and stay above it. This is the robustness of the median in action.
+:::
+
+**Ott 3.29.** Treatment times (minutes) for 50 clinic patients have ordered values 7, 8, 10, 10, 11, 11, 12, 12, 12, 12, 13, 13, 14, 15, 15, 15, 16, 16, 16, 16, 17, 17, 18, 18, 19, 20, 20, 21, 21, 21, 21, 22, 22, 24, 24, 24, 24, 24, 26, 27, 28, 29, 29, 29, 31, 32, 33, 35, 41, 45. (a) Find and interpret the 25th percentile. (b) The clinic says 90% of patients are treated in 40 minutes or less. Supported?
+
+::: {.callout-tip collapse="true"}
+## Solution
+(a) $0.25 \times 50 = 12.5$, so look at the 13th ordered value: **14 minutes**. About 25% of patients are treated in 14 minutes or less.
+
+(b) The 90th percentile: $0.90 \times 50 = 45$, so it lies between the 45th and 46th values (31 and 32): about **31.5 minutes**. Since 90% of times are at most about 31.5 minutes, well under 40, **the claim is supported**. In fact 48 of 50 (96%) are at most 40 minutes.
+
+```{r}
+#| echo: true
+tt <- c(21,20,31,24,15,21,24,18,33,8,26,17,27,29,24,14,29,41,15,11,13,28,22,16,12,
+        15,11,16,18,17,29,16,24,21,19,7,16,12,45,24,21,12,10,13,20,35,32,22,12,10)
+quantile(tt, c(.25, .90), type = 2)
+mean(tt <= 40)
+```
+:::
+
+**Ott 3.22.** Skin-graft survival times (days): 37, 19, 57\*, 93, 16, 22, 20, 18, 63, 29, 60\*. An asterisk means the patient left the study on that day with the graft still working. (a) Which measures of center can be computed? (b) How would the true values change them?
+
+::: {.callout-tip collapse="true"}
+## Solution
+Ordered: 16, 18, 19, 20, 22, **29**, 37, 57\*, 60\*, 63, 93.
+
+(a) **Median = 29** (6th of 11). It is valid because the two censored values are known to be *at least* 57 and 60, so they stay above the median whatever their true values. The **mean can't be computed exactly**: 39.45 is only a lower bound. There is no meaningful mode.
+
+(b) The true times are larger than recorded, so the mean would increase while the median stays 29.
+:::
+
+## From Practice Exam 1
+
+These questions come from Dr. Roth's Practice Exam 1. Answer first, then open the solution. No R: on the exam you have only a calculator, the z-table, and your cheat sheet.
+
+**Multiple choice 1.** For a left-skewed distribution, order the mean, median, and mode from smallest to largest.
+(a) mean, median, mode; (b) median, mode, mean; (c) mode, median, mean; (d) mode, mean, median; (e) eenie, meenie, minie, mode.
+
+::: {.callout-tip collapse="true"}
+## Answer
+**(a) Mean, median, mode.** The long left tail drags the mean furthest down; the mode sits at the peak on the right; the median falls between. (For right skew it's the mirror image: mode < median < mean.)
+:::
+
+## Further practice
+
+::: {.further}
+1. **Ott 3.24.** Property tax rates for three groups of 10 cities each are listed in the textbook. Compute the mean and median of each group and of all 30. Which measure best summarizes the center?
+2. **Ott 3.23.** Diesel-engine failure times (days): 130, 67, 300\*, 234, 90, 256, 87, 120, 201, 178, 300\*, 106, 289, 74 (\* = still running at 300). Which measures of center can you compute?
+3. True or false: (a) the median is always between the mean and the mode; (b) adding a huge outlier changes the median by at most one position's worth.
+
+::: {.callout-note collapse="true"}
+## Answers
+1. Group 1: mean 2.92, median 2.81. Group 2: mean 1.59, median 1.565 (modes 1.57 and 1.55). Group 3: mean 0.80, median 0.755 (mode 0.70). All 30: mean 1.77, median 1.565. The groups are very different, so the overall distribution is spread out and slightly right-skewed. The median, or better, separate group summaries, describes it best.
+2. Ordered: 67, 74, 87, 90, 106, 120, **130, 178**, 201, 234, 256, 289, 300\*, 300\*. The median $(130 + 178)/2 = 154$ is valid, since both censored values are above it. The mean can only be bounded below (at least 173.7).
+3. (a) Not always. It holds for typical skewed unimodal shapes, but there are counterexamples. (b) True: the median moves at most to the neighboring ordered value.
+:::
+:::

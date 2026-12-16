@@ -1,0 +1,851 @@
+# Working with strings & dates {#sec-strings}
+
+::: {.lesson-overview}
+## Lesson overview {.unnumbered}
+
+By the end of this lesson you should be able to:
+
+- Use the core **stringr** functions: change case, measure length, take substrings, detect/find, count, replace and remove.
+- Explain why matching is **case-sensitive**, and when a pattern needs `fixed()` or `[ ]`.
+- Build strings with `paste()`, `paste0()` and `str_c()`, and tell `sep` from `collapse`.
+- Use string functions inside `mutate()` and `filter()` on real data (babynames, movies).
+- Decide whether you're counting **names** (rows) or **babies** (`sum(n)`), and whether to compare **counts** or **proportions**.
+- Split one column into several (`separate_wider_delim()`), extract numbers from text (`parse_number()`), and stack Excel sheets (`bind_rows(.id =)`).
+- Parse date-times with a time zone, extract components, compute durations (`difftime()`), round dates (`floor_date()`), and join trip-level data to daily weather.
+:::
+
+```{r}
+#| include: false
+library(tidyverse)
+library(scales)
+library(readxl)
+library(babynames)
+library(ggplot2movies)
+options(tibble.print_min = 6, tibble.print_max = 10, pillar.width = 80)
+```
+
+@sec-cleaning showed that text gets in the way of analysis: `"three"` in a numeric column, dates stored as text. This chapter treats text as *data* worth analyzing in its own right: names, titles and labels that you search, slice, count and split. The second half picks up dates and times where @sec-cleaning left off, with exactly the tools you need for the Indego data challenge: date-time components, durations, weekly/monthly roll-ups, and joining trips to daily weather.
+
+## stringr basics
+
+::: {.figure-card}
+![*Handling Strings with R* (Gaston Sanchez), a free online book](images/sanchez_strings.png){width=30%}
+:::
+
+The **stringr** package is part of the tidyverse. Almost every function starts with `str_` and takes the **string(s) as its first argument**, so it works naturally in a pipe and inside `mutate()`/`filter()`. Every function is **vectorized**: give it a vector of 50 strings and you get 50 answers back.
+
+To read a whole text file into R as strings:
+
+```{r}
+#| eval: false
+read_file("notes.txt")    # the entire file as ONE string
+read_lines("notes.txt")   # a character vector, one element per line
+```
+
+### Changing case
+
+```{r}
+str_to_lower("Villanova")
+str_to_upper("Go cats!")
+str_to_title("Make this look like a title of an article")
+str_to_sentence("Make This Look Like A Regular Sentence")
+```
+
+### Matching is case-sensitive
+
+```{r}
+str_detect(c("Anna", "Joanne", "Hannah"), "ann")
+```
+
+`"Anna"` contains `"Ann"`, not `"ann"`, so it doesn't match. Convert to one case first, then match:
+
+```{r}
+str_detect(str_to_lower(c("Anna", "Joanne", "Hannah")), "ann")
+```
+
+::: {.callout-tip}
+## Search names and titles in lower case
+Whenever you search names or titles, ask whether the pattern could appear at the *start* (capitalized) as well as in the middle. `str_detect(str_to_lower(x), "pattern")` catches both.
+:::
+
+### Length and substrings
+
+`str_length()` counts characters, including spaces and punctuation:
+
+```{r}
+str_length(c("Ava", "Maximilian", "Zoe"))
+str_length(c("Jaws", "Star Wars: A New Hope"))
+```
+
+`str_sub(string, start, end)` extracts characters by position. **Negative positions count from the end**, so they work no matter how long each string is:
+
+```{r}
+str_sub("Villanova", 1, 1)   # first character
+str_sub("Villanova", 6, 9)   # characters 6 through 9
+str_sub("Villanova", 6)      # from 6 to the end
+str_sub("Villanova", -4)     # last 4 characters
+str_sub("Villanova", -1)     # last character
+```
+
+### Finding strings
+
+Three functions ask the same question ("does this string contain the pattern?") but return different things:
+
+| Function | Returns | Base R equivalent | Typical use |
+|:---|:---|:---|:---|
+| `str_detect(x, pattern)` | `TRUE`/`FALSE` for each element | `grepl()` | inside `filter()` / `mutate()` |
+| `str_which(x, pattern)` | **positions** (indices) of matches | `grep()` | indexing a vector |
+| `str_subset(x, pattern)` | the matching **values** | `grep(value = TRUE)` | quick look at matches |
+
+```{r}
+critters <- c("Aardvark", "Anteater", "Alligator")
+str_detect(critters, "k")
+str_which(critters, "k")
+str_subset(critters, "k")
+```
+
+`str_starts()` and `str_ends()` are `str_detect()` anchored to the beginning or end:
+
+```{r}
+animals <- c("Aardvark", "Anteater", "Alligator", "Kangaroo")
+str_starts(animals, "Al")
+str_ends(animals, "r")
+```
+
+**Square brackets** in a pattern mean "any **one** of these characters":
+
+```{r}
+str_detect(critters, "[gk]")      # contains a g OR a k
+```
+
+For checking whether a *single character* is one of a set, `%in%` also works:
+
+```{r}
+last <- str_sub(animals, -1)
+last
+last %in% c("a", "e", "i", "o", "u")
+```
+
+::: {.callout-note}
+## Exercise 1 (in class): state names
+Run each line and add a comment describing what it does.
+
+```{r}
+#| eval: false
+str_which(state.name, "V")
+str_subset(state.name, "V")
+str_subset(str_to_upper(state.name), "V")
+str_subset(state.name, "[Vv]")
+```
+:::
+
+::: {.callout-tip collapse="true"}
+## Solution
+```{r}
+str_which(state.name, "V")                  # POSITIONS of states containing a capital V
+str_subset(state.name, "V")                 # the NAMES of those states
+str_subset(str_to_upper(state.name), "V")   # states with a V in any case (returned in UPPER CASE)
+str_subset(state.name, "[Vv]")              # same states, original spelling: V or v
+```
+
+The first two find only *capital* V, which in practice means names *starting* with V (Vermont, Virginia) or a word starting with V (West Virginia). Upper-casing everything first also catches lower-case v's (Nevada, Pennsylvania), but returns the shouted version. `"[Vv]"` gets the same set **and** keeps the original spelling, which is usually what you want.
+:::
+
+### Find and replace
+
+```{r}
+#| eval: false
+str_replace(string, pattern, replacement)      # first occurrence in each string
+str_replace_all(string, pattern, replacement)  # every occurrence
+str_remove(string, pattern)                    # delete the first occurrence
+str_remove_all(string, pattern)                # delete every occurrence
+```
+
+```{r}
+fruits <- c("one apple", "two pears", "three bananas")
+str_remove(fruits, "[aeiou]")       # first vowel in each
+str_remove_all(fruits, "[aeiou]")   # every vowel
+str_replace_all(fruits, " ", "_")
+```
+
+### Counting occurrences
+
+`str_count()` counts matches *within* each string:
+
+```{r}
+str_count("supercalifragilisticexpialidocious", "[aeiou]")
+
+fruit <- c("apple", "banana", "pear", "pineapple")
+p_count <- str_count(fruit, "p")
+p_count
+fruit[p_count > 1]
+```
+
+It even works on a whole web page read in as one string. The slides count how often "Villanova" appears on its Wikipedia article:
+
+```{r}
+#| eval: false
+str_count(read_file("https://en.wikipedia.org/wiki/Villanova_University"), "Villanova")
+```
+
+### Special characters: `fixed()`
+
+Patterns are **regular expressions**, where some characters have special meanings: `? . * + ( ) [ ] $ ^ |` and `\`. A bare `"?"` is an incomplete instruction, so R errors:
+
+```{r}
+#| error: true
+str_detect(c("Why?", "Hello"), "?")
+```
+
+Wrap the pattern in `fixed()` to match it **literally**:
+
+```{r}
+str_detect(c("Why?", "Hello"), fixed("?"))
+str_remove_all(c("$20.00", "$40"), fixed("$"))
+```
+
+A `.` is the sneakiest: it means "any character", so `str_detect("abc", ".")` is `TRUE` without an error. Use `fixed(".")` when you mean a period. Ordinary characters like `:` or `-` need no special treatment.
+
+::: {.callout-note}
+## Need something fancier? Regular expressions
+The patterns above (`[ ]`, plus `fixed()` to switch the specials off) are a small piece of **regex**. The in-class solutions use two more: `"^Elizab"` (`^` = starts with) and `"[0-9]"` (any digit). For a complex pattern, describe in words what you want to match and ask an AI tool for the regex, then **test it** on examples that should and shouldn't match.
+:::
+
+### Pasting strings together
+
+```{r}
+paste("Pi is about", round(pi, 5))
+paste("Pi=", pi)              # default sep = " " puts a space after =
+paste("Pi=", pi, sep = "")    # no space
+paste0("Pi=", pi)             # shortcut for sep = ""
+paste("MAT", 1:5, sep = "-")  # recycled: one result per element
+```
+
+Two different arguments:
+
+- **`sep`** goes *between the arguments*, element by element (the result has as many elements as the longest input).
+- **`collapse`** squashes a *vector* into **one** string.
+
+```{r}
+paste("MAT", 1:3, sep = "-")
+paste(c("a", "b", "c"), collapse = ", ")
+```
+
+`str_c()` is the stringr version with the same two arguments (its default `sep` is `""`, like `paste0()`):
+
+```{r}
+str_c("MAT", 1:3, sep = "-")
+str_c(c("a", "b", "c"), collapse = ", ")
+```
+
+A favourite use: computed values in plot labels, so the label updates when the data do.
+
+```{r}
+#| fig-asp: 0.5
+ggplot(mtcars, aes(x = wt, y = mpg)) +
+  geom_point() +
+  geom_smooth(method = "lm") +
+  labs(subtitle = paste("Correlation =", round(cor(mtcars$wt, mtcars$mpg), 4)))
+```
+
+## Strings in a data frame
+
+### The babynames data
+
+```{r}
+glimpse(babynames)
+```
+
+::: {.callout-important}
+## What is one row?
+Each row is a **name × sex × year** combination, *not* one baby.
+
+- `n` is the number of babies given that name, of that sex, that year (names given to fewer than 5 babies are omitted).
+- `prop` is `n` divided by the total number of babies of that sex born that year.
+:::
+
+String functions are vectorized, so they slot straight into `mutate()`:
+
+```{r}
+babynames |>
+  mutate(
+    first_two = str_sub(name, 1, 2),
+    has_z     = str_detect(str_to_lower(name), "z")
+  ) |>
+  select(year, sex, name, first_two, has_z)
+```
+
+And into `filter()`, which keeps rows where the condition is `TRUE`:
+
+```{r}
+babynames |>
+  filter(sex == "F", str_starts(name, "Ann"), name != "Ann") |>
+  distinct(name)
+```
+
+### Names or babies? Know what you're counting
+
+Because each row is a name (in a year), summaries over rows answer questions about **names**. To answer questions about **babies**, weight by `n`:
+
+```{r}
+toy <- tibble(name = c("Ava", "Maximilian", "Zoe"),
+              n    = c(1000, 5, 10))
+```
+
+::: {.columns}
+::: {.column width="48%"}
+**Per name** (each row counts once)
+
+```{r}
+nrow(toy)
+mean(str_length(toy$name))
+```
+:::
+::: {.column width="4%"}
+:::
+::: {.column width="48%"}
+**Per baby** (weight by `n`)
+
+```{r}
+sum(toy$n)
+weighted.mean(str_length(toy$name), toy$n)
+```
+:::
+:::
+
+The average *name* is 5.7 letters long, but the average *baby's* name is barely over 3, because 1000 of the 1015 babies are Avas. `weighted.mean(x, w)` is $\sum w_i x_i / \sum w_i$. Inside a grouped `summarise()`, `sum(n * x) / sum(n)` does the same. **Decide which question you are answering before you summarise.**
+
+### Counts or proportions?
+
+```{r}
+#| fig-asp: 0.45
+babynames |>
+  group_by(year) |>
+  summarise(total_babies = sum(n)) |>
+  ggplot(aes(x = year, y = total_babies)) +
+  geom_line() +
+  scale_y_continuous(labels = label_comma()) +
+  labs(x = NULL, y = "Babies recorded")
+```
+
+- **Counts** (`n`) answer *how many babies?* Use them for totals and rankings within a year.
+- **Proportions** (`prop`) answer *how common, relative to all babies that year?* Total births (and the share of births recorded) changed enormously, so use proportions when comparing popularity **across years**. A name with the same `n` in 1900 and 1990 was far more popular in 1900.
+
+### Strings in other data: movies
+
+`movies` (from **ggplot2movies**) holds 58,788 films from IMDb with their average user rating and number of votes:
+
+```{r}
+movies |>
+  select(title, year, rating, votes) |>
+  mutate(title_length = str_length(title),
+         has_colon    = str_detect(title, ":"))
+```
+
+::: {.callout-note}
+## Exercises 2–6 (in class): babynames & movies
+Before coding each question, decide: what string function creates the variable you need? Am I counting **names** (rows) or **babies** (`sum(n)`)? Should I compare **counts** or **proportions** across years?
+
+2. Plot `n` over time, by name, for girls whose name starts with "Elizab" but isn't "Elizabeth".
+3. How many unique names contain the string "liz"?
+4. Explore variations of your own name.
+5. What is the most common (first) letter of first names? Has it changed over time?
+6. Explore `movies`: do longer titles go with higher or lower ratings? Movies with question marks in the title? Colons? Numbers?
+:::
+
+**Exercise 2.** Girls' names starting with "Elizab", excluding Elizabeth.
+
+::: {.callout-tip collapse="true"}
+## Solution
+```{r}
+#| fig-asp: 0.55
+elizab <- babynames |>
+  filter(sex == "F", str_starts(name, "Elizab"), name != "Elizabeth")
+
+elizab |> distinct(name) |> nrow()
+
+ggplot(elizab, aes(x = year, y = n, colour = name)) +
+  geom_line() +
+  labs(x = NULL, y = "Babies per year", colour = NULL,
+       title = 'Girls\' names starting with "Elizab" (excluding Elizabeth)')
+```
+
+Three equivalent filters: `str_starts(name, "Elizab")`, `str_sub(name, 1, 6) == "Elizab"`, or the regex `str_detect(name, "^Elizab")` (`^` anchors the match to the start). Without the anchor, `str_detect(name, "Elizab")` would also match names with "Elizab" anywhere, such as a hyphenated or compound name. Excluding Elizabeth matters: at 10,000–20,000 babies a year it would flatten every other line against the x-axis. With 21 names the legend is crowded. Restricting to the variants with a decent total (e.g. `group_by(name) |> filter(sum(n) > 500)`) makes the plot readable.
+:::
+
+**Exercise 3.** How many unique names contain "liz"?
+
+::: {.callout-tip collapse="true"}
+## Solution
+```{r}
+babynames |> filter(str_detect(name, "liz")) |> distinct(name) |> nrow()
+babynames |> filter(str_detect(str_to_lower(name), "liz")) |> distinct(name) |> nrow()
+```
+
+The literal answer is **209**. But the case-sensitive search misses every name that *starts* with "Liz" (Liz, Liza, Lizbeth, ...), because those begin with a capital L. Lower-casing first gives **265**. Which is "right" depends on the question. If the intent is "names containing that sequence of letters," 265 is the better answer, and this is the tip from the slides in action. `distinct(name)` matters: without it you'd count name × sex × year *rows*, not names.
+:::
+
+**Exercise 4.** Explore variations of your own name.
+
+::: {.callout-tip collapse="true"}
+## Solution
+Start by checking whether the name appears at all; rare names (fewer than 5 babies a year) are excluded from the data.
+
+```{r}
+babynames |> filter(name == "Robsen")
+```
+
+No rows. So explore a family of names with a shared stem instead, e.g. everything starting with "Rob":
+
+```{r}
+rob <- babynames |>
+  filter(str_starts(name, "Rob")) |>
+  group_by(name) |>
+  summarise(total = sum(n), first_year = min(year), peak_year = year[which.max(prop)]) |>
+  arrange(desc(total))
+rob
+```
+
+```{r}
+#| fig-asp: 0.5
+babynames |>
+  filter(name %in% c("Robert", "Robin", "Roberta", "Roberto", "Robyn", "Robbie")) |>
+  group_by(year, name) |>
+  summarise(prop = sum(prop), .groups = "drop") |>   # add boys + girls
+  ggplot(aes(x = year, y = prop, colour = name)) +
+  geom_line() +
+  scale_y_continuous(labels = label_percent()) +
+  labs(x = NULL, y = "Share of babies", colour = NULL)
+```
+
+`prop` rather than `n` puts years on an equal footing. Summing `prop` over sex is a convenient approximation (boys and girls have slightly different denominators). Robin is an interesting case: `babynames |> filter(name == "Robin") |> count(sex, wt = n)` shows it's mostly given to girls (about 289,000) but also to a sizable number of boys (about 45,000). The instructor's version uses a regex with a *negative lookahead*, `"^(Kat(?!h)|Kati|Kait|Kate)"`, meaning "starts with Kat **not followed by** h". That's a good example of a pattern worth asking AI for and then testing.
+:::
+
+**Exercise 5.** Most common first letter, and change over time.
+
+::: {.callout-tip collapse="true"}
+## Solution
+"Most common" has two defensible meanings, and they give **different answers**:
+
+```{r}
+first_letters <- babynames |> mutate(first = str_sub(name, 1, 1))
+
+# per BABY: how many babies' names start with each letter?
+first_letters |>
+  group_by(first) |>
+  summarise(babies = sum(n)) |>
+  arrange(desc(babies)) |>
+  slice_head(n = 3)
+
+# per NAME: how many distinct names start with each letter?
+first_letters |>
+  distinct(name, first) |>
+  count(first, sort = TRUE) |>
+  slice_head(n = 3)
+```
+
+**J** is the most common first letter for *babies* (John, James, Joseph, Jennifer, Jessica...), while **A** begins the most *distinct names*: lots of names, each less popular. Over time, compare **proportions**, since the number of babies changes a lot:
+
+```{r}
+#| fig-asp: 0.55
+letter_share <- first_letters |>
+  group_by(year, first) |>
+  summarise(babies = sum(n), .groups = "drop_last") |>   # still grouped by year
+  mutate(share = babies / sum(babies)) |>                # share within each year
+  ungroup()
+
+letter_share |>
+  filter(first %in% c("J", "M", "A", "C", "K")) |>
+  ggplot(aes(x = year, y = share, colour = first)) +
+  geom_line() +
+  scale_y_continuous(labels = label_percent()) +
+  labs(x = NULL, y = "Share of babies", colour = "First letter")
+```
+
+J leads in most years (80 of the 138), M led around the early 1900s, and A, which dipped to under 4% around 1950, has surged to about 14% and led since the early 2000s. K grew from about 1% to about 7% by the 1970s–90s, then eased off. The `"drop_last"` grouping keeps `year` as a group, so `sum(babies)` in the next line is the *yearly* total: the conditional-proportion pattern from @sec-pivot. (Letters *anywhere* in names would need `str_count()` for each letter, a fun extension.)
+:::
+
+**Exercise 6.** Movies: title length vs rating; question marks; colons; numbers.
+
+::: {.callout-tip collapse="true"}
+## Solution
+```{r}
+#| fig-asp: 0.5
+movies_t <- movies |>
+  filter(votes > 100) |>     # ratings from a handful of votes are noise
+  mutate(title_length = str_length(title))
+
+ggplot(movies_t, aes(x = title_length, y = rating)) +
+  geom_hex() +
+  geom_smooth(method = "lm", colour = "orange") +
+  labs(x = "Title length (characters)", y = "Average IMDb rating",
+       subtitle = paste("r =", round(cor(movies_t$title_length, movies_t$rating), 3)))
+```
+
+The relationship is essentially **flat**: knowing a title's length tells you almost nothing about its rating. Thousands of overlapping points need `geom_hex()` (or `alpha`) to show density. Filtering on `votes` is a judgment call worth stating.
+
+```{r}
+movies_t |>
+  mutate(question = str_detect(title, fixed("?")),
+         colon    = str_detect(title, ":"),
+         number   = str_detect(title, "[0-9]")) |>
+  pivot_longer(question:number, names_to = "feature", values_to = "has_it") |>
+  group_by(feature, has_it) |>
+  summarise(n_movies = n(), mean_rating = mean(rating), .groups = "drop")
+```
+
+`fixed("?")` is essential: a bare `"?"` errors. Colons often mark sequels and franchise subtitles ("Star Wars: Episode..."), and digits catch sequels ("2", "III" won't match!) and years. Titles with a colon or a digit average about **half a point lower** (roughly 5.5–5.6 vs 6.1). That's consistent with sequels and franchise entries rating below originals, though a digit also catches years and other numbers. Question-mark titles are only slightly lower, and there are just 69 of them, so don't read much into that one. These are associations in IMDb's user ratings, not effects of the title.
+:::
+
+## Splitting and combining columns
+
+### One column holding two values
+
+```{r}
+courses <- tibble(course = c("STAT-7500", "MAT-1505", "CSC-1051"))
+
+courses |>
+  separate_wider_delim(course, delim = "-", names = c("dept", "number"))
+```
+
+`separate_wider_delim()` (tidyr) splits one column into several at a **delimiter**. You'll see `separate()` in older code online. It still works, but it has been superseded by the `separate_wider_*()` family.
+
+Note `number` is still `<chr>`: splitting text gives text. Convert afterwards if needed (`mutate(number = as.numeric(number))`).
+
+### When the pieces don't line up
+
+```{r}
+addresses <- tibble(addr = c("800 Lancaster Ave", "1 Main St", "30 South Ithan Ave"))
+```
+
+Splitting on `" "` gives 3, 3 and 4 pieces, so `separate_wider_delim()` errors unless you say what to do with extras. `too_many = "merge"` keeps everything after the last split together:
+
+```{r}
+addresses |>
+  separate_wider_delim(addr, delim = " ", too_many = "merge",
+                       names = c("number", "street"))
+```
+
+(The opposite problem, too *few* pieces, is handled by `too_few = "align_start"`, which fills the missing pieces with `NA`.)
+
+### Text that should be numbers
+
+`parse_number()` (readr) drops non-numeric characters **before and after** the first number, and understands thousands separators:
+
+```{r}
+parse_number(c("$20.00", "45 min", "1,250"))
+```
+
+```{r}
+times <- tibble(time = c("2h 15m", "1h 5m"))
+
+times |>
+  separate_wider_delim(time, delim = " ", names = c("hours", "minutes")) |>
+  mutate(total_min = parse_number(hours) * 60 + parse_number(minutes))
+```
+
+Contrast `as.numeric("$20.00")`, which gives `NA` with a warning (@sec-cleaning).
+
+### `unite()`: the reverse
+
+```{r}
+tibble(dept = c("STAT", "MAT"), number = c(7500, 1505)) |>
+  unite(col = "course", dept, number, sep = "-")
+```
+
+`unite()` pastes columns together *inside a data frame*; it's the data-frame version of `paste()`. (You met it in the hotels example in @sec-cleaning.)
+
+### Data spread across Excel sheets
+
+```{r}
+#| eval: false
+path <- "data/roster.xlsx"
+excel_sheets(path)                     # list the sheet names
+
+sheet_a <- read_excel(path, sheet = "Sheet A")
+sheet_b <- read_excel(path, sheet = "Sheet B")
+
+bind_rows(A = sheet_a, B = sheet_b, .id = "source")
+```
+
+`bind_rows()` stacks data frames **with the same columns** (matched by name). Naming the inputs and setting `.id` adds a column recording which data frame each row came from. Otherwise that information, often a variable in its own right, is lost.
+
+## Case study: the Phillies roster
+
+The 2025 Phillies roster is one Excel file with four sheets (Pitchers, Catchers, Outfielders, Infielders), each with `Name`, `B/T`, `Ht`, `Wt` and `DOB` columns.
+
+::: {.callout-note}
+## Your turn (in class)
+**List every cleaning step** you'd need to get these data into one tidy, analysis-ready data frame. Don't worry about exact code yet.
+:::
+
+Look before planning:
+
+```{r}
+path <- "data/Phillies_2025.xlsx"
+excel_sheets(path)
+read_excel(path, sheet = "Catchers")
+```
+
+::: {.callout-tip collapse="true"}
+## Solution: the plan
+1. **Read all four sheets and stack them**, keeping the sheet name as a `position` variable (it's information, not just a file location).
+2. **Fix names:** `B/T` isn't syntactic; `clean_names()` or `rename()`.
+3. **Split `Name`:** each cell holds the player's name *and* jersey number ("Bryce Harper 3"), separated by a **non-breaking space** (`\u00a0`, an invisible character copied from a web page). An ordinary `" "` won't split it.
+4. **Split `B/T`** into `bats` and `throws` at `"/"` (values R, L, S = switch).
+5. **Convert height** `6' 2"` to a single number (inches): split feet and inches, `parse_number()` each, then `feet * 12 + inches`.
+6. **`DOB`** arrives as a date-*time* (`<dttm>`) at midnight; convert to a `Date` and compute **age** on a reference date.
+7. **Check:** row counts before/after stacking, no new `NA`s from parsing, plausible ranges for height, weight and age.
+:::
+
+::: {.callout-tip collapse="true"}
+## Solution: the code
+```{r}
+roster <- excel_sheets(path) |>
+  set_names() |>                                 # name each element by its sheet
+  map(\(s) read_excel(path, sheet = s)) |>       # read every sheet into a list
+  list_rbind(names_to = "position") |>           # stack; sheet name -> position
+  janitor::clean_names() |>                      # B/T -> b_t, Ht -> ht, ...
+  separate_wider_delim(name, delim = "\u00a0",
+                       names = c("name", "jersey")) |>
+  separate_wider_delim(b_t, delim = "/", names = c("bats", "throws")) |>
+  separate_wider_delim(ht, delim = "' ", names = c("feet", "inches")) |>
+  mutate(
+    jersey    = as.integer(jersey),
+    height_in = parse_number(feet) * 12 + parse_number(inches),
+    dob       = as_date(dob),
+    age       = as.numeric(difftime(ymd("2025-10-01"), dob, units = "days")) / 365.25,
+    position  = str_remove(position, "s$")       # "Pitchers" -> "Pitcher"
+  ) |>
+  select(position, name, jersey, bats, throws, height_in, weight = wt, dob, age)
+
+roster
+```
+
+`set_names() |> map() |> list_rbind(names_to =)` is the "any number of sheets" version of `bind_rows(Pitchers = ..., Catchers = ..., .id = "position")`. It reads every sheet without typing their names. (`str_remove(position, "s$")` uses the regex anchor `$`, "at the end".)
+
+**Checks:**
+
+```{r}
+nrow(roster) == sum(map_int(excel_sheets(path), \(s) nrow(read_excel(path, sheet = s))))
+roster |> summarise(across(c(jersey, height_in, weight, age), \(x) sum(is.na(x))))
+roster |> summarise(across(c(height_in, weight, age), list(min = min, max = max)))
+roster |> count(position)
+```
+
+All rows survived the stacking (28 = 14 + 3 + 6 + 5), no values failed to parse, and the ranges are plausible for MLB players (67–78 inches, i.e. 5'7"–6'6"; 153–235 lb; ages about 24–40). Now the data can answer questions like "are pitchers taller than position players?":
+
+```{r}
+roster |>
+  group_by(position) |>
+  summarise(n = n(), mean_height = mean(height_in), mean_weight = mean(weight))
+```
+:::
+
+::: {.callout-warning}
+## Invisible characters
+If a split or match mysteriously fails on text copied from the web, suspect a non-breaking space (`\u00a0`), a tab, or trailing whitespace. `str_trim()` removes leading/trailing whitespace; `str_squish()` also collapses internal runs of spaces. To *see* what's really there, `charToRaw(x[1])` shows the bytes (`c2 a0` is a non-breaking space).
+:::
+
+## More on dates and times
+
+### Recap: parse first, with a time zone
+
+@sec-cleaning: match the parser to the **input** format. For date-*times*, also give the **time zone** the source records in (check its documentation):
+
+```{r}
+trips <- tibble(
+  start_time = c("2025-03-07 08:15:00", "2025-03-08 17:42:00", "2025-03-09 23:55:00"),
+  end_time   = c("2025-03-07 08:32:30", "2025-03-08 18:10:00", "2025-03-10 00:20:00")
+) |>
+  mutate(across(c(start_time, end_time),
+                \(x) ymd_hms(x, tz = "America/New_York")))
+trips
+```
+
+`across(cols, fn)` applies the same function to several columns at once. `\(x) ymd_hms(x, ...)` is an anonymous function: "for each column `x`, do this." Here we assume local Philadelphia time. Without `tz`, lubridate assumes UTC, which shifts every hour-of-day calculation by 4–5 hours.
+
+### Pull out the pieces you need
+
+```{r}
+trips |>
+  mutate(
+    date    = as_date(start_time),
+    month   = month(start_time, label = TRUE),
+    weekday = wday(start_time, label = TRUE),
+    hour    = hour(start_time)
+  ) |>
+  select(-end_time)
+```
+
+`label = TRUE` returns an **ordered factor** (`<ord>`), so months and weekdays plot in calendar order, not alphabetically. That's exactly the level-order issue from @sec-cleaning, solved for you.
+
+| Function | Returns |
+|:---|:---|
+| `as_date(dt)` | the `Date` part of a date-time |
+| `year()`, `month()`, `day()` | numeric components (`month(x, label = TRUE)` for Jan, Feb, ...) |
+| `wday(x, label = TRUE)` | day of week (Sun, Mon, ...); numeric `wday()` has Sunday = 1 |
+| `yday()`, `week()` | day of year, week of year |
+| `hour()`, `minute()`, `second()` | time components |
+
+### Weekday or weekend?
+
+```{r}
+trips |>
+  mutate(weekday = wday(start_time, label = TRUE),
+         weekend = weekday %in% c("Sat", "Sun")) |>
+  select(start_time, weekday, weekend)
+```
+
+**Check by hand:** look up one date on a calendar and confirm R agrees. (7 March 2025 was a Friday.)
+
+### When files disagree on format
+
+Different files (say, different quarters of a dataset) may write the same moment differently:
+
+```{r}
+#| warning: true
+x <- c("2025-03-07 08:15:00", "3/8/2025 17:42")
+ymd_hms(x)
+```
+
+`parse_date_time()` accepts several candidate formats via `orders` (letters: `y m d` for the date, `H M S` for the time):
+
+```{r}
+parse_date_time(x, orders = c("ymd HMS", "mdy HM"), tz = "America/New_York")
+```
+
+### Always check what parsing did
+
+A failed parse becomes `NA`, usually with only a warning that's easy to miss in a long render. Keep the raw column, parse into a new one, and compare:
+
+```{r}
+trips_raw <- tibble(start_time_raw = c("2025-03-07 08:15:00", "3/8/2025 17:42", NA))
+
+trips_parsed <- trips_raw |>
+  mutate(start_time = ymd_hms(start_time_raw, tz = "America/New_York", quiet = TRUE))
+
+trips_parsed |>
+  summarise(raw_missing    = sum(is.na(start_time_raw)),
+            parsed_missing = sum(is.na(start_time)))
+
+trips_parsed |> filter(is.na(start_time), !is.na(start_time_raw))   # the failures
+```
+
+- If `parsed_missing` > `raw_missing`, some values failed to parse: find those rows and look at them.
+- Check the earliest and latest dates (`min()`, `max()`): do they match the files you read?
+- If `bind_rows()` complains it **can't combine `<datetime>` and `<character>`**, the files were read with different types (readr guessed differently). Make the types match before stacking: parse each, or read all with `col_types`.
+
+### Time between two date-times
+
+Subtracting date-times gives a **difftime**, whose units R picks automatically (seconds, minutes, hours, days...), which is dangerous inside a column. Choose the units yourself:
+
+```{r}
+trips |>
+  mutate(minutes = as.numeric(difftime(end_time, start_time, units = "mins"))) |>
+  select(start_time, end_time, minutes)
+```
+
+Note the third trip crosses midnight and is still computed correctly, because both values are true date-times. This is how you **verify a recorded duration column** against start and end times: compute it independently, then compare (`filter(abs(minutes - duration) > 1)`).
+
+### Rounding down to a day, week, or month
+
+```{r}
+floor_date(trips$start_time, unit = "day")
+floor_date(trips$start_time, unit = "week")    # weeks start on Sunday by default
+floor_date(trips$start_time, unit = "month")
+```
+
+Group by the floored date to count per week or per month while keeping a real date for the x-axis (better than `month()`, which would merge January 2024 with January 2025):
+
+```{r}
+#| eval: false
+trips |>
+  count(week = floor_date(start_time, "week"))
+```
+
+### Joining trips to daily weather
+
+Weather data have **one row per day**; trips have **one row per trip**. Summarise trips to days *first*, then join on a `Date`:
+
+```{r}
+weather <- tibble(DATE = ymd(c("2025-03-07", "2025-03-08", "2025-03-09")),
+                  TMAX = c(52, 61, 70))
+
+trips |>
+  mutate(date = as_date(start_time)) |>
+  count(date, name = "n_trips") |>
+  left_join(weather, by = c("date" = "DATE"))
+```
+
+Both keys must be the **same type** (`Date` and `Date`). A date stored as text, or a date-time at midnight, won't match a `Date`. Notice the trip that started at 23:55 on 9 March and ended after midnight is assigned to the 9th, its *start* date: a definition worth stating. Every trip day matched a weather row here. If any hadn't (e.g. weather downloaded for the wrong window), `left_join()` would keep them with `NA` weather, which is exactly the kind of unmatched record your join diagnostics should report.
+
+::: {.callout-important}
+## For the Indego data challenge
+This section is a dress rehearsal:
+
+- parse `start_time`/`end_time` **per quarter**, with `tz`, and check for new `NA`s before `bind_rows()`;
+- verify the `duration` column with `difftime()` (one of your "verification" checks could be exactly this);
+- summarise trips to **one row per day** before joining weather, and decide whether to *join weather to trips* (every trip gets its day's weather) or *trips-per-day to weather*. They answer different questions, and the row counts tell you which you've done.
+:::
+
+::: {.knowledge-check}
+## Knowledge check {.unnumbered}
+
+<details><summary>`str_detect(c("Anna", "Hannah"), "ann")` returns `FALSE TRUE`. Why, and how do you catch both?</summary>
+Matching is case-sensitive: "Anna" has "Ann". Use `str_detect(str_to_lower(x), "ann")` (or the pattern `"[Aa]nn"`).
+</details>
+
+<details><summary>What do `str_detect()`, `str_which()` and `str_subset()` return?</summary>
+A logical vector; the indices of matches; the matching values themselves.
+</details>
+
+<details><summary>How do you get the last three characters of every string, whatever its length?</summary>
+`str_sub(x, -3)`. Negative positions count from the end.
+</details>
+
+<details><summary>`str_detect(titles, "?")` errors. Fix it.</summary>
+`?` is a regex special character. Use `str_detect(titles, fixed("?"))`.
+</details>
+
+<details><summary>`paste("a", "b", sep = "")` vs `paste(c("a", "b"), collapse = "")`?</summary>
+Both give `"ab"`, but differently: `sep` joins separate *arguments* element by element; `collapse` squashes one *vector* into a single string.
+</details>
+
+<details><summary>In babynames, `nrow()` of the names starting with "J" vs `sum(n)` for them. Which answers "how many babies"?</summary>
+`sum(n)`. Each row is a name × sex × year, so `nrow()` counts name-year combinations, not babies.
+</details>
+
+<details><summary>Why compare name popularity across years with `prop`, not `n`?</summary>
+The total number of babies recorded changes a lot over time; `prop` is relative to each year's total.
+</details>
+
+<details><summary>`separate_wider_delim(addr, " ", names = c("num", "street"))` errors on "30 South Ithan Ave". Why, and what's the fix?</summary>
+It splits into 4 pieces but only 2 names were given. Add `too_many = "merge"` to keep "South Ithan Ave" together.
+</details>
+
+<details><summary>`as.numeric("$1,250")` vs `parse_number("$1,250")`?</summary>
+`NA` (with a warning) vs `1250`.
+</details>
+
+<details><summary>Why use `month(x, label = TRUE)` rather than `format(x, "%b")` for plotting?</summary>
+`label = TRUE` returns an ordered factor in calendar order; text month abbreviations would plot alphabetically (Apr, Aug, Dec, ...).
+</details>
+
+<details><summary>`end - start` for two date-times shows "Time difference of 1.5 hours" for one pair and "25 mins" for another. What's the risk, and the fix?</summary>
+Auto-chosen units differ, so a column of them can't be compared or averaged safely. Use `as.numeric(difftime(end, start, units = "mins"))`.
+</details>
+
+<details><summary>Your trips-per-day table won't join to weather even though the dates look identical. What's the likely cause?</summary>
+Key types differ, e.g. a `<chr>` or `<dttm>` key vs a `<date>` key. Convert both to `Date` (`ymd()`, `as_date()`).
+</details>
+:::
+
+::: {.resources}
+## Additional resources {.unnumbered}
+
+- R4DS: [Ch. 14 Strings](https://r4ds.hadley.nz/strings.html), [Ch. 15 Regular expressions](https://r4ds.hadley.nz/regexps.html), [Ch. 17 Dates and times](https://r4ds.hadley.nz/datetimes.html).
+- Gaston Sanchez, [*Handling Strings with R*](https://www.gastonsanchez.com/r4strings/).
+- [stringr](https://stringr.tidyverse.org/) (see the cheatsheet), [lubridate](https://lubridate.tidyverse.org/), and [tidyr `separate_wider_*`](https://tidyr.tidyverse.org/reference/separate_wider_delim.html) documentation.
+- Slides adapted from Michael Posner.
+:::
