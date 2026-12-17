@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="color-scheme" content="dark">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Fall 2026 Primers</title>
+<title>Spring 2027 Primers</title>
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='6' fill='%231d4e7e'/><text x='16' y='23' font-family='Georgia,serif' font-size='20' fill='white' text-anchor='middle'>σ</text></svg>">
 <style>
   :root {
@@ -48,31 +48,41 @@
     .num { border: 0; padding: 0; text-align: left; grid-column: 1 / -1; }
     .num b { display: inline; font-size: 15px; margin-left: 4px; }
   }
+  .topbar { position: absolute; top: 20px; right: 24px; }
+  .btn { display: inline-block; font: 600 13px/1 -apple-system, "Segoe UI", system-ui, sans-serif;
+         letter-spacing: .04em; color: var(--accent); text-decoration: none;
+         border: 1px solid var(--rule); border-radius: 8px; padding: 9px 14px; background: var(--card);
+         transition: border-color .15s ease; }
+  .btn:hover, .btn:focus-visible { border-color: var(--accent); outline: none; }
+  .soon { font: 600 11px/1 -apple-system, "Segoe UI", system-ui, sans-serif; letter-spacing: .08em;
+          text-transform: uppercase; color: var(--muted); border: 1px solid var(--rule);
+          border-radius: 999px; padding: 5px 9px; white-space: nowrap; }
 </style>
 </head>
 <body>
+<nav class="topbar"><a class="btn" href="archive.html">Archive · Fall 2026</a></nav>
 <main>
   <header>
-    <div class="eyebrow">Villanova · Fall 2026</div>
+    <div class="eyebrow">Villanova · Spring 2027</div>
     <h1>Course Primers</h1>
     <p>Step-by-step companions to this semester's statistics courses.</p>
   </header>
   <ol>
-    <li><a class="card" href="STAT7500_Primer/_book/index.html">
-      <div class="num">STAT<b>7500</b></div>
-      <div><h2>The STAT 7500 Primer</h2>
-        <p class="sub">Statistical programming in R, from first chunk to tidy pipelines</p></div>
-      <span class="arrow" aria-hidden="true">→</span></a></li>
-    <li><a class="card" href="STAT7404_Methods_Primer/_book/index.html">
-      <div class="num">STAT<b>7404</b></div>
-      <div><h2>Statistical Methods, Step by Step</h2>
-        <p class="sub">Ott &amp; Longnecker, Chapters 1–5 · data, probability, and inference for a mean</p></div>
-      <span class="arrow" aria-hidden="true">→</span></a></li>
-    <li><a class="card" href="STAT8400_Probability_Primer/_book/index.html">
-      <div class="num">STAT<b>8400</b></div>
-      <div><h2>Probability, Step by Step</h2>
-        <p class="sub">Wackerly, Mendenhall &amp; Scheaffer, Chapters 2–4 · probability, discrete and continuous random variables</p></div>
-      <span class="arrow" aria-hidden="true">→</span></a></li>
+    <li><a class="card" href="STAT8401_Inference_Primer/_book/index.html">
+      <div class="num">STAT<b>8401</b></div>
+      <div><h2>Theory of Statistical Inference</h2>
+        <p class="sub">Estimation, sufficiency, hypothesis testing and the theory behind them</p></div>
+      <span class="soon">Starts Jan 4</span></a></li>
+    <li><a class="card" href="STAT8406_Regression_Primer/_book/index.html">
+      <div class="num">STAT<b>8406</b></div>
+      <div><h2>Regression Methods</h2>
+        <p class="sub">Linear models from simple regression to model building and diagnostics</p></div>
+      <span class="soon">Starts Jan 4</span></a></li>
+    <li><a class="card" href="STAT8790_DataViz_Primer/_book/index.html">
+      <div class="num">STAT<b>8790</b></div>
+      <div><h2>Topics: Data Visualization</h2>
+        <p class="sub">Designing, building and critiquing statistical graphics</p></div>
+      <span class="soon">Starts Jan 4</span></a></li>
   </ol>
   <footer>Robsen Gelalcha · Applied Statistics &amp; Data Science</footer>
 </main>

@@ -1,0 +1,10 @@
+# Welcome {.unnumbered}
+
+This will be a step-by-step companion to **STAT 8401 (Theory of Statistical Inference)**, taught at Villanova in Spring 2027.
+
+::: {.callout-note}
+## Coming in January
+The class starts on January 4, 2027. Pages will be added here section by section as the course goes, the same way as the Fall 2026 primers: the ideas explained from scratch, worked examples with every step shown, practice problems with folded solutions, and homework solutions.
+:::
+
+[← All primers](../../index.html)

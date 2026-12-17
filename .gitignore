@@ -1,12 +1,16 @@
-# Publish only the landing page and the three primer books.
+# Publish only the landing pages and the primer books.
 /*
 !/index.html
+!/archive.html
 !/.gitignore
 !/.nojekyll
 !/README.md
 !/STAT7404_Methods_Primer/
 !/STAT7500_Primer/
 !/STAT8400_Probability_Primer/
+!/STAT8401_Inference_Primer/
+!/STAT8406_Regression_Primer/
+!/STAT8790_DataViz_Primer/
 
 .DS_Store
 *.zip

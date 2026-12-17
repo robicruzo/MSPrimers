@@ -1,0 +1,65 @@
+project:
+  type: book
+  output-dir: _book
+  resources:
+    - mathjax/
+
+book:
+  title: "Theory of Statistical Inference, Step by Step"
+  subtitle: "A STAT 8401 primer · Spring 2027"
+  date: today
+  date-format: "MMMM D, YYYY"
+  search:
+    location: sidebar
+    type: textbox
+  page-navigation: true
+  reader-mode: true
+  sidebar:
+    style: docked
+    collapse-level: 2
+  chapters:
+    - index.qmd
+
+format:
+  html:
+    from: markdown-fancy_lists
+    theme:
+      dark: [cosmo, theme-dark.scss]
+      light: [cosmo, theme-light.scss]
+    css: styles.css
+    grid:
+      sidebar-width: 290px
+      body-width: 880px
+      margin-width: 290px
+      gutter-width: 2rem
+    toc: true
+    toc-depth: 3
+    toc-title: "On this page"
+    number-sections: false
+    html-math-method:
+      method: mathjax
+      url: "mathjax/tex-svg-full.js"
+    code-copy: hover
+    code-overflow: wrap
+    code-link: true
+    highlight-style: github
+    fig-align: center
+    lightbox: auto
+    link-external-newwindow: true
+    callout-icon: true
+    smooth-scroll: true
+    anchor-sections: true
+
+execute:
+  message: false
+  warning: false
+  echo: false
+
+knitr:
+  opts_chunk:
+    comment: "#>"
+    collapse: true
+    fig.width: 6.5
+    fig.asp: 0.55
+    out.width: "85%"
+    dpi: 160

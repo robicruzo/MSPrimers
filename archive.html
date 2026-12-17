@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="color-scheme" content="dark">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Archive · Fall 2026 Primers</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='6' fill='%231d4e7e'/><text x='16' y='23' font-family='Georgia,serif' font-size='20' fill='white' text-anchor='middle'>σ</text></svg>">
+<style>
+  :root {
+    --bg: #16181c; --card: #1e2126; --ink: #e8e6e1; --muted: #9aa1aa;
+            --accent: #7fb0e0; --rule: #2c3036; --shadow: 0 1px 2px rgba(0,0,0,.3);
+    --rule-strong: 0
+  }
+  
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; background: var(--bg); color: var(--ink);
+    font-family: "Iowan Old Style", "Palatino Linotype", Palatino, "Book Antiqua", Georgia, serif;
+    line-height: 1.55; -webkit-font-smoothing: antialiased;
+  }
+  main { max-width: 760px; margin: 0 auto; padding: 72px 20px 56px; }
+  header { margin-bottom: 40px; }
+  .eyebrow { font: 600 12px/1 -apple-system, "Segoe UI", system-ui, sans-serif;
+             letter-spacing: .12em; text-transform: uppercase; color: var(--accent); }
+  h1 { font-size: 40px; font-weight: 600; letter-spacing: -.01em; margin: 12px 0 8px; line-height: 1.15; }
+  header p { color: var(--muted); margin: 0; font-size: 18px; }
+  ol { list-style: none; padding: 0; margin: 0; display: grid; gap: 16px; }
+  a.card {
+    display: grid; grid-template-columns: 64px 1fr auto; align-items: center; gap: 20px;
+    padding: 22px 24px; background: var(--card); border: 1px solid var(--rule); border-radius: 12px;
+    color: inherit; text-decoration: none; box-shadow: var(--shadow);
+    transition: transform .15s ease, border-color .15s ease;
+  }
+  a.card:hover, a.card:focus-visible { transform: translateY(-2px); border-color: var(--accent); outline: none; }
+  .num { font: 600 13px/1.2 -apple-system, "Segoe UI", system-ui, sans-serif; color: var(--accent);
+         border-right: 1px solid var(--rule); padding-right: 16px; text-align: center; letter-spacing: .04em; }
+  .num b { display: block; font-family: "Iowan Old Style", Palatino, Georgia, serif; font-size: 26px; font-weight: 600; }
+  h2 { font-size: 22px; font-weight: 600; margin: 0 0 4px; }
+  .sub { color: var(--muted); margin: 0; font-size: 15.5px; }
+  .arrow { color: var(--accent); font-size: 22px; transition: transform .15s ease; }
+  a.card:hover .arrow { transform: translateX(3px); }
+  footer { margin-top: 40px; padding-top: 16px; border-top: 1px solid var(--rule);
+           color: var(--muted); font-size: 14px; }
+  @media (max-width: 520px) {
+    main { padding-top: 48px; } h1 { font-size: 32px; }
+    a.card { grid-template-columns: 1fr auto; padding: 18px; }
+    .num { border: 0; padding: 0; text-align: left; grid-column: 1 / -1; }
+    .num b { display: inline; font-size: 15px; margin-left: 4px; }
+  }
+  .topbar { position: absolute; top: 20px; right: 24px; }
+  .btn { display: inline-block; font: 600 13px/1 -apple-system, "Segoe UI", system-ui, sans-serif;
+         letter-spacing: .04em; color: var(--accent); text-decoration: none;
+         border: 1px solid var(--rule); border-radius: 8px; padding: 9px 14px; background: var(--card);
+         transition: border-color .15s ease; }
+  .btn:hover, .btn:focus-visible { border-color: var(--accent); outline: none; }
+  .soon { font: 600 11px/1 -apple-system, "Segoe UI", system-ui, sans-serif; letter-spacing: .08em;
+          text-transform: uppercase; color: var(--muted); border: 1px solid var(--rule);
+          border-radius: 999px; padding: 5px 9px; white-space: nowrap; }
+</style>
+</head>
+<body>
+<nav class="topbar"><a class="btn" href="index.html">← Spring 2027</a></nav>
+<main>
+  <header>
+    <div class="eyebrow">Archive · Villanova · Fall 2026</div>
+    <h1>Fall 2026 Primers</h1>
+    <p>Last semester's companions, kept with their exam reviews and practice banks.</p>
+  </header>
+  <ol>
+    <li><a class="card" href="STAT7500_Primer/_book/index.html">
+      <div class="num">STAT<b>7500</b></div>
+      <div><h2>The STAT 7500 Primer</h2>
+        <p class="sub">Statistical programming in R and Python, from first chunk to tidy pipelines</p></div>
+      <span class="arrow" aria-hidden="true">→</span></a></li>
+    <li><a class="card" href="STAT7404_Methods_Primer/_book/index.html">
+      <div class="num">STAT<b>7404</b></div>
+      <div><h2>Statistical Methods, Step by Step</h2>
+        <p class="sub">Ott &amp; Longnecker · data, probability, inference, ANOVA, categorical data and regression</p></div>
+      <span class="arrow" aria-hidden="true">→</span></a></li>
+    <li><a class="card" href="STAT8400_Probability_Primer/_book/index.html">
+      <div class="num">STAT<b>8400</b></div>
+      <div><h2>Probability, Step by Step</h2>
+        <p class="sub">Wackerly, Mendenhall &amp; Scheaffer, Chapters 2–5 · probability, random variables and multivariate distributions</p></div>
+      <span class="arrow" aria-hidden="true">→</span></a></li>
+  </ol>
+  <footer>Robsen Gelalcha · Applied Statistics &amp; Data Science</footer>
+</main>
+</body>
+</html>
